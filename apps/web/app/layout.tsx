@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Onest } from 'next/font/google';
 import './globals.css';
+import './components/marketplace.css';
 import { LanguageProvider } from './components/Language';
 import { AppearanceProvider } from './components/AppearanceProvider';
 const onest=Onest({subsets:['latin','cyrillic'],display:'swap',variable:'--font-onest'});
