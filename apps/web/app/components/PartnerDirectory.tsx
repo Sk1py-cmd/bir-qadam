@@ -79,17 +79,17 @@ export default function PartnerDirectory({kind,storeCategory}:{kind:MarketplaceK
  const hasFilters=city.length>0||query.trim().length>0;
  const pref=kind==='store'?'shops':'restaurants';
  const headingKey=kind==='store'&&storeCategory?('shops.category.'+storeCategory):pref+'.title';
- const introKey=kind==='store'&&storeCategory?('shops.category.'+storeCategory+'.desc'):pref+'.intro';
+ const introKey=kind==='store'?(storeCategory?('shops.category.'+storeCategory+'.desc'):'shops.mainSubtitle'):pref+'.intro';
  const emptyTitleKey=kind==='store'&&storeCategory?'shops.noCategory':pref+'.empty';
  const emptyDescKey=kind==='store'&&storeCategory?'shops.noCategoryDesc':pref+'.emptyDesc';
  return <MarketplaceChrome>
-  <div className="bq-cat">
+  <div className={"bq-cat"+(kind==="store"?" bq-shop-page":"")+(storeCategory?" bq-shop-category-page":"")}>
    <Link className="bq-cat-back" href={storeCategory?"/shops":"/services"}><ArrowLeft size={17}/><T k={storeCategory?"shops.browseAll":"sections.back"}/></Link>
    <section className="bq-cat-heading"><span className="bq-cat-overline"><span className="bq-cat-indicator"/><T k={(pref+".eyebrow") as any}/></span><h1><T k={headingKey as any}/></h1><p><T k={introKey as any}/></p></section>
    {kind==="store"&&<StoreCategoryNav selected={storeCategory}/>}
    <section className="bq-cat-filter-area" aria-label={translate(headingKey as any,locale)}>
     <div className="bq-cat-filters">
-     <label className="bq-cat-search"><Search size={19}/><input type="search" value={query} onChange={e=>changeQuery(e.target.value)} placeholder={translate((pref+'.search') as any,locale)} aria-label={translate((pref+'.search') as any,locale)} maxLength={100}/></label>
+     <label className="bq-cat-search"><Search size={19}/><input type="search" value={query} onChange={e=>changeQuery(e.target.value)} placeholder={translate((kind==='store'?'shops.searchHint':'restaurants.search') as any,locale)} aria-label={translate((kind==='store'?'shops.searchHint':'restaurants.search') as any,locale)} maxLength={100}/></label>
      <label className="bq-cat-city"><MapPin size={18}/><select value={city} aria-label={translate('catalog.city',locale)} onChange={e=>changeCity(e.target.value)}><option value="">{translate('catalog.allCities',locale)}</option>{cities.map(c=><option key={c.value} value={c.value}>{c[locale]}</option>)}</select></label>
     </div>
    </section>
