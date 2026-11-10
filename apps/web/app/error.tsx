@@ -1,0 +1,2 @@
+'use client';
+export default function Error({reset}:{error:Error;reset:()=>void}){return <main className="error-screen"><h1>Nimadir xato ketdi</h1><p>Sahifani qayta yuklashga urinib ko‘ring.</p><button onClick={()=>reset()}>Qayta urinish</button></main>}
