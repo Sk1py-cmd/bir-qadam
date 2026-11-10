@@ -23,12 +23,13 @@ export function themeTokens(accent:string,dark:boolean){
  if(!isHex(accent))throw new Error('Invalid accent color');
  const surface=dark?'#17181C':'#F5F3EC';
  const card=dark?'#25262C':'#FFFFFF';
- const onAccent=contrastRatio(accent,'#101014')>=contrastRatio(accent,'#FFFFFF')?'#101014':'#FFFFFF';
+ const tint=mix(dark?'#303139':'#ECEAE5',accent,dark?.10:.115);
+ const onAccent=contrastRatio(accent,'#000000')>=contrastRatio(accent,'#FFFFFF')?'#000000':'#FFFFFF';
  // Text and icons must contrast against BOTH the page and raised cards.
  let accentText=accent;
  const toward=dark?'#FFFFFF':'#101014';
- for(let i=0;i<=100;i++){const candidate=mix(accent,toward,i/100);if(contrastRatio(candidate,surface)>=4.5&&contrastRatio(candidate,card)>=4.5){accentText=candidate;break}}
- return {accent,onAccent,accentText,accentSoft:mix(card,accent,dark?.19:.16),tint:mix(dark?'#303139':'#ECEAE5',accent,dark?.10:.115)};
+ for(let i=0;i<=100;i++){const candidate=mix(accent,toward,i/100);if(contrastRatio(candidate,surface)>=4.5&&contrastRatio(candidate,card)>=4.5&&contrastRatio(candidate,tint)>=4.5){accentText=candidate;break}}
+ return {accent,onAccent,accentText,accentSoft:mix(card,accent,dark?.19:.16),tint};
 }
 export function AppearanceProvider({children}:{children:ReactNode}){
  const[palette,setPalette]=useState<Palette>('lime');
