@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run test:contrast && next build",
     "start": "next start",
     "test:contrast": "node scripts/check-theme-contrast.mjs"
   },
