@@ -57,13 +57,13 @@ export default function PartnerPage(){
   return new Intl.NumberFormat(locale==='uz'?'uz-UZ':locale==='ru'?'ru-RU':'en-US',{maximumFractionDigits:0}).format(number);
  };
  return <MarketplaceChrome><div className="bq-cat bq-partner">
-  <Link className="bq-cat-back" href="/catalog"><ArrowLeft size={17}/><T k="partner.back"/></Link>
+  <Link className="bq-cat-back" href={partner?(partner.kind==='store'?'/shops':'/restaurants'):'/catalog'}><ArrowLeft size={17}/><T k="partner.back"/></Link>
   {state==='loading'&&<div className="bq-cat-loading"><div className="bq-cat-spinner"/><T k="partner.loading"/></div>}
   {state==='error'&&<div className="bq-cat-empty"><span className="bq-cat-empty-icon"><AlertCircle size={30}/></span><h2><T k="partner.unavailable"/></h2><button type="button" className="bq-cat-primary" onClick={()=>setReload(x=>x+1)}><T k="catalog.retry"/><ArrowRight size={17}/></button></div>}
   {(state==='notfound'||state==='unconfigured')&&<div className="bq-cat-empty"><span className="bq-cat-empty-icon"><Building2 size={30}/></span><h2><T k={state==='notfound'?'partner.notFound':'catalog.emptyTitle'}/></h2><p><T k={state==='notfound'?'partner.notFoundBody':'catalog.emptyBody'}/></p><Link className="bq-cat-primary" href="/catalog"><T k="partner.back"/><ArrowRight size={17}/></Link></div>}
   {state==='ready'&&partner&&<>
    <div className="bq-partner-head"><div className="bq-partner-mark">{partner.kind==='store'?<Store size={36}/>:<UtensilsCrossed size={36}/>}</div><div className="bq-partner-head-text"><span className="bq-cat-overline">{partner.kind==='store'?<T k="catalog.shopsItem"/>:<T k="catalog.restaurantsItem"/>} / BIR QADAM</span><h1>{partner.name}</h1><p><MapPin size={17}/>{partner.city}{partner.address?' · '+partner.address:''}</p></div></div>
-   <div className="bq-partner-section-head"><div><span className="bq-cat-overline"><T k="partner.from"/></span><h2><T k="partner.products"/></h2></div></div>
+   <div className="bq-partner-section-head"><div><span className="bq-cat-overline"><T k="partner.from"/></span><h2><T k={partner.kind==='store'?'shops.items':'restaurants.items'}/></h2></div></div>
    {productsError?<div className="bq-cat-inline-error"><AlertCircle size={20}/><T k="catalog.errorBody"/></div>:products.length===0?<div className="bq-cat-empty bq-partner-empty"><span className="bq-cat-empty-icon"><PackageOpen size={30}/></span><h3><T k="partner.noProductsTitle"/></h3><p><T k="partner.noProductsBody"/></p></div>:<div className="bq-product-grid">{products.map(product=><article key={product.id} className="bq-product"><span className="bq-product-icon"><PackageOpen size={25}/></span><div className="bq-product-body"><h3>{product.name}</h3>{product.description&&<p>{product.description}</p>}<strong>{formatPrice(product.price_uzs)} <T k="partner.price"/></strong></div></article>)}</div>}
    <div className="bq-cat-info"><AlertCircle size={18}/><span><T k="partner.notReady"/></span></div>
   </>}
