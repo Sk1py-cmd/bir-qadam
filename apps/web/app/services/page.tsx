@@ -1,0 +1,1 @@
+import Link from 'next/link';export default function Services(){return <main className="service-page"><Link className="back-link" href="/">← Bosh sahifa</Link><h1>Barcha xizmatlar</h1><p>Asosiy xizmatlarni bosh sahifada tanlang.</p><Link href="/#services">Xizmatlarga o‘tish →</Link></main>}
