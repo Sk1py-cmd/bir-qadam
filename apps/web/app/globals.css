@@ -336,7 +336,7 @@
 
 
 /* Contrast-safe themes. Only UI colors change; brand logo SVGs remain fixed. */
-:root{--ui-muted:#575B62;--accent-on:#101014;--focus-color:#2A3FFB;--card:#FFFFFF;--border:#DCDDD9;--surface:#F5F3EC;--ink:#101014}
+:root{--ui-muted:#50525A;--accent-on:#101014;--focus-color:#2A3FFB;--card:#FFFFFF;--border:#DCDDD9;--surface:#F5F3EC;--ink:#101014}
 :root[data-mode="dark"]{--surface:#17181C;--ink:#F5F3EC;--card:#25262C;--border:#494C53;--ui-muted:#CCCDD3;--focus-color:#C8F31D;--tint:#303139;color-scheme:dark}
 body,.bq-app-v2,.admin-preview,.service-page,.service-shell{background:var(--surface);color:var(--ink);font-family:var(--font-onest),Onest,Arial,Helvetica,sans-serif}
 button,input,a{font-family:inherit}
