@@ -1,9 +1,9 @@
 # BIR QADAM — Partner catalog (first implementation)
 
-The catalog is available at `/catalog`. The `/catalog?kind=store` and `/catalog?kind=restaurant` links open a filtered list. A real merchant card opens `/partners/<uuid>` with only that partner's available products or dishes.
+The customer interface has **separate categories**: `/shops` lists only stores; `/restaurants` lists only restaurants and cafés. `/catalog` is a category chooser, never a combined merchant feed. Existing `/catalog?kind=store` and `?kind=restaurant` links redirect to their new routes. A real partner card opens `/partners/<uuid>` showing that partner's own products or menu. The backend shares a partner table but every listing passes an explicit `kind` filter.
 
 ## What exists
-- Localized Uzbek/Russian/English listing, name search, city filter and kind filters.
+- Localized Uzbek/Russian/English separate shop/restaurant directories, name search and city filter within each category.
 - Pagination (24 per page) and explicit loading, empty and error states.
 - Original brand logo, persistent appearance settings and light/dark color contrast.
 - Next.js **server-side** proxy endpoints: `/api/catalog`, `/api/catalog/[id]`, `/api/catalog/[id]/products`.
