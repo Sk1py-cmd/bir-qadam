@@ -43,10 +43,10 @@ export default function Home(){
    <section className="bq2-section" id="services" aria-labelledby="bq2-services-title">
     <div className="bq2-section-heading">
      <div><span className="bq2-overline"><T k="home.quick"/></span><h2 id="bq2-services-title"><T k="home.popular"/></h2></div>
-     <Link href="/services" className="bq2-view-all"><T k="home.all"/><ArrowUpRight size={17}/></Link>
+     <Link href="/catalog" className="bq2-view-all"><T k="home.all"/><ArrowUpRight size={17}/></Link>
     </div>
     <div className="bq2-featured">
-     {featured.map(({slug,icon:Icon},index)=><Link key={slug} href={'/services/'+slug} className={'bq2-feature bq2-feature-'+index}>
+     {featured.map(({slug,icon:Icon},index)=><Link key={slug} href={slug==='shops'?'/catalog?kind=store':slug==='food'?'/catalog?kind=restaurant':'/services/'+slug} className={'bq2-feature bq2-feature-'+index}>
       <div className="bq2-feature-top"><span className="bq2-feature-icon"><Icon size={27} strokeWidth={1.9}/></span><ArrowUpRight className="bq2-feature-arrow" size={20}/></div>
       <div className="bq2-feature-text"><strong><T k={('service.'+slug) as any}/></strong><span><T k={('service.'+slug+'.desc') as any}/></span></div>
      </Link>)}
@@ -68,7 +68,7 @@ export default function Home(){
   </div>
   <nav className="bq2-bottom-nav" aria-label="BIR QADAM">
    <Link className="is-active" href="/"><House size={23} strokeWidth={1.9}/><span><T k="home.mobileHome"/></span></Link>
-   <Link href="/services"><Compass size={23} strokeWidth={1.9}/><span><T k="home.mobileCatalog"/></span></Link>
+   <Link href="/catalog"><Compass size={23} strokeWidth={1.9}/><span><T k="home.mobileCatalog"/></span></Link>
    <Link href="/#partners"><ShoppingBag size={23} strokeWidth={1.9}/><span><T k="home.mobilePartners"/></span></Link>
    <Link href="/#about"><MapPin size={23} strokeWidth={1.9}/><span><T k="home.mobileAbout"/></span></Link>
   </nav>
