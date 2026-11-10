@@ -8,8 +8,8 @@ const data:Record<string,{icon:typeof CarFront}>={
 export function generateStaticParams(){return Object.keys(data).map(slug=>({slug}));}
 export default async function ServicePage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;
- if(slug==='food')redirect('/catalog?kind=restaurant');
- if(slug==='shops')redirect('/catalog?kind=store');
+ if(slug==='food')redirect('/restaurants');
+ if(slug==='shops')redirect('/shops');
  const service=data[slug];
  if(!service)return <main className="service-page"><Link href="/">← <T k="services.back"/></Link><h1><T k="services.notFound"/></h1></main>;
  const Icon=service.icon;
