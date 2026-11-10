@@ -10,7 +10,7 @@ export async function GET(request:NextRequest){
  const rawOffset=params.get('offset')??'0';
  if(city.length>100||q.length>100||!/^(0|[1-9][0-9]{0,4})$/.test(rawOffset)||Number(rawOffset)>10000)
   return NextResponse.json({error:'bad_filters'},{status:400});
- const p=new URLSearchParams({limit:'24',offset:rawOffset});
+ const p=new URLSearchParams({limit:'24',offset:rawOffset,scope:'commerce'});
  if(kind)p.set('kind',kind);
  if(city)p.set('city',city);
  if(q)p.set('q',q);
