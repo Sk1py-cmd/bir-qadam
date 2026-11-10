@@ -1,47 +1,29 @@
+import Link from 'next/link';
 import { ThemeSwitcher } from './components/ThemeSwitcher';
 import { T, LanguageSwitcher } from './components/Language';
-import Link from 'next/link';
 import ServiceSearch from './components/ServiceSearch';
-import { ArrowUpRight, CarFront, UtensilsCrossed, ShoppingBag, Package, BedDouble, BusFront, HeartPulse, Grid2X2, MapPin, ArrowRight, Navigation2, Clock3, ShieldCheck, Sparkles } from 'lucide-react';
-
-const services = [
- {name:'taxi',desc:'taxi',icon:CarFront,slug:'taxi',number:'01'},
- {name:'food',desc:'food',icon:UtensilsCrossed,slug:'food',number:'02'},
- {name:'shops',desc:'shops',icon:ShoppingBag,slug:'shops',number:'03'},
- {name:'delivery',desc:'delivery',icon:Package,slug:'delivery',number:'04'},
- {name:'hotels',desc:'hotels',icon:BedDouble,slug:'hotels',number:'05'},
- {name:'transport',desc:'transport',icon:BusFront,slug:'transport',number:'06'},
- {name:'medical',desc:'medical',icon:HeartPulse,slug:'medical',number:'07'},
- {name:'more',desc:'more',icon:Grid2X2,slug:'more',number:'08'}
-];
-export default function Home(){
- return <main className="new-home">
- <div className="announcement"><span className="announcement-dot"/> <T k='site.announcement'/> <span className="announcement-divider">/</span> <T k='site.development'/></div>
- <header className="header new-header">
-  <Link className="brand" href="/" aria-label="bir qadam — bosh sahifa"><span className="brand-symbol">↗</span><span>bir qadam<span className="brand-period">.</span></span></Link>
-  <nav aria-label="Asosiy menyu"><a href="#services"><T k='nav.services'/></a><a href="#about"><T k='nav.about'/></a><a href="#partners"><T k='nav.partners'/></a></nav><div className="header-preferences"><ThemeSwitcher/><LanguageSwitcher/></div>
-  <a className="header-action" href="#services"><T k='nav.explore'/> <ArrowUpRight size={17}/></a>
- </header>
- <section className="editorial-hero">
-  <div className="hero-copy">
-   <div className="hero-label"><span className="mini-line"/> <T k='hero.label'/></div>
-   <h1><T k='hero.line1'/><br/><span><T k='hero.line2'/></span><br/><span className="hero-accent"><T k='hero.line3'/><span className="hero-period">.</span></span></h1>
-   <p><T k='hero.desc'/></p>
-   <ServiceSearch/>
-   <div className="hero-bottom"><span><MapPin size={16}/> <T k='hero.cities'/></span><span><T k='hero.country'/> <ArrowUpRight size={15}/></span></div>
-  </div>
-  <div className="hero-visual" aria-label="BIR QADAM xizmatlari">
-   <div className="visual-top"><span><T k='hero.visual'/></span><span>UZ / 2026</span></div>
-   <div className="visual-center"><div className="orbit orbit-outer"/><div className="orbit orbit-inner"/><div className="visual-logo"><span>bir</span><span>qadam<span className="visual-dot">.</span></span></div><div className="floating-icon float-car"><CarFront size={27}/></div><div className="floating-icon float-food"><UtensilsCrossed size={25}/></div><div className="floating-icon float-bag"><ShoppingBag size={24}/></div><div className="floating-icon float-pin"><Navigation2 size={24}/></div></div>
-   <div className="visual-bottom"><span><T k='hero.slogan'/></span><ArrowUpRight size={23}/></div>
-  </div>
- </section>
- <section className="trust-strip" aria-label="Afzalliklar"><span><Sparkles size={18}/> <T k='trust.all'/></span><span><Clock3 size={18}/> <T k='trust.time'/></span><span><ShieldCheck size={18}/> <T k='trust.local'/></span></section>
- <section className="section redesigned-services" id="services">
-  <div className="section-head"><div><span className="kicker"><T k='section.services'/></span><h2><T k='section.question1'/><br/><em><T k='section.question2'/></em></h2></div><p className="section-intro"><T k='section.desc'/></p></div>
-  <div className="services">{services.map((s,i)=><Link href={'/services/'+s.slug} className={'service service-'+i} key={s.slug}><div className="service-top"><span className="service-number">{s.number} / 08</span><ArrowUpRight size={20} className="service-arrow"/></div><div className="service-icon"><s.icon size={32} strokeWidth={1.65}/></div><div className="service-text"><h3><T k={'service.'+s.slug as any}/></h3><p><T k={'service.'+s.slug+'.desc' as any}/></p></div></Link>)}</div>
- </section>
- <section className="new-about" id="about"><div className="about-left"><span className="kicker"><T k='about.label'/></span><h2><T k='about.line1'/><br/><T k='about.line2'/><br/><span><T k='about.line3'/></span></h2></div><div className="about-right"><p><T k='about.desc'/></p><p className="about-note"><T k='about.notice'/></p><a href="#services"><T k='about.cta'/> <ArrowRight size={19}/></a></div></section>
- <footer className="new-footer" id="partners"><div className="footer-main"><strong>bir qadam<span>.</span></strong><p><T k='footer.slogan'/></p></div><div className="footer-side"><span>O‘ZBEKISTON</span><span>© 2026 BIR QADAM</span></div></footer>
- </main>;
-}
+import { ArrowUpRight, CarFront, UtensilsCrossed, ShoppingBag, Package, BedDouble, BusFront, HeartPulse, Grid2X2, House, Compass, UserRound, MapPin, ArrowRight, ShieldCheck, Sparkles, ChevronRight } from 'lucide-react';
+const categories=[
+ {slug:'taxi',icon:CarFront,tone:'mint'},
+ {slug:'food',icon:UtensilsCrossed,tone:'peach'},
+ {slug:'shops',icon:ShoppingBag,tone:'lavender'},
+ {slug:'delivery',icon:Package,tone:'blue'},
+ {slug:'hotels',icon:BedDouble,tone:'sand'},
+ {slug:'transport',icon:BusFront,tone:'mint'},
+ {slug:'medical',icon:HeartPulse,tone:'pink'},
+ {slug:'more',icon:Grid2X2,tone:'gray'}
+] as const;
+export default function Home(){return <main className="bq-app">
+ <header className="bq-topbar"><Link href="/" className="bq-brand" aria-label="BIR QADAM"><span className="bq-brand-mark">↗</span><span>bir qadam<span className="bq-brand-dot">.</span></span></Link><div className="bq-top-actions"><ThemeSwitcher/><LanguageSwitcher/></div></header>
+ <div className="bq-content">
+  <div className="bq-welcome"><span className="bq-kicker"><span className="bq-live-dot"/> <T k="site.announcement"/></span><h1><T k="hero.line2"/> <span><T k="hero.line3"/></span><span className="bq-heading-dot">.</span></h1><p><T k="hero.desc"/></p></div>
+  <div className="bq-search"><ServiceSearch/></div>
+  <section className="bq-categories" id="services"><div className="bq-section-heading"><div><span className="bq-overline">01 / <T k="nav.services"/></span><h2><T k="section.question1"/> <T k="section.question2"/></h2></div><Link href="/services" className="bq-see-all" aria-label="All services"><ArrowUpRight size={21}/></Link></div>
+   <div className="bq-grid">{categories.map(({slug,icon:Icon,tone})=><Link key={slug} className="bq-category" href={'/services/'+slug}><span className={'bq-category-icon bq-tone-'+tone}><Icon size={27} strokeWidth={1.8}/></span><strong><T k={('service.'+slug) as any}/></strong><ChevronRight className="bq-category-chevron" size={15}/></Link>)}</div>
+  </section>
+  <section className="bq-discover" id="about"><div className="bq-discover-copy"><span className="bq-overline"><T k="about.label"/></span><h2><T k="about.line2"/><br/><T k="about.line3"/></h2><p><T k="about.desc"/></p><Link href="/services"><T k="about.cta"/> <ArrowRight size={18}/></Link></div><div className="bq-discover-art" aria-hidden="true"><div className="bq-art-orbit"><MapPin size={42}/></div><div className="bq-art-circle">↗</div></div></section>
+  <div className="bq-status"><ShieldCheck size={19}/><span><T k="about.notice"/></span></div>
+  <footer className="bq-footer"><strong>bir qadam<span>.</span></strong><span><T k="footer.slogan"/></span></footer>
+ </div>
+ <nav className="bq-mobile-nav" aria-label="Navigation"><Link href="/" className="active"><House size={22}/><span><T k="services.back"/></span></Link><Link href="/services"><Compass size={22}/><span><T k="nav.services"/></span></Link><Link href="/#about"><Sparkles size={22}/><span><T k="nav.about"/></span></Link><Link href="/admin"><UserRound size={22}/><span>Admin</span></Link></nav>
+ </main>}
