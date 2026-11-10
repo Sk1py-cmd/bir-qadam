@@ -327,3 +327,9 @@
 }
 @media(max-width:365px){.bq2-header .bq-logo img{width:145px}.bq2-intro-copy h1{font-size:32px}.bq2-feature{padding:12px}.bq2-feature-text strong{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.bq2-feature{transition:none}}
+
+/* Keep the original unmodified BIR QADAM logo in the admin demo as well. */
+.admin-header .admin-brand img{width:172px;height:auto}
+.admin-header .header-preferences{display:flex;align-items:center}
+.admin-header .bq-settings-trigger{height:39px}
+@media(max-width:700px){.admin-header .admin-brand img{width:140px}.admin-header .bq-settings-trigger{width:40px;padding:0;justify-content:center}.admin-header .bq-settings-trigger span{display:none}.admin-header .admin-back{padding:5px}}
