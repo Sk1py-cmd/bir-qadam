@@ -1,3 +1,4 @@
+import type {StoreCategory} from './store-categories';
 export type MarketplaceKind='store'|'restaurant';
 export type Partner={
  id:string;
@@ -5,6 +6,7 @@ export type Partner={
  kind:MarketplaceKind;
  city:string;
  address:string|null;
+ store_categories:StoreCategory[];
 };
 export type Product={
  id:string;
