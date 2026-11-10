@@ -36,7 +36,7 @@ export default function Home(){
     <div className="bq2-brand-card" aria-hidden="true">
      <span>BIR QADAM / 2026</span>
      <Image src="/brand/bir-qadam-mark.svg" alt="" width={194} height={148} unoptimized/>
-     <strong>Hammasi —<br/>bir qadam narida.</strong>
+     <strong><T k="footer.slogan"/></strong>
     </div>
    </section>
 
