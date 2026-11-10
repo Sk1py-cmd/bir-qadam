@@ -28,7 +28,7 @@ export function themeTokens(accent:string,dark:boolean){
  let accentText=accent;
  const toward=dark?'#FFFFFF':'#101014';
  for(let i=0;i<=100;i++){const candidate=mix(accent,toward,i/100);if(contrastRatio(candidate,surface)>=4.5&&contrastRatio(candidate,card)>=4.5){accentText=candidate;break}}
- return {accent,onAccent,accentText,accentSoft:mix(card,accent,dark?.19:.16)};
+ return {accent,onAccent,accentText,accentSoft:mix(card,accent,dark?.19:.16),tint:mix(dark?'#303139':'#ECEAE5',accent,dark?.10:.115)};
 }
 export function AppearanceProvider({children}:{children:ReactNode}){
  const[palette,setPalette]=useState<Palette>('lime');
@@ -60,6 +60,7 @@ export function AppearanceProvider({children}:{children:ReactNode}){
    root.style.setProperty('--accent-on',tokens.onAccent);
    root.style.setProperty('--accent-strong',tokens.accentText);
    root.style.setProperty('--accent-soft',tokens.accentSoft);
+   root.style.setProperty('--tint',tokens.tint);
    root.style.setProperty('--focus-color',tokens.accentText);
   };
   apply();
