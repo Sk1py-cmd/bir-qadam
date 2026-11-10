@@ -10,15 +10,38 @@ app.get('/ready', async (_req, reply) => {
  try { await getPool().query('SELECT 1'); return { status: 'ready' }; }
  catch { return reply.code(503).send({ status: 'unavailable' }); }
 });
-const filterSchema = z.object({ city: z.string().trim().min(1).max(100).optional(), kind: z.enum(['restaurant','store','hotel','service']).optional(), limit: z.coerce.number().int().min(1).max(50).default(20) });
+const filterSchema = z.object({
+ city: z.string().trim().min(1).max(100).optional(),
+ kind: z.enum(['restaurant','store','hotel','service']).optional(),
+ q: z.string().trim().max(100).optional(),
+ limit: z.coerce.number().int().min(1).max(50).default(24),
+ offset: z.coerce.number().int().min(0).max(10000).default(0)
+});
 app.get('/v1/partners', async (request, reply) => {
  const parsed = filterSchema.safeParse(request.query);
  if (!parsed.success) return reply.code(400).send({ error: 'Invalid query parameters' });
- const {city,kind,limit} = parsed.data;
+ const {city,kind,q,limit,offset} = parsed.data;
  try {
-  const result = await getPool().query('SELECT id,name,kind,city,address FROM partners WHERE is_active=true AND ($1::text IS NULL OR city ILIKE $1) AND ($2::text IS NULL OR kind=$2) ORDER BY name LIMIT $3',[city ?? null,kind ?? null,limit]);
-  return { data: result.rows };
+  const result = await getPool().query(
+   `SELECT id,name,kind,city,address FROM partners
+    WHERE is_active=true
+    AND ($1::text IS NULL OR city ILIKE $1)
+    AND ($2::text IS NULL OR kind=$2)
+    AND ($3::text IS NULL OR POSITION(LOWER($3) IN LOWER(name))>0)
+    ORDER BY name,id LIMIT $4 OFFSET $5`,
+   [city ?? null,kind ?? null,q || null,limit+1,offset]
+  );
+  return {data:result.rows.slice(0,limit),has_more:result.rows.length>limit};
  } catch(error) { request.log.error(error); return reply.code(503).send({error:'Service unavailable'}); }
+});
+app.get('/v1/partners/:id', async (request, reply) => {
+ const id=z.string().uuid().safeParse((request.params as {id:string}).id);
+ if(!id.success)return reply.code(400).send({error:'Invalid partner id'});
+ try{
+  const result=await getPool().query('SELECT id,name,kind,city,address FROM partners WHERE id=$1 AND is_active=true LIMIT 1',[id.data]);
+  if(!result.rowCount)return reply.code(404).send({error:'Partner not found'});
+  return {data:result.rows[0]};
+ }catch(error){request.log.error(error);return reply.code(503).send({error:'Service unavailable'});}
 });
 app.get('/v1/partners/:id/products', async (request,reply) => {
  const id = z.string().uuid().safeParse((request.params as {id:string}).id);
