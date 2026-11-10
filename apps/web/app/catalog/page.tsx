@@ -36,6 +36,7 @@ function validPartner(x:unknown):x is Partner{
 export default function Catalog(){
  const {locale}=useLanguage();
  const[kind,setKind]=useState<FilterKind>('all');
+ useEffect(()=>{const selected=new URLSearchParams(window.location.search).get('kind');if(selected==='store'||selected==='restaurant')setKind(selected);},[]);
  const[city,setCity]=useState('');
  const[query,setQuery]=useState('');
  const[offset,setOffset]=useState(0);
@@ -43,10 +44,10 @@ export default function Catalog(){
  const[items,setItems]=useState<Partner[]>([]);
  const[hasMore,setHasMore]=useState(false);
  const[status,setStatus]=useState<LoadStatus>('loading');
- const changeKind=(v:FilterKind)=>{setKind(v);setItems([]);setOffset(0);};
+ const changeKind=(v:FilterKind)=>{setKind(v);setItems([]);setOffset(0);const url=new URL(window.location.href);if(v==='all')url.searchParams.delete('kind');else url.searchParams.set('kind',v);window.history.replaceState(null,'',url);};
  const changeCity=(v:string)=>{setCity(v);setItems([]);setOffset(0);};
  const changeQuery=(v:string)=>{setQuery(v);setItems([]);setOffset(0);};
- const clearFilters=()=>{setKind('all');setCity('');setQuery('');setItems([]);setOffset(0);setReload(x=>x+1);};
+ const clearFilters=()=>{setKind('all');setCity('');setQuery('');setItems([]);setOffset(0);const url=new URL(window.location.href);url.searchParams.delete('kind');window.history.replaceState(null,'',url);setReload(x=>x+1);};
  useEffect(()=>{
   const controller=new AbortController();
   const timer=setTimeout(async ()=>{
