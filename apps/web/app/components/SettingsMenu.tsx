@@ -7,6 +7,7 @@ const palettes=Object.entries(PALETTES).map(([id,color])=>({id:id as keyof typeo
 export default function SettingsMenu(){
  const {locale,setLocale}=useLanguage();
  const [open,setOpen]=useState(false);
+ const ref=useRef<HTMLDivElement>(null);
  const {palette,setPalette,mode,setMode,custom,setCustom,customEnabled,setCustomEnabled}=useAppearance();
  useEffect(()=>{
   if(!open)return;
