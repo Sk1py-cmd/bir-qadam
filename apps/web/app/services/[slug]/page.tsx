@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import { T } from '../../components/Language';
-import { ArrowLeft, ArrowRight, CarFront, UtensilsCrossed, ShoppingBag, Package, BedDouble, BusFront, HeartPulse, Grid2X2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CarFront, UtensilsCrossed, ShoppingBag, Package, BedDouble, BusFront, HeartPulse, Grid2X2, Pill } from 'lucide-react';
 const data:Record<string,{icon:typeof CarFront}>={
- taxi:{icon:CarFront},food:{icon:UtensilsCrossed},shops:{icon:ShoppingBag},delivery:{icon:Package},hotels:{icon:BedDouble},transport:{icon:BusFront},medical:{icon:HeartPulse},more:{icon:Grid2X2}
+ taxi:{icon:CarFront},food:{icon:UtensilsCrossed},shops:{icon:ShoppingBag},delivery:{icon:Package},hotels:{icon:BedDouble},transport:{icon:BusFront},medical:{icon:HeartPulse},pharmacies:{icon:Pill},more:{icon:Grid2X2}
 };
 export function generateStaticParams(){return Object.keys(data).map(slug=>({slug}));}
 export default async function ServicePage({params}:{params:Promise<{slug:string}>}){
