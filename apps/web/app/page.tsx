@@ -16,15 +16,15 @@ const services = [
 ];
 export default function Home(){
  return <main className="new-home">
- <div className="announcement"><span className="announcement-dot"/> O‘zbekiston bo‘ylab yangi platforma <span className="announcement-divider">/</span> Hozir ishlab chiqilmoqda</div>
+ <div className="announcement"><span className="announcement-dot"/> <T k='site.announcement'/> <span className="announcement-divider">/</span> <T k='site.development'/></div>
  <header className="header new-header">
   <Link className="brand" href="/" aria-label="bir qadam — bosh sahifa"><span className="brand-symbol">↗</span><span>bir qadam<span className="brand-period">.</span></span></Link>
   <nav aria-label="Asosiy menyu"><a href="#services"><T k='nav.services'/></a><a href="#about"><T k='nav.about'/></a><a href="#partners"><T k='nav.partners'/></a></nav><div className="header-preferences"><ThemeSwitcher/><LanguageSwitcher/></div>
-  <a className="header-action" href="#services">Xizmatlarni ko‘rish <ArrowUpRight size={17}/></a>
+  <a className="header-action" href="#services"><T k='nav.explore'/> <ArrowUpRight size={17}/></a>
  </header>
  <section className="editorial-hero">
   <div className="hero-copy">
-   <div className="hero-label"><span className="mini-line"/> SIZNING SHAHARINGIZ. SIZNING IMKONIYATINGIZ.</div>
+   <div className="hero-label"><span className="mini-line"/> <T k='hero.label'/></div>
    <h1><T k='hero.line1'/><br/><span><T k='hero.line2'/></span><br/><span className="hero-accent"><T k='hero.line3'/><span className="hero-period">.</span></span></h1>
    <p><T k='hero.desc'/></p>
    <ServiceSearch/>
