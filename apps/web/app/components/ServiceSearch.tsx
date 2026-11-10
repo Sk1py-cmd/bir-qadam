@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { T, useLanguage, translate } from './Language';
 import Link from 'next/link';
 import { Search, ArrowRight } from 'lucide-react';
-const slugs=['taxi','food','shops','delivery','hotels','transport','medical','more'] as const;
+const slugs=['taxi','food','shops','delivery','hotels','transport','medical','pharmacies'] as const;
 export default function ServiceSearch(){
  const [query,setQuery]=useState('');
  const {locale}=useLanguage();
