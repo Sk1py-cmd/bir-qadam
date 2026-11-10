@@ -1,7 +1,23 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { getPool } from './db.js';
-const sql = await readFile(fileURLToPath(new URL('../sql/001_initial.sql', import.meta.url)), 'utf8');
-const pool = getPool();
-try { await pool.query(sql); console.log('Database schema applied'); }
-finally { await pool.end(); }
+const migrations=['001_initial.sql','002_auth_and_order_events.sql'];
+const pool=getPool();
+try {
+ await pool.query('CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())');
+ for(const name of migrations){
+  const client=await pool.connect();
+  try {
+   await client.query('BEGIN');
+   const existing=await client.query('SELECT 1 FROM schema_migrations WHERE name=$1',[name]);
+   if(existing.rowCount===0){
+    const sql=await readFile(fileURLToPath(new URL('../sql/'+name,import.meta.url)),'utf8');
+    await client.query(sql);
+    await client.query('INSERT INTO schema_migrations(name) VALUES($1)',[name]);
+    console.log('Applied',name);
+   }
+   await client.query('COMMIT');
+  }catch(error){await client.query('ROLLBACK');throw error;}
+  finally{client.release();}
+ }
+}finally{await pool.end();}
