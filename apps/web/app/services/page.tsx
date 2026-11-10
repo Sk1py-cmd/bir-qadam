@@ -2,8 +2,8 @@ import Link from 'next/link';
 import {T} from '../components/Language';
 import {ArrowUpRight,CarFront,UtensilsCrossed,ShoppingBag,Package,BedDouble,BusFront,HeartPulse,Grid2X2} from 'lucide-react';
 const categories=[
- {slug:'shops',icon:ShoppingBag,href:'/catalog?kind=store'},
- {slug:'food',icon:UtensilsCrossed,href:'/catalog?kind=restaurant'},
+ {slug:'shops',icon:ShoppingBag,href:'/shops'},
+ {slug:'food',icon:UtensilsCrossed,href:'/restaurants'},
  {slug:'taxi',icon:CarFront,href:'/services/taxi'},
  {slug:'delivery',icon:Package,href:'/services/delivery'},
  {slug:'hotels',icon:BedDouble,href:'/services/hotels'},
