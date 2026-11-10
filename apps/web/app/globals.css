@@ -424,3 +424,10 @@ button,input,a{font-family:inherit}
 .loading-mark{background:#C8F31D;color:#101014;display:grid;place-items:center}
 .loading-mark img{width:45px;height:auto}
 .error-screen button{color:var(--accent-on)}
+
+/* Higher specificity than legacy dark-mode overrides: avoid unreadable card labels. */
+:root[data-mode="dark"] .bq2-feature-0{background:var(--accent-soft);border-color:var(--border);color:var(--ink)}
+:root[data-mode="dark"] .admin-preview .admin-module-0{background:var(--accent);color:var(--accent-on)}
+:root[data-mode="dark"] .admin-preview .admin-module-0 p,
+:root[data-mode="dark"] .admin-preview .admin-module-0 small,
+:root[data-mode="dark"] .admin-preview .admin-module-0 .admin-module-top{color:var(--accent-on);opacity:1}
