@@ -6,7 +6,7 @@ Early-stage monorepo for an Uzbekistan-wide services platform. **This is a proto
 
 ## Apps
 
-- `apps/web` — Next.js responsive landing page.
+- `apps/web` — Next.js responsive landing page, marketplace catalog and partner/product views.
 - `apps/mobile` — Expo / React Native mobile prototype (Android + iOS).
 
 ## Getting started
@@ -36,4 +36,4 @@ Use Expo Go for preview; production builds require EAS configuration, testing, a
 4. Food, store, delivery and taxi order flows with verified integrations.
 5. Payment, notifications, security, tests, Android APK, iOS TestFlight.
 
-No payments, booking, dispatch, or partner listings are live yet. Prices and partners must never be fabricated in production.
+**Marketplace status:** The public catalog UI and read-only API bridge exist. Actual partner listings require a deployed API, a configured PostgreSQL database and activated partners. No partners are seeded or fabricated. Payments, booking, order submission, dispatch and partner onboarding are not live. See `docs/catalog-setup.md`.
