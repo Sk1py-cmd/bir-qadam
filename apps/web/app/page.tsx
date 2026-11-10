@@ -1,3 +1,4 @@
+import { ThemeSwitcher } from './components/ThemeSwitcher';
 import { T, LanguageSwitcher } from './components/Language';
 import Link from 'next/link';
 import ServiceSearch from './components/ServiceSearch';
@@ -18,7 +19,7 @@ export default function Home(){
  <div className="announcement"><span className="announcement-dot"/> O‘zbekiston bo‘ylab yangi platforma <span className="announcement-divider">/</span> Hozir ishlab chiqilmoqda</div>
  <header className="header new-header">
   <Link className="brand" href="/" aria-label="bir qadam — bosh sahifa"><span className="brand-symbol">↗</span><span>bir qadam<span className="brand-period">.</span></span></Link>
-  <nav aria-label="Asosiy menyu"><a href="#services"><T k='nav.services'/></a><a href="#about"><T k='nav.about'/></a><a href="#partners"><T k='nav.partners'/></a></nav><LanguageSwitcher/>
+  <nav aria-label="Asosiy menyu"><a href="#services"><T k='nav.services'/></a><a href="#about"><T k='nav.about'/></a><a href="#partners"><T k='nav.partners'/></a></nav><div className="header-preferences"><ThemeSwitcher/><LanguageSwitcher/></div>
   <a className="header-action" href="#services">Xizmatlarni ko‘rish <ArrowUpRight size={17}/></a>
  </header>
  <section className="editorial-hero">
