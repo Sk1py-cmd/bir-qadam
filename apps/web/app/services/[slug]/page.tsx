@@ -1,0 +1,14 @@
+import Link from 'next/link';
+import { ArrowLeft, ArrowRight, CarFront, UtensilsCrossed, ShoppingBag, Package, BedDouble, BusFront, HeartPulse, Grid2X2 } from 'lucide-react';
+const data: Record<string,{title:string,subtitle:string,icon:typeof CarFront,items:string[]}> = {
+ taxi:{title:'Taksi',subtitle:'Shahar bo‘ylab qulay harakatlaning',icon:CarFront,items:['Manzilni tanlash','Avtomobil turini tanlash','Safar holatini kuzatish']},
+ food:{title:'Ovqat',subtitle:'Yaqin restoranlardan sevimli taomlar',icon:UtensilsCrossed,items:['Restoranlarni ko‘rish','Menyudan tanlash','Buyurtmani kuzatish']},
+ shops:{title:'Do‘konlar',subtitle:'Kerakli mahsulotlarni bir joyda toping',icon:ShoppingBag,items:['Do‘konlarni qidirish','Mahsulotlarni tanlash','Yetkazib berishni tanlash']},
+ delivery:{title:'Yetkazish',subtitle:'Jo‘natmalarni oson yuboring',icon:Package,items:['Olib ketish manzili','Qabul qilish manzili','Yetkazish holati']},
+ hotels:{title:'Mehmonxona',subtitle:'Safaringiz uchun qulay joy toping',icon:BedDouble,items:['Shaharni tanlash','Variantlarni solishtirish','Band qilish']},
+ transport:{title:'Transport',subtitle:'Shaharlararo safarlarni rejalashtiring',icon:BusFront,items:['Yo‘nalish','Sana va yo‘lovchilar','Safar variantlari']},
+ medical:{title:'Tibbiyot',subtitle:'Yaqin tibbiy xizmatlarni toping',icon:HeartPulse,items:['Xizmat turi','Yaqin manzillar','Bog‘lanish']},
+ more:{title:'Boshqa xizmatlar',subtitle:'Yana ko‘plab imkoniyatlar',icon:Grid2X2,items:['Xizmatlar katalogi','Joylashuv','Hamkorlar']}
+};
+export function generateStaticParams(){return Object.keys(data).map(slug=>({slug}));}
+export default async function ServicePage({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const service=data[slug];if(!service)return <main className="service-page"><Link href="/">← Bosh sahifa</Link><h1>Xizmat topilmadi</h1></main>;const Icon=service.icon;return <main className="service-page"><Link className="back-link" href="/"><ArrowLeft size={18}/> Bosh sahifa</Link><div className="service-hero"><div className="service-badge"><Icon size={36}/></div><span className="kicker">BIR QADAM / XIZMATLAR</span><h1>{service.title}</h1><p>{service.subtitle}</p><span className="coming-soon">Tez orada · Hozircha demo</span></div><h2>Qanday ishlaydi?</h2><div className="steps">{service.items.map((item,index)=><div className="step" key={item}><span>0{index+1}</span><strong>{item}</strong><ArrowRight size={18}/></div>)}</div><div className="notice">Ushbu sahifa — dastlabki interfeys. Haqiqiy buyurtma, to‘lov va band qilish funksiyalari hali ulanmagan.</div></main>}
