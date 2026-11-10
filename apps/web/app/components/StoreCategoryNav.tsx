@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {ArrowUpRight, Baby, CarFront, Check, ChevronRight, Grid2X2, House, Shirt, ShoppingBasket, Smartphone, Sofa, Sparkles} from 'lucide-react';
+import {Baby, CarFront, Check, ChevronRight, Grid2X2, House, Shirt, ShoppingBasket, Smartphone, Sofa, Sparkles} from 'lucide-react';
 import {T} from './Language';
 import {STORE_CATEGORY_IDS,type StoreCategory} from '../lib/store-categories';
 
