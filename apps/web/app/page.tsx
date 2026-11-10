@@ -4,7 +4,7 @@ import BrandLogo from './components/BrandLogo';
 import SettingsMenu from './components/SettingsMenu';
 import ServiceSearch from './components/ServiceSearch';
 import { T } from './components/Language';
-import { ArrowRight, ArrowUpRight, BedDouble, BusFront, CarFront, ChevronRight, Compass, HeartPulse, House, MapPin, Package, ShoppingBag, UtensilsCrossed } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BedDouble, BusFront, CarFront, ChevronRight, Compass, HeartPulse, Pill, House, MapPin, Package, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 
 const featured=[
  {slug:'taxi',icon:CarFront},
@@ -16,7 +16,7 @@ const additional=[
  {slug:'hotels',icon:BedDouble},
  {slug:'transport',icon:BusFront},
  {slug:'medical',icon:HeartPulse},
- {slug:'more',icon:Compass}
+ {slug:'pharmacies',icon:Pill}
 ] as const;
 
 export default function Home(){
