@@ -27,7 +27,7 @@ export default function Home(){
    <h1><T k='hero.line1'/><br/><span><T k='hero.line2'/></span><br/><span className="hero-accent"><T k='hero.line3'/><span className="hero-period">.</span></span></h1>
    <p><T k='hero.desc'/></p>
    <ServiceSearch/>
-   <div className="hero-bottom"><span><MapPin size={16}/> Toshkent · Samarqand · Namangan</span><span>Butun O‘zbekiston <ArrowUpRight size={15}/></span></div>
+   <div className="hero-bottom"><span><MapPin size={16}/> <T k='hero.cities'/></span><span><T k='hero.country'/> <ArrowUpRight size={15}/></span></div>
   </div>
   <div className="hero-visual" aria-label="BIR QADAM xizmatlari">
    <div className="visual-top"><span><T k='hero.visual'/></span><span>UZ / 2026</span></div>
@@ -35,12 +35,12 @@ export default function Home(){
    <div className="visual-bottom"><span><T k='hero.slogan'/></span><ArrowUpRight size={23}/></div>
   </div>
  </section>
- <section className="trust-strip" aria-label="Afzalliklar"><span><Sparkles size={18}/> Bir ilovada ko‘plab xizmatlar</span><span><Clock3 size={18}/> Vaqtingizni qadrlaymiz</span><span><ShieldCheck size={18}/> Mahalliy hamkorlar bilan</span></section>
+ <section className="trust-strip" aria-label="Afzalliklar"><span><Sparkles size={18}/> <T k='trust.all'/></span><span><Clock3 size={18}/> <T k='trust.time'/></span><span><ShieldCheck size={18}/> <T k='trust.local'/></span></section>
  <section className="section redesigned-services" id="services">
   <div className="section-head"><div><span className="kicker"><T k='section.services'/></span><h2><T k='section.question1'/><br/><em><T k='section.question2'/></em></h2></div><p className="section-intro"><T k='section.desc'/></p></div>
   <div className="services">{services.map((s,i)=><Link href={'/services/'+s.slug} className={'service service-'+i} key={s.slug}><div className="service-top"><span className="service-number">{s.number} / 08</span><ArrowUpRight size={20} className="service-arrow"/></div><div className="service-icon"><s.icon size={32} strokeWidth={1.65}/></div><div className="service-text"><h3><T k={'service.'+s.slug as any}/></h3><p><T k={'service.'+s.slug+'.desc' as any}/></p></div></Link>)}</div>
  </section>
- <section className="new-about" id="about"><div className="about-left"><span className="kicker"><T k='about.label'/></span><h2><T k='about.line1'/><br/><T k='about.line2'/><br/><span><T k='about.line3'/></span></h2></div><div className="about-right"><p><T k='about.desc'/></p><p className="about-note"><T k='about.notice'/></p><a href="#services">Xizmatlar bilan tanishing <ArrowRight size={19}/></a></div></section>
+ <section className="new-about" id="about"><div className="about-left"><span className="kicker"><T k='about.label'/></span><h2><T k='about.line1'/><br/><T k='about.line2'/><br/><span><T k='about.line3'/></span></h2></div><div className="about-right"><p><T k='about.desc'/></p><p className="about-note"><T k='about.notice'/></p><a href="#services"><T k='about.cta'/> <ArrowRight size={19}/></a></div></section>
  <footer className="new-footer" id="partners"><div className="footer-main"><strong>bir qadam<span>.</span></strong><p><T k='footer.slogan'/></p></div><div className="footer-side"><span>O‘ZBEKISTON</span><span>© 2026 BIR QADAM</span></div></footer>
  </main>;
 }
