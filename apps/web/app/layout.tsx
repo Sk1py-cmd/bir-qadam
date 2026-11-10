@@ -1,5 +1,13 @@
 import type { Metadata } from 'next';
+import { Onest } from 'next/font/google';
 import './globals.css';
 import { LanguageProvider } from './components/Language';
-export const metadata: Metadata = { title: 'BIR QADAM — Hammasi bir qadam narida', description: 'Transport, ovqat, do‘konlar va xizmatlar — bir joyda.' };
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="uz"><body><LanguageProvider>{children}</LanguageProvider></body></html>; }
+const onest=Onest({subsets:['latin','cyrillic'],display:'swap',variable:'--font-onest'});
+export const metadata: Metadata = {
+ title: 'BIR QADAM — Hammasi bir qadam narida',
+ description: 'Transport, ovqat, do‘konlar va mahalliy xizmatlar — bir joyda.',
+ icons:{icon:'/icon.svg'}
+};
+export default function RootLayout({children}:Readonly<{children:React.ReactNode}>){
+ return <html lang="uz"><body className={onest.variable}><LanguageProvider>{children}</LanguageProvider></body></html>;
+}
