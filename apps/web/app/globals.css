@@ -418,3 +418,9 @@ button,input,a{font-family:inherit}
  .service-hero h1{font-size:clamp(35px,10vw,51px);letter-spacing:-.045em}
  .service-hero p{font-size:15px}
 }
+
+/* The loading symbol is the original brand mark on its fixed brand lime badge. */
+.loading-screen,.error-screen{color:var(--ink);background:var(--surface)}
+.loading-mark{background:#C8F31D;color:#101014;display:grid;place-items:center}
+.loading-mark img{width:45px;height:auto}
+.error-screen button{color:var(--accent-on)}
