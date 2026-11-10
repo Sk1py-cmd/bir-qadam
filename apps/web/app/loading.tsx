@@ -1,0 +1,1 @@
+export default function Loading(){return <main className="loading-screen" aria-live="polite"><div className="loading-mark" aria-hidden="true">↗</div><p>Bir qadam...</p></main>}
