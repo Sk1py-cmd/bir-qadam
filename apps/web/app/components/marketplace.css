@@ -128,3 +128,21 @@
  .bq-partner-head{flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){.bq-cat-spinner{animation:none}.bq-cat-partner{transition:none}}
+
+
+/* Distinct customer destinations; shared technical data source stays behind the scenes. */
+.bq-categories-separate{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;max-width:1040px}
+.bq-category-choice{display:flex;flex-direction:column;align-items:flex-start;min-height:310px;border-radius:24px;padding:30px;position:relative;border:1px solid var(--border);background:var(--card);transition:transform .18s ease,box-shadow .18s ease}
+.bq-category-choice:hover{transform:translateY(-3px);box-shadow:0 14px 30px #10101412}
+.bq-category-choice:active{transform:scale(.99)}
+.bq-choice-shops{background:var(--accent-soft)}
+.bq-choice-restaurants{background:var(--card)}
+.bq-choice-symbol{width:64px;height:64px;display:grid;place-items:center;border-radius:18px;background:var(--accent);color:var(--accent-on)}
+.bq-choice-restaurants .bq-choice-symbol{background:var(--tint);color:var(--ink)}
+.bq-choice-number{margin:23px 0 0;color:var(--ui-muted);letter-spacing:1px;font-size:10px;font-weight:800}
+.bq-category-choice h2{font-size:clamp(25px,3.5vw,39px);letter-spacing:-.045em;line-height:1.1;color:var(--ink);margin:10px 0 7px}
+.bq-category-choice p{font-size:13px;line-height:1.55;color:var(--ui-muted);max-width:350px;margin:0 0 23px}
+.bq-choice-link{display:inline-flex;align-items:center;gap:8px;margin-top:auto;font-size:13px;font-weight:800;color:var(--accent-strong)}
+.bq-separate-categories .bq-cat-heading{padding-bottom:36px}
+@media(max-width:650px){.bq-categories-separate{grid-template-columns:1fr;gap:12px}.bq-category-choice{min-height:255px;padding:23px;border-radius:20px}.bq-category-choice h2{font-size:30px}.bq-choice-symbol{width:55px;height:55px}.bq-choice-symbol svg{width:27px}.bq-choice-number{margin-top:18px}}
+@media(prefers-reduced-motion:reduce){.bq-category-choice{transition:none}}
