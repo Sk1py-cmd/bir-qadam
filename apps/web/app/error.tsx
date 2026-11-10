@@ -1,2 +1,3 @@
 'use client';
-export default function Error({reset}:{error:Error;reset:()=>void}){return <main className="error-screen"><h1>Nimadir xato ketdi</h1><p>Sahifani qayta yuklashga urinib ko‘ring.</p><button onClick={()=>reset()}>Qayta urinish</button></main>}
+import {T} from './components/Language';
+export default function Error({reset}:{error:Error;reset:()=>void}){return <main className="error-screen"><h1><T k="error.title"/></h1><p><T k="error.desc"/></p><button type="button" onClick={()=>reset()}><T k="error.retry"/></button></main>}
