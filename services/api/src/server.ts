@@ -14,13 +14,14 @@ const filterSchema = z.object({
  city: z.string().trim().min(1).max(100).optional(),
  kind: z.enum(['restaurant','store','hotel','service']).optional(),
  q: z.string().trim().max(100).optional(),
+ scope: z.enum(['commerce']).optional(),
  limit: z.coerce.number().int().min(1).max(50).default(24),
  offset: z.coerce.number().int().min(0).max(10000).default(0)
 });
 app.get('/v1/partners', async (request, reply) => {
  const parsed = filterSchema.safeParse(request.query);
  if (!parsed.success) return reply.code(400).send({ error: 'Invalid query parameters' });
- const {city,kind,q,limit,offset} = parsed.data;
+ const {city,kind,q,scope,limit,offset} = parsed.data;
  try {
   const result = await getPool().query(
    `SELECT id,name,kind,city,address FROM partners
@@ -28,8 +29,9 @@ app.get('/v1/partners', async (request, reply) => {
     AND ($1::text IS NULL OR city ILIKE $1)
     AND ($2::text IS NULL OR kind=$2)
     AND ($3::text IS NULL OR POSITION(LOWER($3) IN LOWER(name))>0)
-    ORDER BY name,id LIMIT $4 OFFSET $5`,
-   [city ?? null,kind ?? null,q || null,limit+1,offset]
+    AND ($4::text IS NULL OR kind IN ('store','restaurant'))
+    ORDER BY name,id LIMIT $5 OFFSET $6`,
+   [city ?? null,kind ?? null,q || null,scope ?? null,limit+1,offset]
   );
   return {data:result.rows.slice(0,limit),has_more:result.rows.length>limit};
  } catch(error) { request.log.error(error); return reply.code(503).send({error:'Service unavailable'}); }
