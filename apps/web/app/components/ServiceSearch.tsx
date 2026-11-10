@@ -1,7 +1,12 @@
 'use client';
 import { useState } from 'react';
-import { T } from './Language';
+import { T, useLanguage, translate } from './Language';
 import Link from 'next/link';
 import { Search, ArrowRight } from 'lucide-react';
-const services=[{label:'Taksi',slug:'taxi'},{label:'Ovqat',slug:'food'},{label:'Do‘konlar',slug:'shops'},{label:'Yetkazish',slug:'delivery'},{label:'Mehmonxona',slug:'hotels'},{label:'Transport',slug:'transport'},{label:'Tibbiyot',slug:'medical'}];
-export default function ServiceSearch(){const [query,setQuery]=useState('');const matches=services.filter(s=>s.label.toLocaleLowerCase('uz').includes(query.trim().toLocaleLowerCase('uz')));return <div className="search-wrap"><div className="search"><Search size={22}/><input value={query} onChange={e=>setQuery(e.target.value)} aria-label="Xizmat qidirish" placeholder="Xizmat qidiring: taksi, ovqat..."/><Link aria-label="Xizmatlarni ko‘rish" href="#services"><ArrowRight size={20}/></Link></div>{query.trim()&&<div className="search-results">{matches.length?matches.map(s=><Link key={s.slug} href={'/services/'+s.slug}><T k={('service.'+s.slug) as any}/><ArrowRight size={16}/></Link>):<span>Hech narsa topilmadi</span>}</div>}</div>}
+const slugs=['taxi','food','shops','delivery','hotels','transport','medical','more'] as const;
+export default function ServiceSearch(){
+ const [query,setQuery]=useState('');
+ const {locale}=useLanguage();
+ const matches=slugs.filter(slug=>['uz','ru','en'].some(lang=>translate(('service.'+slug) as any,lang as 'uz'|'ru'|'en').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())));
+ return <div className="search-wrap"><div className="search"><Search size={22}/><input value={query} onChange={e=>setQuery(e.target.value)} aria-label={translate('search.label',locale)} placeholder={translate('search.placeholder',locale)}/><Link aria-label={translate('nav.explore',locale)} href="#services"><ArrowRight size={20}/></Link></div>{query.trim()&&<div className="search-results">{matches.length?matches.map(slug=><Link key={slug} href={'/services/'+slug}><T k={('service.'+slug) as any}/><ArrowRight size={16}/></Link>):<span><T k="search.empty"/></span>}</div>}</div>;
+}
