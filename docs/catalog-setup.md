@@ -1,0 +1,26 @@
+# BIR QADAM — Partner catalog (first implementation)
+
+The catalog is available at `/catalog`. The `/catalog?kind=store` and `/catalog?kind=restaurant` links open a filtered list. A real merchant card opens `/partners/<uuid>` with only that partner's available products or dishes.
+
+## What exists
+- Localized Uzbek/Russian/English listing, name search, city filter and kind filters.
+- Pagination (24 per page) and explicit loading, empty and error states.
+- Original brand logo, persistent appearance settings and light/dark color contrast.
+- Next.js **server-side** proxy endpoints: `/api/catalog`, `/api/catalog/[id]`, `/api/catalog/[id]/products`.
+- Fastify read-only `/v1/partners`, `/v1/partners/:id` and `/v1/partners/:id/products` endpoints, all constrained to active partners. No public writes.
+
+## Connect the data source
+1. Deploy **this project's** Fastify API and PostgreSQL database separately from DELIS. Configure its `DATABASE_URL` only in the API server (never the browser).
+2. Run its migrations via `npm run db:migrate -w @birqadam/api` from the repository root. Use `HOST=0.0.0.0` on the server if required by the hosting service.
+3. Set `BIR_QADAM_API_URL` on the Next.js **server environment** (for Vercel: project Settings -> Environment Variables, Production) to the trusted API base such as `https://<your-api-host>/`. Do not create the variable unless a working API URL exists; its value is not exposed to the browser.
+4. Add **real, authorized** partner data into the database, including an owner record, appropriate `kind` (`store` / `restaurant`), `city`, and `is_active=true`. Only add actual products and their real prices; `is_available=true` controls visibility. A secure partner onboarding interface is still to be built.
+
+When no API URL is configured, the site shows a transparent "no partners yet" state. It does not invent businesses, reviews, prices, orders, or inventory.
+
+## Query examples
+- `GET /v1/partners?scope=commerce&kind=store&city=Namangan&limit=24&offset=0`
+- `GET /v1/partners?scope=commerce&q=non&limit=24&offset=0`
+- `GET /v1/partners/<uuid>`
+- `GET /v1/partners/<uuid>/products`
+
+**Next steps:** authenticated regional office partner registration, product/menu management, secure order placement, payments, commission accounting after completion. None of those are represented as active in the public UI.
