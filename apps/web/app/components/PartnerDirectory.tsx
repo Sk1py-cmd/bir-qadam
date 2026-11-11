@@ -7,25 +7,11 @@ import {T,useLanguage,translate} from '../components/Language';
 import type {Partner,MarketplaceKind,CatalogReply} from '../lib/catalog-types';
 import {isStoreCategory,type StoreCategory} from '../lib/store-categories';
 import StoreCategoryNav from './StoreCategoryNav';
+import {CITIES} from '../lib/cities';
+import {useCity} from './CityProvider';
 
 type LoadStatus='loading'|'ready'|'unconfigured'|'error';
 const pageSize=24;
-const cities:{value:string;uz:string;ru:string;en:string}[]=[
- {value:'Toshkent',uz:'Toshkent',ru:'Ташкент',en:'Tashkent'},
- {value:'Samarqand',uz:'Samarqand',ru:'Самарканд',en:'Samarkand'},
- {value:'Namangan',uz:'Namangan',ru:'Наманган',en:'Namangan'},
- {value:'Andijon',uz:'Andijon',ru:'Андижан',en:'Andijan'},
- {value:'Farg‘ona',uz:'Farg‘ona',ru:'Фергана',en:'Fergana'},
- {value:'Buxoro',uz:'Buxoro',ru:'Бухара',en:'Bukhara'},
- {value:'Qarshi',uz:'Qarshi',ru:'Карши',en:'Karshi'},
- {value:'Nukus',uz:'Nukus',ru:'Нукус',en:'Nukus'},
- {value:'Urganch',uz:'Urganch',ru:'Ургенч',en:'Urgench'},
- {value:'Navoiy',uz:'Navoiy',ru:'Навои',en:'Navoi'},
- {value:'Jizzax',uz:'Jizzax',ru:'Джизак',en:'Jizzakh'},
- {value:'Termiz',uz:'Termiz',ru:'Термез',en:'Termez'},
- {value:'Guliston',uz:'Guliston',ru:'Гулистан',en:'Gulistan'},
- {value:'Nurafshon',uz:'Nurafshon',ru:'Нурафшан',en:'Nurafshon'}
-];
 function validPartner(x:unknown):x is Partner{
  if(!x||typeof x!=='object')return false;
  const p=x as Record<string,unknown>;
@@ -36,8 +22,9 @@ function validPartner(x:unknown):x is Partner{
 }
 export default function PartnerDirectory({kind,storeCategory}:{kind:MarketplaceKind;storeCategory?:StoreCategory}){
  const {locale}=useLanguage();
- const[city,setCity]=useState('');
+ const{city,setCity}=useCity();
  const[query,setQuery]=useState('');
+ useEffect(()=>{const q=new URLSearchParams(window.location.search).get('q');if(q)setQuery(q.slice(0,100));},[]);
  const[offset,setOffset]=useState(0);
  const[reload,setReload]=useState(0);
  const[items,setItems]=useState<Partner[]>([]);
@@ -90,7 +77,7 @@ export default function PartnerDirectory({kind,storeCategory}:{kind:MarketplaceK
    <section className="bq-cat-filter-area" aria-label={translate(headingKey as any,locale)}>
     <div className="bq-cat-filters">
      <label className="bq-cat-search"><Search size={19}/><input type="search" value={query} onChange={e=>changeQuery(e.target.value)} placeholder={translate((kind==='store'?'shops.searchHint':'restaurants.search') as any,locale)} aria-label={translate((kind==='store'?'shops.searchHint':'restaurants.search') as any,locale)} maxLength={100}/></label>
-     <label className="bq-cat-city"><MapPin size={18}/><select value={city} aria-label={translate('catalog.city',locale)} onChange={e=>changeCity(e.target.value)}><option value="">{translate('catalog.allCities',locale)}</option>{cities.map(c=><option key={c.value} value={c.value}>{c[locale]}</option>)}</select></label>
+     <label className="bq-cat-city"><MapPin size={18}/><select value={city} aria-label={translate('catalog.city',locale)} onChange={e=>changeCity(e.target.value)}><option value="">{translate('catalog.allCities',locale)}</option>{CITIES.map(c=><option key={c.value} value={c.value}>{c[locale]}</option>)}</select></label>
     </div>
    </section>
    <section className="bq-cat-results" aria-live="polite">
