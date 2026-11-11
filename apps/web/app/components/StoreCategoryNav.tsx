@@ -1,9 +1,9 @@
 'use client';
+import {useState} from 'react';
 import Link from 'next/link';
-import type {CSSProperties} from 'react';
-import {Baby,CarFront,Check,Flower2,Grid2X2,House,Shirt,ShoppingBasket,Smartphone,Sofa,Sparkles} from 'lucide-react';
+import {Baby,CarFront,ChevronDown,ChevronLeft,ChevronRight,Flower2,House,Shirt,ShoppingBasket,Smartphone,Sofa,Sparkles,Grid2X2} from 'lucide-react';
 import {T,useLanguage,translate} from './Language';
-import {STORE_CATEGORY_IDS,type StoreCategory} from '../lib/store-categories';
+import type {StoreCategory} from '../lib/store-categories';
 
 const icons={
  clothing:Shirt,
@@ -18,43 +18,50 @@ const icons={
  other:Grid2X2
 } as const;
 
-// No artificial "featured" category. Every shop direction is one equal tap away.
-const order=['groceries','clothing','electronics','flowers','home','beauty','kids','furniture','auto','other'] as const satisfies readonly StoreCategory[];
+const groups=[
+ {id:'daily',icon:ShoppingBasket,categories:['groceries','flowers']},
+ {id:'fashion',icon:Shirt,categories:['clothing','beauty','kids']},
+ {id:'tech',icon:Smartphone,categories:['electronics','auto']},
+ {id:'home',icon:House,categories:['home','furniture','other']}
+] as const;
 
-export default function StoreCategoryNav({selected,query=''}:{selected?:StoreCategory;query?:string}){
+export default function StoreCategoryNav({selected}:{selected?:StoreCategory}){
  const {locale}=useLanguage();
- if(selected)return <nav className="bq-shop-chips" aria-label={translate('shops.categoryHeading',locale)}>
-  <Link href="/shops" className="bq-shop-chip bq-shop-chip-all"><Grid2X2 size={17}/><T k="shops.browseAll"/></Link>
-  {STORE_CATEGORY_IDS.map(category=>{
-   const Icon=icons[category];
-   return <Link href={'/shops/'+category} key={category} className={'bq-shop-chip'+(selected===category?' is-selected':'')} aria-current={selected===category?'page':undefined}>
-    <Icon size={16}/><T k={('shops.category.'+category) as any}/>{selected===category&&<Check size={13}/>}
-   </Link>;
-  })}
+ const [expanded,setExpanded]=useState<string|null>(null);
+ if(selected)return <nav className="bq-shop-return-nav" aria-label={translate('shops.categoryHeading',locale)}>
+  <Link href="/shops"><ChevronLeft size={17}/><T k="shops.chooseAnother"/></Link>
  </nav>;
-
- const term=query.trim().toLocaleLowerCase();
- const matches=term?order.filter(category=>
-  (['uz','ru','en'] as const).some(lang=>
-   (translate(('shops.category.'+category) as any,lang)+' '+translate(('shops.category.'+category+'.desc') as any,lang))
-    .toLocaleLowerCase().includes(term)
-  )
- ):[];
- const filtered=term.length>0&&matches.length>0;
- const categories=filtered?matches:order;
- return <section className="bq-shop-browser" aria-labelledby="bq-shop-browser-title">
-  <div className="bq-shop-browser-heading">
-   <div><h2 id="bq-shop-browser-title"><T k={filtered?'shops.matchesTitle':'shops.categoryHeading'}/></h2><p><T k={filtered?'shops.matchesHint':'shops.browserHint'}/></p></div>
-   <span aria-hidden="true" className="bq-shop-browser-count">{categories.length}</span>
-  </div>
-  <div className="bq-shop-browser-grid">
-   {categories.map((category,index)=>{
-    const Icon=icons[category];
-    return <Link href={'/shops/'+category} key={category} className={'bq-shop-browser-card bq-shop-browser-'+category} style={{animationDelay:`${index*25}ms`} as CSSProperties}>
-     <span className="bq-shop-browser-decoration" aria-hidden="true"/>
-     <span className="bq-shop-browser-symbol"><Icon size={40} strokeWidth={1.55} aria-hidden="true"/></span>
-     <span className="bq-shop-browser-text"><strong><T k={('shops.category.'+category) as any}/></strong><small><T k={('shops.short.'+category) as any}/></small></span>
-    </Link>;
+ return <section className="bq-shop-simplified" aria-labelledby="bq-shop-groups-title">
+  <h2 id="bq-shop-groups-title"><T k="shops.whatToBuy"/></h2>
+  <div className="bq-shop-simple-list">
+   {groups.map((group,index)=>{
+    const Icon=group.icon;
+    const isOpen=expanded===group.id;
+    const panelId='bq-shop-panel-'+group.id;
+    return <div key={group.id} className={'bq-shop-simple-group'+(isOpen?' is-open':'')}>
+     <button type="button" className="bq-shop-simple-trigger" aria-expanded={isOpen} aria-controls={panelId} onClick={()=>setExpanded(isOpen?null:group.id)}>
+      <span className="bq-shop-simple-icon"><Icon size={23} strokeWidth={1.8} aria-hidden="true"/></span>
+      <span className="bq-shop-simple-copy">
+       <strong><T k={('shops.major.'+group.id) as any}/></strong>
+       <small><T k={('shops.major.'+group.id+'.hint') as any}/></small>
+      </span>
+      <ChevronDown className="bq-shop-simple-chevron" size={19} aria-hidden="true"/>
+     </button>
+     <div id={panelId} className="bq-shop-simple-panel" inert={!isOpen}>
+      <div className="bq-shop-simple-inner">
+       <div className="bq-shop-simple-options">
+        {group.categories.map(category=>{
+         const CategoryIcon=icons[category];
+         return <Link key={category} href={'/shops/'+category} tabIndex={isOpen?0:-1}>
+          <CategoryIcon size={19} strokeWidth={1.8} aria-hidden="true"/>
+          <span><T k={('shops.category.'+category) as any}/></span>
+          <ChevronRight size={17} className="bq-shop-simple-option-chevron" aria-hidden="true"/>
+         </Link>;
+        })}
+       </div>
+      </div>
+     </div>
+    </div>;
    })}
   </div>
  </section>;
