@@ -1,0 +1,90 @@
+/* BIR QADAM — distinctive service experiences, a shared interaction system.
+   Theme-aware, mobile-first, accessible, and honest about beta availability. */
+.bq-unified-shell .bq-xp{max-width:940px;margin:0 auto;padding:12px 0 62px;min-height:0;color:var(--ink)}
+.bq-unified-shell .bq-xp-breadcrumb{display:flex;align-items:center;min-height:42px;margin-bottom:9px}
+.bq-unified-shell .bq-xp-breadcrumb a{display:inline-flex;align-items:center;gap:9px;min-height:39px;font-size:12px;font-weight:730;color:var(--ui-muted);transition:color .18s ease}
+.bq-unified-shell .bq-xp-breadcrumb a:hover{color:var(--ink)}
+.bq-unified-shell .bq-xp-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:242px;padding:32px 34px;margin:0 0 29px;border:1px solid var(--border);border-radius:27px;background:var(--tint)}
+.bq-unified-shell .bq-xp--wellness .bq-xp-hero{background:var(--accent-soft)}
+.bq-unified-shell .bq-xp--discover .bq-xp-hero{background:var(--card)}
+.bq-unified-shell .bq-xp--craft .bq-xp-hero{background:var(--tint)}
+.bq-unified-shell .bq-xp-hero-copy{position:relative;z-index:2;max-width:64%}
+.bq-unified-shell .bq-xp-kicker{display:inline-flex;align-items:center;gap:8px;min-height:28px;padding:6px 10px;background:var(--card);border:1px solid var(--border);border-radius:9px;color:var(--ui-muted);font-size:10px;font-weight:790;line-height:1.1;letter-spacing:.04em}
+.bq-unified-shell .bq-xp-kicker-dot{width:7px;height:7px;flex-shrink:0;border-radius:50%;background:var(--accent-strong)}
+.bq-unified-shell .bq-xp-hero h1{font-size:clamp(32px,4.6vw,49px);font-weight:820;line-height:1.1;letter-spacing:-.045em;color:var(--ink);margin:20px 0 11px;overflow-wrap:anywhere}
+.bq-unified-shell .bq-xp-hero p{font-size:14px;line-height:1.58;color:var(--ui-muted);max-width:480px;margin:0}
+.bq-unified-shell .bq-xp-scene{position:relative;flex-shrink:0;display:grid;place-items:center;width:214px;height:192px}
+.bq-unified-shell .bq-xp-scene-ring{position:absolute;inset:0 12px 0 0;border:1px solid var(--border);border-radius:28% 45% 30% 43%;background:var(--accent-soft);transform:rotate(10deg)}
+.bq-unified-shell .bq-xp--mobility .bq-xp-scene-ring{border-radius:50%;transform:rotate(-13deg)}
+.bq-unified-shell .bq-xp--wellness .bq-xp-scene-ring{border-radius:50% 28% 50% 25%;transform:rotate(-12deg);background:var(--card)}
+.bq-unified-shell .bq-xp--craft .bq-xp-scene-ring{border-radius:20px;transform:rotate(-7deg)}
+.bq-unified-shell .bq-xp--discover .bq-xp-scene-ring{border-radius:35% 25% 35% 25%;transform:rotate(11deg)}
+.bq-unified-shell .bq-xp-scene-main{position:relative;z-index:2;color:var(--ink);transform:rotate(-7deg)}
+.bq-unified-shell .bq-xp--wellness .bq-xp-scene-main{transform:rotate(7deg)}
+.bq-unified-shell .bq-xp-scene-small{position:absolute;z-index:3;right:0;bottom:6px;width:52px;height:52px;display:grid;place-items:center;background:var(--accent);color:var(--accent-on);border-radius:17px;box-shadow:0 8px 19px #10101417;transform:rotate(11deg)}
+.bq-unified-shell .bq-xp-scene-line{position:absolute;z-index:1;left:4px;top:-5px;width:28px;height:28px;border:2px solid var(--accent-strong);border-radius:50%;opacity:.55}
+.bq-unified-shell .bq-xp-section-title{margin-bottom:17px}
+.bq-unified-shell .bq-xp-section-title h2{font-size:23px;line-height:1.22;font-weight:810;letter-spacing:-.036em;margin:0 0 6px;color:var(--ink)}
+.bq-unified-shell .bq-xp-section-title p{font-size:12px;line-height:1.45;margin:0;color:var(--ui-muted)}
+.bq-unified-shell .bq-xp-departments,.bq-unified-shell .bq-xp-guide{max-width:880px}
+.bq-unified-shell .bq-xp-departments-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.bq-unified-shell .bq-xp-department{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:21px;min-width:0;min-height:176px;padding:19px 20px;background:var(--card);border:1px solid var(--border);border-radius:19px;color:var(--ink);animation:bq-xp-rise .32s both;transition:transform .23s cubic-bezier(.19,.8,.25,1),background-color .18s ease,border-color .18s ease,box-shadow .23s ease}
+.bq-unified-shell .bq-xp-department:nth-child(3n+2){background:var(--tint)}
+.bq-unified-shell .bq-xp-department:hover{transform:translateY(-3px);border-color:var(--accent-strong);box-shadow:0 10px 25px #10101414}
+.bq-unified-shell .bq-xp-department:active{transform:scale(.985)}
+.bq-unified-shell .bq-xp-department-icon{display:grid;place-items:center;width:55px;height:55px;background:var(--accent-soft);border:1px solid var(--border);border-radius:16px;color:var(--ink);transition:transform .2s ease}
+.bq-unified-shell .bq-xp-department:hover .bq-xp-department-icon{transform:rotate(-4deg)}
+.bq-unified-shell .bq-xp-department-title{max-width:90%;font-size:17px;font-weight:770;line-height:1.25;letter-spacing:-.023em;overflow-wrap:anywhere}
+.bq-unified-shell .bq-xp-department-arrow{position:absolute;right:19px;top:22px;color:var(--accent-strong)}
+@keyframes bq-xp-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.bq-unified-shell .bq-xp-steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;counter-reset:none}
+.bq-unified-shell .bq-xp-step{display:flex;align-items:center;gap:13px;min-height:76px;padding:15px 16px;background:var(--card);border:1px solid var(--border);border-radius:17px;color:var(--ink);font-size:13px;font-weight:720;line-height:1.33}
+.bq-unified-shell .bq-xp-step-number{display:grid;place-items:center;flex-shrink:0;width:38px;height:38px;border-radius:12px;background:var(--accent-soft);font-size:12px;font-weight:840;color:var(--accent-strong);font-variant-numeric:tabular-nums}
+.bq-unified-shell .bq-xp-note{display:flex;align-items:flex-start;gap:11px;max-width:880px;margin:23px 0 0;padding:15px 17px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--ui-muted);font-size:12px;line-height:1.57}
+.bq-unified-shell .bq-xp-note>svg{flex-shrink:0;color:var(--accent-strong);margin-top:1px}
+.bq-unified-shell .bq-xp-return{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:18px;font-size:13px;font-weight:780;color:var(--accent-strong)}
+.bq-unified-shell .bq-xp-return>svg{transform:rotate(180deg)}
+.bq-unified-shell .bq-xp--detail .bq-xp-hero{min-height:212px}
+.bq-unified-shell .bq-xp--detail .bq-xp-note{margin-top:0}
+@media(max-width:800px){
+ .bq-unified-shell .bq-xp-departments-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bq-unified-shell .bq-xp-steps{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ .bq-unified-shell .bq-xp{padding:8px 0 50px}
+ .bq-unified-shell .bq-xp-breadcrumb{margin-bottom:7px}
+ .bq-unified-shell .bq-xp-hero{min-height:184px;max-width:100%;padding:23px 20px;margin-bottom:27px;border-radius:21px}
+ .bq-unified-shell .bq-xp-hero-copy{max-width:78%}
+ .bq-unified-shell .bq-xp-kicker{font-size:9px;padding:6px 8px}
+ .bq-unified-shell .bq-xp-hero h1{font-size:32px;line-height:1.12;margin:14px 0 9px}
+ .bq-unified-shell .bq-xp-hero p{font-size:11.5px;line-height:1.45;max-width:260px}
+ .bq-unified-shell .bq-xp-scene{position:absolute;right:-24px;top:33px;width:120px;height:125px;opacity:.85}
+ .bq-unified-shell .bq-xp-scene-ring{inset:8px 0 0 2px}
+ .bq-unified-shell .bq-xp-scene-main svg{width:58px;height:58px}
+ .bq-unified-shell .bq-xp-scene-small{right:5px;bottom:-1px;width:33px;height:33px;border-radius:10px}
+ .bq-unified-shell .bq-xp-scene-small svg{width:16px;height:16px}
+ .bq-unified-shell .bq-xp-scene-line{width:17px;height:17px;top:9px}
+ .bq-unified-shell .bq-xp-section-title{margin-bottom:13px}
+ .bq-unified-shell .bq-xp-section-title h2{font-size:21px}
+ .bq-unified-shell .bq-xp-section-title p{font-size:11px}
+ .bq-unified-shell .bq-xp-departments-grid{gap:10px}
+ .bq-unified-shell .bq-xp-department{min-height:163px;gap:19px;padding:15px;border-radius:17px}
+ .bq-unified-shell .bq-xp-department-icon{width:45px;height:45px;border-radius:14px}
+ .bq-unified-shell .bq-xp-department-icon svg{width:25px;height:25px}
+ .bq-unified-shell .bq-xp-department-title{font-size:15px}
+ .bq-unified-shell .bq-xp-department-arrow{right:14px;top:16px;width:17px;height:17px}
+ .bq-unified-shell .bq-xp-step{min-height:66px;padding:12px 14px;font-size:12.5px;border-radius:14px}
+ .bq-unified-shell .bq-xp-note{font-size:11px;margin-top:19px;padding:12px 13px}
+ .bq-unified-shell .bq-xp--detail .bq-xp-hero{min-height:170px}
+}
+@media(max-width:360px){
+ .bq-unified-shell .bq-xp-hero{padding:20px 16px}
+ .bq-unified-shell .bq-xp-hero h1{font-size:29px}
+ .bq-unified-shell .bq-xp-hero-copy{max-width:82%}
+ .bq-unified-shell .bq-xp-department{min-height:153px;padding:12px}
+ .bq-unified-shell .bq-xp-department-title{font-size:13.8px}
+}
+@media(prefers-reduced-motion:reduce){
+ .bq-unified-shell .bq-xp-department{animation:none;transition:none}
+ .bq-unified-shell .bq-xp-department-icon,.bq-unified-shell .bq-xp-breadcrumb a{transition:none}
+}
