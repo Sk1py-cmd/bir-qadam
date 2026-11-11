@@ -31,3 +31,9 @@ When no API URL is configured, the site shows a transparent "no partners yet" st
 - `GET /v1/partners/<uuid>/products`
 
 **Next steps:** authenticated regional office partner registration, product/menu management, secure order placement, payments, commission accounting after completion. None of those are represented as active in the public UI.
+
+## Franchise expansion — customer-facing directions
+New standalone entries have been added for car services, construction trades, barbers, beauty salons, private clinics, dentistry, day workers and classified ads. Car services have auto electrical, oil change, tire service and towing subroutes. Construction includes concrete, brickwork, renovations, ceilings, roofing and electricians. Classifieds include property, autos, furniture and phones.
+Cafés, fast food and national cuisine remain part of the **separate food/restaurants** vertical. Flower shops have their own `/shops/flowers` department, and flour/oil are included in groceries. App frontend/backend developers, UX designers, QA and DevOps in the document are **internal platform team roles**, not public service categories. No partner/provider listings or real bookings were invented for these directions.
+
+Run migration `005_partner_flowers.sql` after `004_partner_store_categories.sql` using the normal migrate script before onboarding real florists. Do not modify migration 004 after it has run.
