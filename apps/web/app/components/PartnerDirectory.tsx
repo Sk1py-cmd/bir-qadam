@@ -65,13 +65,15 @@ export default function PartnerDirectory({kind,storeCategory}:{kind:MarketplaceK
  },[kind,storeCategory,city,query,offset,reload]);
  const hasFilters=city.length>0||query.trim().length>0;
  const simpleShops=kind==='store'&&!storeCategory;
+ const simpleRestaurant=kind==='restaurant';
+ const simpleLanding=simpleShops||simpleRestaurant;
  const pref=kind==='store'?'shops':'restaurants';
  const headingKey=kind==='store'&&storeCategory?('shops.category.'+storeCategory):pref+'.title';
  const introKey=kind==='store'?(storeCategory?('shops.category.'+storeCategory+'.desc'):'shops.mainSubtitle'):pref+'.intro';
  const emptyTitleKey=kind==='store'&&storeCategory?'shops.noCategory':pref+'.empty';
  const emptyDescKey=kind==='store'&&storeCategory?'shops.noCategoryDesc':pref+'.emptyDesc';
  return <MarketplaceChrome active={kind==='store'?'shops':'services'}>
-  <div className={"bq-cat"+(kind==="store"?" bq-shop-page":"")+(storeCategory?" bq-shop-category-page":"")}>
+  <div className={"bq-cat"+(kind==="store"?" bq-shop-page":"")+(storeCategory?" bq-shop-category-page":"")+(kind==="restaurant"?" bq-food-page":"")}>
    <Link className="bq-cat-back" href={storeCategory?"/shops":"/services"}><ArrowLeft size={17}/><T k={storeCategory?"shops.browseAll":"sections.back"}/></Link>
    <section className="bq-cat-heading"><span className="bq-cat-overline"><span className="bq-cat-indicator"/><T k={(pref+".eyebrow") as any}/></span><h1><T k={headingKey as any}/></h1><p><T k={introKey as any}/></p></section>
    <section className="bq-cat-filter-area" aria-label={translate(headingKey as any,locale)}>
@@ -82,11 +84,11 @@ export default function PartnerDirectory({kind,storeCategory}:{kind:MarketplaceK
    </section>
    {kind==="store"&&<StoreCategoryNav selected={storeCategory}/>}
    <section className="bq-cat-results" aria-live="polite">
-    {(!simpleShops||items.length>0)&&<div className="bq-cat-results-heading"><div><h2><T k={(kind==="store"?(storeCategory?"shops.browseCategory":"shops.browseAll"):"restaurants.title") as any}/></h2>{items.length>0&&<span><T k="catalog.showing"/>: {items.length}</span>}</div>{hasFilters&&<button type="button" className="bq-cat-clear" onClick={clearFilters}><RotateCcw size={15}/><T k="catalog.reset"/></button>}</div>}
+    {(!simpleLanding||items.length>0)&&<div className="bq-cat-results-heading"><div><h2><T k={(kind==="store"?(storeCategory?"shops.browseCategory":"shops.browseAll"):"restaurants.title") as any}/></h2>{items.length>0&&<span><T k="catalog.showing"/>: {items.length}</span>}</div>{hasFilters&&<button type="button" className="bq-cat-clear" onClick={clearFilters}><RotateCcw size={15}/><T k="catalog.reset"/></button>}</div>}
     {status==='loading'&&items.length===0&&<div className="bq-cat-loading"><div className="bq-cat-spinner"/><T k="catalog.loading"/></div>}
     {status==='error'&&<div className="bq-cat-empty"><span className="bq-cat-empty-icon"><WifiOff size={30}/></span><h3><T k="catalog.errorTitle"/></h3><p><T k="catalog.errorBody"/></p><button type="button" className="bq-cat-primary" onClick={()=>setReload(x=>x+1)}><T k="catalog.retry"/><ArrowRight size={17}/></button></div>}
-    {status==='unconfigured'&&(simpleShops?<p className="bq-shop-compact-notice"><Building2 size={17}/><T k="shops.availableCompact"/></p>:<div className="bq-cat-empty"><span className="bq-cat-empty-icon"><Building2 size={32}/></span><h3><T k={emptyTitleKey as any}/></h3><p><T k={emptyDescKey as any}/></p><span className="bq-cat-empty-note"><CheckCircle2 size={17}/><T k="catalog.info"/></span></div>)}
-    {status==='ready'&&items.length===0&&(simpleShops?<p className="bq-shop-compact-notice"><Building2 size={17}/>{hasFilters?<T k="catalog.noneTitle"/>:<T k="shops.availableCompact"/>}</p>:<div className="bq-cat-empty"><span className="bq-cat-empty-icon"><Search size={30}/></span><h3>{hasFilters?<T k="catalog.noneTitle"/>:<T k={emptyTitleKey as any}/>}</h3><p>{hasFilters?<T k="catalog.noneBody"/>:<T k={emptyDescKey as any}/>}</p>{hasFilters&&<button type="button" className="bq-cat-primary" onClick={clearFilters}><T k="catalog.reset"/><ArrowRight size={17}/></button>}</div>)}
+    {status==='unconfigured'&&(simpleLanding?<p className="bq-shop-compact-notice"><Building2 size={17}/><T k={simpleRestaurant?'restaurants.availableCompact':'shops.availableCompact'}/></p>:<div className="bq-cat-empty"><span className="bq-cat-empty-icon"><Building2 size={32}/></span><h3><T k={emptyTitleKey as any}/></h3><p><T k={emptyDescKey as any}/></p><span className="bq-cat-empty-note"><CheckCircle2 size={17}/><T k="catalog.info"/></span></div>)}
+    {status==='ready'&&items.length===0&&(simpleLanding?<p className="bq-shop-compact-notice"><Building2 size={17}/>{hasFilters?<T k="catalog.noneTitle"/>:<T k={simpleRestaurant?'restaurants.availableCompact':'shops.availableCompact'}/>}</p>:<div className="bq-cat-empty"><span className="bq-cat-empty-icon"><Search size={30}/></span><h3>{hasFilters?<T k="catalog.noneTitle"/>:<T k={emptyTitleKey as any}/>}</h3><p>{hasFilters?<T k="catalog.noneBody"/>:<T k={emptyDescKey as any}/>}</p>{hasFilters&&<button type="button" className="bq-cat-primary" onClick={clearFilters}><T k="catalog.reset"/><ArrowRight size={17}/></button>}</div>)}
     {items.length>0&&<div className="bq-cat-grid">{items.map(p=><Link className="bq-cat-partner" key={p.id} href={'/partners/'+p.id}><div className="bq-cat-partner-top"><span className="bq-cat-partner-icon">{p.kind==='store'?<Store size={28}/>:<UtensilsCrossed size={28}/>}</span><ArrowUpRight size={20}/></div><span className="bq-cat-partner-kind">{p.kind==='store'?<T k="catalog.shopsItem"/>:<T k="catalog.restaurantsItem"/>}</span><h3>{p.name}</h3>{kind==="store"&&p.store_categories?.length>0&&<div className="bq-cat-store-tags">{p.store_categories.slice(0,2).map(tag=><span key={tag}><T k={("shops.category."+tag) as any}/></span>)}</div>}<p><MapPin size={15}/>{p.city}{p.address?' · '+p.address:''}</p><span className="bq-cat-partner-link"><T k="catalog.open"/><ArrowRight size={16}/></span></Link>)}</div>}
     {items.length>0&&hasMore&&status==='ready'&&<button type="button" className="bq-cat-loadmore" onClick={()=>setOffset(v=>v+pageSize)}><T k="catalog.more"/><ArrowRight size={17}/></button>}
     {status==='loading'&&items.length>0&&<p className="bq-cat-loading-more"><T k="catalog.loading"/></p>}
