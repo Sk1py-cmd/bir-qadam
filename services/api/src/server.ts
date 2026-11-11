@@ -13,7 +13,7 @@ app.get('/ready', async (_req, reply) => {
 const filterSchema = z.object({
  city: z.string().trim().min(1).max(100).optional(),
  kind: z.enum(['restaurant','store','hotel','service']).optional(),
- store_category: z.enum(['clothing','electronics','furniture','home','groceries','beauty','kids','auto','other']).optional(),
+ store_category: z.enum(['clothing','electronics','furniture','home','groceries','beauty','kids','auto','flowers','other']).optional(),
  q: z.string().trim().max(100).optional(),
  scope: z.enum(['commerce']).optional(),
  limit: z.coerce.number().int().min(1).max(50).default(24),
