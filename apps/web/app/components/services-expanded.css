@@ -1,0 +1,56 @@
+/* BIR QADAM: all new franchise directions remain individually accessible.
+   Grouped lists avoid giant identical promotional cards on small screens. */
+.bq-service-directory-v2{max-width:1080px;padding-bottom:105px}
+.bq-service-directory-v2 .bq-directory-heading{margin:29px 0 29px}
+.bq-service-directory-v2 .bq-directory-heading h1{font-size:clamp(30px,4.5vw,42px)}
+.bq-service-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 20px}
+.bq-service-group{min-width:0}
+.bq-service-group h2{color:var(--ui-muted);font-size:11px;letter-spacing:.04em;font-weight:800;line-height:1.4;margin:0 0 11px;padding-left:4px;text-transform:uppercase}
+.bq-service-group-list{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden}
+.bq-service-group-row{display:flex;align-items:center;min-height:75px;gap:12px;padding:12px 15px;border-bottom:1px solid var(--border);color:var(--ink);transition:background .18s ease}
+.bq-service-group-row:last-child{border-bottom:0}
+.bq-service-group-row:hover,.bq-service-group-row:focus-visible{background:var(--tint)}
+.bq-service-group-row:active{background:var(--accent-soft)}
+.bq-service-group-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex-shrink:0;background:var(--tint);color:var(--ink)}
+.bq-service-group-copy{flex:1;display:flex;flex-direction:column;min-width:0;gap:4px}
+.bq-service-group-copy strong{font-size:14px;font-weight:780;line-height:1.3;overflow-wrap:anywhere}
+.bq-service-group-copy small{font-size:11px;line-height:1.35;color:var(--ui-muted);overflow-wrap:anywhere}
+.bq-service-group-chevron{color:var(--ui-muted);flex-shrink:0}
+.bq-service-landing{max-width:1050px;margin:0 auto;min-height:72vh;padding:25px 25px 100px;color:var(--ink)}
+.bq-service-landing-top{display:flex;align-items:flex-start;flex-direction:column;margin:25px 0 30px;padding:28px 29px;border:1px solid var(--border);border-radius:20px;background:var(--card)}
+.bq-service-landing-top .bq-cat-overline{margin-bottom:17px}
+.bq-service-landing-icon{display:grid;place-items:center;width:59px;height:59px;border-radius:17px;background:var(--accent-soft);color:var(--ink);margin-bottom:14px}
+.bq-service-landing-top h1{font-size:clamp(30px,4.5vw,47px);line-height:1.12;font-weight:810;letter-spacing:-.043em;margin:0 0 10px;color:var(--ink)}
+.bq-service-landing-top p{font-size:13px;line-height:1.6;color:var(--ui-muted);margin:0;max-width:640px}
+.bq-service-landing-badge{display:inline-flex;margin-top:20px;padding:8px 11px;border-radius:9px;background:var(--tint);color:var(--accent-strong);border:1px solid var(--border);font-weight:780;font-size:11px}
+.bq-service-specialties{margin:0 0 25px}
+.bq-service-specialties>h2{font-size:24px;letter-spacing:-.035em;margin:0 0 6px;font-weight:810}
+.bq-service-specialties>p{margin:0 0 17px;color:var(--ui-muted);font-size:12px}
+.bq-service-specialties-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bq-service-specialties-grid a{display:flex;align-items:center;gap:11px;justify-content:space-between;min-height:61px;border:1px solid var(--border);border-radius:13px;background:var(--card);padding:13px 16px;color:var(--ink);font-size:13px;font-weight:770;line-height:1.35}
+.bq-service-specialties-grid a:hover{background:var(--tint)}
+.bq-service-specialties-grid a svg{color:var(--accent-strong);flex-shrink:0}
+.bq-service-landing-next{display:flex;align-items:flex-start;gap:12px;background:var(--tint);border:1px solid var(--border);padding:18px 20px;border-radius:14px;color:var(--ui-muted);font-size:12px;line-height:1.6}
+.bq-service-landing-next>svg{color:var(--accent-strong);flex-shrink:0;margin-top:1px}
+.bq-service-landing-next p{margin:0}
+.bq-service-landing-next strong{color:var(--ink);font-weight:780;display:block;margin-bottom:3px}
+.bq-service-subpage .bq-service-landing-top{background:var(--tint)}
+.bq-service-back-to{display:inline-flex;align-items:center;gap:7px;margin-top:22px;color:var(--accent-strong);font-size:13px;font-weight:780}
+.bq-service-back-to svg{transform:rotate(180deg)}
+@media(max-width:700px){
+ .bq-service-directory-v2{padding:19px 17px 105px}
+ .bq-service-directory-v2 .bq-directory-heading{margin:19px 0 25px}
+ .bq-service-directory-v2 .bq-directory-heading h1{font-size:34px}
+ .bq-service-groups{grid-template-columns:1fr;gap:22px}
+ .bq-service-group-list{border-radius:15px}
+ .bq-service-group-row{min-height:69px;padding:10px 13px;gap:11px}
+ .bq-service-group-icon{width:42px;height:42px;border-radius:12px}
+ .bq-service-group-copy strong{font-size:14px}
+ .bq-service-group-copy small{font-size:11px}
+ .bq-service-landing{padding:20px 17px 95px}
+ .bq-service-landing-top{padding:24px 21px;margin:21px 0 27px;border-radius:17px}
+ .bq-service-landing-top h1{font-size:34px}
+ .bq-service-specialties-grid{grid-template-columns:1fr;gap:9px}
+ .bq-service-specialties-grid a{min-height:55px}
+}
+@media(prefers-reduced-motion:reduce){.bq-service-group-row{transition:none}}
