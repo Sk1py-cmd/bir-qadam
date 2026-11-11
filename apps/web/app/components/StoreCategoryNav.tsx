@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import type {CSSProperties} from 'react';
 import {Baby,CarFront,Check,Flower2,Grid2X2,House,Shirt,ShoppingBasket,Smartphone,Sofa,Sparkles} from 'lucide-react';
 import {T,useLanguage,translate} from './Language';
 import {STORE_CATEGORY_IDS,type StoreCategory} from '../lib/store-categories';
@@ -49,7 +50,7 @@ export default function StoreCategoryNav({selected,query=''}:{selected?:StoreCat
   <div className="bq-shop-browser-grid">
    {categories.map((category,index)=>{
     const Icon=icons[category];
-    return <Link href={'/shops/'+category} key={category} className={'bq-shop-browser-card bq-shop-browser-'+category} style={{'--bq-i':index} as React.CSSProperties}>
+    return <Link href={'/shops/'+category} key={category} className={'bq-shop-browser-card bq-shop-browser-'+category} style={{animationDelay:`${index*25}ms`} as CSSProperties}>
      <span className="bq-shop-browser-decoration" aria-hidden="true"/>
      <span className="bq-shop-browser-symbol"><Icon size={40} strokeWidth={1.55} aria-hidden="true"/></span>
      <span className="bq-shop-browser-text"><strong><T k={('shops.category.'+category) as any}/></strong><small><T k={('shops.short.'+category) as any}/></small></span>
