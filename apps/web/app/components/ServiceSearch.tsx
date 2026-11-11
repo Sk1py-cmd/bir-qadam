@@ -5,16 +5,18 @@ import {useRouter} from 'next/navigation';
 import {ArrowRight,Search,Store,UtensilsCrossed} from 'lucide-react';
 import {T,useLanguage,translate} from './Language';
 import {STORE_CATEGORY_IDS} from '../lib/store-categories';
+import {SERVICE_LINKS,SERVICE_SUBCATEGORIES} from '../lib/service-catalog';
 
-const slugs=['taxi','food','shops','delivery','hotels','transport','medical','pharmacies'] as const;
-const destinations=slugs.map(slug=>({
- id:slug, key:slug==='food'?'restaurants.title':'service.'+slug,
- href:slug==='shops'?'/shops':slug==='food'?'/restaurants':'/services/'+slug
+const destinations=Object.entries(SERVICE_LINKS).map(([slug,href])=>({
+ id:slug,key:slug==='food'?'home.restaurantsShort':'service.'+slug,href
 }));
 const departments=STORE_CATEGORY_IDS.map(category=>({
  id:'shop-'+category,key:'shops.category.'+category,href:'/shops/'+category
 }));
-const entries=[...destinations,...departments];
+const specialties=Object.entries(SERVICE_SUBCATEGORIES).flatMap(([slug,items])=>items.map(item=>({
+ id:slug+'-'+item,key:'subservice.'+slug+'.'+item,href:'/services/'+slug+'/'+item
+})));
+const entries=[...destinations,...departments,...specialties];
 export default function ServiceSearch(){
  const [query,setQuery]=useState('');
  const {locale}=useLanguage();
