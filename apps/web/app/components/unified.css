@@ -1,0 +1,134 @@
+/* BIR QADAM — one quiet interaction language across all visitor-facing screens.
+   Color is inherited from the user's existing accessible theme, never hard-coded.
+   Avoid giant hero panels, fake listings, and overwhelming category grids. */
+html{scroll-behavior:smooth}
+.bq-unified-shell .bq-market-main>*{animation:bq-view-enter .32s cubic-bezier(.19,1,.32,1) both}
+@keyframes bq-view-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.bq-unified-shell .bq-market-header{max-width:1120px}
+.bq-unified-shell .bq-market-main{max-width:1120px}
+.bq-unified-shell .bq-market-tabbar a{transition:color .18s ease,transform .18s ease}
+.bq-unified-shell .bq-market-tabbar a:active{transform:scale(.94)}
+.bq-unified-shell .bq-market-tabbar a.is-active{color:var(--accent-strong)}
+.bq-unified-shell a:focus-visible,.bq-unified-shell button:focus-visible,.bq-unified-shell select:focus-visible{outline:3px solid var(--focus-color);outline-offset:3px}
+.bq-unified-shell .bq-market-catalog-link:hover{background:var(--tint)}
+
+/* Homepage is a lightweight starting screen, not a separate visual product. */
+.bq-unified-shell .bq-home{min-height:0;background:transparent}
+.bq-unified-shell .bq-home-container{max-width:940px;padding:0 0 45px}
+.bq-unified-shell .bq-home-location{padding-top:21px}
+.bq-unified-shell .bq-home-intro{padding:25px 0 0}
+.bq-unified-shell .bq-home-intro h1{font-size:clamp(33px,4.8vw,44px);margin:0 0 9px}
+.bq-unified-shell .bq-home-intro>p{font-size:13px;margin-bottom:20px}
+.bq-unified-shell .bq-home-search{max-width:660px}
+.bq-unified-shell .bq-home-search-field{min-height:58px;border-radius:16px;box-shadow:0 5px 18px #1010140a;transition:border-color .18s ease,box-shadow .18s ease}
+.bq-unified-shell .bq-home-search-field:focus-within{outline:0;border-color:var(--accent-strong);box-shadow:0 0 0 3px var(--accent-soft)}
+.bq-unified-shell .bq-home-launcher{max-width:760px;margin-top:33px}
+.bq-unified-shell .bq-home-launcher-heading{margin-bottom:16px}
+.bq-unified-shell .bq-home-launcher-heading h2{font-size:22px}
+.bq-unified-shell .bq-home-app-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.bq-unified-shell .bq-home-app{display:flex;flex-direction:row;align-items:center;text-align:left;gap:13px;min-height:86px;padding:13px 15px;background:var(--card);border:1px solid var(--border);border-radius:17px;transition:border-color .2s ease,background-color .2s ease,transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease}
+.bq-unified-shell .bq-home-app:hover{transform:translateY(-2px);background:var(--tint);border-color:var(--accent-strong);box-shadow:0 10px 20px #1010140a}
+.bq-unified-shell .bq-home-app:active{transform:scale(.985)}
+.bq-unified-shell .bq-home-app-icon{flex-shrink:0;display:grid;place-items:center;width:49px;height:49px;border-radius:14px;background:var(--tint);color:var(--ink);border:0}
+.bq-unified-shell .bq-home-app-taxi .bq-home-app-icon{background:var(--accent);color:var(--accent-on)}
+.bq-unified-shell .bq-home-app-label{font-size:15px;font-weight:775;line-height:1.28;flex:1;min-width:0}
+.bq-unified-shell .bq-home-app-arrow{flex-shrink:0;color:var(--ui-muted)}
+.bq-unified-shell .bq-home-quiet-partner{max-width:760px;margin-top:40px;padding:18px 19px;border-radius:17px}
+.bq-unified-shell .bq-home-quiet-status{max-width:760px;margin-top:17px}
+.bq-unified-shell .bq-home-footer{max-width:760px}
+
+/* Four progressive sections on /services, consistent with the approved shops menu. */
+.bq-unified-shell .bq-services-hub{max-width:940px;min-height:0;margin:0 auto;padding:18px 0 80px}
+.bq-unified-shell .bq-services-hub .bq-directory-heading{margin:21px 0 25px}
+.bq-unified-shell .bq-services-hub .bq-directory-heading h1{font-size:clamp(32px,4.5vw,43px);letter-spacing:-.043em;margin:0 0 8px}
+.bq-unified-shell .bq-services-hub .bq-directory-heading p{font-size:13px;line-height:1.5}
+.bq-unified-shell .bq-services-simple{max-width:940px}
+.bq-unified-shell .bq-services-simple .bq-shop-simple-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bq-unified-shell .bq-services-hub .bq-directory-notice{margin-top:18px;border:0;padding:10px 2px;background:transparent;font-size:11px}
+
+/* Auto services, trades and all other service pages: details only after entering. */
+.bq-unified-shell .bq-service-flow{max-width:940px;min-height:0;margin:0 auto;padding:17px 0 80px}
+.bq-unified-shell .bq-service-flow .bq-service-landing-top,
+.bq-unified-shell .bq-service-flow.bq-service-subpage .bq-service-landing-top{display:flex;align-items:flex-start;flex-direction:column;gap:0;border:0;background:transparent;border-radius:0;margin:21px 0 28px;padding:0}
+.bq-unified-shell .bq-service-flow .bq-service-landing-icon{width:52px;height:52px;border:0;border-radius:15px;background:var(--accent-soft);margin:0 0 16px}
+.bq-unified-shell .bq-service-flow .bq-service-landing-top h1{font-size:clamp(32px,4.5vw,44px);line-height:1.12;margin:0 0 10px}
+.bq-unified-shell .bq-service-flow .bq-service-landing-top p{font-size:13px;line-height:1.6;max-width:600px}
+.bq-unified-shell .bq-service-flow .bq-service-specialties{max-width:780px;margin:0 0 22px}
+.bq-unified-shell .bq-service-flow .bq-service-specialties h2{font-size:21px;margin-bottom:5px}
+.bq-unified-shell .bq-service-flow .bq-service-specialties p{margin-bottom:15px}
+.bq-unified-shell .bq-service-flow .bq-service-specialties-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bq-unified-shell .bq-service-flow .bq-service-specialties-grid a{min-height:66px;padding:15px 17px;border-radius:15px;font-size:14px;font-weight:760;transition:background-color .18s ease,transform .18s cubic-bezier(.2,.8,.2,1),border-color .18s ease}
+.bq-unified-shell .bq-service-flow .bq-service-specialties-grid a:hover{transform:translateY(-2px);background:var(--tint);border-color:var(--accent-strong)}
+.bq-unified-shell .bq-service-flow .bq-service-specialties-grid a:active{transform:scale(.99)}
+.bq-unified-shell .bq-service-flow .bq-service-landing-next{max-width:780px;display:flex;align-items:flex-start;gap:10px;margin:16px 0 0;padding:12px 0;border:0;border-radius:0;background:transparent;color:var(--ui-muted);font-size:12px}
+.bq-unified-shell .bq-service-flow .bq-service-landing-next svg{color:var(--accent-strong)}
+
+/* Cafés: same search, city filter and calm no-data state as shops. */
+.bq-unified-shell .bq-food-page{max-width:940px;min-height:0;margin:0 auto;padding-top:10px}
+.bq-unified-shell .bq-food-page>.bq-cat-back{min-height:35px}
+.bq-unified-shell .bq-food-page>.bq-cat-heading{padding:19px 0 19px}
+.bq-unified-shell .bq-food-page .bq-cat-overline{display:none}
+.bq-unified-shell .bq-food-page .bq-cat-heading h1{font-size:clamp(32px,4.5vw,43px);margin:0 0 8px}
+.bq-unified-shell .bq-food-page .bq-cat-heading p{font-size:13px;line-height:1.5}
+.bq-unified-shell .bq-food-page>.bq-cat-filter-area{padding:0;margin:0;background:transparent;border:0;border-radius:0}
+.bq-unified-shell .bq-food-page .bq-cat-filters{grid-template-columns:minmax(0,1fr) 185px;gap:10px}
+.bq-unified-shell .bq-food-page .bq-cat-search{min-height:54px;padding:0 14px 0 16px;border-radius:15px;background:var(--card);transition:border-color .18s ease,box-shadow .18s ease}
+.bq-unified-shell .bq-food-page .bq-cat-search:focus-within{outline:0;border-color:var(--accent-strong);box-shadow:0 0 0 3px var(--accent-soft)}
+.bq-unified-shell .bq-food-page .bq-cat-city{min-height:54px;border-radius:15px;background:var(--card)}
+.bq-unified-shell .bq-food-page>.bq-cat-results{padding-top:18px}
+.bq-unified-shell .bq-food-page .bq-cat-results-heading h2{font-size:20px}
+.bq-unified-shell .bq-food-page .bq-cat-loading{min-height:120px}
+.bq-unified-shell .bq-food-page .bq-cat-empty{min-height:0;text-align:left;align-items:flex-start;padding:18px 20px;border-radius:15px}
+.bq-unified-shell .bq-food-page .bq-cat-empty h3{font-size:18px}
+@media(max-width:700px){
+ .bq-unified-shell .bq-market-header{height:65px;padding:0 17px}
+ .bq-unified-shell .bq-market-header .bq-logo img{width:148px}
+ .bq-unified-shell .bq-market-header-actions{gap:6px}
+ .bq-unified-shell .bq-market-catalog-link{font-size:11px;padding:8px 5px}
+ .bq-unified-shell .bq-market-main{padding:0 17px 100px}
+ .bq-unified-shell .bq-home-container{padding:0 0 18px}
+ .bq-unified-shell .bq-home-location{padding-top:17px}
+ .bq-unified-shell .bq-home-intro{padding-top:20px}
+ .bq-unified-shell .bq-home-intro h1{font-size:33px}
+ .bq-unified-shell .bq-home-intro>p{font-size:12px}
+ .bq-unified-shell .bq-home-launcher{margin-top:30px}
+ .bq-unified-shell .bq-home-launcher-heading{margin-bottom:15px}
+ .bq-unified-shell .bq-home-launcher-heading h2{font-size:21px}
+ .bq-unified-shell .bq-home-app-grid{gap:9px}
+ .bq-unified-shell .bq-home-app{min-height:78px;gap:8px;padding:11px;border-radius:14px}
+ .bq-unified-shell .bq-home-app-icon{width:40px;height:40px;border-radius:11px}
+ .bq-unified-shell .bq-home-app-icon svg{width:22px;height:22px}
+ .bq-unified-shell .bq-home-app-label{font-size:12.5px;line-height:1.2}
+ .bq-unified-shell .bq-home-app-arrow{width:14px;height:14px}
+ .bq-unified-shell .bq-home-quiet-partner{margin-top:30px;padding:16px}
+ .bq-unified-shell .bq-services-hub{padding:17px 0 45px}
+ .bq-unified-shell .bq-services-hub .bq-directory-heading{margin:17px 0 20px}
+ .bq-unified-shell .bq-services-hub .bq-directory-heading h1{font-size:33px}
+ .bq-unified-shell .bq-services-hub .bq-directory-heading p{font-size:12px}
+ .bq-unified-shell .bq-services-simple .bq-shop-simple-options{grid-template-columns:1fr}
+ .bq-unified-shell .bq-service-flow{padding:16px 0 45px}
+ .bq-unified-shell .bq-service-flow .bq-service-landing-top{margin:21px 0 25px}
+ .bq-unified-shell .bq-service-flow .bq-service-landing-top h1{font-size:34px}
+ .bq-unified-shell .bq-service-flow .bq-service-specialties-grid{grid-template-columns:1fr}
+ .bq-unified-shell .bq-service-flow .bq-service-specialties-grid a{min-height:59px;padding:13px 15px}
+ .bq-unified-shell .bq-food-page{padding-top:5px}
+ .bq-unified-shell .bq-food-page>.bq-cat-heading{padding:16px 0}
+ .bq-unified-shell .bq-food-page .bq-cat-heading h1{font-size:32px}
+ .bq-unified-shell .bq-food-page .bq-cat-heading p{font-size:12px}
+ .bq-unified-shell .bq-food-page .bq-cat-filters{grid-template-columns:minmax(0,1fr);gap:9px}
+ .bq-unified-shell .bq-food-page .bq-cat-search{min-height:52px}
+ .bq-unified-shell .bq-food-page .bq-cat-city{width:max-content;min-width:155px;max-width:100%;min-height:40px;border-radius:12px}
+ .bq-unified-shell .bq-market-tabbar{z-index:75;padding:9px 8px max(10px,env(safe-area-inset-bottom));box-shadow:0 -3px 15px #10101410}
+ .bq-unified-shell .bq-market-tabbar a{position:relative;min-width:58px;gap:5px}
+ .bq-unified-shell .bq-market-tabbar a.is-active::before{content:'';position:absolute;top:-9px;left:50%;transform:translateX(-50%);height:3px;width:25px;border-radius:0 0 4px 4px;background:var(--accent)}
+}
+@media(max-width:360px){
+ .bq-unified-shell .bq-home-app{padding:9px;gap:7px}
+ .bq-unified-shell .bq-home-app-label{font-size:12px}
+ .bq-unified-shell .bq-home-app-arrow{display:none}
+ .bq-unified-shell .bq-market-header .bq-logo img{width:138px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .bq-unified-shell .bq-market-main>*,.bq-unified-shell .bq-home-app,.bq-unified-shell .bq-market-tabbar a,.bq-unified-shell .bq-service-specialties-grid a{animation:none;transition:none}
+}
