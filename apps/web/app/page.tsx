@@ -8,7 +8,7 @@ import {ArrowRight,ArrowUpRight,BedDouble,BusFront,CarFront,Compass,HeartPulse,H
 
 const services=[
  {slug:'taxi',href:'/services/taxi',icon:CarFront,label:'service.taxi'},
- {slug:'food',href:'/restaurants',icon:UtensilsCrossed,label:'restaurants.title'},
+ {slug:'food',href:'/restaurants',icon:UtensilsCrossed,label:'home.restaurantsShort'},
  {slug:'shops',href:'/shops',icon:ShoppingBag,label:'service.shops'},
  {slug:'delivery',href:'/services/delivery',icon:Package,label:'service.delivery'},
  {slug:'hotels',href:'/services/hotels',icon:BedDouble,label:'service.hotels'},
