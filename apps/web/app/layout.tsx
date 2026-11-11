@@ -4,6 +4,7 @@ import './globals.css';
 import './components/marketplace.css';
 import { LanguageProvider } from './components/Language';
 import { AppearanceProvider } from './components/AppearanceProvider';
+import { CityProvider } from './components/CityProvider';
 const onest=Onest({subsets:['latin','cyrillic'],display:'swap',variable:'--font-onest'});
 export const metadata: Metadata = {
  title: 'BIR QADAM — Hammasi bir qadam narida',
@@ -11,5 +12,5 @@ export const metadata: Metadata = {
  icons:{icon:'/icon.svg'}
 };
 export default function RootLayout({children}:Readonly<{children:React.ReactNode}>){
- return <html lang="uz"><body className={onest.variable}><LanguageProvider><AppearanceProvider>{children}</AppearanceProvider></LanguageProvider></body></html>;
+ return <html lang="uz"><body className={onest.variable}><LanguageProvider><AppearanceProvider><CityProvider>{children}</CityProvider></AppearanceProvider></LanguageProvider></body></html>;
 }
