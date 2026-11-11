@@ -4,18 +4,11 @@ import SettingsMenu from './components/SettingsMenu';
 import CitySelector from './components/CitySelector';
 import ServiceSearch from './components/ServiceSearch';
 import {T} from './components/Language';
-import {ArrowRight,ArrowUpRight,BedDouble,BusFront,CarFront,Compass,HeartPulse,House,Info,MapPin,Package,Pill,ShoppingBag,UtensilsCrossed} from 'lucide-react';
+import {ArrowRight,ArrowUpRight,Compass,House,Info,MapPin,ShoppingBag} from 'lucide-react';
+import {ServiceIcon} from './components/ServiceIcons';
+import {SERVICE_LINKS,type ServiceSlug} from './lib/service-catalog';
 
-const services=[
- {slug:'taxi',href:'/services/taxi',icon:CarFront,label:'service.taxi'},
- {slug:'food',href:'/restaurants',icon:UtensilsCrossed,label:'home.restaurantsShort'},
- {slug:'shops',href:'/shops',icon:ShoppingBag,label:'service.shops'},
- {slug:'delivery',href:'/services/delivery',icon:Package,label:'service.delivery'},
- {slug:'hotels',href:'/services/hotels',icon:BedDouble,label:'service.hotels'},
- {slug:'transport',href:'/services/transport',icon:BusFront,label:'service.transport'},
- {slug:'pharmacies',href:'/services/pharmacies',icon:Pill,label:'service.pharmacies'},
- {slug:'medical',href:'/services/medical',icon:HeartPulse,label:'service.medical'}
-] as const;
+const services=['taxi','food','shops','delivery','auto-services','beauty-salons','builders','classifieds'] as const;
 
 export default function Home(){
  return <main className="bq-home bq-home-reimagined">
@@ -38,9 +31,9 @@ export default function Home(){
      <Link href="/services" aria-label="All services" className="bq-home-launcher-view"><T k="home.allShort"/><ArrowUpRight size={16}/></Link>
     </div>
     <div className="bq-home-app-grid">
-     {services.map(({slug,icon:Icon,href,label})=><Link key={slug} href={href} className={'bq-home-app bq-home-app-'+slug}>
-      <span className="bq-home-app-icon"><Icon size={27} strokeWidth={1.75}/></span>
-      <span className="bq-home-app-label"><T k={label}/></span>
+     {services.map(slug=><Link key={slug} href={href} className={'bq-home-app bq-home-app-'+slug}>
+      <span className="bq-home-app-icon"><ServiceIcon slug={slug} size={27}/></span>
+      <span className="bq-home-app-label"><T k={('service.'+slug) as any}/></span>
      </Link>)}
     </div>
    </section>
