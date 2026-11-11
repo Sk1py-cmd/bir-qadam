@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {Baby, CarFront, Check, ChevronRight, Grid2X2, House, Shirt, ShoppingBasket, Smartphone, Sofa, Sparkles} from 'lucide-react';
+import {Baby, CarFront, Check, ChevronRight, Grid2X2, House, Flower2, Shirt, ShoppingBasket, Smartphone, Sofa, Sparkles} from 'lucide-react';
 import {T} from './Language';
 import {STORE_CATEGORY_IDS,type StoreCategory} from '../lib/store-categories';
 
@@ -12,11 +12,12 @@ const icons={
  beauty:Sparkles,
  kids:Baby,
  auto:CarFront,
+ flowers:Flower2,
  other:Grid2X2
 } as const;
 
 const groups=[
- {key:'everyday',categories:['groceries','clothing','electronics','beauty','kids']},
+ {key:'everyday',categories:['groceries','flowers','clothing','electronics','beauty','kids']},
  {key:'living',categories:['home','furniture','auto','other']}
 ] as const;
 
