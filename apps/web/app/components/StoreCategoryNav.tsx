@@ -1,8 +1,8 @@
 'use client';
 import {useState} from 'react';
 import Link from 'next/link';
-import {Baby,CarFront,ChevronDown,ChevronLeft,ChevronRight,Flower2,House,Shirt,ShoppingBasket,Smartphone,Sofa,Sparkles,Grid2X2} from 'lucide-react';
-import {T,useLanguage,translate} from './Language';
+import {Baby,CarFront,ChevronDown,ChevronRight,Flower2,House,Shirt,ShoppingBasket,Smartphone,Sofa,Sparkles,Grid2X2} from 'lucide-react';
+import {T} from './Language';
 import type {StoreCategory} from '../lib/store-categories';
 
 const icons={
@@ -26,15 +26,12 @@ const groups=[
 ] as const;
 
 export default function StoreCategoryNav({selected}:{selected?:StoreCategory}){
- const {locale}=useLanguage();
  const [expanded,setExpanded]=useState<string|null>(null);
- if(selected)return <nav className="bq-shop-return-nav" aria-label={translate('shops.categoryHeading',locale)}>
-  <Link href="/shops"><ChevronLeft size={17}/><T k="shops.chooseAnother"/></Link>
- </nav>;
+ if(selected)return null;
  return <section className="bq-shop-simplified" aria-labelledby="bq-shop-groups-title">
   <h2 id="bq-shop-groups-title"><T k="shops.whatToBuy"/></h2>
   <div className="bq-shop-simple-list">
-   {groups.map((group,index)=>{
+   {groups.map(group=>{
     const Icon=group.icon;
     const isOpen=expanded===group.id;
     const panelId='bq-shop-panel-'+group.id;
