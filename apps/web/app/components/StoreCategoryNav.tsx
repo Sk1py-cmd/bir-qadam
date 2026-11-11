@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {Baby, CarFront, Check, ChevronRight, Grid2X2, House, Flower2, Shirt, ShoppingBasket, Smartphone, Sofa, Sparkles} from 'lucide-react';
+import {Baby,CarFront,Check,Flower2,Grid2X2,House,Shirt,ShoppingBasket,Smartphone,Sofa,Sparkles} from 'lucide-react';
 import {T} from './Language';
 import {STORE_CATEGORY_IDS,type StoreCategory} from '../lib/store-categories';
 
@@ -16,10 +16,8 @@ const icons={
  other:Grid2X2
 } as const;
 
-const groups=[
- {key:'everyday',categories:['groceries','flowers','clothing','electronics','beauty','kids']},
- {key:'living',categories:['home','furniture','auto','other']}
-] as const;
+const featured=['groceries','flowers'] as const;
+const collection=['clothing','electronics','beauty','kids','home','furniture','auto','other'] as const;
 
 export default function StoreCategoryNav({selected}:{selected?:StoreCategory}){
  if(selected)return <nav className="bq-shop-chips" aria-label="Shop categories">
@@ -31,25 +29,30 @@ export default function StoreCategoryNav({selected}:{selected?:StoreCategory}){
    </Link>;
   })}
  </nav>;
- return <section className="bq-shop-aisles" aria-labelledby="bq-shop-aisles-title">
-  <div className="bq-shop-aisles-top">
-   <h2 id="bq-shop-aisles-title"><T k="shops.categoryHeading"/></h2>
-   <span><T k="shops.newPresentationHint"/></span>
+
+ return <section className="bq-store-showcase" aria-labelledby="bq-store-heading">
+  <div className="bq-store-showcase-heading">
+   <h2 id="bq-store-heading"><T k="shops.categoryHeading"/></h2>
+   <span className="bq-store-showcase-count">{STORE_CATEGORY_IDS.length.toString().padStart(2,'0')}</span>
   </div>
-  <div className="bq-shop-groups">
-   {groups.map(group=><div key={group.key} className="bq-shop-group">
-    <h3 className="bq-shop-group-title"><T k={('shops.group.'+group.key) as any}/></h3>
-    <div className="bq-shop-group-list">
-     {group.categories.map(category=>{
-      const Icon=icons[category];
-      return <Link className="bq-shop-row" href={'/shops/'+category} key={category}>
-       <span className="bq-shop-row-icon"><Icon size={22} strokeWidth={1.75}/></span>
-       <span className="bq-shop-row-text"><strong><T k={('shops.category.'+category) as any}/></strong><span><T k={('shops.category.'+category+'.desc') as any}/></span></span>
-       <ChevronRight className="bq-shop-row-chevron" size={19} strokeWidth={1.8}/>
-      </Link>;
-     })}
-    </div>
-   </div>)}
+  <div className="bq-store-featured">
+   {featured.map((category,index)=>{
+    const Icon=icons[category];
+    return <Link key={category} href={'/shops/'+category} className={'bq-store-feature bq-store-feature-'+index}>
+     <span className="bq-store-feature-name"><T k={('shops.category.'+category) as any}/></span>
+     <Icon className="bq-store-feature-symbol" size={58} strokeWidth={1.45} aria-hidden="true"/>
+     <span className="bq-store-feature-corner" aria-hidden="true">↗</span>
+    </Link>;
+   })}
+  </div>
+  <div className="bq-store-collection" aria-label="Other shop categories">
+   {collection.map(category=>{
+    const Icon=icons[category];
+    return <Link href={'/shops/'+category} className="bq-store-mini" key={category}>
+     <span className="bq-store-mini-icon"><Icon size={26} strokeWidth={1.7} aria-hidden="true"/></span>
+     <span className="bq-store-mini-label"><T k={('shops.category.'+category) as any}/></span>
+    </Link>;
+   })}
   </div>
  </section>;
 }
