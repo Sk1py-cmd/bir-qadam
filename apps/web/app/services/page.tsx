@@ -1,31 +1,32 @@
 import Link from 'next/link';
+import {ArrowLeft,ArrowUpRight,ChevronRight,Info} from 'lucide-react';
 import {T} from '../components/Language';
-import {ArrowLeft,ArrowUpRight,CarFront,UtensilsCrossed,ShoppingBag,Package,BedDouble,BusFront,HeartPulse,Pill,MapPin} from 'lucide-react';
-const categories=[
- {slug:'taxi',icon:CarFront,href:'/services/taxi'},
- {slug:'food',icon:UtensilsCrossed,href:'/restaurants'},
- {slug:'shops',icon:ShoppingBag,href:'/shops'},
- {slug:'delivery',icon:Package,href:'/services/delivery'},
- {slug:'hotels',icon:BedDouble,href:'/services/hotels'},
- {slug:'transport',icon:BusFront,href:'/services/transport'},
- {slug:'pharmacies',icon:Pill,href:'/services/pharmacies'},
- {slug:'medical',icon:HeartPulse,href:'/services/medical'}
-] as const;
+import {ServiceIcon} from '../components/ServiceIcons';
+import {SERVICE_GROUPS,SERVICE_LINKS,type ServiceSlug} from '../lib/service-catalog';
+
 export default function Services(){
- return <main className="bq-service-directory">
+ return <main className="bq-service-directory bq-service-directory-v2">
   <Link className="bq-directory-back" href="/"><ArrowLeft size={17}/><T k="directory.back"/></Link>
-  <section className="bq-directory-heading">
-   <span className="bq-cat-overline">BIR QADAM / <T k="nav.services"/></span>
+  <header className="bq-directory-heading">
+   <span className="bq-cat-overline">BIR QADAM / <T k="directory.allCategories"/></span>
    <h1><T k="directory.title"/></h1>
    <p><T k="directory.subtitle"/></p>
-  </section>
-  <div className="bq-directory-grid">
-   {categories.map(({slug,icon:Icon,href},i)=><Link key={slug} className="bq-directory-card" href={href}>
-    <div className="bq-directory-card-top"><span className="bq-directory-icon"><Icon size={26} strokeWidth={1.8}/></span><ArrowUpRight size={18}/></div>
-    <div><span className="bq-directory-number">{String(i+1).padStart(2,'0')} / 08</span><h2><T k={('service.'+slug) as any}/></h2><p><T k={('service.'+slug+'.desc') as any}/></p></div>
-    <span className="bq-directory-open"><T k="directory.open"/><ArrowUpRight size={15}/></span>
-   </Link>)}
+  </header>
+  <div className="bq-service-groups">
+   {SERVICE_GROUPS.map(group=><section key={group.id} className="bq-service-group">
+    <h2><T k={('serviceGroup.'+group.id) as any}/></h2>
+    <div className="bq-service-group-list">
+     {group.slugs.map(slug=><Link href={SERVICE_LINKS[slug as ServiceSlug]} key={slug} className="bq-service-group-row">
+      <span className="bq-service-group-icon"><ServiceIcon slug={slug as ServiceSlug} size={22}/></span>
+      <span className="bq-service-group-copy">
+       <strong><T k={('service.'+slug) as any}/></strong>
+       <small><T k={('service.'+slug+'.desc') as any}/></small>
+      </span>
+      <ChevronRight size={19} className="bq-service-group-chevron" aria-hidden="true"/>
+     </Link>)}
+    </div>
+   </section>)}
   </div>
-  <aside className="bq-directory-notice"><MapPin size={18}/><T k="directory.subtitle2"/></aside>
+  <aside className="bq-directory-notice"><Info size={18}/><T k="directory.subtitle2"/></aside>
  </main>;
 }
