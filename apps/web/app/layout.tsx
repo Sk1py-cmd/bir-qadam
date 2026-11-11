@@ -3,6 +3,7 @@ import { Onest } from 'next/font/google';
 import './globals.css';
 import './components/marketplace.css';
 import './components/home.css';
+import './components/services-expanded.css';
 import { LanguageProvider } from './components/Language';
 import { AppearanceProvider } from './components/AppearanceProvider';
 import { CityProvider } from './components/CityProvider';
