@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import {ArrowLeft,ArrowRight,ArrowUpRight,Building2,MapPin,Search,Store,UtensilsCrossed,RotateCcw,WifiOff,CheckCircle2} from 'lucide-react';
+import {ArrowLeft,ArrowRight,ArrowUpRight,Building2,MapPin,Search,Store,UtensilsCrossed,RotateCcw,WifiOff,CheckCircle2,X} from 'lucide-react';
 import MarketplaceChrome from '../components/MarketplaceChrome';
 import {T,useLanguage,translate} from '../components/Language';
 import type {Partner,MarketplaceKind,CatalogReply} from '../lib/catalog-types';
@@ -69,17 +69,17 @@ export default function PartnerDirectory({kind,storeCategory}:{kind:MarketplaceK
  const introKey=kind==='store'?(storeCategory?('shops.category.'+storeCategory+'.desc'):'shops.mainSubtitle'):pref+'.intro';
  const emptyTitleKey=kind==='store'&&storeCategory?'shops.noCategory':pref+'.empty';
  const emptyDescKey=kind==='store'&&storeCategory?'shops.noCategoryDesc':pref+'.emptyDesc';
- return <MarketplaceChrome>
+ return <MarketplaceChrome active={kind==='store'?'shops':'services'}>
   <div className={"bq-cat"+(kind==="store"?" bq-shop-page":"")+(storeCategory?" bq-shop-category-page":"")}>
    <Link className="bq-cat-back" href={storeCategory?"/shops":"/services"}><ArrowLeft size={17}/><T k={storeCategory?"shops.browseAll":"sections.back"}/></Link>
    <section className="bq-cat-heading"><span className="bq-cat-overline"><span className="bq-cat-indicator"/><T k={(pref+".eyebrow") as any}/></span><h1><T k={headingKey as any}/></h1><p><T k={introKey as any}/></p></section>
    <section className="bq-cat-filter-area" aria-label={translate(headingKey as any,locale)}>
     <div className="bq-cat-filters">
-     <label className="bq-cat-search"><Search size={19}/><input type="search" value={query} onChange={e=>changeQuery(e.target.value)} placeholder={translate((kind==='store'?'shops.searchHint':'restaurants.search') as any,locale)} aria-label={translate((kind==='store'?'shops.searchHint':'restaurants.search') as any,locale)} maxLength={100}/></label>
+     <div className="bq-cat-search"><Search size={20} aria-hidden="true"/><input type="search" value={query} onChange={e=>changeQuery(e.target.value)} placeholder={translate((kind==='store'?'shops.searchHint':'restaurants.search') as any,locale)} aria-label={translate((kind==='store'?'shops.searchHint':'restaurants.search') as any,locale)} maxLength={100}/>{query&&<button type="button" className="bq-shop-search-clear" onClick={()=>changeQuery('')} aria-label={translate('shops.clearSearch',locale)}><X size={16}/></button>}</div>
      <label className="bq-cat-city"><MapPin size={18}/><select value={city} aria-label={translate('catalog.city',locale)} onChange={e=>changeCity(e.target.value)}><option value="">{translate('catalog.allCities',locale)}</option>{CITIES.map(c=><option key={c.value} value={c.value}>{c[locale]}</option>)}</select></label>
     </div>
    </section>
-   {kind==="store"&&<StoreCategoryNav selected={storeCategory}/>}
+   {kind==="store"&&<StoreCategoryNav selected={storeCategory} query={query}/>}
    <section className="bq-cat-results" aria-live="polite">
     <div className="bq-cat-results-heading"><div><h2><T k={(kind==="store"?(storeCategory?"shops.browseCategory":"shops.browseAll"):"restaurants.title") as any}/></h2>{items.length>0&&<span><T k="catalog.showing"/>: {items.length}</span>}</div>{hasFilters&&<button type="button" className="bq-cat-clear" onClick={clearFilters}><RotateCcw size={15}/><T k="catalog.reset"/></button>}</div>
     {status==='loading'&&items.length===0&&<div className="bq-cat-loading"><div className="bq-cat-spinner"/><T k="catalog.loading"/></div>}
