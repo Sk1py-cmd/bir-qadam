@@ -1,10 +1,7 @@
 import type {ReactNode} from 'react';
-import BrandLogo from '../components/BrandLogo';
-import SettingsMenu from '../components/SettingsMenu';
 
+// Shared MarketplaceChrome on each page owns the single app header and mobile navigation.
+// Avoid wrapping /services in a second logo/settings bar.
 export default function ServicesLayout({children}:{children:ReactNode}){
- return <div className="service-shell">
-  <header className="bq-service-topbar"><BrandLogo/><SettingsMenu/></header>
-  {children}
- </div>;
+ return <>{children}</>;
 }
