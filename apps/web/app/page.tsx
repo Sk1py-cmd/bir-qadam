@@ -31,7 +31,7 @@ export default function Home(){
      <Link href="/services" aria-label="All services" className="bq-home-launcher-view"><T k="home.allShort"/><ArrowUpRight size={16}/></Link>
     </div>
     <div className="bq-home-app-grid">
-     {services.map(slug=><Link key={slug} href={href} className={'bq-home-app bq-home-app-'+slug}>
+     {services.map(slug=><Link key={slug} href={SERVICE_LINKS[slug]} className={'bq-home-app bq-home-app-'+slug}>
       <span className="bq-home-app-icon"><ServiceIcon slug={slug} size={27}/></span>
       <span className="bq-home-app-label"><T k={('service.'+slug) as any}/></span>
      </Link>)}
