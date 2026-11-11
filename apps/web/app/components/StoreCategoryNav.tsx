@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {Baby,CarFront,Check,Flower2,Grid2X2,House,Shirt,ShoppingBasket,Smartphone,Sofa,Sparkles} from 'lucide-react';
+import {Baby,CarFront,Check,ChevronRight,Flower2,Grid2X2,House,Shirt,ShoppingBasket,Smartphone,Sofa,Sparkles} from 'lucide-react';
 import {T} from './Language';
 import {STORE_CATEGORY_IDS,type StoreCategory} from '../lib/store-categories';
 
@@ -16,8 +16,8 @@ const icons={
  other:Grid2X2
 } as const;
 
-const featured=['groceries','flowers'] as const;
-const collection=['clothing','electronics','beauty','kids','home','furniture','auto','other'] as const;
+const highlights=['groceries','flowers'] as const;
+const regular=['clothing','electronics','home','beauty','kids','furniture','auto','other'] as const;
 
 export default function StoreCategoryNav({selected}:{selected?:StoreCategory}){
  if(selected)return <nav className="bq-shop-chips" aria-label="Shop categories">
@@ -33,24 +33,27 @@ export default function StoreCategoryNav({selected}:{selected?:StoreCategory}){
  return <section className="bq-store-showcase" aria-labelledby="bq-store-heading">
   <div className="bq-store-showcase-heading">
    <h2 id="bq-store-heading"><T k="shops.categoryHeading"/></h2>
-   <span className="bq-store-showcase-count">{STORE_CATEGORY_IDS.length.toString().padStart(2,'0')}</span>
+   <span><T k="shops.showcaseHint"/></span>
   </div>
-  <div className="bq-store-featured">
-   {featured.map((category,index)=>{
+  <div className="bq-store-highlights">
+   {highlights.map((category,index)=>{
     const Icon=icons[category];
-    return <Link key={category} href={'/shops/'+category} className={'bq-store-feature bq-store-feature-'+index}>
-     <span className="bq-store-feature-name"><T k={('shops.category.'+category) as any}/></span>
-     <Icon className="bq-store-feature-symbol" size={58} strokeWidth={1.45} aria-hidden="true"/>
-     <span className="bq-store-feature-corner" aria-hidden="true">↗</span>
+    return <Link key={category} href={'/shops/'+category} className={'bq-store-highlight bq-store-highlight-'+index}>
+     <span className="bq-store-highlight-content">
+      <strong><T k={('shops.category.'+category) as any}/></strong>
+      <small><T k={('shops.highlight.'+category) as any}/></small>
+     </span>
+     <span className="bq-store-highlight-art" aria-hidden="true"><Icon size={67} strokeWidth={1.55}/></span>
+     <ChevronRight className="bq-store-highlight-arrow" size={19} strokeWidth={1.9} aria-hidden="true"/>
     </Link>;
    })}
   </div>
-  <div className="bq-store-collection" aria-label="Other shop categories">
-   {collection.map(category=>{
+  <div className="bq-store-category-grid">
+   {regular.map(category=>{
     const Icon=icons[category];
-    return <Link href={'/shops/'+category} className="bq-store-mini" key={category}>
-     <span className="bq-store-mini-icon"><Icon size={26} strokeWidth={1.7} aria-hidden="true"/></span>
-     <span className="bq-store-mini-label"><T k={('shops.category.'+category) as any}/></span>
+    return <Link href={'/shops/'+category} className={'bq-store-category bq-store-category-'+category} key={category}>
+     <span className="bq-store-category-icon"><Icon size={25} strokeWidth={1.75} aria-hidden="true"/></span>
+     <strong><T k={('shops.category.'+category) as any}/></strong>
     </Link>;
    })}
   </div>
