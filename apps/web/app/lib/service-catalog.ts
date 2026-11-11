@@ -5,7 +5,8 @@ export const SERVICE_GROUPS=[
  {id:'food',slugs:['food','shops']},
  {id:'care',slugs:['barbers','beauty-salons','clinics','dentistry','pharmacies']},
  {id:'professionals',slugs:['auto-services','builders','daily-workers']},
- {id:'classifieds',slugs:['classifieds','hotels']}
+ {id:'classifieds',slugs:['classifieds']},
+ {id:'travel',slugs:['hotels']}
 ] as const;
 
 export const SERVICE_LINKS={
