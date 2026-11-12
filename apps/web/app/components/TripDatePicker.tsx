@@ -31,7 +31,7 @@ export default function TripDatePicker({value,min,onChange}:Props){
  const closeRef=useRef<HTMLButtonElement>(null);
  const max=useMemo(()=>addDay(min,365),[min]);
  const firstMonth=min.slice(0,7),lastMonth=max.slice(0,7);
- const isCustom=!!value&&value!==min&&value!==addDay(min,1);
+ const isSelected=!!value;
  useEffect(()=>setMounted(true),[]);
  useEffect(()=>{
   if(!open)return;
@@ -55,8 +55,8 @@ export default function TripDatePicker({value,min,onChange}:Props){
  const title=new Intl.DateTimeFormat(BCP47[locale],{timeZone:'UTC',month:'long',year:'numeric'}).format(parseISO(month+'-01'));
  const choose=(next:string)=>{onChange(next);setOpen(false)};
  return <>
-  <button type="button" className={'bq-taxi-date-open'+(isCustom?' is-selected':'')} onClick={()=>setOpen(true)} aria-haspopup="dialog" aria-expanded={open} aria-label={translate('intercity.chooseDate',locale)}>
-   <CalendarDays size={18}/><span>{isCustom?displayDate(value,locale):translate('intercity.chooseDate',locale)}</span><ChevronRight size={15}/>
+  <button type="button" className={'bq-taxi-date-open'+(isSelected?' is-selected':'')} onClick={()=>setOpen(true)} aria-haspopup="dialog" aria-expanded={open} aria-label={translate('intercity.chooseDate',locale)}>
+   <CalendarDays size={18}/><span>{isSelected?displayDate(value,locale):translate('intercity.chooseDate',locale)}</span><ChevronRight size={15}/>
   </button>
   {open&&mounted&&createPortal(
    <div className="bq-date-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false)}}>

@@ -1,0 +1,531 @@
+/* BIR QADAM • Taxi: a single clear booking surface, not stacked promotional cards.
+   All colors follow the existing light/dark and user-accent tokens. */
+.bq-figma-app .bq-taxi-next{
+ width:100%;
+ max-width:390px;
+ margin:0 auto;
+ padding:24px 0 40px;
+ color:var(--figma-ink);
+ font-family:var(--font-onest),Onest,Arial,sans-serif;
+}
+.bq-figma-app .bq-taxi-next .bq-taxi-v3-header{margin:0 0 18px}
+.bq-figma-app .bq-taxi-next .bq-taxi-v3-eyebrow{
+ margin-bottom:7px;
+ color:var(--figma-muted);
+ font-size:11px;
+ letter-spacing:.07em;
+ text-transform:uppercase;
+ font-weight:750;
+}
+.bq-figma-app .bq-taxi-next .bq-taxi-v3-header h1{
+ font-size:clamp(28px,8vw,32px);
+ font-weight:810;
+ letter-spacing:-.055em;
+ line-height:1.16;
+ color:var(--figma-ink);
+ margin:0 0 5px;
+}
+.bq-figma-app .bq-taxi-next .bq-taxi-v3-header p{
+ margin:0;
+ font-size:12px;
+ line-height:1.55;
+ color:var(--figma-muted);
+}
+.bq-figma-app .bq-taxi-next .bq-taxi-v3-tabs{
+ position:relative;
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:0;
+ isolation:isolate;
+ border:1px solid var(--figma-line);
+ background:var(--figma-surface);
+ border-radius:15px;
+ padding:4px;
+ margin:0 0 21px;
+}
+.bq-figma-app .bq-taxi-next .bq-taxi-v3-tabs::before{
+ content:"";
+ position:absolute;
+ z-index:0;
+ top:4px;
+ bottom:4px;
+ left:4px;
+ width:calc(50% - 4px);
+ border-radius:11px;
+ background:var(--figma-nav);
+ box-shadow:0 2px 7px rgba(0,0,0,.07);
+ border:1px solid var(--figma-line);
+ pointer-events:none;
+ transition:transform .25s cubic-bezier(.25,.8,.3,1);
+}
+.bq-figma-app .bq-taxi-next .bq-taxi-v3-tabs[data-mode="intercity"]::before{transform:translateX(100%)}
+.bq-figma-app .bq-taxi-next .bq-taxi-v3-tabs button{
+ position:relative;
+ z-index:1;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:7px;
+ min-height:46px;
+ min-width:0;
+ padding:9px 7px;
+ color:var(--figma-muted);
+ background:transparent;
+ border:0;
+ border-radius:11px;
+ box-shadow:none;
+ cursor:pointer;
+ font:inherit;
+ font-size:12px;
+ font-weight:710;
+ transition:color .2s ease,transform .15s ease;
+}
+.bq-figma-app .bq-taxi-next .bq-taxi-v3-tabs button.is-active{color:var(--figma-ink);background:transparent;box-shadow:none}
+.bq-figma-app .bq-taxi-next .bq-taxi-v3-tabs button.is-active svg{color:var(--accent-strong)}
+.bq-figma-app .bq-taxi-next .bq-taxi-v3-tabs button:active{transform:scale(.97)}
+.bq-figma-app .bq-taxi-v3-stage[hidden]{display:none!important}
+.bq-figma-app .bq-taxi-v3-stage:not([hidden]){animation:bq-v3-reveal .22s cubic-bezier(.24,.8,.35,1) both}
+.bq-figma-app .bq-taxi-next .bq-intercity{padding:0;min-height:auto}
+.bq-figma-app .bq-taxi-next .bq-v3-section-heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:11px;
+ margin:0 1px 11px;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-section-heading strong{
+ font-size:14px;
+ font-weight:790;
+ color:var(--figma-ink);
+ line-height:1.3;
+ letter-spacing:-.015em;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-section-heading span{
+ font-size:10.5px;
+ font-weight:520;
+ color:var(--figma-muted);
+ text-align:right;
+ line-height:1.4;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-card,
+.bq-figma-app .bq-taxi-next .bq-city-taxi-form.bq-v3-card,
+.bq-figma-app .bq-taxi-next .bq-taxi-search-card.bq-v3-card{
+ display:flex;
+ flex-direction:column;
+ gap:0;
+ margin:0;
+ padding:4px 15px;
+ border:1px solid var(--figma-line);
+ border-radius:19px;
+ background:var(--figma-nav);
+ box-shadow:0 3px 16px rgba(8,15,25,.035);
+}
+:root[data-mode="dark"] .bq-figma-app .bq-taxi-next .bq-v3-card{box-shadow:0 8px 24px rgba(0,0,0,.10)}
+/* The small location row sits above the origin/destination timeline. */
+.bq-figma-app .bq-taxi-next .bq-v3-region{
+ padding:11px 0 12px;
+ border-bottom:1px solid var(--figma-line);
+}
+.bq-figma-app .bq-taxi-next .bq-v3-subheading,
+.bq-figma-app .bq-taxi-next .bq-v3-meta-label{
+ display:flex;
+ align-items:center;
+ gap:6px;
+ color:var(--figma-muted);
+ font-size:10.5px;
+ line-height:1.4;
+ font-weight:700;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-region .bq-location-trigger{
+ min-height:44px;
+ margin-top:5px;
+ padding:7px 9px;
+ background:var(--figma-surface);
+ border:1px solid var(--figma-line);
+ border-radius:11px;
+ transition:border-color .17s ease;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-region .bq-location-trigger:hover{border-color:var(--accent-strong)}
+.bq-figma-app .bq-taxi-next .bq-v3-region .bq-location-trigger>svg:first-child{width:17px;height:17px}
+.bq-figma-app .bq-taxi-next .bq-v3-region .bq-location-trigger small,
+.bq-figma-app .bq-taxi-next .bq-v3-region .bq-location-trigger em{display:none}
+.bq-figma-app .bq-taxi-next .bq-v3-region .bq-location-trigger strong{font-size:13px;font-weight:735}
+/* Unified route strip: two clear stops, one thin connector. */
+.bq-figma-app .bq-taxi-next .bq-v3-route,
+.bq-figma-app .bq-taxi-next .bq-v3-intercity-route{
+ position:relative;
+ padding:0;
+ margin:0;
+ border:0;
+ border-radius:0;
+ background:transparent;
+ overflow:visible;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-route::before,
+.bq-figma-app .bq-taxi-next .bq-v3-intercity-route::before{
+ content:"";
+ position:absolute;
+ top:49px;
+ bottom:49px;
+ left:13px;
+ width:1px;
+ background:var(--figma-line);
+ z-index:0;
+ pointer-events:none;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-route .bq-city-taxi-address,
+.bq-figma-app .bq-taxi-next .bq-v3-picker-row{
+ position:relative;
+ display:flex;
+ align-items:center;
+ gap:14px;
+ min-height:78px;
+ padding:8px 0;
+ cursor:pointer;
+ z-index:1;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-pin{
+ position:relative;
+ flex-shrink:0;
+ display:block;
+ width:28px;
+ height:28px;
+ background:var(--figma-nav);
+ border:1px solid var(--figma-line);
+ border-radius:10px;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-pin::after{
+ content:"";
+ position:absolute;
+ top:50%;left:50%;
+ width:10px;height:10px;
+ transform:translate(-50%,-50%);
+ border-radius:50%;
+ background:var(--figma-ink);
+}
+.bq-figma-app .bq-taxi-next .bq-v3-pin-to::after{
+ width:10px;height:10px;border-radius:3px;
+ background:var(--accent-strong);
+}
+.bq-figma-app .bq-taxi-next .bq-v3-route .bq-city-taxi-address-divider,
+.bq-figma-app .bq-taxi-next .bq-v3-route-rule{
+ display:block;
+ margin:0 0 0 42px;
+ height:1px;
+ background:var(--figma-line);
+}
+.bq-figma-app .bq-taxi-next .bq-v3-route .bq-v3-field-copy{
+ display:flex;
+ min-width:0;
+ flex:1;
+ flex-direction:column;
+ gap:6px;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-route .bq-v3-field-copy small{
+ color:var(--figma-muted);
+ font-size:11px;
+ font-weight:670;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-route .bq-v3-field-copy input{
+ width:100%;
+ min-height:24px;
+ padding:0 2px 1px 0;
+ border:0;
+ border-radius:0;
+ outline:0;
+ background:transparent;
+ color:var(--figma-ink);
+ font:inherit;
+ font-size:14px;
+ line-height:1.35;
+ font-weight:750;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-route .bq-v3-field-copy input::placeholder{
+ font-weight:470;
+ color:var(--figma-muted);
+ opacity:.88;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-route .bq-v3-field-copy input:focus-visible{
+ outline:2px solid var(--accent-strong);
+ outline-offset:3px;
+ border-radius:3px;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-route .bq-city-taxi-address:focus-within .bq-v3-pin{border-color:var(--accent-strong)}
+/* Intercity uses the same strip, but the rows open a searchable location sheet. */
+.bq-figma-app .bq-taxi-next .bq-v3-picker-row{
+ min-height:84px;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-picker-row .bq-location-trigger{
+ display:flex;
+ flex:1;
+ min-width:0;
+ min-height:56px;
+ border:0;
+ background:transparent;
+ border-radius:9px;
+ padding:4px 28px 4px 0;
+ gap:0;
+ box-shadow:none;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-picker-row .bq-location-trigger>svg:first-child{display:none}
+.bq-figma-app .bq-taxi-next .bq-v3-picker-row .bq-location-trigger>svg:last-child{
+ display:block;
+ position:absolute;
+ right:2px;
+ width:17px;height:17px;
+ color:var(--figma-muted);
+}
+.bq-figma-app .bq-taxi-next .bq-v3-picker-row .bq-location-trigger>span{gap:6px}
+.bq-figma-app .bq-taxi-next .bq-v3-picker-row .bq-location-trigger small{
+ color:var(--figma-muted);
+ font-size:11px;
+ font-weight:670;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-picker-row .bq-location-trigger strong{
+ font-size:14px;
+ font-weight:755;
+ color:var(--figma-ink);
+}
+.bq-figma-app .bq-taxi-next .bq-v3-picker-row .bq-location-trigger em{font-size:10px}
+.bq-figma-app .bq-taxi-next .bq-v3-swap{
+ position:absolute;
+ right:1px;
+ top:50%;
+ z-index:3;
+ display:grid;
+ place-items:center;
+ width:35px;
+ height:35px;
+ transform:translateY(-50%);
+ border:1px solid var(--figma-line);
+ background:var(--figma-surface);
+ border-radius:11px;
+ color:var(--figma-ink);
+ box-shadow:0 1px 5px rgba(0,0,0,.045);
+ cursor:pointer;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-swap svg{transition:transform .28s ease}
+.bq-figma-app .bq-taxi-next .bq-v3-swap.is-swapped svg{transform:rotate(180deg)}
+.bq-figma-app .bq-taxi-next .bq-v3-swap:disabled{opacity:.4;cursor:not-allowed}
+/* Date and seats share a light divider rather than two oversized cards. */
+.bq-figma-app .bq-taxi-next .bq-v3-details{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ gap:0;
+ border-top:1px solid var(--figma-line);
+ margin:0;
+ padding:11px 0 12px;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-date-field{
+ display:flex;
+ flex-direction:column;
+ min-width:0;
+ gap:6px;
+ padding-right:13px;
+ border-right:1px solid var(--figma-line);
+}
+.bq-figma-app .bq-taxi-next .bq-v3-seats-field{
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ min-width:0;
+ gap:6px;
+ padding-left:13px;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-date-field .bq-taxi-date-open{
+ display:flex;
+ align-items:center;
+ justify-content:flex-start;
+ gap:6px;
+ min-height:39px;
+ margin:0;
+ padding:4px 0;
+ background:transparent;
+ border:0;
+ border-radius:0;
+ color:var(--figma-ink);
+ box-shadow:none;
+ text-align:left;
+ font:inherit;
+ font-size:12px;
+ font-weight:740;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-date-field .bq-taxi-date-open>svg:first-child{color:var(--accent-strong);width:17px}
+.bq-figma-app .bq-taxi-next .bq-v3-date-field .bq-taxi-date-open>svg:last-child{width:14px}
+.bq-figma-app .bq-taxi-next .bq-v3-date-field .bq-taxi-date-open:active{transform:none}
+.bq-figma-app .bq-taxi-next .bq-v3-seats-field .bq-v3-seat-stepper{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:7px;
+ min-height:39px;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-seat-stepper button,
+.bq-figma-app .bq-taxi-next .bq-v3-passengers button{
+ display:grid;
+ place-items:center;
+ flex-shrink:0;
+ width:31px;
+ height:31px;
+ border:1px solid var(--figma-line);
+ border-radius:10px;
+ background:var(--figma-surface);
+ color:var(--figma-ink);
+ cursor:pointer;
+ font:inherit;
+ font-size:20px;
+ line-height:1;
+ transition:transform .16s ease,background-color .16s ease;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-seat-stepper button:disabled,
+.bq-figma-app .bq-taxi-next .bq-v3-passengers button:disabled{opacity:.38;cursor:not-allowed}
+.bq-figma-app .bq-taxi-next .bq-v3-seat-stepper button:not(:disabled):active,
+.bq-figma-app .bq-taxi-next .bq-v3-passengers button:not(:disabled):active{transform:scale(.92)}
+.bq-figma-app .bq-taxi-next .bq-v3-seat-stepper strong,
+.bq-figma-app .bq-taxi-next .bq-v3-passengers strong{
+ font-size:14px;
+ min-width:15px;
+ text-align:center;
+ font-weight:780;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-passengers{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:11px 0;
+ min-height:59px;
+ border-top:1px solid var(--figma-line);
+ gap:8px;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-passengers>span{
+ display:flex;
+ align-items:center;
+ gap:7px;
+ color:var(--figma-muted);
+ font-size:12px;
+ font-weight:690;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-passengers>div{display:flex;align-items:center;gap:11px}
+/* CTA directly below the form. Strong and unmistakable. */
+.bq-figma-app .bq-taxi-next .bq-v3-submit,
+.bq-figma-app .bq-taxi-next .bq-city-taxi-find.bq-v3-submit,
+.bq-figma-app .bq-taxi-next .bq-taxi-find.bq-v3-submit{
+ position:relative;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ width:100%;
+ min-height:53px;
+ margin:14px 0 0;
+ padding:11px 37px;
+ gap:9px;
+ border:0;
+ border-radius:14px;
+ color:var(--accent-on);
+ background:var(--accent);
+ font:inherit;
+ font-size:14px;
+ line-height:1.2;
+ font-weight:810;
+ letter-spacing:-.012em;
+ cursor:pointer;
+ box-shadow:none;
+ transition:filter .18s ease,transform .18s ease;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-submit-arrow{
+ position:absolute;
+ right:16px;
+ transition:transform .18s ease;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-submit:not(:disabled):active{transform:scale(.985)}
+.bq-figma-app .bq-taxi-next .bq-v3-submit:disabled{opacity:.48;cursor:not-allowed}
+.bq-figma-app .bq-taxi-next .bq-v3-form-hint{
+ margin:9px 0 0;
+ font-size:11px;
+ line-height:1.5;
+ text-align:center;
+ color:var(--figma-muted);
+}
+.bq-figma-app .bq-taxi-next .bq-v3-quiet-note{
+ display:flex;
+ align-items:flex-start;
+ gap:7px;
+ margin:19px 2px 0;
+ color:var(--figma-muted);
+ font-size:10.5px;
+ line-height:1.55;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-quiet-note svg{flex-shrink:0;margin-top:1px}
+.bq-figma-app .bq-taxi-next .bq-v3-no-results{
+ display:flex;
+ align-items:flex-start;
+ gap:11px;
+ margin-top:18px;
+ padding:15px;
+ border:1px solid var(--figma-line);
+ border-radius:14px;
+ background:var(--figma-surface);
+ color:var(--figma-ink);
+ animation:bq-v3-reveal .23s ease both;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-status-icon{
+ display:grid;
+ place-items:center;
+ width:31px;
+ height:31px;
+ flex-shrink:0;
+ border-radius:10px;
+ background:var(--figma-nav);
+ color:var(--figma-ink);
+}
+.bq-figma-app .bq-taxi-next .bq-v3-no-results>div:last-child{min-width:0;flex:1}
+.bq-figma-app .bq-taxi-next .bq-v3-no-results strong{
+ display:block;
+ margin:1px 0 5px;
+ font-size:13px;
+ font-weight:770;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-no-results p{
+ margin:0 0 7px;
+ color:var(--figma-muted);
+ font-size:11px;
+ line-height:1.55;
+}
+.bq-figma-app .bq-taxi-next .bq-v3-no-results small{
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:4px;
+ font-size:10px;
+ font-weight:600;
+ line-height:1.45;
+ color:var(--figma-muted);
+ overflow-wrap:anywhere;
+}
+.bq-figma-app .bq-taxi-next button:focus-visible,
+.bq-figma-app .bq-taxi-next input:focus-visible{
+ outline:2px solid var(--accent-strong);
+ outline-offset:2px;
+}
+@keyframes bq-v3-reveal{
+ from{opacity:0;transform:translateY(7px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@media(hover:hover) and (pointer:fine){
+ .bq-figma-app .bq-taxi-next .bq-v3-submit:not(:disabled):hover{filter:brightness(1.045)}
+ .bq-figma-app .bq-taxi-next .bq-v3-submit:not(:disabled):hover .bq-v3-submit-arrow{transform:translateX(3px)}
+ .bq-figma-app .bq-taxi-next .bq-v3-picker-row:hover .bq-location-trigger strong{color:var(--accent-strong)}
+ .bq-figma-app .bq-taxi-next .bq-v3-seat-stepper button:not(:disabled):hover{border-color:var(--accent-strong)}
+}
+@media(max-width:350px){
+ .bq-figma-app .bq-taxi-next{padding-top:17px}
+ .bq-figma-app .bq-taxi-next .bq-v3-card{padding-left:11px;padding-right:11px}
+ .bq-figma-app .bq-taxi-next .bq-v3-date-field{padding-right:9px}
+ .bq-figma-app .bq-taxi-next .bq-v3-seats-field{padding-left:9px}
+ .bq-figma-app .bq-taxi-next .bq-v3-section-heading span{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .bq-figma-app .bq-taxi-next *,
+ .bq-figma-app .bq-taxi-next *::before,
+ .bq-figma-app .bq-taxi-next *::after{transition:none!important;animation:none!important}
+}

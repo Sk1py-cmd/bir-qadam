@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {CarFront,Navigation2,Route} from 'lucide-react';
+import {CarFront,Route} from 'lucide-react';
 import CityTaxi from './CityTaxi';
 import IntercityTaxi from './IntercityTaxi';
 import {T,useLanguage,translate} from './Language';
@@ -23,22 +23,21 @@ export default function TaxiExperience(){
    window.history.replaceState(null,'',u.pathname+u.search+u.hash);
   }catch{}
  };
- return <section className="bq-taxi-mode-host bq-taxi-elegant" aria-labelledby="bq-taxi-title">
-  <header className="bq-taxi-mode-heading">
-   <span className="bq-taxi-kicker"><Navigation2 size={14}/><T k="taxi.hero.kicker"/></span>
+ return <section className="bq-taxi-mode-host bq-taxi-next" aria-labelledby="bq-taxi-title">
+  <header className="bq-taxi-v3-header">
+   <div className="bq-taxi-v3-eyebrow"><T k="taxi.v3.headerLabel"/></div>
    <h1 id="bq-taxi-title"><T k="taxi.hero.title"/></h1>
-   <p><T k="taxi.mode.helper"/></p>
+   <p><T k="taxi.v3.subtitle"/></p>
   </header>
-  <div className="bq-taxi-mode-switch" data-mode={mode} role="group" aria-label={translate('taxi.mode.helper',locale)}>
-   <button type="button" className={mode==='city'?'is-active':''} aria-pressed={mode==='city'} onClick={()=>change('city')}>
-    <CarFront size={19}/><T k="taxi.city.mode"/>
+  <div className="bq-taxi-v3-tabs" data-mode={mode} role="group" aria-label={translate('taxi.mode.helper',locale)}>
+   <button type="button" aria-pressed={mode==='city'} className={mode==='city'?'is-active':''} onClick={()=>change('city')}>
+    <CarFront size={18}/><T k="taxi.city.mode"/>
    </button>
-   <button type="button" className={mode==='intercity'?'is-active':''} aria-pressed={mode==='intercity'} onClick={()=>change('intercity')}>
-    <Route size={19}/><T k="taxi.intercity.mode"/>
+   <button type="button" aria-pressed={mode==='intercity'} className={mode==='intercity'?'is-active':''} onClick={()=>change('intercity')}>
+    <Route size={18}/><T k="taxi.intercity.mode"/>
    </button>
   </div>
-  <div key={mode} className="bq-taxi-stage">
-   {mode==='city'?<CityTaxi/>:<IntercityTaxi/>}
-  </div>
+  <div className="bq-taxi-v3-stage" hidden={mode!=='city'}><CityTaxi/></div>
+  <div className="bq-taxi-v3-stage" hidden={mode!=='intercity'}><IntercityTaxi/></div>
  </section>;
 }
