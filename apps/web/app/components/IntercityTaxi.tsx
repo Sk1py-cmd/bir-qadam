@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect,useMemo,useState} from 'react';
-import {ArrowDownUp,CalendarDays,CarFront,ChevronDown,Info,MapPin,Phone,Search,Users} from 'lucide-react';
+import {ArrowDownUp,CalendarDays,ChevronDown,Info,MapPin,Phone,Search,Users} from 'lucide-react';
 import {CITIES,isCity} from '../lib/cities';
 import {useCity} from './CityProvider';
 import {useLanguage,translate,T} from './Language';
@@ -38,7 +38,6 @@ export default function IntercityTaxi(){
  const [passengers,setPassengers]=useState(1);
  const [sort,setSort]=useState<SortBy>('time');
  const [filtersOpen,setFiltersOpen]=useState(false);
- const [showAll,setShowAll]=useState(true);
  useEffect(()=>{
   setDate(tashkentDay());
   try{
@@ -52,15 +51,14 @@ export default function IntercityTaxi(){
  const shownTrips=useMemo(()=>{
   if(!examplesRoute)return [];
   return sampleTrips
-   .filter(t=>showAll||t.seats>=passengers)
    .slice()
    .sort((a,b)=>sort==='price'?(a.price-b.price)||(a.departure.localeCompare(b.departure)):a.departure.localeCompare(b.departure));
- },[examplesRoute,passengers,sort,showAll]);
+ },[examplesRoute,sort]);
  const price=(amount:number)=>new Intl.NumberFormat(locale==='ru'?'ru-RU':locale==='en'?'en-US':'uz-UZ').format(amount);
  const updateFrom=(next:string)=>{setFrom(next);if(next===to)setTo(from)};
  const updateTo=(next:string)=>{setTo(next);if(next===from)setFrom(to)};
  const swap=()=>{setFrom(to);setTo(from)};
- const seatsText=(seats:number)=>seats===0?translate('intercity.noSeats',locale):translate('intercity.seatCount',locale).replace('{count}',String(seats));
+ const seatsText=(seats:number)=>seats===0?translate('intercity.noSeats',locale):seats<passengers?translate('intercity.notEnoughSeats',locale):translate('intercity.seatCount',locale).replace('{count}',String(seats));
 
  return <div className="bq-intercity">
   <header className="bq-intercity-heading">
@@ -77,6 +75,7 @@ export default function IntercityTaxi(){
     <select id="intercity-from" value={from} onChange={e=>updateFrom(e.target.value)} aria-label={translate('intercity.from',locale)}>
      {locations.map(loc=><option key={loc.id} value={loc.id}>{loc[locale]}</option>)}
     </select>
+    <ChevronDown className="bq-intercity-route-chevron" size={14} aria-hidden="true"/>
    </div>
    <button type="button" className="bq-intercity-swap" onClick={swap} aria-label={translate('intercity.swap',locale)}><ArrowDownUp size={19}/></button>
    <div className="bq-intercity-route-divider"/>
@@ -86,6 +85,7 @@ export default function IntercityTaxi(){
     <select id="intercity-to" value={to} onChange={e=>updateTo(e.target.value)} aria-label={translate('intercity.to',locale)}>
      {locations.map(loc=><option key={loc.id} value={loc.id}>{loc[locale]}</option>)}
     </select>
+    <ChevronDown className="bq-intercity-route-chevron" size={14} aria-hidden="true"/>
    </div>
   </div>
 
@@ -109,31 +109,27 @@ export default function IntercityTaxi(){
     <strong>{examplesRoute?translate('intercity.demoCount',locale).replace('{count}',String(shownTrips.length)):translate('intercity.noTripsTitle',locale)}</strong>
     <span className="bq-intercity-route-summary"><MapPin size={12}/>{localizedPlace(from,locale)} → {localizedPlace(to,locale)}</span>
    </div>
-   <label><span><T k="intercity.sort"/></span>
-    <select value={sort} onChange={e=>setSort(e.target.value as SortBy)}>
+   <label className="bq-intercity-sort"><span><T k="intercity.sort"/></span>
+    <select aria-label={translate('intercity.sort',locale)} value={sort} onChange={e=>setSort(e.target.value as SortBy)}>
      <option value="time">{translate('intercity.sortTime',locale)}</option>
      <option value="price">{translate('intercity.sortPrice',locale)}</option>
     </select>
    </label>
   </div>
 
-  <div className="bq-intercity-demo-notice" role="status"><Info size={17} aria-hidden="true"/><p><T k="intercity.demoNotice"/></p></div>
-
-  {examplesRoute&&<div className="bq-intercity-show-all">
-   <label><input type="checkbox" checked={showAll} onChange={e=>setShowAll(e.target.checked)}/><span><T k="intercity.showUnavailable"/></span></label>
-  </div>}
+  <div className="bq-intercity-demo-notice" role="note"><Info size={15} aria-hidden="true"/><span><T k="intercity.demoShort"/></span></div>
   {shownTrips.length>0?<div className="bq-intercity-trip-list">
    {shownTrips.map(trip=>{
     const hasSeats=trip.seats>=passengers;
     return <article className={'bq-intercity-trip'+(hasSeats?'':' is-unavailable')} key={trip.id}>
      <div className="bq-intercity-trip-primary">
       <div><strong>{trip.departure} – {trip.arrival}</strong><small><T k="intercity.routeDetails"/></small></div>
-      <div className="bq-intercity-trip-price"><strong>{price(trip.price)} <T k="intercity.currency"/></strong><span className={hasSeats?'has-seats':''}>{seatsText(trip.seats)}</span></div>
+      <div className="bq-intercity-trip-price"><strong>{price(trip.price)} <T k="intercity.currency"/></strong><span className={hasSeats?'has-seats':'is-full'}>{seatsText(trip.seats)}</span></div>
      </div>
      <div className="bq-intercity-trip-driver">
       <span className="bq-intercity-avatar">{trip.initials}</span>
       <div className="bq-intercity-trip-driver-name"><strong>{trip.name}</strong><small><T k={('intercity.vehicle.'+trip.vehicle) as any}/></small></div>
-      <button type="button" disabled title={translate('intercity.demoNotice',locale)}><Phone size={17}/><T k="intercity.call"/></button>
+      <button type="button" disabled title={translate('intercity.demoShort',locale)}><Phone size={16}/><T k="intercity.call"/></button>
      </div>
     </article>;
    })}
@@ -141,8 +137,7 @@ export default function IntercityTaxi(){
    <span className="bq-intercity-empty-icon"><Search size={28} aria-hidden="true"/></span>
    <h2><T k="intercity.emptyTitle"/></h2>
    <p><T k="intercity.emptySubtitle"/></p>
-   <div className="bq-intercity-empty-actions"><button type="button" onClick={()=>{setFrom('asaka');setTo('andijon');setDate(today);setPassengers(1);setShowAll(true)}}><T k="intercity.viewExample"/></button></div>
+   <div className="bq-intercity-empty-actions"><button type="button" onClick={()=>{setFrom('asaka');setTo('andijon');setDate(today);setPassengers(1)}}><T k="intercity.viewExample"/></button></div>
   </div>}
-  <p className="bq-intercity-footer"><CarFront size={16}/><T k="intercity.footer"/></p>
  </div>;
 }

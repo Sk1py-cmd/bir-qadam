@@ -10,6 +10,7 @@ import './components/designer-foundation.css';
 import './components/figma-mobile.css';
 import './components/figma-polish.css';
 import './components/intercity-taxi.css';
+import './components/intercity-refine.css';
 import { LanguageProvider } from './components/Language';
 import { AppearanceProvider } from './components/AppearanceProvider';
 import { CityProvider } from './components/CityProvider';

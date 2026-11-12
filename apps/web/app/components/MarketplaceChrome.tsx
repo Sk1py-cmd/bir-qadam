@@ -18,7 +18,7 @@ export default function MarketplaceChrome({children,active='services',figmaHome=
   </header>}
   <main className="bq-market-main">{children}</main>
   <nav className="bq-market-tabbar bq-figma-tabbar" aria-label="BIR QADAM">
-   <Link href="/" aria-current={is('home')?'page':undefined} className={is('home')?'is-active':undefined}><span className="bq-figma-tab-icon"><House size={21}/></span><span><T k="home.mobileHome"/></span></Link>
+   <Link href="/" aria-current={is('home')?'page':undefined} className={is('home')?'is-active':undefined}><span className="bq-figma-tab-icon"><House size={21}/></span><span><T k="figma.tabHome"/></span></Link>
    <Link href="/services/transport" aria-current={is('taxi')?'page':undefined} className={is('taxi')?'is-active':undefined}><span className="bq-figma-tab-icon"><CarFront size={21}/></span><span><T k="service.taxi"/></span></Link>
    <Link href="/services/classifieds" aria-current={is('ads')?'page':undefined} className={is('ads')?'is-active':undefined}><span className="bq-figma-tab-icon"><Megaphone size={21}/></span><span><T k="figma.ads"/></span></Link>
    <Link href="/news" aria-current={is('news')?'page':undefined} className={is('news')?'is-active':undefined}><span className="bq-figma-tab-icon"><Newspaper size={21}/></span><span><T k="figma.news"/></span></Link>
