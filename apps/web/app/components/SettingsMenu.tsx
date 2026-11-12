@@ -4,7 +4,7 @@ import {Check,Moon,Settings2,Sun,Monitor,X} from 'lucide-react';
 import {T,useLanguage,translate} from './Language';
 import {useAppearance,PALETTES,isHex} from './AppearanceProvider';
 const palettes=Object.entries(PALETTES).map(([id,color])=>({id:id as keyof typeof PALETTES,name:id[0].toUpperCase()+id.slice(1),color}));
-export default function SettingsMenu(){
+export default function SettingsMenu({compact=false}:{compact?:boolean}){
  const {locale,setLocale}=useLanguage();
  const [open,setOpen]=useState(false);
  const ref=useRef<HTMLDivElement>(null);
@@ -18,7 +18,7 @@ export default function SettingsMenu(){
  },[open]);
  return <div ref={ref} className="bq-settings">
   <button className="bq-settings-trigger" type="button" aria-haspopup="dialog" aria-expanded={open} aria-label={translate('settings.open',locale)} onClick={()=>setOpen(x=>!x)}>
-   <Settings2 size={21} strokeWidth={2}/><span><T k="settings.open"/></span>
+   <Settings2 size={21} strokeWidth={2}/><span><T k="settings.open"/></span>{compact&&<span className="bq-settings-current-language">{locale.toUpperCase()}</span>}
   </button>
   {open&&<div className="bq-settings-panel" role="dialog" aria-label={translate('settings.open',locale)}>
    <div className="bq-settings-heading"><strong><T k="settings.open"/></strong><button type="button" onClick={()=>setOpen(false)} aria-label={translate('settings.close',locale)}><X size={19}/></button></div>

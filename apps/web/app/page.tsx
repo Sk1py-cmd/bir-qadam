@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {Bell,CarFront,Utensils,Scissors,Pill,Wrench,Megaphone,ArrowRight,Map,Heart,ChevronRight,Newspaper} from 'lucide-react';
 import MarketplaceChrome from './components/MarketplaceChrome';
+import SettingsMenu from './components/SettingsMenu';
 import FigmaDistrictPicker from './components/FigmaDistrictPicker';
 import ServiceSearch from './components/ServiceSearch';
 import {T} from './components/Language';
@@ -17,7 +18,7 @@ const categories=[
 export default function Home(){
  return <MarketplaceChrome active="home" figmaHome>
   <div className="bq-figma-home" id="top">
-   <div className="bq-figma-top"><FigmaDistrictPicker/><Link className="bq-figma-bell" href="/news" aria-label="News"><Bell size={21}/><span/></Link></div>
+   <div className="bq-figma-top"><FigmaDistrictPicker/><div className="bq-figma-top-actions"><Link className="bq-figma-bell" href="/news" aria-label="News"><Bell size={21}/></Link><SettingsMenu compact/></div></div>
    <section className="bq-figma-hero" aria-labelledby="figma-hero-title">
     <h1 id="figma-hero-title"><T k="figma.today"/></h1>
     <ServiceSearch/>
@@ -51,9 +52,9 @@ export default function Home(){
     <div className="bq-figma-section-heading"><h2 id="figma-ads-title"><T k="figma.newAds"/></h2><Link href="/services/classifieds"><T k="figma.viewAll"/><ChevronRight size={16}/></Link></div>
     <p className="bq-figma-preview-note"><T k="figma.previewListings"/></p>
     <div className="bq-figma-horizontal bq-figma-ads">
-     <article><Image src="/figma/car.png" alt="" width={150} height={120} unoptimized/><strong>98 mln so‘m</strong><span>Nexia 3, 2019</span><small><T k="figma.sample"/></small></article>
-     <article><div className="bq-figma-ad-placeholder"><span>2 xona</span></div><strong>2,5 mln/oy</strong><span>2 xonali kvartira</span><small><T k="figma.sample"/></small></article>
-     <article><div className="bq-figma-ad-placeholder"><span>Telefon</span></div><strong>3,2 mln so‘m</strong><span>Smartfon</span><small><T k="figma.sample"/></small></article>
+     <article><Image src="/figma/car.png" alt="" width={150} height={120} unoptimized/><strong><T k="figma.carPrice"/></strong><span>Nexia 3, 2019</span><small><T k="figma.sample"/></small></article>
+     <article><div className="bq-figma-ad-placeholder"><span><T k="figma.roomsShort"/></span></div><strong><T k="figma.flatPrice"/></strong><span><T k="figma.flatDetails"/></span><small><T k="figma.sample"/></small></article>
+     <article><div className="bq-figma-ad-placeholder"><span><T k="figma.phone"/></span></div><strong><T k="figma.phonePrice"/></strong><span><T k="figma.phone"/></span><small><T k="figma.sample"/></small></article>
     </div>
    </section>
    <section className="bq-figma-section bq-figma-news" aria-labelledby="figma-news-title">
