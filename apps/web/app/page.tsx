@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {ArrowRight,ArrowUpRight,ChevronRight,MapPin,UtensilsCrossed,ShoppingBag,Route,MoveUpRight} from 'lucide-react';
+import {ArrowRight,ArrowUpRight,ChevronRight,MapPin,Hospital,Pill,Route,MoveUpRight} from 'lucide-react';
 import MarketplaceChrome from './components/MarketplaceChrome';
 import CitySelector from './components/CitySelector';
 import ServiceSearch from './components/ServiceSearch';
@@ -58,21 +58,21 @@ export default function Home(){
      <div><h2 id="bq-design-discover-title"><T k="home.secondaryTitle"/></h2><p><T k="home.servicesHint"/></p></div>
     </div>
     <div className="bq-design-discover-grid">
-     <Link className="bq-design-discover-card" href="/restaurants">
-      <span className="bq-design-discover-icon"><UtensilsCrossed size={24} strokeWidth={1.8}/></span>
-      <span className="bq-design-discover-copy"><strong><T k="restaurants.title"/></strong><small><T k="restaurants.intro"/></small></span>
+     <Link className="bq-design-discover-card" href="/services/clinics">
+      <span className="bq-design-discover-icon"><Hospital size={24} strokeWidth={1.8}/></span>
+      <span className="bq-design-discover-copy"><strong><T k="service.clinics"/></strong><small><T k="service.clinics.desc"/></small></span>
       <ArrowRight size={18} className="bq-design-discover-arrow" aria-hidden="true"/>
      </Link>
-     <Link className="bq-design-discover-card" href="/shops">
-      <span className="bq-design-discover-icon"><ShoppingBag size={24} strokeWidth={1.8}/></span>
-      <span className="bq-design-discover-copy"><strong><T k="service.shops"/></strong><small><T k="shops.mainSubtitle"/></small></span>
+     <Link className="bq-design-discover-card" href="/services/pharmacies">
+      <span className="bq-design-discover-icon"><Pill size={24} strokeWidth={1.8}/></span>
+      <span className="bq-design-discover-copy"><strong><T k="service.pharmacies"/></strong><small><T k="service.pharmacies.desc"/></small></span>
       <ArrowRight size={18} className="bq-design-discover-arrow" aria-hidden="true"/>
      </Link>
     </div>
    </section>
 
    <section className="bq-design-partner" id="partners">
-    <div className="bq-design-partner-top"><span className="bq-design-partner-pill"><T k="home.partnerLabelNew"/></span><ArrowUpRight size={18} aria-hidden="true"/></div>
+    <div className="bq-design-partner-top"><span className="bq-design-partner-pill"><T k="home.partnerLabelNew"/></span></div>
     <strong><T k="home.partnerTitleNew"/></strong>
     <p><T k="home.partnerDescNew"/></p>
    </section>
