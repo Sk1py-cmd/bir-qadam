@@ -12,6 +12,7 @@ import './components/figma-polish.css';
 import './components/intercity-taxi.css';
 import './components/intercity-refine.css';
 import './components/mobile-controls.css';
+import './components/settings-compact.css';
 import { LanguageProvider } from './components/Language';
 import { AppearanceProvider } from './components/AppearanceProvider';
 import { CityProvider } from './components/CityProvider';
