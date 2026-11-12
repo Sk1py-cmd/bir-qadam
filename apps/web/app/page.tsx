@@ -22,7 +22,7 @@ export default function Home(){
     <h1 id="figma-hero-title"><T k="figma.today"/></h1>
     <ServiceSearch placeholderKey="figma.searchPlaceholder"/>
    </section>
-   <Link href="/services/transport" className="bq-figma-taxi">
+   <Link href="/services/transport?mode=intercity" className="bq-figma-taxi">
     <div className="bq-figma-taxi-copy">
      <h2><T k="figma.intercity"/></h2>
      <p><T k="figma.taxiDescription"/></p>

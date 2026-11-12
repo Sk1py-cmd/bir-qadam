@@ -5,7 +5,7 @@ import MarketplaceChrome from '../../components/MarketplaceChrome';
 import {T} from '../../components/Language';
 import {SERVICE_LINKS,isServiceSlug} from '../../lib/service-catalog';
 import ServiceExperience from '../../components/ServiceExperience';
-import IntercityTaxi from '../../components/IntercityTaxi';
+import TaxiExperience from '../../components/TaxiExperience';
 
 const autoCards=[
  {id:'auto-electrician',Icon:Gauge},
@@ -23,7 +23,7 @@ export default async function ServicePage({params}:{params:Promise<{slug:string}
  if(slug==='more')redirect('/services');
  if(!isServiceSlug(slug))notFound();
 
- if(slug==='transport')return <MarketplaceChrome figmaHome active="taxi"><IntercityTaxi/></MarketplaceChrome>;
+ if(slug==='transport')return <MarketplaceChrome figmaHome active="taxi"><TaxiExperience/></MarketplaceChrome>;
 
  if(slug==='auto-services')return <MarketplaceChrome active="services">
   <div className="bq-auto-page">

@@ -1,0 +1,17 @@
+/* Quiet contextual hints only inside Settings subpages; main list remains compact. */
+.bq-figma-app .bq-app-settings-guide{
+ margin:-6px 1px 17px;
+ color:var(--figma-muted);
+ font-size:12px;
+ line-height:1.6;
+ max-width:340px;
+}
+.bq-figma-app .bq-app-settings-row{min-height:61px}
+.bq-figma-app .bq-app-settings-row:active{background:var(--figma-card-hover)}
+.bq-figma-app .bq-app-settings-option[aria-pressed="true"]{
+ font-weight:760;
+}
+.bq-figma-app .bq-app-settings-option[aria-pressed="true"] svg:last-child{
+ color:var(--accent-strong);
+}
+@media(prefers-reduced-motion:reduce){.bq-app-settings-row,.bq-app-settings-option{transition:none}}

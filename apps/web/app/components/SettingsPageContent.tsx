@@ -26,6 +26,7 @@ export default function SettingsPageContent(){
    {view!=='main'&&<button type="button" className="bq-app-settings-back" onClick={()=>setView('main')} aria-label={translate('settings.back',locale)}><ArrowLeft size={19}/></button>}
    <h1 id="bq-settings-page-title"><T k={title}/></h1>
   </header>
+  {view!=='main'&&<p className="bq-app-settings-guide"><T k={view==='language'?'settings.languageGuide':view==='appearance'?'settings.appearanceGuide':'settings.colorGuide'}/></p>}
   {view==='main'&&<>
    <div className="bq-app-settings-list">
     <button type="button" className="bq-app-settings-row" onClick={()=>setView('language')}>
