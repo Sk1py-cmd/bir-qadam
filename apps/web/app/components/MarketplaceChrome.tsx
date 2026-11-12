@@ -1,8 +1,7 @@
 import type {ReactNode} from 'react';
 import Link from 'next/link';
-import {House,CarFront,Megaphone,Newspaper,UserRound} from 'lucide-react';
+import {House,CarFront,Megaphone,Newspaper,Settings2,UserRound} from 'lucide-react';
 import BrandLogo from './BrandLogo';
-import SettingsMenu from './SettingsMenu';
 import {T} from './Language';
 
 type ActiveTab='home'|'services'|'shops'|'taxi'|'ads'|'news'|'profile';
@@ -13,7 +12,7 @@ export default function MarketplaceChrome({children,active='services',figmaHome=
    <BrandLogo/>
    <div className="bq-market-header-actions">
     <Link className="bq-market-catalog-link" href="/services"><T k="services.all"/></Link>
-    <SettingsMenu/>
+    <Link href="/settings" className="bq-market-settings-link" aria-label="Settings"><Settings2 size={21}/><T k="settings.open"/></Link>
    </div>
   </header>}
   <main className="bq-market-main">{children}</main>

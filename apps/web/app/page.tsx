@@ -2,7 +2,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {Bell,CarFront,Utensils,Scissors,Pill,Wrench,Megaphone,ArrowRight,Map,Heart,ChevronRight,Newspaper} from 'lucide-react';
 import MarketplaceChrome from './components/MarketplaceChrome';
-import SettingsMenu from './components/SettingsMenu';
 import FigmaDistrictPicker from './components/FigmaDistrictPicker';
 import ServiceSearch from './components/ServiceSearch';
 import {T} from './components/Language';
@@ -18,7 +17,7 @@ const categories=[
 export default function Home(){
  return <MarketplaceChrome active="home" figmaHome>
   <div className="bq-figma-home" id="top">
-   <div className="bq-figma-top"><FigmaDistrictPicker/><div className="bq-figma-top-actions"><Link className="bq-figma-bell" href="/news" title="Notifications"><Bell size={21}/></Link><SettingsMenu compact/></div></div>
+   <div className="bq-figma-top"><FigmaDistrictPicker/><div className="bq-figma-top-actions"><Link className="bq-figma-bell" href="/news" title="Notifications"><Bell size={21}/></Link></div></div>
    <section className="bq-figma-hero" aria-labelledby="figma-hero-title">
     <h1 id="figma-hero-title"><T k="figma.today"/></h1>
     <ServiceSearch placeholderKey="figma.searchPlaceholder"/>

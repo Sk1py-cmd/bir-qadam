@@ -4,7 +4,6 @@ import {ArrowDownUp,CalendarDays,Check,ChevronDown,Info,MapPin,Phone,Search,User
 import {placeFor,placeLabel} from '../lib/uzbekistan-locations';
 import {useLanguage,translate,T} from './Language';
 import RegionLocationPicker from './RegionLocationPicker';
-import SettingsMenu from './SettingsMenu';
 
 type SortBy='time'|'price';
 type Trip={id:string;name:string;initials:string;vehicle:string;departure:string;arrival:string;price:number;seats:number};
@@ -61,7 +60,6 @@ export default function IntercityTaxi(){
  return <div className="bq-intercity bq-taxi-v2">
   <header className="bq-intercity-heading">
    <div><h1><T k="figma.intercity"/></h1><p><T k="intercity.subtitle"/></p></div>
-   <SettingsMenu compact/>
   </header>
   <section className="bq-taxi-search-card" aria-label={translate('intercity.route',locale)}>
    <div className="bq-taxi-search-fields">
