@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {Check,CheckCheck,Moon,Settings2,Sun,Monitor,X} from 'lucide-react';
 import {T,useLanguage,translate} from './Language';
 import {useAppearance,PALETTES,isHex} from './AppearanceProvider';
@@ -11,6 +12,8 @@ const modes=[{id:'light',Icon:Sun,key:'settings.light'},{id:'dark',Icon:Moon,key
 export default function SettingsMenu({compact=false}:{compact?:boolean}){
  const {locale,setLocale}=useLanguage();
  const [open,setOpen]=useState(false);
+ const [mounted,setMounted]=useState(false);
+ useEffect(()=>setMounted(true),[]);
  const {palette,setPalette,mode,setMode,custom,setCustom,customEnabled,setCustomEnabled}=useAppearance();
  const currentColor=customEnabled?custom:PALETTES[palette];
  const currentName=customEnabled?translate('settings.custom',locale):translate(paletteKeys[palette],locale);
@@ -26,7 +29,7 @@ export default function SettingsMenu({compact=false}:{compact?:boolean}){
   <button type="button" className="bq-settings-trigger" onClick={()=>setOpen(true)} aria-haspopup="dialog" aria-expanded={open} aria-label={translate('settings.open',locale)}>
    <Settings2 size={20}/>{!compact&&<span><T k="settings.open"/></span>}{compact&&<span className="bq-settings-current-language">{locale.toUpperCase()}</span>}
   </button>
-  {open&&<div className="bq-settings-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false)}}>
+  {open&&mounted&&createPortal(<div className="bq-settings-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false)}}>
    <section className="bq-settings-sheet" role="dialog" aria-modal="true" aria-labelledby="bq-settings-sheet-title">
     <header className="bq-settings-sheet-head"><div><h2 id="bq-settings-sheet-title"><T k="settings.open"/></h2><p><T k="settings.preferencesHint"/></p></div>
      <button className="bq-settings-sheet-close" type="button" onClick={()=>setOpen(false)} aria-label={translate('settings.close',locale)}><X size={21}/></button>
@@ -64,6 +67,6 @@ export default function SettingsMenu({compact=false}:{compact?:boolean}){
     </div>
     <div className="bq-settings-sheet-footer"><button type="button" onClick={()=>setOpen(false)}><CheckCheck size={19}/><T k="settings.done"/></button></div>
    </section>
-  </div>}
+  </div>,document.body)}
  </div>;
 }

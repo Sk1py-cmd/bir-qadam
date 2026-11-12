@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useMemo,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {ArrowLeft,Check,ChevronDown,MapPin,Search,X} from 'lucide-react';
 import {UZ_PLACES,UZ_REGIONS,placeFor,placeLabel,regionFor,regionLabel,latinToCyrillic} from '../lib/uzbekistan-locations';
 import {useLanguage,translate} from './Language';
@@ -17,6 +18,8 @@ function findMatches(query:string,locale:Locale,regionId:string){
 export default function RegionLocationPicker({value,onChange,label,exclude,placeholder,className=''}:Props){
  const {locale}=useLanguage();
  const [open,setOpen]=useState(false);
+ const [mounted,setMounted]=useState(false);
+ useEffect(()=>setMounted(true),[]);
  const [regionId,setRegionId]=useState('');
  const [query,setQuery]=useState('');
  const [step,setStep]=useState<'regions'|'places'>('regions');
@@ -42,7 +45,7 @@ export default function RegionLocationPicker({value,onChange,label,exclude,place
    <span><small>{label}</small><strong>{display}</strong>{pickedRegion&&<em>{pickedRegion[locale]}</em>}</span>
    <ChevronDown size={17} aria-hidden="true"/>
   </button>
-  {open&&<div className="bq-location-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false)}}>
+  {open&&mounted&&createPortal(<div className="bq-location-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false)}}>
    <section role="dialog" aria-modal="true" aria-label={translate('location.choose',locale)} className="bq-location-sheet">
     <header className="bq-location-header">
      {step==='places'&&<button type="button" className="bq-location-back" aria-label={translate('location.backRegions',locale)} onClick={()=>{setStep('regions');setQuery('')}}><ArrowLeft size={20}/></button>}
@@ -70,6 +73,6 @@ export default function RegionLocationPicker({value,onChange,label,exclude,place
     </div>
     <footer className="bq-location-footnote">{translate('location.sourceNote',locale)}</footer>
    </section>
-  </div>}
+  </div>,document.body)}
  </>;
 }
