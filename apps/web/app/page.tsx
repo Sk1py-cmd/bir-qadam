@@ -1,82 +1,66 @@
 import Link from 'next/link';
-import {ArrowRight,ArrowUpRight,ChevronRight,MapPin,Hospital,Pill,Route,MoveUpRight} from 'lucide-react';
+import Image from 'next/image';
+import {Bell,CarFront,Utensils,Scissors,Pill,Wrench,Megaphone,ArrowRight,Map,Heart,ChevronRight,Newspaper} from 'lucide-react';
 import MarketplaceChrome from './components/MarketplaceChrome';
-import CitySelector from './components/CitySelector';
+import FigmaDistrictPicker from './components/FigmaDistrictPicker';
 import ServiceSearch from './components/ServiceSearch';
 import {T} from './components/Language';
-import {ServiceIcon} from './components/ServiceIcons';
-import {SERVICE_LINKS} from './lib/service-catalog';
 
-const shortcuts=['taxi','food','shops','delivery','auto-services','beauty-salons','builders','hotels'] as const;
-
+const categories=[
+ {href:'/services/transport',label:'service.taxi',Icon:CarFront},
+ {href:'/restaurants',label:'figma.food',Icon:Utensils},
+ {href:'/services/barbers',label:'service.barbers',Icon:Scissors},
+ {href:'/services/pharmacies',label:'service.pharmacies',Icon:Pill},
+ {href:'/services/builders',label:'figma.master',Icon:Wrench},
+ {href:'/services/classifieds',label:'figma.ads',Icon:Megaphone},
+] as const;
 export default function Home(){
- return <MarketplaceChrome active="home">
-  <div className="bq-design-home">
-   <section className="bq-design-welcome" aria-labelledby="bq-design-title">
-    <div className="bq-design-place">
-     <span className="bq-design-place-kicker"><MapPin size={15} aria-hidden="true"/><T k="home.cityLabel"/></span>
-     <CitySelector compact/>
-    </div>
-    <div className="bq-design-welcome-heading">
-     <div>
-      <span className="bq-design-welcome-overline">BIR QADAM</span>
-      <h1 id="bq-design-title"><T k="home.question"/></h1>
-      <p><T k="home.subtitle"/></p>
-     </div>
-    </div>
+ return <MarketplaceChrome active="home" figmaHome>
+  <div className="bq-figma-home" id="top">
+   <div className="bq-figma-top"><FigmaDistrictPicker/><Link className="bq-figma-bell" href="/news" aria-label="News"><Bell size={21}/><span/></Link></div>
+   <section className="bq-figma-hero" aria-labelledby="figma-hero-title">
+    <h1 id="figma-hero-title"><T k="figma.today"/></h1>
     <ServiceSearch/>
    </section>
-
-   <section className="bq-design-shortcuts-section" aria-labelledby="bq-design-shortcuts-title">
-    <div className="bq-design-section-heading">
-     <div><h2 id="bq-design-shortcuts-title"><T k="home.primaryTitle"/></h2><p><T k="home.servicesHint"/></p></div>
-     <Link href="/services" className="bq-design-view-all"><T k="home.allShort"/><ChevronRight size={16} aria-hidden="true"/></Link>
+   <Link href="/services/transport" className="bq-figma-taxi">
+    <div className="bq-figma-taxi-copy">
+     <h2><T k="figma.intercity"/></h2>
+     <p><T k="figma.taxiDescription"/></p>
+     <span className="bq-figma-taxi-button"><T k="figma.viewTrips"/><ArrowRight size={16}/></span>
     </div>
-    <div className="bq-design-shortcuts">
-     {shortcuts.map(slug=><Link key={slug} href={SERVICE_LINKS[slug]} className={'bq-design-shortcut bq-design-shortcut-'+slug}>
-      <span className="bq-design-shortcut-icon"><ServiceIcon slug={slug} size={24}/></span>
-      <span className="bq-design-shortcut-label"><T k={slug==='food'?'home.restaurantsShort':('service.'+slug) as any}/></span>
-     </Link>)}
+    <Image src="/figma/car.png" width={92} height={104} alt="" unoptimized/>
+   </Link>
+   <section className="bq-figma-services" aria-labelledby="figma-services-title">
+    <h2 id="figma-services-title"><T k="figma.services"/></h2>
+    <div className="bq-figma-category-grid">{categories.map(({href,label,Icon})=>
+     <Link href={href} key={href} className="bq-figma-category"><Icon size={24} strokeWidth={1.8}/><span><T k={label}/></span></Link>
+    )}</div>
+   </section>
+   <section className="bq-figma-section" aria-labelledby="figma-nearby-title">
+    <div className="bq-figma-section-heading"><h2 id="figma-nearby-title"><T k="figma.nearby"/></h2><Link href="/services" aria-label="Explore services"><Map size={17}/><T k="figma.mapLater"/></Link></div>
+    <p className="bq-figma-preview-note"><T k="figma.previewListings"/></p>
+    <div className="bq-figma-horizontal">
+     <article className="bq-figma-place">
+      <div className="bq-figma-place-image"><Image src="/figma/osh.png" alt="" width={240} height={140} unoptimized/><Heart size={20} aria-hidden="true" className="bq-figma-place-heart"/></div>
+      <strong>Choyxona “Navro‘z”</strong><span><T k="figma.sampleRestaurant"/></span><small><T k="figma.sample"/></small>
+     </article>
+     <article className="bq-figma-place"><div className="bq-figma-place-image bq-figma-image-placeholder"><Scissors size={36}/></div><strong>“Usta Bek”</strong><span><T k="figma.sampleBarber"/></span><small><T k="figma.sample"/></small></article>
     </div>
    </section>
-
-   <section className="bq-design-feature" aria-label="BIR QADAM">
-    <div className="bq-design-feature-copy">
-     <span className="bq-design-feature-eyebrow"><span className="bq-design-feature-dot"/><T k="home.soonTag"/></span>
-     <h2><T k="home.taglineSmall"/></h2>
-     <p><T k="home.designNote"/></p>
-     <Link href="/services"><T k="home.explore"/><ArrowUpRight size={17} aria-hidden="true"/></Link>
-    </div>
-    <div className="bq-design-feature-mark" aria-hidden="true">
-     <span className="bq-design-feature-circle"><Route size={66} strokeWidth={1.1}/></span>
-     <span className="bq-design-feature-star"><MoveUpRight size={28} strokeWidth={2}/></span>
+   <section className="bq-figma-section" aria-labelledby="figma-ads-title">
+    <div className="bq-figma-section-heading"><h2 id="figma-ads-title"><T k="figma.newAds"/></h2><Link href="/services/classifieds"><T k="figma.viewAll"/><ChevronRight size={16}/></Link></div>
+    <p className="bq-figma-preview-note"><T k="figma.previewListings"/></p>
+    <div className="bq-figma-horizontal bq-figma-ads">
+     <article><Image src="/figma/car.png" alt="" width={150} height={120} unoptimized/><strong>98 mln so‘m</strong><span>Nexia 3, 2019</span><small><T k="figma.sample"/></small></article>
+     <article><div className="bq-figma-ad-placeholder"><span>2 xona</span></div><strong>2,5 mln/oy</strong><span>2 xonali kvartira</span><small><T k="figma.sample"/></small></article>
+     <article><div className="bq-figma-ad-placeholder"><span>Telefon</span></div><strong>3,2 mln so‘m</strong><span>Smartfon</span><small><T k="figma.sample"/></small></article>
     </div>
    </section>
-
-   <section className="bq-design-discover" aria-labelledby="bq-design-discover-title">
-    <div className="bq-design-section-heading">
-     <div><h2 id="bq-design-discover-title"><T k="home.secondaryTitle"/></h2><p><T k="home.servicesHint"/></p></div>
-    </div>
-    <div className="bq-design-discover-grid">
-     <Link className="bq-design-discover-card" href="/services/clinics">
-      <span className="bq-design-discover-icon"><Hospital size={24} strokeWidth={1.8}/></span>
-      <span className="bq-design-discover-copy"><strong><T k="service.clinics"/></strong><small><T k="service.clinics.desc"/></small></span>
-      <ArrowRight size={18} className="bq-design-discover-arrow" aria-hidden="true"/>
-     </Link>
-     <Link className="bq-design-discover-card" href="/services/pharmacies">
-      <span className="bq-design-discover-icon"><Pill size={24} strokeWidth={1.8}/></span>
-      <span className="bq-design-discover-copy"><strong><T k="service.pharmacies"/></strong><small><T k="service.pharmacies.desc"/></small></span>
-      <ArrowRight size={18} className="bq-design-discover-arrow" aria-hidden="true"/>
-     </Link>
-    </div>
+   <section className="bq-figma-section bq-figma-news" aria-labelledby="figma-news-title">
+    <div className="bq-figma-section-heading"><h2 id="figma-news-title"><T k="figma.latestNews"/></h2><Link href="/news"><T k="figma.viewAll"/><ChevronRight size={16}/></Link></div>
+    <Link href="/news" className="bq-figma-news-empty"><Newspaper size={25}/><div><strong><T k="figma.newsSoon"/></strong><span><T k="figma.newsSoonText"/></span></div><ArrowRight size={18}/></Link>
    </section>
-
-   <section className="bq-design-partner" id="partners">
-    <div className="bq-design-partner-top"><span className="bq-design-partner-pill"><T k="home.partnerLabelNew"/></span></div>
-    <strong><T k="home.partnerTitleNew"/></strong>
-    <p><T k="home.partnerDescNew"/></p>
-   </section>
-   <div className="bq-design-footnote" id="about"><span className="bq-design-footnote-dot"/><T k="home.statusNote"/></div>
+   <p className="bq-figma-notice" id="about"><T k="home.statusNote"/></p>
   </div>
- </MarketplaceChrome>;
+ </MarketplaceChrome>
 }

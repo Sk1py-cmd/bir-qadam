@@ -7,6 +7,7 @@ import './components/services-expanded.css';
 import './components/unified.css';
 import './components/service-experience.css';
 import './components/designer-foundation.css';
+import './components/figma-mobile.css';
 import { LanguageProvider } from './components/Language';
 import { AppearanceProvider } from './components/AppearanceProvider';
 import { CityProvider } from './components/CityProvider';

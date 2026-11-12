@@ -1,26 +1,28 @@
 import type {ReactNode} from 'react';
 import Link from 'next/link';
-import {House,Compass,ShoppingBag,Info} from 'lucide-react';
+import {House,CarFront,Megaphone,Newspaper,UserRound} from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import SettingsMenu from './SettingsMenu';
 import {T} from './Language';
 
-type ActiveTab='home'|'services'|'shops';
-export default function MarketplaceChrome({children,active='services'}:{children:ReactNode;active?:ActiveTab}){
- return <div className="bq-market bq-unified-shell">
-  <header className="bq-market-header">
+type ActiveTab='home'|'services'|'shops'|'taxi'|'ads'|'news'|'profile';
+export default function MarketplaceChrome({children,active='services',figmaHome=false}:{children:ReactNode;active?:ActiveTab;figmaHome?:boolean}){
+ const is=(key:ActiveTab)=>active===key;
+ return <div className={'bq-market bq-unified-shell'+(figmaHome?' bq-figma-app':'')}>
+  {!figmaHome&&<header className="bq-market-header">
    <BrandLogo/>
    <div className="bq-market-header-actions">
     <Link className="bq-market-catalog-link" href="/services"><T k="services.all"/></Link>
     <SettingsMenu/>
    </div>
-  </header>
+  </header>}
   <main className="bq-market-main">{children}</main>
-  <nav className="bq-market-tabbar" aria-label="BIR QADAM">
-   <Link href="/" aria-current={active==='home'?'page':undefined} className={active==='home'?'is-active':undefined}><House size={22}/><span><T k="home.mobileHome"/></span></Link>
-   <Link href="/services" aria-current={active==='services'?'page':undefined} className={active==='services'?'is-active':undefined}><Compass size={22}/><span><T k="home.mobileCatalog"/></span></Link>
-   <Link href="/shops" aria-current={active==='shops'?'page':undefined} className={active==='shops'?'is-active':undefined}><ShoppingBag size={22}/><span><T k="service.shops"/></span></Link>
-   <Link href="/#about"><Info size={22}/><span><T k="home.mobileAbout"/></span></Link>
+  <nav className="bq-market-tabbar bq-figma-tabbar" aria-label="BIR QADAM">
+   <Link href="/" aria-current={is('home')?'page':undefined} className={is('home')?'is-active':undefined}><span className="bq-figma-tab-icon"><House size={21}/></span><span><T k="home.mobileHome"/></span></Link>
+   <Link href="/services/transport" aria-current={is('taxi')?'page':undefined} className={is('taxi')?'is-active':undefined}><span className="bq-figma-tab-icon"><CarFront size={21}/></span><span><T k="service.taxi"/></span></Link>
+   <Link href="/services/classifieds" aria-current={is('ads')?'page':undefined} className={is('ads')?'is-active':undefined}><span className="bq-figma-tab-icon"><Megaphone size={21}/></span><span><T k="figma.ads"/></span></Link>
+   <Link href="/news" aria-current={is('news')?'page':undefined} className={is('news')?'is-active':undefined}><span className="bq-figma-tab-icon"><Newspaper size={21}/></span><span><T k="figma.news"/></span></Link>
+   <Link href="/profile" aria-current={is('profile')?'page':undefined} className={is('profile')?'is-active':undefined}><span className="bq-figma-tab-icon"><UserRound size={21}/></span><span><T k="figma.profile"/></span></Link>
   </nav>
  </div>;
 }
