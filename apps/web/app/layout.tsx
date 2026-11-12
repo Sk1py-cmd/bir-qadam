@@ -16,6 +16,7 @@ import './components/settings-compact.css';
 import './components/settings-page.css';
 import './components/taxi-modes.css';
 import './components/settings-guidance.css';
+import './components/taxi-elegant.css';
 import { LanguageProvider } from './components/Language';
 import { AppearanceProvider } from './components/AppearanceProvider';
 import { CityProvider } from './components/CityProvider';

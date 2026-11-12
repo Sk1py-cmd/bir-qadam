@@ -22,14 +22,15 @@ function tashkentDay(offset=0){
 }
 export default function IntercityTaxi(){
  const {locale}=useLanguage();
- const [from,setFrom]=useState(ASAKA);
- const [to,setTo]=useState(ANDIJON);
+ const [from,setFrom]=useState('');
+ const [to,setTo]=useState('');
  const [date,setDate]=useState('');
  const [passengers,setPassengers]=useState(1);
  const [sort,setSort]=useState<SortBy>('time');
  const [sortOpen,setSortOpen]=useState(false);
  const [searched,setSearched]=useState(false);
  const [demoMode,setDemoMode]=useState(false);
+ const [swapped,setSwapped]=useState(false);
  const today=tashkentDay(),tomorrow=tashkentDay(1);
  useEffect(()=>{
   setDate(tashkentDay());
@@ -58,15 +59,13 @@ export default function IntercityTaxi(){
  const seatsText=(seats:number)=>seats===0?translate('intercity.noSeats',locale):seats<passengers?translate('intercity.notEnoughSeats',locale):translate('intercity.seatCount',locale).replace('{count}',String(seats));
  const currentSort=sort==='time'?'intercity.sortTime':'intercity.sortPrice';
  return <div className="bq-intercity bq-taxi-v2">
-  <header className="bq-intercity-heading">
-   <div><h1><T k="figma.intercity"/></h1><p><T k="intercity.subtitle"/></p></div>
-  </header>
+  <div className="bq-taxi-section-label"><span className="bq-taxi-step">01</span><T k="taxi.intercity.routeTitle"/></div>
   <section className="bq-taxi-search-card" aria-label={translate('intercity.route',locale)}>
    <div className="bq-taxi-search-fields">
     <RegionLocationPicker value={from} onChange={id=>onChangeRoute('from',id)} label={translate('intercity.from',locale)} exclude={to}/>
     <div className="bq-taxi-search-divider"/>
     <RegionLocationPicker value={to} onChange={id=>onChangeRoute('to',id)} label={translate('intercity.to',locale)} exclude={from}/>
-    <button type="button" className="bq-intercity-swap" onClick={()=>{setFrom(to);setTo(from);setSearched(false);setDemoMode(false)}} aria-label={translate('intercity.swap',locale)}><ArrowDownUp size={20}/></button>
+    <button type="button" className={"bq-intercity-swap"+(swapped?" is-swapped":"")} onClick={()=>{setFrom(to);setTo(from);setSearched(false);setDemoMode(false);setSwapped(v=>!v)}} aria-label={translate('intercity.swap',locale)}><ArrowDownUp size={20}/></button>
    </div>
    <div className="bq-taxi-search-filters">
     <div className="bq-taxi-date-choices" aria-label={translate('intercity.chooseDate',locale)}>
@@ -81,13 +80,13 @@ export default function IntercityTaxi(){
      <span><Users size={17}/><T k="intercity.passengers"/></span>
      <div role="group" aria-label={translate('intercity.passengers',locale)}>
       <button type="button" onClick={()=>{setPassengers(p=>Math.max(1,p-1));setSearched(false);setDemoMode(false)}} disabled={passengers===1} aria-label={translate('intercity.minusPassenger',locale)}>−</button>
-      <strong>{passengers}</strong>
+      <strong key={passengers} className="bq-taxi-number-pop">{passengers}</strong>
       <button type="button" onClick={()=>{setPassengers(p=>Math.min(8,p+1));setSearched(false);setDemoMode(false)}} disabled={passengers===8} aria-label={translate('intercity.plusPassenger',locale)}>+</button>
      </div>
     </div>
    </div>
    <button type="button" className="bq-taxi-find" onClick={searchTrips} disabled={!from||!to||from===to||!date}>
-    <Search size={19}/><T k="intercity.findTrips"/>
+    <Search size={19}/><T k="intercity.findTrips"/><ArrowDownUp className="bq-taxi-button-arrow" size={18}/>
    </button>
   </section>
 
@@ -110,9 +109,9 @@ export default function IntercityTaxi(){
     </div>}
    </header>
    <p className="bq-taxi-demo-label"><Info size={15}/><T k={sampleRoute?'intercity.demoShort':'intercity.noDriversYet'}/></p>
-   {trips.length>0?<div className="bq-intercity-trip-list">{trips.map(trip=>{
+   {trips.length>0?<div className="bq-intercity-trip-list">{trips.map((trip,index)=>{
     const available=trip.seats>=passengers;
-    return <article key={trip.id} className={'bq-intercity-trip'+(available?'':' is-unavailable')}>
+    return <article key={trip.id} className={'bq-intercity-trip'+(available?'':' is-unavailable')} style={{animationDelay:`${index*65}ms`}}>
      <div className="bq-intercity-trip-primary">
       <div><strong>{trip.departure} – {trip.arrival}</strong><small><T k="intercity.routeDetails"/></small></div>
       <div className="bq-intercity-trip-price"><strong>{money(trip.price)} <T k="intercity.currency"/></strong><span className={available?'has-seats':'is-full'}>{seatsText(trip.seats)}</span></div>

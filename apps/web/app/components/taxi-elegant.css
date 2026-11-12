@@ -1,0 +1,411 @@
+/* BIR QADAM — considered motion & visual hierarchy for taxi.
+   No continuous loops. Works with existing light/dark/palette tokens. */
+.bq-figma-app .bq-taxi-elegant{
+ --bq-taxi-shadow:0 8px 30px rgba(23,28,34,.045);
+ --bq-taxi-press-shadow:0 13px 36px rgba(23,28,34,.075);
+ max-width:390px;
+ padding:22px 0 36px;
+}
+:root[data-mode="dark"] .bq-figma-app .bq-taxi-elegant{
+ --bq-taxi-shadow:0 9px 27px rgba(0,0,0,.14);
+ --bq-taxi-press-shadow:0 15px 32px rgba(0,0,0,.24);
+}
+@keyframes bq-taxi-reveal{
+ from{opacity:0;transform:translate3d(0,12px,0)}
+ to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes bq-taxi-number{
+ 0%{opacity:.4;transform:translateY(4px) scale(.9)}
+ 100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes bq-taxi-pop{
+ 0%{opacity:0;transform:scale(.97) translateY(8px)}
+ 100%{opacity:1;transform:scale(1) translateY(0)}
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-mode-heading{
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
+ gap:0;
+ animation:bq-taxi-reveal .34s cubic-bezier(.18,.8,.28,1) both;
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-kicker{
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ margin-bottom:13px;
+ color:var(--figma-muted);
+ font-size:11px;
+ font-weight:740;
+ letter-spacing:.02em;
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-kicker svg{
+ display:block;
+ color:var(--accent-strong);
+ flex-shrink:0;
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-mode-heading h1{
+ font-size:clamp(28px,7.7vw,32px);
+ letter-spacing:-.055em;
+ font-weight:835;
+ line-height:1.13;
+ margin:0 0 7px;
+ color:var(--figma-ink);
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-mode-heading p{
+ font-size:12.5px;
+ line-height:1.5;
+ max-width:340px;
+ color:var(--figma-muted);
+ margin:0;
+}
+/* Two modes, one moving selection layer. */
+.bq-figma-app .bq-taxi-elegant .bq-taxi-mode-switch{
+ position:relative;
+ isolation:isolate;
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:0;
+ padding:5px;
+ margin:23px 0 26px;
+ border-radius:17px;
+ border:1px solid var(--figma-line);
+ background:var(--figma-surface);
+ box-shadow:none;
+ animation:bq-taxi-reveal .38s .04s cubic-bezier(.18,.8,.28,1) both;
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-mode-switch::before{
+ content:"";
+ position:absolute;
+ z-index:0;
+ top:5px;
+ bottom:5px;
+ left:5px;
+ width:calc(50% - 5px);
+ background:var(--figma-nav);
+ border:1px solid var(--figma-line);
+ border-radius:12px;
+ box-shadow:0 2px 8px rgba(0,0,0,.065);
+ transition:transform .32s cubic-bezier(.19,.92,.3,1);
+ pointer-events:none;
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-mode-switch[data-mode="intercity"]::before{transform:translateX(100%)}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-mode-switch button{
+ position:relative;
+ z-index:1;
+ min-height:47px;
+ padding:9px 5px;
+ gap:8px;
+ font-size:12.5px;
+ font-weight:760;
+ background:transparent;
+ color:var(--figma-muted);
+ border:none;
+ border-radius:12px;
+ box-shadow:none;
+ transition:color .22s ease,transform .16s ease;
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-mode-switch button.is-active{
+ background:transparent;
+ box-shadow:none;
+ color:var(--figma-ink);
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-mode-switch button.is-active svg{color:var(--accent-strong)}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-mode-switch button:active{transform:scale(.97)}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-stage{
+ animation:bq-taxi-reveal .34s cubic-bezier(.18,.8,.28,1) both;
+}
+.bq-figma-app .bq-taxi-section-label{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ margin:0 0 12px 2px;
+ color:var(--figma-ink);
+ font-size:14px;
+ font-weight:790;
+ line-height:1.3;
+ letter-spacing:-.02em;
+}
+.bq-figma-app .bq-taxi-step{
+ display:inline-grid;
+ place-items:center;
+ width:24px;
+ height:24px;
+ font-size:10px;
+ font-weight:820;
+ border-radius:8px;
+ color:var(--accent-strong);
+ background:var(--accent-soft);
+}
+/* Intentional separation: one elevated white/dark-neutral card for the task. */
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-form,
+.bq-figma-app .bq-taxi-elegant .bq-taxi-search-card{
+ padding:16px;
+ gap:13px;
+ background:var(--figma-nav);
+ border:1px solid var(--figma-line);
+ border-radius:23px;
+ box-shadow:var(--bq-taxi-shadow);
+}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-form>.bq-location-trigger,
+.bq-figma-app .bq-taxi-elegant .bq-taxi-search-fields .bq-location-trigger{
+ background:var(--figma-surface);
+ border:1px solid var(--figma-line);
+ border-radius:15px;
+ min-height:66px;
+ padding:11px 13px;
+ transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease,transform .18s ease;
+}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-form>.bq-location-trigger:hover,
+.bq-figma-app .bq-taxi-elegant .bq-taxi-search-fields .bq-location-trigger:hover{border-color:var(--accent-strong)}
+.bq-figma-app .bq-taxi-elegant .bq-location-trigger:active{transform:scale(.992)}
+.bq-figma-app .bq-taxi-elegant .bq-location-trigger>svg:first-child{
+ color:var(--figma-ink);
+ width:18px;
+ height:18px;
+}
+.bq-figma-app .bq-taxi-elegant .bq-location-trigger small{
+ font-size:10.5px;
+ font-weight:670;
+ color:var(--figma-muted);
+}
+.bq-figma-app .bq-taxi-elegant .bq-location-trigger strong{
+ font-size:14px;
+ font-weight:760;
+ letter-spacing:-.018em;
+ color:var(--figma-ink);
+}
+/* City pickup and destination share a clear origin → destination track. */
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-addresses{
+ position:relative;
+ border:1px solid var(--figma-line);
+ border-radius:16px;
+ padding:0 13px;
+ background:var(--figma-surface);
+ overflow:hidden;
+}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-addresses::before{
+ content:"";
+ position:absolute;
+ z-index:0;
+ left:32px;
+ top:55px;
+ bottom:54px;
+ width:2px;
+ background:var(--figma-line);
+ border-radius:2px;
+ pointer-events:none;
+}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-address{
+ position:relative;
+ z-index:1;
+ gap:12px;
+ min-height:77px;
+ transition:background-color .2s ease;
+}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-address-divider{
+ height:1px;
+ margin-left:48px;
+ background:var(--figma-line);
+}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-address-icon{
+ width:38px;height:38px;border-radius:13px;
+ border:1px solid var(--figma-line);
+ background:var(--figma-nav);
+ color:var(--figma-ink);
+ transition:transform .2s ease,border-color .2s ease,color .2s ease;
+}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-address-icon.is-to{
+ color:var(--accent-strong);
+}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-address:focus-within .bq-city-taxi-address-icon{
+ transform:scale(1.06);
+ border-color:var(--accent-strong);
+ color:var(--accent-strong);
+}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-address strong{
+ font-size:11px;
+ font-weight:700;
+ letter-spacing:-.005em;
+}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-address input{
+ font-size:14px;
+ font-weight:650;
+ color:var(--figma-ink);
+}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-address input::placeholder{font-weight:450}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-address input:focus-visible{outline:0}
+/* Passenger counter: tactile controls with one short number-pop transition. */
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-count,
+.bq-figma-app .bq-taxi-elegant .bq-taxi-passengers{
+ padding:2px 3px;
+ min-height:50px;
+}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-count>span,
+.bq-figma-app .bq-taxi-elegant .bq-taxi-passengers>span{
+ font-size:12px;
+ font-weight:730;
+ color:var(--figma-ink);
+ gap:9px;
+}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-count button,
+.bq-figma-app .bq-taxi-elegant .bq-taxi-passengers button{
+ background:var(--figma-surface);
+ border:1px solid var(--figma-line);
+ width:39px;height:39px;
+ border-radius:12px;
+ font-size:22px;
+ transition:background-color .16s ease,transform .16s ease,border-color .16s ease;
+}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-count button:active,
+.bq-figma-app .bq-taxi-elegant .bq-taxi-passengers button:active{transform:scale(.91)}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-number-pop{
+ display:inline-block;
+ animation:bq-taxi-number .18s ease-out both;
+}
+/* Action button should be the clearest element on the screen. */
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-find,
+.bq-figma-app .bq-taxi-elegant .bq-taxi-find{
+ min-height:52px;
+ border:0;
+ border-radius:15px;
+ background:var(--accent);
+ color:var(--accent-on);
+ font-size:14px;
+ font-weight:815;
+ letter-spacing:-.01em;
+ box-shadow:0 3px 8px rgba(0,0,0,.035);
+ transition:transform .18s cubic-bezier(.2,.8,.25,1),box-shadow .18s ease,filter .18s ease;
+}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-find:disabled,
+.bq-figma-app .bq-taxi-elegant .bq-taxi-find:disabled{
+ opacity:.58;
+ box-shadow:none;
+ cursor:not-allowed;
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-button-arrow{
+ margin-left:auto;
+ position:absolute;
+ right:16px;
+ transition:transform .2s cubic-bezier(.19,.92,.3,1);
+}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-find,
+.bq-figma-app .bq-taxi-elegant .bq-taxi-find{position:relative}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-find:not(:disabled):active,
+.bq-figma-app .bq-taxi-elegant .bq-taxi-find:not(:disabled):active{transform:scale(.985);box-shadow:none}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-find:disabled .bq-taxi-button-arrow,
+.bq-figma-app .bq-taxi-elegant .bq-taxi-find:disabled .bq-taxi-button-arrow{opacity:.4}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-disclaimer{
+ margin:15px 4px 0;
+ font-size:11px;
+ line-height:1.6;
+ color:var(--figma-muted);
+}
+/* Intercity: large route selectors + breathable date controls. */
+.bq-figma-app .bq-taxi-elegant .bq-intercity{padding:0 0 20px;min-height:auto}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-search-fields{
+ position:relative;
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-search-divider{height:9px}
+.bq-figma-app .bq-taxi-elegant .bq-intercity-swap{
+ display:grid;place-items:center;
+ width:38px;height:38px;
+ right:12px;
+ top:50%;
+ background:var(--figma-nav);
+ color:var(--figma-ink);
+ border:1px solid var(--figma-line);
+ border-radius:13px;
+ box-shadow:0 1px 6px rgba(0,0,0,.08);
+ transition:background-color .2s ease,box-shadow .2s ease,transform .16s ease;
+}
+.bq-figma-app .bq-taxi-elegant .bq-intercity-swap svg{transition:transform .34s cubic-bezier(.2,.85,.25,1)}
+.bq-figma-app .bq-taxi-elegant .bq-intercity-swap.is-swapped svg{transform:rotate(180deg)}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-search-filters{margin:17px 1px 12px;gap:15px}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-date-choices{gap:8px}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-date-choices>button,
+.bq-figma-app .bq-taxi-elegant .bq-taxi-date-custom{
+ min-height:43px;
+ height:43px;
+ padding:8px 10px;
+ border-radius:12px;
+ font-size:11px;
+ font-weight:725;
+ border:1px solid var(--figma-line);
+ background:var(--figma-surface);
+ color:var(--figma-ink);
+ transition:background-color .2s ease,color .2s ease,transform .18s ease,border-color .2s ease;
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-date-choices>button[aria-pressed="true"],
+.bq-figma-app .bq-taxi-elegant .bq-taxi-date-custom.is-selected{
+ background:var(--accent);
+ color:var(--accent-on);
+ border-color:var(--accent);
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-date-choices>button:active,
+.bq-figma-app .bq-taxi-elegant .bq-taxi-date-custom:active{transform:scale(.97)}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-search-results{
+ margin-top:20px;
+ animation:bq-taxi-reveal .32s cubic-bezier(.18,.8,.28,1) both;
+}
+.bq-figma-app .bq-taxi-elegant .bq-intercity-trip{
+ background:var(--figma-nav);
+ border:1px solid var(--figma-line);
+ border-radius:18px;
+ box-shadow:var(--bq-taxi-shadow);
+ animation:bq-taxi-reveal .3s cubic-bezier(.18,.8,.28,1) both;
+}
+.bq-figma-app .bq-taxi-elegant .bq-intercity-trip:hover{border-color:var(--accent-strong)}
+.bq-figma-app .bq-taxi-elegant .bq-intercity-empty{
+ background:var(--figma-nav);
+ border:1px solid var(--figma-line);
+ animation:bq-taxi-pop .28s ease-out both;
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-sort-popover{
+ animation:bq-taxi-pop .2s ease-out both;
+ transform-origin:top right;
+}
+/* Honest no-driver result, but no alert-style flashing. */
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-status{
+ background:var(--figma-surface);
+ border-color:var(--figma-line);
+ border-radius:19px;
+ animation:bq-taxi-pop .3s cubic-bezier(.2,.8,.3,1) both;
+}
+.bq-figma-app .bq-taxi-elegant .bq-city-taxi-status-icon{background:var(--figma-nav)}
+/* Pickers rise smoothly; no animation should obstruct inputs. */
+.bq-location-backdrop{animation:bq-taxi-backdrop .2s ease-out both}
+@keyframes bq-taxi-backdrop{from{background:rgba(10,12,17,0)}to{background:rgba(10,12,17,.65)}}
+.bq-location-sheet{animation:bq-taxi-pop .24s cubic-bezier(.2,.82,.28,1) both}
+.bq-app-settings-options,.bq-app-settings-colors,.bq-app-settings-custom{animation:bq-taxi-reveal .24s cubic-bezier(.18,.8,.28,1) both}
+@media(hover:hover) and (pointer:fine){
+ .bq-figma-app .bq-taxi-elegant .bq-city-taxi-find:not(:disabled):hover,
+ .bq-figma-app .bq-taxi-elegant .bq-taxi-find:not(:disabled):hover{transform:translateY(-1px);box-shadow:var(--bq-taxi-press-shadow)}
+ .bq-figma-app .bq-taxi-elegant .bq-city-taxi-find:not(:disabled):hover .bq-taxi-button-arrow,
+ .bq-figma-app .bq-taxi-elegant .bq-taxi-find:not(:disabled):hover .bq-taxi-button-arrow{transform:translateX(3px)}
+ .bq-figma-app .bq-taxi-elegant .bq-taxi-date-choices>button:hover:not([aria-pressed="true"]){border-color:var(--accent-strong)}
+}
+@media(max-width:370px){
+ .bq-figma-app .bq-taxi-elegant{padding-top:18px}
+ .bq-figma-app .bq-taxi-elegant .bq-taxi-mode-heading h1{font-size:28px}
+ .bq-figma-app .bq-taxi-elegant .bq-taxi-mode-switch button{font-size:11px;gap:6px}
+ .bq-figma-app .bq-taxi-elegant .bq-city-taxi-form,
+ .bq-figma-app .bq-taxi-elegant .bq-taxi-search-card{padding:12px}
+ .bq-figma-app .bq-taxi-elegant .bq-taxi-date-choices{gap:5px}
+ .bq-figma-app .bq-taxi-elegant .bq-taxi-date-choices>button,
+ .bq-figma-app .bq-taxi-elegant .bq-taxi-date-custom{padding:7px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .bq-figma-app .bq-taxi-elegant *,
+ .bq-figma-app .bq-taxi-elegant *::before,
+ .bq-figma-app .bq-taxi-elegant *::after,
+ .bq-location-backdrop,
+ .bq-location-sheet,
+ .bq-app-settings-options,
+ .bq-app-settings-colors,
+ .bq-app-settings-custom{
+  animation:none!important;
+  transition:none!important;
+  scroll-behavior:auto!important;
+ }
+}
