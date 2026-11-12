@@ -10,7 +10,7 @@ import {T} from './components/Language';
 const categories=[
  {href:'/services/transport',label:'service.taxi',Icon:CarFront},
  {href:'/restaurants',label:'figma.food',Icon:Utensils},
- {href:'/services/barbers',label:'service.barbers',Icon:Scissors},
+ {href:'/services/barbers',label:'figma.barberShort',Icon:Scissors},
  {href:'/services/pharmacies',label:'service.pharmacies',Icon:Pill},
  {href:'/services/builders',label:'figma.master',Icon:Wrench},
  {href:'/services/classifieds',label:'figma.ads',Icon:Megaphone},
@@ -18,10 +18,10 @@ const categories=[
 export default function Home(){
  return <MarketplaceChrome active="home" figmaHome>
   <div className="bq-figma-home" id="top">
-   <div className="bq-figma-top"><FigmaDistrictPicker/><div className="bq-figma-top-actions"><Link className="bq-figma-bell" href="/news" aria-label="News"><Bell size={21}/></Link><SettingsMenu compact/></div></div>
+   <div className="bq-figma-top"><FigmaDistrictPicker/><div className="bq-figma-top-actions"><Link className="bq-figma-bell" href="/news" title="Notifications"><Bell size={21}/></Link><SettingsMenu compact/></div></div>
    <section className="bq-figma-hero" aria-labelledby="figma-hero-title">
     <h1 id="figma-hero-title"><T k="figma.today"/></h1>
-    <ServiceSearch/>
+    <ServiceSearch placeholderKey="figma.searchPlaceholder"/>
    </section>
    <Link href="/services/transport" className="bq-figma-taxi">
     <div className="bq-figma-taxi-copy">
@@ -38,7 +38,7 @@ export default function Home(){
     )}</div>
    </section>
    <section className="bq-figma-section" aria-labelledby="figma-nearby-title">
-    <div className="bq-figma-section-heading"><h2 id="figma-nearby-title"><T k="figma.nearby"/></h2><Link href="/services" aria-label="Explore services"><Map size={17}/><T k="figma.mapLater"/></Link></div>
+    <div className="bq-figma-section-heading"><h2 id="figma-nearby-title"><T k="figma.nearby"/></h2><Link href="/services" title="Explore services"><Map size={17}/><T k="figma.mapLater"/></Link></div>
     <p className="bq-figma-preview-note"><T k="figma.previewListings"/></p>
     <div className="bq-figma-horizontal">
      <article className="bq-figma-place">

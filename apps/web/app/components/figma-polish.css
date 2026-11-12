@@ -1,0 +1,253 @@
+/* BIR QADAM — restrained visual refinement of the approved Figma mobile composition.
+   The underlying 390px layout remains intact; surface colors never inherit tinted accent.
+   User-selected accent continues to drive action and selection states. */
+
+.bq-figma-app{
+ --figma-raised:#ffffff;
+ --figma-category-stroke:#ecebe7;
+ --figma-soft-shadow:0 6px 21px rgba(26,26,27,.045);
+ --figma-raised-shadow:0 2px 6px rgba(13,18,28,.035);
+}
+:root[data-mode="dark"] .bq-figma-app{
+ --figma-raised:#272d37;
+ --figma-category-stroke:#343b47;
+ --figma-soft-shadow:0 7px 24px rgba(0,0,0,.16);
+ --figma-raised-shadow:none;
+}
+
+/* Quiet, properly spaced top actions. */
+.bq-figma-app .bq-figma-top{min-height:54px}
+.bq-figma-app .bq-figma-district{
+ min-height:52px;border-radius:16px;
+ transition:background .2s ease,transform .2s cubic-bezier(.2,.7,.3,1);
+}
+.bq-figma-app .bq-figma-district>svg:first-child{flex-shrink:0}
+.bq-figma-app .bq-figma-district small{font-size:11px;letter-spacing:.006em}
+.bq-figma-app .bq-figma-district strong{font-size:14px;font-weight:765;letter-spacing:-.012em}
+.bq-figma-app .bq-figma-bell,
+.bq-figma-app .bq-figma-top .bq-settings-trigger{
+ box-shadow:var(--figma-raised-shadow);
+ transition:background .18s ease,transform .18s cubic-bezier(.2,.7,.3,1),box-shadow .18s ease;
+}
+.bq-figma-app .bq-figma-bell:active,
+.bq-figma-app .bq-figma-district:active,
+.bq-figma-app .bq-figma-top .bq-settings-trigger:active{transform:scale(.96)}
+.bq-figma-app .bq-figma-bell{border-radius:15px}
+.bq-figma-app .bq-figma-top .bq-settings-trigger{border-radius:15px}
+.bq-figma-app .bq-settings-current-language{letter-spacing:.055em}
+
+/* More deliberate type hierarchy — still the same Figma composition. */
+.bq-figma-app .bq-figma-hero{margin-top:23px}
+.bq-figma-app .bq-figma-hero h1{
+ font-size:clamp(24px,6.65vw,27px);
+ line-height:1.17;
+ letter-spacing:-.043em;
+ font-weight:805;
+ margin-bottom:17px;
+ text-wrap:balance;
+}
+.bq-figma-app .bq-figma-hero .bq-home-search-field{
+ position:relative;
+ height:54px;min-height:54px;
+ border:1px solid var(--figma-line);
+ border-radius:17px;
+ background:var(--figma-surface);
+ box-shadow:none;
+ transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.bq-figma-app .bq-figma-hero .bq-home-search-field>svg{opacity:.82}
+.bq-figma-app .bq-figma-hero .bq-home-search-field input{
+ font-size:14px;
+ font-weight:530;
+ line-height:1.4;
+}
+.bq-figma-app .bq-figma-hero .bq-home-search-field input::placeholder{color:var(--figma-muted);opacity:.92}
+.bq-figma-app .bq-figma-hero .bq-home-search-field:focus-within{
+ background:var(--figma-raised);
+ border-color:var(--accent-strong);
+ outline:0;
+ box-shadow:0 0 0 3px var(--accent-soft);
+}
+.bq-figma-app .bq-home-search-results{
+ background:var(--figma-raised);
+ color:var(--figma-ink);
+ border:1px solid var(--figma-line);
+ border-radius:17px;
+ overflow:hidden;
+ box-shadow:0 14px 35px rgba(0,0,0,.10);
+}
+.bq-figma-app .bq-home-suggestion,.bq-figma-app .bq-home-suggestion-options a{color:var(--figma-ink);font-size:12px}
+.bq-figma-app .bq-home-suggestion:hover,.bq-figma-app .bq-home-suggestion-options a:hover{background:var(--figma-surface)}
+
+/* The feature is recognizable, but subdued enough not to overpower nearby services. */
+.bq-figma-app .bq-figma-taxi{
+ margin-top:25px;
+ margin-bottom:30px;
+ border:1px solid #2a2c32;
+ box-shadow:var(--figma-soft-shadow);
+ transition:box-shadow .22s ease,transform .22s cubic-bezier(.2,.8,.25,1),border-color .2s ease;
+}
+.bq-figma-app .bq-figma-taxi h2{font-size:19px;letter-spacing:-.038em;line-height:1.3}
+.bq-figma-app .bq-figma-taxi p{font-size:12px;line-height:1.5;margin-top:5px;margin-bottom:13px}
+.bq-figma-app .bq-figma-taxi-button{
+ display:inline-flex;justify-content:center;
+ padding:10px 13px;min-height:38px;
+ font-size:12px;
+ font-weight:780;letter-spacing:-.01em;
+ transition:filter .2s ease,transform .2s ease;
+}
+.bq-figma-app .bq-figma-taxi img{object-position:49% center;transition:transform .3s ease}
+.bq-figma-app .bq-figma-taxi:active{transform:scale(.992)}
+
+/* Categories: one raised icon holder per card, no green/olive background wash. */
+.bq-figma-app .bq-figma-home section>h2,
+.bq-figma-app .bq-figma-section-heading h2{
+ font-size:20px;line-height:1.3;font-weight:795;letter-spacing:-.035em;
+}
+.bq-figma-app .bq-figma-category-grid{margin-top:16px;gap:10px}
+.bq-figma-app .bq-figma-category{
+ min-height:114px;
+ padding:12px;
+ border:1px solid var(--figma-category-stroke);
+ border-radius:19px;
+ background:var(--figma-surface);
+ box-shadow:0 2px 7px rgba(10,15,20,.012);
+ transition:transform .2s cubic-bezier(.2,.8,.3,1),border-color .2s ease,box-shadow .2s ease,background .2s ease;
+}
+.bq-figma-app .bq-figma-category svg{
+ display:block;width:39px;height:39px;
+ padding:9px;
+ border:1px solid var(--figma-line);
+ border-radius:12px;
+ background:var(--figma-raised);
+ color:var(--figma-ink);
+ stroke-width:1.8;
+ box-shadow:var(--figma-raised-shadow);
+ flex-shrink:0;
+}
+.bq-figma-app .bq-figma-category span{
+ font-size:13px;
+ line-height:1.25;
+ font-weight:740;
+ letter-spacing:-.015em;
+ overflow-wrap:normal;
+ hyphens:none;
+}
+.bq-figma-app .bq-figma-category:active{transform:scale(.975)}
+
+/* Near-you & listings: aligned rhythm and gentler image treatment. */
+.bq-figma-app .bq-figma-section{margin-top:33px}
+.bq-figma-app .bq-figma-section-heading{min-height:29px;align-items:baseline}
+.bq-figma-app .bq-figma-section-heading a{
+ font-size:12px;
+ font-weight:745;
+ gap:5px;
+ color:var(--figma-muted);
+ transition:color .18s ease;
+}
+.bq-figma-app .bq-figma-preview-note{margin:8px 0 12px;font-size:11px;line-height:1.5}
+.bq-figma-app .bq-figma-horizontal{gap:13px;padding-bottom:11px;scroll-padding-left:1px}
+.bq-figma-app .bq-figma-place{gap:7px}
+.bq-figma-app .bq-figma-place-image{overflow:hidden;border-radius:19px}
+.bq-figma-app .bq-figma-place-image img{border-radius:19px}
+.bq-figma-app .bq-figma-place strong,.bq-figma-app .bq-figma-ads strong{font-size:14px;letter-spacing:-.01em}
+.bq-figma-app .bq-figma-place>span,.bq-figma-app .bq-figma-ads article>span{font-size:12px;line-height:1.5}
+.bq-figma-app .bq-figma-place small,.bq-figma-app .bq-figma-ads small{font-size:10px;padding:4px 8px}
+.bq-figma-app .bq-figma-image-placeholder,
+.bq-figma-app .bq-figma-ad-placeholder{
+ background:var(--figma-surface);
+ color:var(--figma-muted);
+ border:1px solid var(--figma-line);
+}
+.bq-figma-app .bq-figma-news-empty{border-color:var(--figma-line);margin-top:14px;padding:19px 0}
+.bq-figma-app .bq-figma-news-empty strong{font-size:13px;font-weight:760}
+.bq-figma-app .bq-figma-news-empty span{line-height:1.5}
+.bq-figma-app .bq-figma-notice{margin-top:15px;max-width:325px}
+
+/* The five-app-tab rail gains cleaner tactile feedback and better label spacing. */
+.bq-figma-app .bq-market-tabbar{
+ height:84px;
+ background:var(--figma-nav);
+ box-shadow:0 -6px 24px rgba(9,12,16,.045);
+ border-top:1px solid var(--figma-line);
+}
+.bq-figma-app .bq-market-tabbar a{
+ gap:5px;
+ min-width:0;
+ flex:1;
+ min-height:60px;
+ justify-content:center;
+ border-radius:12px;
+ font-size:10px;
+ letter-spacing:-.006em;
+ transition:transform .16s ease,color .16s ease;
+}
+.bq-figma-app .bq-figma-tab-icon{width:49px;height:33px;transition:background .18s ease,color .18s ease,transform .18s ease}
+.bq-figma-app .bq-market-tabbar a.is-active .bq-figma-tab-icon{background:var(--accent);color:var(--accent-on)}
+.bq-figma-app .bq-market-tabbar a:active .bq-figma-tab-icon{transform:scale(.94)}
+
+/* More legible theme picker with the actual selected color shown above swatches. */
+.bq-figma-app .bq-settings-panel{box-shadow:0 16px 42px rgba(0,0,0,.18);border-radius:19px}
+.bq-figma-app .bq-settings-panel .bq-settings-heading{margin-bottom:14px}
+.bq-figma-app .bq-settings-panel .bq-settings-group{padding:15px 0}
+.bq-figma-app .bq-settings-panel .bq-settings-languages button,
+.bq-figma-app .bq-settings-panel .bq-settings-modes button{transition:background .16s ease,transform .16s ease,border-color .16s ease}
+.bq-figma-app .bq-settings-panel .bq-settings-languages button:active,
+.bq-figma-app .bq-settings-panel .bq-settings-modes button:active{transform:scale(.97)}
+.bq-figma-app .bq-settings-accent-preview{
+ min-height:40px;
+ display:flex;align-items:center;gap:10px;
+ padding:7px 8px;
+ margin:-1px 0 12px;
+ border:1px solid var(--figma-line);
+ background:var(--figma-surface);
+ border-radius:12px;
+}
+.bq-figma-app .bq-settings-accent-preview-swatch{
+ display:inline-block;width:25px;height:25px;
+ flex-shrink:0;border:2px solid var(--figma-nav);border-radius:8px;
+ box-shadow:0 0 0 1px rgba(0,0,0,.08);
+}
+.bq-figma-app .bq-settings-accent-preview strong{font-size:12px;font-weight:760;min-width:0;flex:1}
+.bq-figma-app .bq-settings-accent-preview code{font-size:10px;color:var(--figma-muted);font-family:inherit}
+.bq-figma-app .bq-settings-palettes button{width:40px;height:40px;transition:transform .16s ease,box-shadow .16s ease}
+.bq-figma-app .bq-settings-palettes button:active{transform:scale(.92)}
+.bq-figma-app .bq-settings-custom{margin-top:14px}
+.bq-figma-app .bq-settings-footnote{line-height:1.45}
+
+/* Small phones: avoid cramped category headings and compressed controls. */
+@media(max-width:370px){
+ .bq-figma-app .bq-market-main{padding-left:15px;padding-right:15px}
+ .bq-figma-app .bq-figma-top-actions{gap:5px}
+ .bq-figma-app .bq-figma-top .bq-settings-trigger{min-width:57px;width:57px}
+ .bq-figma-app .bq-figma-district{padding:7px 10px}
+ .bq-figma-app .bq-figma-category{padding:10px;min-height:109px}
+ .bq-figma-app .bq-figma-category span{font-size:12px}
+ .bq-figma-app .bq-figma-taxi{padding:15px}
+ .bq-figma-app .bq-figma-taxi h2{font-size:17px}
+ .bq-figma-app .bq-figma-taxi img{width:80px;height:100px}
+ .bq-figma-app .bq-market-tabbar a{font-size:9px}
+}
+@media(hover:hover) and (pointer:fine){
+ .bq-figma-app .bq-figma-taxi:hover{transform:translateY(-2px);box-shadow:0 10px 27px rgba(0,0,0,.14)}
+ .bq-figma-app .bq-figma-taxi:hover img{transform:scale(1.03)}
+ .bq-figma-app .bq-figma-taxi:hover .bq-figma-taxi-button{filter:brightness(1.04)}
+ .bq-figma-app .bq-figma-category:hover{
+  transform:translateY(-2px);
+  box-shadow:var(--figma-soft-shadow);
+  border-color:var(--accent-strong);
+  background:var(--figma-surface);
+ }
+ .bq-figma-app .bq-figma-section-heading a:hover{color:var(--figma-ink)}
+ .bq-figma-app .bq-market-tabbar a:hover{color:var(--figma-ink)}
+}
+@media(prefers-reduced-motion:reduce){
+ .bq-figma-app .bq-figma-taxi,
+ .bq-figma-app .bq-figma-category,
+ .bq-figma-app .bq-figma-district,
+ .bq-figma-app .bq-figma-bell,
+ .bq-figma-app .bq-figma-tab-icon,
+ .bq-figma-app .bq-settings-palettes button{transition:none!important}
+ .bq-figma-app .bq-figma-taxi:hover,
+ .bq-figma-app .bq-figma-category:hover{transform:none}
+}

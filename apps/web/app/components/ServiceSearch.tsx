@@ -17,7 +17,7 @@ const specialties=Object.entries(SERVICE_SUBCATEGORIES).flatMap(([slug,items])=>
  id:slug+'-'+item,key:'subservice.'+slug+'.'+item,href:'/services/'+slug+'/'+item
 })));
 const entries=[...destinations,...departments,...specialties];
-export default function ServiceSearch(){
+export default function ServiceSearch({placeholderKey='search.placeholder'}:{placeholderKey?:'search.placeholder'|'figma.searchPlaceholder'}){
  const [query,setQuery]=useState('');
  const {locale}=useLanguage();
  const router=useRouter();
@@ -33,7 +33,7 @@ export default function ServiceSearch(){
  return <div className="bq-home-search">
   <form className="bq-home-search-field" role="search" onSubmit={submit}>
    <Search size={21} aria-hidden="true"/>
-   <input type="search" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Escape')setQuery('')}} maxLength={100} aria-label={translate('search.label',locale)} placeholder={translate('search.placeholder',locale)} autoComplete="off"/>
+   <input type="search" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Escape')setQuery('')}} maxLength={100} aria-label={translate('search.label',locale)} placeholder={translate(placeholderKey,locale)} autoComplete="off"/>
    <button aria-label={translate('nav.explore',locale)} type="submit"><ArrowRight size={21}/></button>
   </form>
   {value&&<div className="bq-home-search-results">
