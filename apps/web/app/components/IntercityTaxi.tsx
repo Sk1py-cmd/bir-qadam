@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useMemo,useState} from 'react';
-import {ArrowDownUp,CalendarDays,Check,ChevronDown,Info,MapPin,Phone,Search,Users} from 'lucide-react';
+import {ArrowDownUp,Check,ChevronDown,Info,MapPin,Phone,Search,Users} from 'lucide-react';
+import TripDatePicker from './TripDatePicker';
 import {placeFor,placeLabel} from '../lib/uzbekistan-locations';
 import {useLanguage,translate,T} from './Language';
 import RegionLocationPicker from './RegionLocationPicker';
@@ -71,11 +72,8 @@ export default function IntercityTaxi(){
     <div className="bq-taxi-date-choices" aria-label={translate('intercity.chooseDate',locale)}>
      <button type="button" aria-pressed={date===today} onClick={()=>changeDate(today)}><T k="intercity.today"/></button>
      <button type="button" aria-pressed={date===tomorrow} onClick={()=>changeDate(tomorrow)}><T k="intercity.tomorrow"/></button>
-     <label className={'bq-taxi-date-custom'+(date&&date!==today&&date!==tomorrow?' is-selected':'')}>
-      <CalendarDays size={18}/><span>{date&&date!==today&&date!==tomorrow?date:translate('intercity.chooseDate',locale)}</span>
-      <input type="date" min={today} value={date||today} aria-label={translate('intercity.chooseDate',locale)} onChange={e=>changeDate(e.target.value)}/>
-     </label>
     </div>
+    <TripDatePicker min={today} value={date} onChange={changeDate}/>
     <div className="bq-taxi-passengers">
      <span><Users size={17}/><T k="intercity.passengers"/></span>
      <div role="group" aria-label={translate('intercity.passengers',locale)}>

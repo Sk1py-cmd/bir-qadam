@@ -1,0 +1,270 @@
+/* BIR QADAM / Functional date calendar for intercity taxi.
+   The previous invisible native date input is intentionally not used. */
+.bq-figma-app .bq-taxi-elegant .bq-taxi-date-choices{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ gap:8px;
+ margin:0;
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-date-choices>button{
+ min-width:0;
+ min-height:43px;
+ font-size:12px;
+ border-radius:13px;
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-date-open{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:9px;
+ min-height:51px;
+ width:100%;
+ padding:10px 13px;
+ margin-top:10px;
+ text-align:left;
+ font:inherit;
+ font-size:12px;
+ font-weight:735;
+ color:var(--figma-ink);
+ background:var(--figma-surface);
+ border:1px solid var(--figma-line);
+ border-radius:13px;
+ cursor:pointer;
+ transition:border-color .18s ease,background-color .18s ease,transform .16s ease;
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-date-open>span{
+ flex:1;
+ min-width:0;
+ overflow:hidden;
+ white-space:nowrap;
+ text-overflow:ellipsis;
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-date-open>svg:first-child{
+ color:var(--accent-strong);
+ flex-shrink:0;
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-date-open>svg:last-child{
+ color:var(--figma-muted);
+ flex-shrink:0;
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-date-open.is-selected{
+ border-color:var(--accent-strong);
+ background:var(--accent-soft);
+}
+.bq-figma-app .bq-taxi-elegant .bq-taxi-date-open:active{transform:scale(.99)}
+@media(hover:hover) and (pointer:fine){
+ .bq-figma-app .bq-taxi-elegant .bq-taxi-date-open:hover{border-color:var(--accent-strong)}
+}
+/* Date selection sheet always uses the active theme and palette. */
+.bq-date-backdrop{
+ --bq-date-surface:#fff;
+ --bq-date-text:#181a20;
+ --bq-date-muted:#626b76;
+ --bq-date-quiet:#f4f5f7;
+ --bq-date-line:#e8e9ed;
+ position:fixed;
+ inset:0;
+ z-index:6000;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:15px;
+ background:rgba(7,9,13,.60);
+ -webkit-backdrop-filter:blur(4px);
+ backdrop-filter:blur(4px);
+ font-family:var(--font-onest),Onest,Arial,sans-serif;
+ animation:bq-date-overlay .19s ease-out both;
+}
+:root[data-mode="dark"] .bq-date-backdrop{
+ --bq-date-surface:#1e222a;
+ --bq-date-text:#f4f6fa;
+ --bq-date-muted:#b2b8c4;
+ --bq-date-quiet:#292e38;
+ --bq-date-line:#3b414c;
+}
+.bq-date-sheet{
+ width:min(395px,100%);
+ max-height:min(86dvh,630px);
+ overflow-y:auto;
+ border-radius:22px;
+ border:1px solid var(--bq-date-line);
+ background:var(--bq-date-surface);
+ color:var(--bq-date-text);
+ padding:19px 18px 17px;
+ box-shadow:0 22px 70px rgba(0,0,0,.23);
+ animation:bq-date-enter .24s cubic-bezier(.18,.8,.28,1) both;
+ overscroll-behavior:contain;
+}
+.bq-date-header{
+ display:flex;
+ align-items:flex-start;
+ justify-content:space-between;
+ gap:8px;
+ margin-bottom:22px;
+}
+.bq-date-header h2{
+ margin:0;
+ color:var(--bq-date-text);
+ font-size:20px;
+ font-weight:815;
+ letter-spacing:-.035em;
+ line-height:1.25;
+}
+.bq-date-header p{
+ margin:5px 0 0;
+ color:var(--bq-date-muted);
+ font-size:12px;
+ line-height:1.45;
+}
+.bq-date-close{
+ width:34px;height:34px;
+ flex-shrink:0;
+ display:grid;
+ place-items:center;
+ border:0;
+ border-radius:11px;
+ background:var(--bq-date-quiet);
+ color:var(--bq-date-text);
+ cursor:pointer;
+}
+.bq-date-monthbar{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:9px;
+ margin:0 0 16px;
+ padding:0 2px;
+}
+.bq-date-monthbar strong{
+ flex:1;
+ text-align:center;
+ font-size:16px;
+ font-weight:800;
+ text-transform:capitalize;
+ letter-spacing:-.02em;
+}
+.bq-date-monthbar button{
+ width:37px;height:37px;
+ flex-shrink:0;
+ display:grid;
+ place-items:center;
+ border:1px solid var(--bq-date-line);
+ border-radius:12px;
+ background:var(--bq-date-quiet);
+ color:var(--bq-date-text);
+ cursor:pointer;
+}
+.bq-date-monthbar button:disabled{opacity:.32;cursor:not-allowed}
+.bq-date-weekdays,.bq-date-grid{
+ display:grid;
+ grid-template-columns:repeat(7,minmax(0,1fr));
+ gap:4px;
+}
+.bq-date-weekdays{margin-bottom:9px}
+.bq-date-weekdays span{
+ min-height:24px;
+ display:grid;
+ place-items:center;
+ font-size:11px;
+ font-weight:725;
+ color:var(--bq-date-muted);
+}
+.bq-date-day,.bq-date-blank{
+ position:relative;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-width:0;
+ width:100%;
+ aspect-ratio:1.05;
+ border:1px solid transparent;
+ border-radius:11px;
+ background:transparent;
+ color:var(--bq-date-text);
+ font:inherit;
+ font-size:13px;
+ font-weight:700;
+ cursor:pointer;
+ transition:background-color .15s ease,color .15s ease,transform .15s ease;
+}
+.bq-date-day:disabled{
+ color:var(--bq-date-muted);
+ opacity:.37;
+ cursor:not-allowed;
+}
+.bq-date-day.is-today:not(.is-selected){
+ background:var(--bq-date-quiet);
+ border-color:var(--bq-date-line);
+}
+.bq-date-day.is-selected{
+ background:var(--accent);
+ border-color:var(--accent);
+ color:var(--accent-on);
+ font-weight:820;
+}
+.bq-date-day svg{
+ position:absolute;
+ bottom:3px;
+ left:50%;
+ transform:translateX(-50%);
+ pointer-events:none;
+}
+.bq-date-day:not(:disabled):active{transform:scale(.94)}
+.bq-date-actions{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:9px;
+ padding-top:17px;
+ margin-top:15px;
+ border-top:1px solid var(--bq-date-line);
+}
+.bq-date-actions button{
+ min-height:43px;
+ background:var(--bq-date-quiet);
+ border:1px solid var(--bq-date-line);
+ border-radius:13px;
+ color:var(--bq-date-text);
+ font:inherit;
+ font-size:12px;
+ font-weight:750;
+ cursor:pointer;
+}
+.bq-date-note{
+ margin:12px 0 0;
+ color:var(--bq-date-muted);
+ font-size:11px;
+ line-height:1.45;
+ text-align:center;
+}
+.bq-date-sheet button:focus-visible,.bq-taxi-date-open:focus-visible{
+ outline:2px solid var(--accent-strong);
+ outline-offset:2px;
+}
+@media(hover:hover) and (pointer:fine){
+ .bq-date-day:not(:disabled):not(.is-selected):hover{background:var(--bq-date-quiet)}
+ .bq-date-actions button:hover,.bq-date-monthbar button:not(:disabled):hover{border-color:var(--accent-strong)}
+}
+@media(max-width:600px){
+ .bq-date-backdrop{align-items:flex-end;padding:0}
+ .bq-date-sheet{
+  width:100%;
+  max-height:86dvh;
+  padding:21px 19px calc(17px + env(safe-area-inset-bottom));
+  border-bottom:0;
+  border-radius:23px 23px 0 0;
+ }
+ .bq-date-day,.bq-date-blank{aspect-ratio:1.08}
+}
+@media(max-width:355px){
+ .bq-date-sheet{padding-left:13px;padding-right:13px}
+ .bq-date-weekdays,.bq-date-grid{gap:2px}
+ .bq-date-day{font-size:12px}
+}
+@keyframes bq-date-overlay{from{opacity:0}to{opacity:1}}
+@keyframes bq-date-enter{from{opacity:.75;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){
+ .bq-date-backdrop,.bq-date-sheet,.bq-date-day,.bq-date-backdrop *{
+  animation:none!important;
+  transition:none!important;
+ }
+}
