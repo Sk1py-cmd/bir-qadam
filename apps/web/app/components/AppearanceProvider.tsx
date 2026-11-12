@@ -8,7 +8,7 @@ type Appearance={palette:Palette;setPalette:(p:Palette)=>void;mode:AppearanceMod
 const Context=createContext<Appearance|null>(null);
 export function AppearanceProvider({children}:{children:ReactNode}){
  const[palette,setPalette]=useState<Palette>('lime');
- const[mode,setMode]=useState<AppearanceMode>('system');
+ const[mode,setMode]=useState<AppearanceMode>('light');
  const[custom,setCustom]=useState('#C8F31D');
  const[customEnabled,setCustomEnabled]=useState(false);
  const[ready,setReady]=useState(false);
