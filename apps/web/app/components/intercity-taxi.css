@@ -1,0 +1,85 @@
+/* Intercity journeys — Figma taxi screen, adapted for functional filters and honest preview data.
+   Scoped to the mobile Figma shell, so existing marketplace services remain unchanged. */
+.bq-figma-app .bq-intercity{max-width:390px;min-height:calc(100dvh - 94px);margin:0 auto;padding:20px 0 35px;color:var(--figma-ink);font-family:var(--font-onest),Onest,Arial,sans-serif}
+.bq-intercity button,.bq-intercity select{font:inherit}
+.bq-intercity-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.bq-intercity-heading>div:first-child{min-width:0;flex:1}
+.bq-intercity-heading h1{margin:0 0 7px;font-size:23px;letter-spacing:-.045em;font-weight:820;line-height:1.19}
+.bq-intercity-heading p{margin:0;color:var(--figma-muted);font-size:12px;line-height:1.5}
+.bq-intercity .bq-settings-trigger{width:65px;min-width:65px;height:40px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;border:1px solid var(--figma-line);border-radius:12px;background:var(--figma-surface);color:var(--figma-ink)}
+.bq-intercity .bq-settings-trigger>span{display:none}
+.bq-intercity .bq-settings-trigger .bq-settings-current-language{display:inline;font-size:10px;font-weight:800}
+.bq-intercity .bq-settings-panel{--tint:var(--figma-surface);--card:var(--figma-nav);--border:var(--figma-line);--ink:var(--figma-ink);background:var(--figma-nav);color:var(--figma-ink);border:1px solid var(--figma-line);z-index:100;width:min(326px,calc(100vw - 35px));max-height:min(600px,70dvh);overflow-y:auto}
+.bq-intercity-route{position:relative;background:var(--figma-surface);border:1px solid var(--figma-line);border-radius:19px;padding:13px 14px;min-height:110px}
+.bq-intercity-route-line{position:relative;display:grid;grid-template-columns:16px minmax(0,1fr);grid-template-rows:15px 24px;gap:0 9px;align-items:center;padding:0 41px 0 0;min-height:44px}
+.bq-intercity-route-dot{width:9px;height:9px;display:block;grid-column:1;grid-row:1 / 3;align-self:center;justify-self:center;border-radius:50%;border:2px solid var(--figma-ink)}
+.bq-intercity-route-dot.is-destination{background:var(--figma-ink);width:9px;height:9px}
+.bq-intercity-route-line label{grid-column:2;grid-row:1;font-size:10px;line-height:1.2;color:var(--figma-muted);font-weight:620}
+.bq-intercity-route-line select{grid-column:2;grid-row:2;width:100%;min-width:0;appearance:none;cursor:pointer;background:transparent;color:var(--figma-ink);font-weight:785;font-size:14px;line-height:1.3;border:none;border-radius:5px;text-overflow:ellipsis;padding:0}
+.bq-intercity-route-line select:focus-visible{outline:2px solid var(--focus-color);outline-offset:2px}
+.bq-intercity-route-line select option{background:var(--figma-nav);color:var(--figma-ink)}
+.bq-intercity-route-divider{margin:4px 39px 4px 25px;height:1px;background:var(--figma-line)}
+.bq-intercity-swap{position:absolute;right:13px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;background:var(--figma-nav);color:var(--figma-ink);border:1px solid var(--figma-line);border-radius:50%;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.bq-intercity-swap:hover{background:var(--figma-card-hover)}
+.bq-intercity-swap:active{transform:translateY(-50%) scale(.94)}
+.bq-intercity-filter-scroll{display:flex;align-items:stretch;gap:7px;overflow-x:auto;scrollbar-width:none;padding:16px 0 10px;max-width:100%;margin-right:-20px}
+.bq-intercity-filter-scroll::-webkit-scrollbar{display:none}
+.bq-intercity-filter-scroll>button,.bq-intercity-date{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;min-height:37px;border:1px solid var(--figma-line);background:var(--figma-surface);color:var(--figma-ink);font-size:12px;font-weight:700;padding:8px 12px;border-radius:99px;white-space:nowrap;cursor:pointer;transition:background .18s ease,border-color .18s ease}
+.bq-intercity-filter-scroll .is-selected{background:var(--accent);color:var(--accent-on);border-color:var(--accent)}
+.bq-intercity-date{position:relative;overflow:hidden}
+.bq-intercity-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.bq-intercity-passenger-trigger svg:last-child{margin-left:2px}
+.bq-intercity-passengers{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--figma-line);background:var(--figma-nav);border-radius:15px;padding:11px 13px;margin:1px 0 12px}
+.bq-intercity-passengers>span{font-size:12px;font-weight:730}
+.bq-intercity-passengers>div{display:flex;gap:5px}
+.bq-intercity-passengers button{min-width:32px;height:32px;border-radius:9px;border:1px solid var(--figma-line);background:var(--figma-surface);color:var(--figma-ink);cursor:pointer}
+.bq-intercity-passengers button[aria-pressed="true"]{background:var(--accent);color:var(--accent-on);border-color:var(--accent)}
+.bq-intercity-results-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin:14px 0 11px}
+.bq-intercity-results-heading>div{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.bq-intercity-results-heading strong{font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.bq-intercity-route-summary{display:inline-flex;align-items:center;gap:5px;color:var(--figma-muted);font-size:10.5px;line-height:1.45;white-space:normal}
+.bq-intercity-route-summary svg{flex-shrink:0}
+.bq-intercity-results-heading label{display:flex;align-items:center;gap:3px;padding-top:3px;flex-shrink:0;color:var(--figma-muted);font-size:11px}
+.bq-intercity-results-heading select{max-width:105px;appearance:none;padding:3px 13px 3px 3px;border:0;background:transparent;color:var(--figma-ink);font-size:11px;font-weight:720;cursor:pointer}
+.bq-intercity-demo-notice{display:flex;gap:9px;align-items:flex-start;background:var(--figma-surface);border:1px solid var(--figma-line);border-radius:12px;padding:10px 11px;margin-bottom:12px;color:var(--figma-muted)}
+.bq-intercity-demo-notice>svg{flex-shrink:0;color:var(--figma-ink);margin-top:1px}
+.bq-intercity-demo-notice p{margin:0;font-size:11px;line-height:1.55}
+.bq-intercity-show-all{display:flex;justify-content:flex-end;margin:0 1px 11px}
+.bq-intercity-show-all label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:640;color:var(--figma-muted);cursor:pointer}
+.bq-intercity-show-all input{width:15px;height:15px;accent-color:var(--accent)}
+.bq-intercity-trip-list{display:flex;flex-direction:column;gap:12px}
+.bq-intercity-trip{border:1px solid var(--figma-line);background:var(--figma-surface);color:var(--figma-ink);border-radius:20px;padding:15px 13px;min-width:0;transition:background .18s ease,border-color .18s ease}
+.bq-intercity-trip-primary{display:flex;align-items:flex-start;justify-content:space-between;gap:7px;padding-bottom:11px;border-bottom:1px solid var(--figma-line)}
+.bq-intercity-trip-primary>div:first-child{min-width:0}
+.bq-intercity-trip-primary strong{font-size:16px;letter-spacing:-.025em;font-weight:810;line-height:1.25;white-space:nowrap}
+.bq-intercity-trip-primary small{display:block;font-size:11px;line-height:1.4;color:var(--figma-muted);margin-top:9px}
+.bq-intercity-trip-price{display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:0}
+.bq-intercity-trip-price strong{font-size:14px;text-align:right;white-space:nowrap}
+.bq-intercity-trip-price span{display:inline-flex;align-items:center;justify-content:center;min-height:23px;border-radius:99px;background:var(--figma-nav);color:var(--figma-muted);font-size:10px;font-weight:725;padding:3px 9px;white-space:nowrap}
+.bq-intercity-trip-price span.has-seats{background:var(--accent);color:var(--accent-on)}
+.bq-intercity-trip-driver{display:flex;align-items:center;gap:9px;padding-top:11px}
+.bq-intercity-avatar{display:grid;place-items:center;width:35px;height:35px;flex-shrink:0;border-radius:50%;background:var(--figma-nav);color:var(--figma-ink);font-size:12px;font-weight:820;border:1px solid var(--figma-line)}
+.bq-intercity-trip-driver-name{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.bq-intercity-trip-driver-name strong{font-size:12px;font-weight:790;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bq-intercity-trip-driver-name small{font-size:10px;line-height:1.3;color:var(--figma-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bq-intercity-trip-driver button{min-height:35px;display:inline-flex;align-items:center;gap:6px;flex-shrink:0;border:0;background:var(--figma-nav);color:var(--figma-muted);border-radius:99px;font-size:11px;font-weight:730;padding:8px 12px;cursor:not-allowed;opacity:.78}
+.bq-intercity-trip.is-unavailable{opacity:.78}
+.bq-intercity-empty{display:flex;align-items:center;flex-direction:column;text-align:center;gap:10px;padding:35px 20px;background:var(--figma-surface);border:1px solid var(--figma-line);border-radius:20px}
+.bq-intercity-empty-icon{display:grid;place-items:center;background:var(--figma-nav);border:1px solid var(--figma-line);border-radius:16px;width:58px;height:58px}
+.bq-intercity-empty h2{font-size:17px;line-height:1.3;font-weight:810;margin:4px 0 0}
+.bq-intercity-empty p{font-size:12px;line-height:1.55;color:var(--figma-muted);margin:0;max-width:250px}
+.bq-intercity-empty-actions button{min-height:38px;border:0;border-radius:99px;padding:9px 14px;background:var(--accent);color:var(--accent-on);font-size:12px;font-weight:800;cursor:pointer;margin-top:5px}
+.bq-intercity-footer{display:flex;align-items:center;gap:7px;color:var(--figma-muted);font-size:10px;line-height:1.5;margin:19px 0 0}
+.bq-intercity-footer svg{flex-shrink:0}
+:root[data-mode="dark"] .bq-figma-app .bq-intercity{color:var(--figma-ink)}
+@media(max-width:370px){
+ .bq-intercity-heading h1{font-size:21px}
+ .bq-intercity-route{padding:12px 11px}
+ .bq-intercity-trip{padding:13px 10px}
+ .bq-intercity-trip-primary strong{font-size:14px}
+ .bq-intercity-trip-price strong{font-size:12px}
+ .bq-intercity-trip-driver{gap:6px}
+ .bq-intercity-trip-driver button{padding:7px 9px}
+ .bq-intercity-filter-scroll{gap:5px}
+}
+@media(prefers-reduced-motion:reduce){.bq-intercity-swap,.bq-intercity-trip,.bq-intercity-filter-scroll>button,.bq-intercity-date{transition:none}}
