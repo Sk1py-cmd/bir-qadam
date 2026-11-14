@@ -6,9 +6,9 @@ import {ArrowLeft,CarFront,Check,ChevronRight,Edit3,Plus,Search,Trash2,UsersRoun
 import {useLanguage} from '../../components/Language';
 import {UZ_REGIONS} from '../../lib/uzbekistan-locations';
 
-type Driver={id:string;first:string;last:string;phone:string;region:string;make:string;model:string;plate:string;city:boolean;intercity:boolean};
+type Driver={id:string;first:string;last:string;phone:string;region:string;make:string;model:string;plate:string;city:boolean;intercity:boolean;active:boolean};
 type Draft=Omit<Driver,'id'>;
-const blank:Draft={first:'',last:'',phone:'',region:'',make:'',model:'',plate:'',city:true,intercity:false};
+const blank:Draft={first:'',last:'',phone:'',region:'',make:'',model:'',plate:'',city:true,intercity:false,active:false};
 const copy={
  title:{ru:'Водители',uz:'Haydovchilar',en:'Drivers'},
  description:{ru:'Добавление и управление водителями',uz:'Haydovchilarni qo‘shish va boshqarish',en:'Add and manage drivers'},
@@ -39,6 +39,16 @@ const copy={
  remove:{ru:'Удалить',uz:'O‘chirish',en:'Remove'},
  removeQuestion:{ru:'Удалить этого водителя из демонстрационного списка?',uz:'Bu haydovchini sinov ro‘yxatidan o‘chirasizmi?',en:'Remove this driver from the preview list?'},
  error:{ru:'Заполните имя, фамилию, регион и автомобиль. Телефон — 9 цифр Узбекистана (+998), госномер — минимум 6 символов. Выберите тип поездок.',uz:'Ism, familiya, viloyat va mashina ma’lumotlarini to‘ldiring. Telefon: +998 va 9 ta raqam, davlat raqami kamida 6 ta belgi. Safar turini tanlang.',en:'Complete name, region and vehicle. Phone must be an Uzbek 9-digit number (+998), plate at least 6 characters. Select a ride type.'},
+ active:{ru:'Активен',uz:'Faol',en:'Active'},
+ inactive:{ru:'Отключён',uz:'O‘chirilgan',en:'Disabled'},
+ activate:{ru:'Активировать',uz:'Faollashtirish',en:'Activate'},
+ deactivate:{ru:'Отключить',uz:'O‘chirish',en:'Disable'},
+ state:{ru:'Доступ водителя',uz:'Haydovchi holati',en:'Driver access'},
+ stateHint:{ru:'После добавления водитель по умолчанию отключён. Только администратор может разрешить работу.',uz:'Yangi haydovchi dastlab o‘chirilgan bo‘ladi. Faqat administrator ruxsat beradi.',en:'New drivers start disabled. Only an administrator can enable them.'},
+ all:{ru:'Все',uz:'Barchasi',en:'All'},
+ activeFilter:{ru:'Активные',uz:'Faollar',en:'Active'},
+ inactiveFilter:{ru:'Отключённые',uz:'O‘chirilganlar',en:'Disabled'},
+ statusHint:{ru:'Статусы пока действуют только в демоверсии — реальные заказы не подключены.',uz:'Holatlar faqat sinov interfeysida ishlaydi. Haqiqiy buyurtmalar ulanmagan.',en:'Statuses apply only to this preview. Live orders are not connected.'},
  total:{ru:'Всего',uz:'Jami',en:'Total'},
  preview:{ru:'Только предварительный интерфейс',uz:'Faqat dastlabki interfeys',en:'UI preview only'}
 } as const;
@@ -54,13 +64,16 @@ export default function AdminDrivers(){
  const t=(key:Key)=>copy[key][locale];
  const [drivers,setDrivers]=useState<Driver[]>([]);
  const [search,setSearch]=useState('');
+ const [filter,setFilter]=useState<'all'|'active'|'inactive'>('all');
  const [editing,setEditing]=useState<string|null>(null);
  const [open,setOpen]=useState(false);
  const [draft,setDraft]=useState<Draft>(blank);
  const [error,setError]=useState('');
  const [removing,setRemoving]=useState<string|null>(null);
  useEffect(()=>{if(!open)return;const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape')setOpen(false);};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);},[open]);
- const visible=useMemo(()=>drivers.filter(driver=>[driver.first,driver.last,driver.phone,driver.make,driver.model,driver.plate].some(value=>value.toLowerCase().includes(search.toLowerCase().trim()))),[drivers,search]);
+ const visible=useMemo(()=>drivers.filter(driver=>(filter==='all'||(filter==='active'?driver.active:!driver.active))&&[driver.first,driver.last,driver.phone,driver.make,driver.model,driver.plate].some(value=>value.toLowerCase().includes(search.toLowerCase().trim()))),[drivers,search,filter]);
+ const activeCount=drivers.filter(driver=>driver.active).length;
+ const setActive=(id:string,active:boolean)=>setDrivers(current=>current.map(driver=>driver.id===id?{...driver,active}:driver));
  const regionName=(id:string)=>UZ_REGIONS.find(region=>region.id===id)?.[locale]||'—';
  const update=(key:keyof Draft,value:string|boolean)=>{setDraft(current=>({...current,[key]:value}));setError('');};
  const startAdd=()=>{setDraft({...blank});setEditing(null);setError('');setOpen(true);setRemoving(null);};
@@ -88,16 +101,17 @@ export default function AdminDrivers(){
    <div className="bq-admin-drivers-notice"><UsersRound size={20} aria-hidden="true"/><p>{t('demoNote')}</p></div>
    <section className="bq-admin-drivers-list" aria-label={t('title')}>
     <div className="bq-admin-drivers-toolbar"><span className="bq-admin-drivers-count">{t('total')}: {drivers.length}</span><label className="bq-admin-drivers-search"><Search size={17} aria-hidden="true"/><input value={search} onChange={event=>setSearch(event.target.value)} placeholder={t('search')} aria-label={t('search')}/></label></div>
+    <div className="bq-admin-drivers-filters" aria-label={t('state')}>{([['all','all',drivers.length],['active','activeFilter',activeCount],['inactive','inactiveFilter',drivers.length-activeCount]] as const).map(([value,label,count])=><button type="button" key={value} aria-pressed={filter===value} onClick={()=>setFilter(value)}>{t(label)} <span>{count}</span></button>)}</div>
     {visible.length===0?<div className="bq-admin-drivers-empty"><CarFront size={27} aria-hidden="true"/><strong>{search?t('nothing'):t('empty')}</strong>{!search&&<p>{t('emptyHint')}</p>}</div>:<div className="bq-admin-drivers-rows">{visible.map(driver=><div className="bq-admin-drivers-row" key={driver.id}>
      <div className="bq-admin-drivers-avatar"><CarFront size={20} aria-hidden="true"/></div>
      <div className="bq-admin-drivers-person"><strong>{driver.first} {driver.last}</strong><span>{driver.phone} · {regionName(driver.region)}</span><small>{driver.make} {driver.model} · {driver.plate}</small></div>
-     <div className="bq-admin-drivers-tags">{driver.city&&<span>{t('city')}</span>}{driver.intercity&&<span>{t('intercity')}</span>}</div>
+     <div className="bq-admin-drivers-tags"><span className={'bq-admin-drivers-status '+(driver.active?'is-active':'is-disabled')}>{driver.active?t('active'):t('inactive')}</span>{driver.city&&<span>{t('city')}</span>}{driver.intercity&&<span>{t('intercity')}</span>}</div>
      <div className="bq-admin-drivers-row-actions">
-      {removing===driver.id?<div className="bq-admin-drivers-confirm"><small>{t('removeQuestion')}</small><button type="button" onClick={()=>{setDrivers(current=>current.filter(item=>item.id!==driver.id));setRemoving(null);}}>{t('remove')}</button><button type="button" onClick={()=>setRemoving(null)}>{t('cancel')}</button></div>:<><button type="button" onClick={()=>startEdit(driver)} aria-label={t('edit')+' '+driver.first} title={t('edit')}><Edit3 size={17}/></button><button type="button" onClick={()=>setRemoving(driver.id)} aria-label={t('remove')+' '+driver.first} title={t('remove')}><Trash2 size={17}/></button></>}
+      {removing===driver.id?<div className="bq-admin-drivers-confirm"><small>{t('removeQuestion')}</small><button type="button" onClick={()=>{setDrivers(current=>current.filter(item=>item.id!==driver.id));setRemoving(null);}}>{t('remove')}</button><button type="button" onClick={()=>setRemoving(null)}>{t('cancel')}</button></div>:<><button className="bq-admin-drivers-status-button" type="button" onClick={()=>setActive(driver.id,!driver.active)} title={driver.active?t('deactivate'):t('activate')} aria-label={(driver.active?t('deactivate'):t('activate'))+' '+driver.first}>{driver.active?t('deactivate'):t('activate')}</button><button type="button" onClick={()=>startEdit(driver)} aria-label={t('edit')+' '+driver.first} title={t('edit')}><Edit3 size={17}/></button><button type="button" onClick={()=>setRemoving(driver.id)} aria-label={t('remove')+' '+driver.first} title={t('remove')}><Trash2 size={17}/></button></>}
      </div>
     </div>)}</div>}
    </section>
-   <p className="bq-admin-drivers-foot">{t('preview')}</p>
+   <p className="bq-admin-drivers-foot">{t('preview')} · {t('statusHint')}</p>
   </div>
   {open&&<div className="bq-admin-drivers-overlay" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setOpen(false);}}>
    <section className="bq-admin-drivers-dialog" role="dialog" aria-modal="true" aria-labelledby="bq-add-driver-title">
@@ -115,6 +129,7 @@ export default function AdminDrivers(){
      </div>
      <label>{t('plate')}<input required value={draft.plate} onChange={e=>update('plate',e.target.value)} placeholder="01 A 123 BC" maxLength={16}/></label>
      <fieldset><legend>{t('rides')}</legend><label><input type="checkbox" checked={draft.city} onChange={e=>update('city',e.target.checked)}/>{t('city')}</label><label><input type="checkbox" checked={draft.intercity} onChange={e=>update('intercity',e.target.checked)}/>{t('intercity')}</label></fieldset>
+     <fieldset className="bq-admin-drivers-access"><legend>{t('state')}</legend><label><input type="checkbox" checked={draft.active} onChange={e=>update('active',e.target.checked)}/>{draft.active?t('active'):t('inactive')}</label><p>{t('stateHint')}</p></fieldset>
      {error&&<p className="bq-admin-drivers-error" role="alert">{error}</p>}
      <div className="bq-admin-drivers-dialog-actions"><button type="button" onClick={()=>setOpen(false)}>{t('cancel')}</button><button type="submit"><Check size={17} aria-hidden="true"/>{t('save')}</button></div>
     </form>
