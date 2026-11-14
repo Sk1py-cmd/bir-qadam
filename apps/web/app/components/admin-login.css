@@ -227,3 +227,58 @@
 .bq-admin-login-brand .bq-admin-login-brand-dark{display:none}
 :root[data-mode="dark"] .bq-admin-login-brand .bq-admin-login-brand-light{display:none}
 :root[data-mode="dark"] .bq-admin-login-brand .bq-admin-login-brand-dark{display:block}
+
+/* Compact preferences: shared BIR QADAM language/appearance providers. */
+.bq-admin-login-top-controls{display:flex;align-items:center;justify-content:flex-end;gap:9px;min-width:0}
+.bq-admin-login-languages{display:inline-flex;align-items:center;gap:2px;padding:4px;border-radius:13px;background:var(--tint);border:1px solid var(--border,#deded7);white-space:nowrap}
+.bq-admin-login-languages button{border:0;background:transparent;color:var(--ui-muted,#686970);border-radius:9px;min-width:35px;height:35px;padding:0 6px;font-size:11px;font-weight:800;cursor:pointer;transition:background .17s ease,box-shadow .17s ease,color .17s ease}
+.bq-admin-login-languages button[aria-pressed="true"]{background:var(--card,#fff);color:var(--ink);box-shadow:0 1px 6px rgba(0,0,0,.09)}
+.bq-admin-login-languages button:hover:not([aria-pressed="true"]){color:var(--ink)}
+.bq-admin-login-top-controls .bq-settings{display:flex;align-items:center}
+.bq-admin-login-top-controls .bq-settings-trigger{height:45px;width:51px;padding:0;display:flex;align-items:center;justify-content:center;gap:4px;position:relative;background:var(--card,#fff);border:1px solid var(--border,#deded7);border-radius:13px;color:var(--ink);cursor:pointer}
+.bq-admin-login-top-controls .bq-settings-trigger svg{width:17px;height:17px;flex-shrink:0}
+.bq-admin-login-top-controls .bq-settings-current-language{display:none}
+.bq-admin-login-top-controls .bq-settings-trigger:after{content:"";width:8px;height:8px;background:var(--accent);border:1px solid rgba(0,0,0,.12);border-radius:50%;position:absolute;right:5px;bottom:5px}
+.bq-admin-login-back{height:45px}
+.bq-admin-login-small-mark{display:inline-flex;align-items:center;letter-spacing:.12em;font-size:11px;font-weight:850;min-height:40px;width:auto;max-width:100%;opacity:.78}
+.bq-admin-login-appearance{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px;padding-top:20px;border-top:1px solid var(--border,#e2e0db)}
+.bq-admin-login-appearance>span{font-size:11px;color:var(--ui-muted,#767679);font-weight:750}
+.bq-admin-login-swatches{display:flex;align-items:center;gap:10px}
+.bq-admin-login-swatch{appearance:none;display:grid;place-items:center;border:2px solid transparent;background:transparent;cursor:pointer;width:31px;height:31px;border-radius:50%;padding:3px;transition:transform .17s ease,border-color .17s ease}
+.bq-admin-login-swatch>span{display:block;width:22px;height:22px;border-radius:50%;background:var(--swatch);border:1px solid rgba(0,0,0,.12)}
+.bq-admin-login-swatch[aria-pressed="true"]{border-color:var(--ink)}
+.bq-admin-login-swatch:hover{transform:translateY(-2px)}
+.bq-admin-login-top-controls :is(button,a):focus-visible,.bq-admin-login-swatch:focus-visible{outline:3px solid var(--focus-color,var(--accent-strong));outline-offset:3px}
+/* Mode backgrounds are local to login, so selecting Dark is visible here
+   without altering the rest of the app's established theme tokens. */
+:root[data-mode="dark"] .bq-admin-login{
+ --surface:#17181c;--ink:#f5f3ec;--card:#25262c;--border:#3b3d47;--ui-muted:#b2b4bf;
+ color:var(--ink);background:var(--surface)
+}
+:root[data-mode="dark"] .bq-admin-login .bq-admin-login-brand-light{display:none}
+:root[data-mode="dark"] .bq-admin-login .bq-admin-login-brand-dark{display:block}
+@media(max-width:900px){
+ .bq-admin-login-top-controls{gap:6px}
+ .bq-admin-login-languages button{min-width:32px}
+ .bq-admin-login-back{padding:0 12px}
+}
+@media(max-width:700px){
+ .bq-admin-login-header{gap:6px}
+ .bq-admin-login-brand{max-width:none}
+ .bq-admin-login-brand img{width:clamp(112px,31vw,150px)}
+ .bq-admin-login-top-controls{gap:6px}
+ .bq-admin-login-languages{padding:3px;border-radius:11px}
+ .bq-admin-login-languages button{min-width:29px;height:33px;font-size:10px;padding:0 3px}
+ .bq-admin-login-top-controls .bq-settings-trigger{width:40px;height:40px;border-radius:11px}
+ .bq-admin-login-back{display:none}
+ .bq-admin-login-appearance{margin-top:16px;padding-top:16px}
+}
+@media(max-width:360px){
+ .bq-admin-login-header{padding:5px 0}
+ .bq-admin-login-brand img{width:109px}
+ .bq-admin-login-top-controls .bq-settings-trigger{width:36px;height:36px}
+ .bq-admin-login-languages button{min-width:27px;height:29px}
+ .bq-admin-login-swatches{gap:5px}
+ .bq-admin-login-appearance{gap:6px}
+}
+@media(prefers-reduced-motion:reduce){.bq-admin-login-swatch,.bq-admin-login-languages button{transition:none}}
