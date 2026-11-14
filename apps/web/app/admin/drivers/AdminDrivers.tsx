@@ -129,7 +129,7 @@ export default function AdminDrivers(){
      </div>
      <label>{t('plate')}<input required value={draft.plate} onChange={e=>update('plate',e.target.value)} placeholder="01 A 123 BC" maxLength={16}/></label>
      <fieldset><legend>{t('rides')}</legend><label><input type="checkbox" checked={draft.city} onChange={e=>update('city',e.target.checked)}/>{t('city')}</label><label><input type="checkbox" checked={draft.intercity} onChange={e=>update('intercity',e.target.checked)}/>{t('intercity')}</label></fieldset>
-     <fieldset className="bq-admin-drivers-access"><legend>{t('state')}</legend><label><input type="checkbox" checked={draft.active} onChange={e=>update('active',e.target.checked)}/>{draft.active?t('active'):t('inactive')}</label><p>{t('stateHint')}</p></fieldset>
+     {editing?<fieldset className="bq-admin-drivers-access"><legend>{t('state')}</legend><label><input type="checkbox" checked={draft.active} onChange={e=>update('active',e.target.checked)}/>{draft.active?t('active'):t('inactive')}</label></fieldset>:<p className="bq-admin-drivers-access-note">{t('stateHint')}</p>}
      {error&&<p className="bq-admin-drivers-error" role="alert">{error}</p>}
      <div className="bq-admin-drivers-dialog-actions"><button type="button" onClick={()=>setOpen(false)}>{t('cancel')}</button><button type="submit"><Check size={17} aria-hidden="true"/>{t('save')}</button></div>
     </form>
