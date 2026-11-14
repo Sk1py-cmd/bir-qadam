@@ -18,6 +18,7 @@ export function generateStaticParams(){return [...Object.keys(SERVICE_LINKS),'me
 export default async function ServicePage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;
  if(slug==='food')redirect('/restaurants');
+ if(slug==='classifieds')redirect('/market/classifieds');
  if(slug==='shops')redirect('/shops');
  if(slug==='medical')redirect('/services/clinics');
  if(slug==='more')redirect('/services');

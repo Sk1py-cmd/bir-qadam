@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {ArrowLeft,Info} from 'lucide-react';
 import MarketplaceChrome from '../components/MarketplaceChrome';
 import ServiceGroupNavigator from '../components/ServiceGroupNavigator';
+import MarketplaceDiscoveryLinks from '../components/MarketplaceDiscoveryLinks';
 import {T} from '../components/Language';
 
 export default function Services(){
@@ -13,6 +14,7 @@ export default function Services(){
     <p><T k="directory.subtitle"/></p>
    </header>
    <ServiceGroupNavigator/>
+   <MarketplaceDiscoveryLinks/>
    <aside className="bq-directory-notice"><Info size={18}/><T k="directory.subtitle2"/></aside>
   </div>
  </MarketplaceChrome>;

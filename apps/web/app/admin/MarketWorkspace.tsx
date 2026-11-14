@@ -5,13 +5,14 @@ import {ArrowLeft,ArrowRight,Check,ClipboardList,Handshake,LockKeyhole,Megaphone
 import SettingsMenu from '../components/SettingsMenu';
 import {useLanguage} from '../components/Language';
 import './admin-market.css';
+import PartnerOffers from './PartnerOffers';
 
-type Partner={id:string;name:string;kind:string;category:string;city:string;address:string|null;active:boolean;ownerPhone:string;createdAt:string};
+type Partner={id:string;name:string;kind:string;category:string;city:string;address:string|null;active:boolean;ownerPhone:string;description:string;photoUrl:string|null;publicPhone:string|null;createdAt:string};
 type Ad={id:string;title:string;description:string;category:string;city:string;phone:string;price:string|null;status:'pending'|'approved'|'rejected';createdAt:string};
 type Kind='partners'|'classifieds';
-type PForm={name:string;ownerPhone:string;kind:string;category:string;city:string;address:string};
+type PForm={name:string;ownerPhone:string;kind:string;category:string;city:string;address:string;description:string;photoUrl:string;publicPhone:string};
 type AForm={title:string;description:string;category:string;city:string;phone:string;price:string};
-const initialPartner:PForm={name:'',ownerPhone:'',kind:'store',category:'other',city:'',address:''};
+const initialPartner:PForm={name:'',ownerPhone:'',kind:'store',category:'other',city:'',address:'',description:'',photoUrl:'',publicPhone:''};
 const initialAd:AForm={title:'',description:'',category:'items',city:'',phone:'',price:''};
 const words={
  partners:{ru:'Партнёры',uz:'Hamkorlar',en:'Partners'},
@@ -80,12 +81,18 @@ const words={
  created:{ru:'Добавлено',uz:'Qo‘shildi',en:'Created'},
  refresh:{ru:'Обновить',uz:'Yangilash',en:'Refresh'},
  login:{ru:'Войти в панель',uz:'Panelga kirish',en:'Sign in'},
+ profileDesc:{ru:'Описание партнёра (необязательно)',uz:'Hamkor tavsifi (ixtiyoriy)',en:'Business description (optional)'},
+ photoUrl:{ru:'Ссылка на фото (HTTPS, необязательно)',uz:'Rasm havolasi (HTTPS, ixtiyoriy)',en:'Photo link (HTTPS, optional)'},
+ publicPhone:{ru:'Публичный телефон (необязательно)',uz:'Ochiq telefon (ixtiyoriy)',en:'Public phone (optional)'},
+ offers:{ru:'Предложения',uz:'Takliflar',en:'Offers'},
+ viewProfile:{ru:'Карточка партнёра',uz:'Hamkor kartasi',en:'Business profile'},
 }
 const kinds=['store','restaurant','hotel','service'] as const;
 const categories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services'] as const;
 const adCats=['items','services','jobs','property','vehicles','other'] as const;
 const validPhone=(v:string)=>/^\+998\d{9}$/.test(v);
 const safeNumber=(n:string)=>n.trim()===''?null:Number(n);
+const validPhoto=(s:string)=>{if(!s)return true;try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password&&u.hostname.includes('.')&&!u.hostname.endsWith('.local')&&s.length<=2048}catch{return false}};
 
 export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?:boolean}){
  const {locale}=useLanguage();
@@ -100,6 +107,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
  const [partner,setPartner]=useState<PForm>(initialPartner);
  const [ad,setAd]=useState<AForm>(initialAd);
  const [busy,setBusy]=useState(false);
+ const [selectedOffers,setSelectedOffers]=useState<Partner|null>(null);
  const isPartner=kind==='partners';
  const base='/api/admin/'+kind;
  const load=useCallback(async()=>{
@@ -139,7 +147,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
   setEditing(null);setError('');setFormOpen(true);
  };
  const startEdit=(r:Partner)=>{
-  setPartner({name:r.name,ownerPhone:r.ownerPhone??'',kind:r.kind,category:r.category,city:r.city,address:r.address??''});
+  setPartner({name:r.name,ownerPhone:r.ownerPhone??'',kind:r.kind,category:r.category,city:r.city,address:r.address??'',description:r.description??'',photoUrl:r.photoUrl??'',publicPhone:r.publicPhone??''});
   setEditing(r.id);setError('');setFormOpen(true);
  };
  const send=async(url:string,method:'POST'|'PUT'|'PATCH',payload:unknown)=>{
@@ -152,7 +160,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
   e.preventDefault();if(preview)return;
   let payload:unknown;
   if(isPartner){
-   if(partner.name.trim().length<2||partner.city.trim().length<2||!validPhone(partner.ownerPhone)){setError('invalid');return}
+   if(partner.name.trim().length<2||partner.city.trim().length<2||!validPhone(partner.ownerPhone)||partner.description.length>1500||(partner.publicPhone!==''&&!validPhone(partner.publicPhone))||!validPhoto(partner.photoUrl)){setError('invalid');return}
    payload=partner;
   }else{
    const price=safeNumber(ad.price);
@@ -213,7 +221,8 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
        </div>
        <div className="bq-market-row-actions">
         <span className={'bq-market-status is-'+status}>{label(status)}</span>
-        {isPartner?<><button type="button" disabled={busy} onClick={()=>startEdit(row as Partner)}>{t('edit')}</button>
+        {isPartner?<><button type="button" disabled={busy} onClick={()=>setSelectedOffers(row as Partner)}>{t('offers')}</button>
+         <button type="button" disabled={busy} onClick={()=>startEdit(row as Partner)}>{t('edit')}</button>
          <button type="button" disabled={busy} onClick={()=>change(row.id,!(row as Partner).active)}>{(row as Partner).active?t('suspend'):t('approve')}</button></>:
          <>{status!=='approved'&&<button type="button" disabled={busy} onClick={()=>change(row.id,'approved')}>{t('approve')}</button>}
           {status!=='rejected'&&<button type="button" disabled={busy} onClick={()=>change(row.id,'rejected')}>{t('reject')}</button>}
@@ -223,6 +232,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
      })}</div>}
    </section>
   </div>
+  {selectedOffers&&!preview&&<PartnerOffers partnerId={selectedOffers.id} partnerName={selectedOffers.name} onClose={()=>setSelectedOffers(null)}/>}
   {formOpen&&!preview&&<div className="bq-market-overlay" onPointerDown={e=>{if(e.target===e.currentTarget)close()}}>
    <section className="bq-market-sheet" role="dialog" aria-modal="true" aria-labelledby="bq-market-form-title">
     <div className="bq-market-sheet-head"><h2 id="bq-market-form-title">{t(isPartner?(editing?'edit':'addPartner'):'addAd')}</h2><button type="button" onClick={close} aria-label={t('cancel')} disabled={busy}><X size={19}/></button></div>
@@ -232,7 +242,10 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
       <label>{t('kind')}<select value={partner.kind} onChange={e=>setPartner({...partner,kind:e.target.value})}>{kinds.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>
       <label>{t('category')}<select value={partner.category} onChange={e=>setPartner({...partner,category:e.target.value})}>{categories.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>
       <label>{t('city')}<input required minLength={2} maxLength={100} value={partner.city} onChange={e=>setPartner({...partner,city:e.target.value})}/></label>
-      <label>{t('address')}<input maxLength={250} value={partner.address} onChange={e=>setPartner({...partner,address:e.target.value})}/></label></>:
+      <label>{t('address')}<input maxLength={250} value={partner.address} onChange={e=>setPartner({...partner,address:e.target.value})}/></label>
+      <label>{t('profileDesc')}<textarea rows={3} maxLength={1500} value={partner.description} onChange={e=>setPartner({...partner,description:e.target.value})}/></label>
+      <label>{t('photoUrl')}<input type="url" placeholder="https://…" maxLength={2048} value={partner.photoUrl} onChange={e=>setPartner({...partner,photoUrl:e.target.value})}/></label>
+      <label>{t('publicPhone')}<input type="tel" placeholder="+998901234567" pattern="[+]998[0-9]{9}" value={partner.publicPhone} onChange={e=>setPartner({...partner,publicPhone:e.target.value})}/></label></>:
       <><label>{t('title')}<input autoFocus required minLength={5} maxLength={120} value={ad.title} onChange={e=>setAd({...ad,title:e.target.value})}/></label>
        <label>{t('description')}<textarea required minLength={10} maxLength={2500} rows={4} value={ad.description} onChange={e=>setAd({...ad,description:e.target.value})}/></label>
        <label>{t('category')}<select value={ad.category} onChange={e=>setAd({...ad,category:e.target.value})}>{adCats.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>

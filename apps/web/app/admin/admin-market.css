@@ -79,3 +79,23 @@
 }
 @media(max-width:375px){.bq-market-stats{gap:7px}.bq-market-stat{padding:10px}.bq-market-stat strong{font-size:21px}.bq-market-filters{gap:3px;padding:8px}}
 @media(prefers-reduced-motion:reduce){.bq-market *{animation:none;transition:none}}
+
+/* Independently moderated partner offers */
+.bq-offer-sheet .bq-market-sheet-head small{color:var(--mk-muted);display:block;font-size:11px;margin-top:6px}
+.bq-offers-body{padding:19px 23px 26px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:stretch;gap:13px}
+.bq-offers-subtitle{font-size:12px;line-height:1.6;color:var(--mk-muted);margin:0}
+.bq-offers-profile{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;color:var(--mk-text);font-size:12px;font-weight:760}
+.bq-offers-body>.bq-market-notice{margin:0;font-size:11px}
+.bq-offers-body>.bq-market-add{align-self:flex-start}
+.bq-offers-form{margin-top:2px;padding:15px;border:1px solid var(--mk-border);border-radius:13px;background:var(--mk-bg)}
+.bq-offers-list{display:flex;flex-direction:column;gap:10px}
+.bq-offers-row{display:flex;gap:12px;align-items:center;border:1px solid var(--mk-border);border-radius:13px;padding:13px}
+.bq-offers-icon{display:grid;place-items:center;flex:none;width:39px;height:39px;border-radius:11px;background:var(--mk-bg)}
+.bq-offers-info{display:flex;flex-direction:column;gap:7px;align-items:flex-start;min-width:0;flex:1}
+.bq-offers-info strong{font-size:12px;overflow-wrap:anywhere}
+.bq-offers-info small{font-size:11px;color:var(--mk-muted)}
+.bq-offers-actions{display:flex;flex-direction:column;gap:6px}
+.bq-offers-actions button{font-size:10px;min-height:29px;padding:6px 9px;background:var(--mk-card);border:1px solid var(--mk-border);color:var(--mk-text);border-radius:8px;cursor:pointer}
+.bq-offers-actions button:disabled{opacity:.5;cursor:progress}
+.bq-offers-row .bq-market-status{padding:4px 7px}
+@media(max-width:480px){.bq-offers-body{padding:15px}.bq-offers-row{flex-wrap:wrap}.bq-offers-actions{flex-direction:row;width:100%}.bq-offer-sheet{max-height:94dvh}.bq-offers-body>.bq-market-add{width:100%}}
