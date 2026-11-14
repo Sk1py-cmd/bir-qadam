@@ -309,13 +309,6 @@
 .bq-flow-slider-controls{gap:5px;padding:5px;box-shadow:0 8px 23px rgba(0,0,0,.16)}
 .bq-flow-arrow{width:35px;height:35px;transition:background .22s ease,transform .22s ease,color .22s ease}
 .bq-flow-arrow:hover{color:var(--accent);background:rgba(255,255,255,.12)}
-.bq-flow-slide-counter{
- display:inline-flex;align-items:center;gap:4px;
- min-width:43px;justify-content:center;
- font-size:10px;letter-spacing:.04em;font-variant-numeric:tabular-nums;
- font-weight:750;color:#f5f3ec;
-}
-.bq-flow-slide-counter i{font-style:normal;opacity:.45}
 .bq-flow-form-role{gap:11px}
 .bq-flow-form-role .bq-flow-form-role-mark{
  display:grid;place-items:center;flex:none;
@@ -390,7 +383,6 @@
 .bq-flow-security-mark svg{color:inherit}
 @media(max-width:700px){
  .bq-flow-arrow{width:31px;height:31px}
- .bq-flow-slide-counter{min-width:36px;font-size:9px}
  .bq-flow-motto svg{width:13px;height:13px}
  .bq-flow-slider-controls{gap:3px}
  .bq-flow-form .bq-flow-input input{min-height:50px;height:50px}
@@ -398,5 +390,20 @@
 @media(max-width:390px){
  .bq-flow-motto{font-size:7px;gap:4px}
  .bq-flow-slider-controls{gap:2px;padding:3px}
- .bq-flow-slide-counter{min-width:32px}
+}
+
+/* No numerical counter: navigation stays calm and minimal. */
+.bq-flow-slider-controls{gap:8px}
+.bq-flow-pagination{gap:6px}
+.bq-flow-slide h2{overflow-wrap:normal}
+.bq-flow-slide h2 em{overflow-wrap:break-word}
+.bq-flow-slide-core{min-width:0}
+@media(max-width:700px){
+ .bq-flow-slider-controls{gap:5px}
+ .bq-flow-slide h2{font-size:clamp(28px,8.5vw,41px)}
+ .bq-flow-slide-core{max-width:300px}
+}
+@media(max-width:390px){
+ .bq-flow-slide h2{font-size:30px}
+ .bq-flow-slider-controls{gap:3px}
 }

@@ -3,7 +3,7 @@
 import {useEffect,useRef,useState,type FormEvent,type PointerEvent as ReactPointerEvent,type KeyboardEvent as ReactKeyboardEvent} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import {ArrowLeft,ArrowUpRight,ChevronLeft,ChevronRight,Eye,EyeOff,Fingerprint,KeyRound,Route,ShieldCheck,UserRound} from 'lucide-react';
+import {ArrowLeft,ArrowUpRight,ChevronLeft,ChevronRight,Eye,EyeOff,LayoutDashboard,KeyRound,Route,ShieldCheck,UserRound} from 'lucide-react';
 import SettingsMenu from '../../components/SettingsMenu';
 import {useLanguage} from '../../components/Language';
 import '../../components/admin-login.css';
@@ -35,27 +35,27 @@ const copy={
 const stories=[
  {
   tone:'night',
-  eyebrow:{uz:'BIR QADAM / 01',ru:'BIR QADAM / 01',en:'BIR QADAM / 01'},
-  first:{uz:'Hammasi',ru:'Всё',en:'Everything'},
-  second:{uz:'bog‘liq.',ru:'связано.',en:'connects.'},
-  third:{uz:'Bir qadam.',ru:'Один шаг.',en:'One step.'},
-  subtitle:{uz:'Barcha xizmatlar va hamkorlar yagona ekotizimda.',ru:'Все сервисы и партнёры — в единой экосистеме.',en:'Every service and partner in one connected ecosystem.'},
+  eyebrow:{uz:'XIZMATLAR VA ODAMLAR',ru:'СЕРВИСЫ И ЛЮДИ',en:'PEOPLE & SERVICES'},
+  first:{uz:'Shahar',ru:'Город',en:'The city'},
+  second:{uz:'yaqinroq.',ru:'ближе.',en:'closer.'},
+  third:{uz:'Hammasi bog‘liq.',ru:'Всё связано.',en:'All connected.'},
+  subtitle:{uz:'Xizmatlar, hamkorlar va insonlar bir tizimda uchrashadi.',ru:'Люди, сервисы и возможности встречаются в одной системе.',en:'People, services and opportunities meet in one place.'},
  },
  {
   tone:'lime',
-  eyebrow:{uz:'YAGONA PLATFORMA / 02',ru:'ЕДИНАЯ ПЛАТФОРМА / 02',en:'ONE PLATFORM / 02'},
-  first:{uz:'Barcha',ru:'Важное',en:'What matters'},
-  second:{uz:'imkoniyatlar.',ru:'рядом.',en:'is close.'},
-  third:{uz:'Bir joyda.',ru:'В одном месте.',en:'One place.'},
-  subtitle:{uz:'Shaharlar, xizmatlar va imkoniyatlar bir joyda.',ru:'Города, услуги и возможности — в одном месте.',en:'Cities, services and opportunities, all in one place.'},
+  eyebrow:{uz:'YANGI IMKONIYATLAR',ru:'НОВЫЕ ВОЗМОЖНОСТИ',en:'NEW POSSIBILITIES'},
+  first:{uz:'Bir yo‘l.',ru:'Один маршрут.',en:'One journey.'},
+  second:{uz:'Minglab',ru:'Тысячи',en:'Endless'},
+  third:{uz:'imkoniyatlar.',ru:'возможностей.',en:'possibilities.'},
+  subtitle:{uz:'Har bir qadam — yangi manzil, yangi imkoniyat.',ru:'Каждый шаг открывает новые маршруты и возможности.',en:'Every step opens a new way forward.'},
  },
  {
   tone:'night',
-  eyebrow:{uz:'BIR QADAM / 03',ru:'BIR QADAM / 03',en:'BIR QADAM / 03'},
-  first:{uz:'Sizning',ru:'Ваш',en:'Your'},
-  second:{uz:'ritmingiz.',ru:'ритм.',en:'rhythm.'},
-  third:{uz:'Bizning yo‘l.',ru:'Наш маршрут.',en:'Our route.'},
-  subtitle:{uz:'Boshqaruv osonroq, har bir qadam aniqroq.',ru:'Управлять легче, когда каждый шаг продуман.',en:'A smoother way to manage every step.'},
+  eyebrow:{uz:'PLATFORMA BOSHQARUVI',ru:'УПРАВЛЕНИЕ ПЛАТФОРМОЙ',en:'PLATFORM CONTROL'},
+  first:{uz:'Muhimni',ru:'Видеть',en:'See what'},
+  second:{uz:'ko‘ring.',ru:'главное.',en:'matters.'},
+  third:{uz:'Aniq boshqaring.',ru:'Действовать точно.',en:'Move with clarity.'},
+  subtitle:{uz:'Barcha xizmatlar va hamkorlar bir nazarda.',ru:'Вся экосистема — перед вами. Решения — в ваших руках.',en:'The whole ecosystem in view. Every decision in your hands.'},
  }
 ] as const;
 
@@ -149,7 +149,6 @@ function StorySlider({locale}:{locale:Locale}){
          className={index===current&&!paused&&!reducedMotion?'bq-flow-progress':''}/>
        </button>)}
     </div>
-    <span className="bq-flow-slide-counter" aria-hidden="true">{String(current+1).padStart(2,"0")}<i>/</i>{String(stories.length).padStart(2,"0")}</span>
     <button className="bq-flow-arrow" type="button" aria-label={copy.next[locale]}
       onClick={()=>switchTo(current+1)}><ChevronRight size={20} strokeWidth={1.8}/></button>
    </div>
@@ -198,7 +197,7 @@ export default function AdminLogin(){
     </header>
     <div className="bq-flow-form-shell">
      <div className="bq-flow-form">
-      <div className="bq-flow-form-role"><span className="bq-flow-form-role-mark"><Fingerprint size={19} strokeWidth={1.7} aria-hidden="true"/></span>{t('role')}</div>
+      <div className="bq-flow-form-role"><span className="bq-flow-form-role-mark"><LayoutDashboard size={19} strokeWidth={1.7} aria-hidden="true"/></span>{t('role')}</div>
       <h1>{t('title')}</h1>
       <p className="bq-flow-subtitle">{t('subtitle')}</p>
       <form onSubmit={submit}>
