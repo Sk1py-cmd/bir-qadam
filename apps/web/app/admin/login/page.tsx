@@ -1,57 +1,54 @@
 'use client';
-import {useState,type FormEvent,type CSSProperties} from 'react';
+
+import {useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import {ArrowLeft,ArrowRight,Eye,EyeOff,LockKeyhole,ShieldCheck,LayoutDashboard,Globe2} from 'lucide-react';
-import {useLanguage,translate} from '../../components/Language';
-import {useAppearance,PALETTES,type Palette} from '../../components/AppearanceProvider';
+import {ArrowLeft,ArrowRight,Eye,EyeOff,LockKeyhole,ShieldCheck,UserRound} from 'lucide-react';
 import SettingsMenu from '../../components/SettingsMenu';
+import {useLanguage} from '../../components/Language';
 import '../../components/admin-login.css';
 
-const lang={
- title:{ru:'С возвращением',uz:'Xush kelibsiz',en:'Welcome back'},
- caption:{ru:'Войдите в центр управления BIR QADAM',uz:'BIR QADAM boshqaruv markaziga kiring',en:'Sign in to the BIR QADAM control center'},
- login:{ru:'Логин',uz:'Login',en:'Username'},
- loginPlaceholder:{ru:'Ваш логин',uz:'Loginingiz',en:'Your username'},
- password:{ru:'Пароль',uz:'Parol',en:'Password'},
- passwordPlaceholder:{ru:'Введите пароль',uz:'Parolni kiriting',en:'Enter your password'},
- showPassword:{ru:'Показать пароль',uz:'Parolni ko‘rsatish',en:'Show password'},
- hidePassword:{ru:'Скрыть пароль',uz:'Parolni yashirish',en:'Hide password'},
- submit:{ru:'Войти в кабинет',uz:'Kabinetga kirish',en:'Sign in'},
- sending:{ru:'Проверяем данные…',uz:'Tekshirilmoqda…',en:'Checking credentials…'},
- back:{ru:'На главную',uz:'Bosh sahifaga',en:'Back to home'},
- error:{ru:'Неверный логин или пароль',uz:'Login yoki parol noto‘g‘ri',en:'Incorrect username or password'},
- blocked:{ru:'Слишком много попыток. Повторите позже.',uz:'Urinishlar ko‘p. Keyinroq urinib ko‘ring.',en:'Too many attempts. Try again later.'},
- unavailable:{ru:'Сервис входа временно недоступен.',uz:'Kirish xizmati vaqtincha ishlamayapti.',en:'Sign-in service is temporarily unavailable.'},
- secured:{ru:'Защищённый доступ',uz:'Himoyalangan kirish',en:'Secure access'},
- role:{ru:'Главный администратор',uz:'Bosh administrator',en:'Super administrator'},
- heroTag:{ru:'Единая платформа',uz:'Yagona platforma',en:'One connected platform'},
- heroHeadline:{ru:'Всё важное. В одном месте.',uz:'Barcha muhim narsalar. Bir joyda.',en:'Everything important. In one place.'},
- heroText:{ru:'Управление сервисами, партнёрами и городами — в единой системе.',uz:'Xizmatlar, hamkorlar va shaharlar yagona tizimda.',en:'Manage services, partners and cities in one system.'},
- heroPointA:{ru:'Управление платформой',uz:'Platformani boshqarish',en:'Platform control'},
- heroPointB:{ru:'Доступ только для вас',uz:'Faqat siz uchun kirish',en:'Private access'},
- accentTitle:{ru:'Цвет оформления',uz:'Interfeys rangi',en:'Accent color'},
- languageTitle:{ru:'Язык интерфейса',uz:'Interfeys tili',en:'Interface language'}
+const copy={
+  role:{uz:'Bosh administrator',ru:'Главный администратор',en:'Super administrator'},
+  hello:{uz:'Xush kelibsiz',ru:'С возвращением',en:'Welcome back'},
+  caption:{uz:'BIR QADAM boshqaruv paneliga kiring',ru:'Войдите в личный кабинет BIR QADAM',en:'Sign in to your BIR QADAM workspace'},
+  username:{uz:'Login',ru:'Логин',en:'Username'},
+  usernameHint:{uz:'Loginingizni kiriting',ru:'Введите ваш логин',en:'Enter your username'},
+  password:{uz:'Parol',ru:'Пароль',en:'Password'},
+  passwordHint:{uz:'Parolingizni kiriting',ru:'Введите пароль',en:'Enter your password'},
+  reveal:{uz:'Parolni ko‘rsatish',ru:'Показать пароль',en:'Show password'},
+  conceal:{uz:'Parolni yashirish',ru:'Скрыть пароль',en:'Hide password'},
+  submit:{uz:'Kirish',ru:'Войти в кабинет',en:'Sign in'},
+  loading:{uz:'Tekshirilmoqda…',ru:'Проверяем данные…',en:'Checking…'},
+  error:{uz:'Login yoki parol noto‘g‘ri',ru:'Неверный логин или пароль',en:'Incorrect username or password'},
+  blocked:{uz:'Urinishlar ko‘p. Keyinroq qayta urinib ko‘ring.',ru:'Слишком много попыток. Попробуйте позже.',en:'Too many attempts. Try again later.'},
+  unavailable:{uz:'Kirish xizmati vaqtincha ishlamayapti.',ru:'Сервис входа временно недоступен.',en:'The sign-in service is temporarily unavailable.'},
+  safe:{uz:'Himoyalangan kirish',ru:'Защищённый вход',en:'Secure sign-in'},
+  back:{uz:'Asosiy sahifaga',ru:'На главную',en:'Back to home'},
+  eyebrow:{uz:'Yagona boshqaruv maydoni',ru:'Единое пространство управления',en:'One place to manage'},
+  headline:{uz:'Hammasi o‘z joyida. Hammasi bir qadamda.',ru:'Всё на своих местах. Всё в одном шаге.',en:'Everything in its place. Just one step away.'},
+  story:{uz:'BIR QADAM platformasini boshqarish uchun qulay, xotirjam makon.',ru:'Спокойное пространство для управления платформой BIR QADAM.',en:'A calm space for managing the BIR QADAM platform.'},
+  storyNote:{uz:'Sizning ish joyingiz',ru:'Ваше рабочее пространство',en:'Your workspace'},
 } as const;
 
-const paletteNames:Record<Palette,'settings.palette.lime'|'settings.palette.ocean'|'settings.palette.rose'|'settings.palette.terracotta'|'settings.palette.violet'>={
- lime:'settings.palette.lime',ocean:'settings.palette.ocean',rose:'settings.palette.rose',terracotta:'settings.palette.terracotta',violet:'settings.palette.violet'
-};
-
 export default function AdminLogin(){
- const {locale,setLocale}=useLanguage();
- const {palette,setPalette,customEnabled,setCustomEnabled}=useAppearance();
- const t=(key:keyof typeof lang)=>lang[key][locale];
+ const {locale}=useLanguage();
+ const t=(key:keyof typeof copy)=>copy[key][locale];
  const [login,setLogin]=useState('');
  const [password,setPassword]=useState('');
- const [showPassword,setShowPassword]=useState(false);
+ const [visible,setVisible]=useState(false);
  const [error,setError]=useState<'error'|'blocked'|'unavailable'|null>(null);
  const [pending,setPending]=useState(false);
+
  const submit=async(event:FormEvent<HTMLFormElement>)=>{
-  event.preventDefault();setPending(true);setError(null);
+  event.preventDefault();
+  if(pending)return;
+  setPending(true);
+  setError(null);
   try{
    const response=await fetch('/api/admin/session',{
-    method:'POST',credentials:'same-origin',
+    method:'POST',
+    credentials:'same-origin',
     headers:{'Content-Type':'application/json','X-BQ-Admin':'1'},
     body:JSON.stringify({login:login.trim().toLowerCase(),password})
    });
@@ -60,78 +57,82 @@ export default function AdminLogin(){
     return;
    }
    window.location.assign('/admin');
-  }catch{setError('unavailable');}
-  finally{setPending(false);}
+  }catch{
+   setError('unavailable');
+  }finally{
+   setPending(false);
+  }
  };
- return <main className="bq-admin-login">
-  <div className="bq-admin-login-shell">
-   <header className="bq-admin-login-header">
-    <Link href="/" aria-label="BIR QADAM — home" className="bq-admin-login-brand">
-     <Image className="bq-admin-login-brand-light" src="/brand/bir-qadam-horizontal.svg" width={218} height={34} alt="BIR QADAM" priority unoptimized/>
-     <Image className="bq-admin-login-brand-dark" src="/brand/bir-qadam-horizontal-inverse.svg" width={218} height={34} alt="" aria-hidden="true" priority unoptimized/>
+
+ return <main className="bq-soft-login">
+  <div className="bq-soft-login-shell">
+   <header className="bq-soft-login-header">
+    <Link href="/" className="bq-soft-login-logo" aria-label="BIR QADAM — home">
+     <Image className="bq-soft-login-logo-light" src="/brand/bir-qadam-horizontal.svg" alt="BIR QADAM" width={190} height={30} priority unoptimized/>
+     <Image className="bq-soft-login-logo-dark" src="/brand/bir-qadam-horizontal-inverse.svg" alt="" aria-hidden="true" width={190} height={30} priority unoptimized/>
     </Link>
-    <div className="bq-admin-login-top-controls">
-     <div className="bq-admin-login-languages" role="group" aria-label={t('languageTitle')}>
-      {(['uz','ru','en'] as const).map(language=><button key={language} type="button" aria-pressed={locale===language} onClick={()=>setLocale(language)}>{language.toUpperCase()}</button>)}
-     </div>
+    <div className="bq-soft-login-actions">
+     <span className="bq-soft-login-role-label">SUPER ADMIN</span>
      <SettingsMenu compact/>
-     <Link className="bq-admin-login-back" href="/"><ArrowLeft size={16} aria-hidden="true"/>{t('back')}</Link>
     </div>
    </header>
-   <div className="bq-admin-login-main">
-    <aside className="bq-admin-login-story" aria-label={t('heroTag')}>
-     <div className="bq-admin-login-story-top"><span className="bq-admin-login-story-dot"/>{t('heroTag')}</div>
-     <div className="bq-admin-login-orbit bq-admin-login-orbit-a" aria-hidden="true"/>
-     <div className="bq-admin-login-orbit bq-admin-login-orbit-b" aria-hidden="true"/>
-     <div className="bq-admin-login-story-copy">
-      <span className="bq-admin-login-small-mark" aria-hidden="true">BIR QADAM / HQ</span>
-      <h2>{t('heroHeadline')}</h2>
-      <p>{t('heroText')}</p>
-     </div>
-     <div className="bq-admin-login-story-foot">
-      <span><LayoutDashboard size={16} aria-hidden="true"/>{t('heroPointA')}</span>
-      <span><ShieldCheck size={16} aria-hidden="true"/>{t('heroPointB')}</span>
-     </div>
-    </aside>
-    <section className="bq-admin-login-panel" aria-labelledby="bq-admin-login-title">
-     <div className="bq-admin-login-panel-inner">
-      <div className="bq-admin-login-eyebrow"><span className="bq-admin-login-eyebrow-symbol"><LockKeyhole size={16} aria-hidden="true"/></span>{t('role')}</div>
-      <h1 id="bq-admin-login-title">{t('title')}<span>.</span></h1>
-      <p className="bq-admin-login-caption">{t('caption')}</p>
-      <form onSubmit={submit} className="bq-admin-login-form">
-       <label htmlFor="bq-super-login">{t('login')}</label>
-       <div className="bq-admin-login-field">
-        <Globe2 size={18} aria-hidden="true"/>
-        <input id="bq-super-login" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false}
-         value={login} onChange={e=>setLogin(e.target.value)} placeholder={t('loginPlaceholder')}
-         pattern="[A-Za-z][A-Za-z0-9_.-]{3,31}" required minLength={4} maxLength={32}/>
-       </div>
-       <label htmlFor="bq-super-password">{t('password')}</label>
-       <div className="bq-admin-login-field">
-        <LockKeyhole size={18} aria-hidden="true"/>
-        <input id="bq-super-password" type={showPassword?'text':'password'} autoComplete="current-password" value={password}
-         onChange={e=>setPassword(e.target.value)} placeholder={t('passwordPlaceholder')} required maxLength={256}/>
-        <button className="bq-admin-login-visibility" type="button" aria-label={showPassword?t('hidePassword'):t('showPassword')}
-         aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>
-         {showPassword?<EyeOff size={19}/>:<Eye size={19}/>}
-        </button>
-       </div>
-       {error&&<p role="alert" className="bq-admin-login-error">{t(error)}</p>}
-       <button className="bq-admin-login-submit" disabled={pending} type="submit">
-        <span>{pending?t('sending'):t('submit')}</span><ArrowRight size={19} aria-hidden="true"/>
-       </button>
-      </form>
-      <div className="bq-admin-login-appearance" role="group" aria-label={t('accentTitle')}>
-       <span>{t('accentTitle')}</span>
-       <div className="bq-admin-login-swatches">
-        {(Object.keys(PALETTES) as Palette[]).map(color=><button key={color} type="button" className="bq-admin-login-swatch" style={{'--swatch':PALETTES[color]} as CSSProperties} aria-label={translate(paletteNames[color],locale)} title={translate(paletteNames[color],locale)} aria-pressed={!customEnabled&&palette===color} onClick={()=>{setPalette(color);setCustomEnabled(false)}}><span/></button>)}
-       </div>
+
+   <div className="bq-soft-login-content">
+    <div className="bq-soft-login-frame">
+     <aside className="bq-soft-login-story">
+      <div className="bq-soft-story-head"><span className="bq-soft-story-pip"/>{t('eyebrow')}</div>
+      <div className="bq-soft-story-core">
+       <div className="bq-soft-story-rule" aria-hidden="true"/>
+       <h2>{t('headline')}</h2>
+       <p>{t('story')}</p>
       </div>
-      <p className="bq-admin-login-hint"><ShieldCheck size={16} aria-hidden="true"/>{t('secured')}</p>
-     </div>
-    </section>
+      <div className="bq-soft-story-bottom">
+       <span className="bq-soft-story-bottom-mark" aria-hidden="true"><span/><span/><span/></span>
+       <span>{t('storyNote')}</span>
+       <span className="bq-soft-story-bottom-idx">01 / BIR QADAM</span>
+      </div>
+     </aside>
+
+     <section className="bq-soft-login-panel" aria-labelledby="bq-soft-login-title">
+      <div className="bq-soft-login-form-content">
+       <div className="bq-soft-login-role"><span className="bq-soft-login-role-icon"><LockKeyhole size={17} aria-hidden="true"/></span><span>{t('role')}</span></div>
+       <h1 id="bq-soft-login-title">{t('hello')}<span className="bq-soft-login-period">.</span></h1>
+       <p className="bq-soft-login-caption">{t('caption')}</p>
+       <form onSubmit={submit} className="bq-soft-login-form">
+        <label htmlFor="bq-super-login">{t('username')}</label>
+        <div className="bq-soft-login-field">
+         <UserRound size={18} aria-hidden="true"/>
+         <input id="bq-super-login" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false}
+           value={login} onChange={e=>setLogin(e.target.value)} placeholder={t('usernameHint')}
+           pattern="[A-Za-z][A-Za-z0-9_.-]{3,31}" minLength={4} maxLength={32} required/>
+        </div>
+        <label htmlFor="bq-super-password">{t('password')}</label>
+        <div className="bq-soft-login-field">
+         <LockKeyhole size={18} aria-hidden="true"/>
+         <input id="bq-super-password" type={visible?'text':'password'} autoComplete="current-password"
+           value={password} onChange={e=>setPassword(e.target.value)}
+           placeholder={t('passwordHint')} maxLength={256} required/>
+         <button className="bq-soft-login-eye" type="button" aria-label={visible?t('conceal'):t('reveal')}
+           aria-pressed={visible} onClick={()=>setVisible(v=>!v)}>
+          {visible?<EyeOff size={19}/>:<Eye size={19}/>}
+         </button>
+        </div>
+        {error&&<p className="bq-soft-login-error" role="alert">{t(error)}</p>}
+        <button className="bq-soft-login-submit" type="submit" disabled={pending}>
+         <span>{pending?t('loading'):t('submit')}</span>
+         <span className="bq-soft-login-submit-arrow" aria-hidden="true"><ArrowRight size={18}/></span>
+        </button>
+       </form>
+       <div className="bq-soft-login-security"><ShieldCheck size={16} aria-hidden="true"/>{t('safe')}</div>
+      </div>
+     </section>
+    </div>
    </div>
-   <footer className="bq-admin-login-footer"><span>© BIR QADAM</span><span>SUPER ADMIN · PRIVATE ACCESS</span></footer>
+
+   <footer className="bq-soft-login-footer">
+    <Link href="/" className="bq-soft-login-back"><ArrowLeft size={15} aria-hidden="true"/>{t('back')}</Link>
+    <span>© BIR QADAM · 2026</span>
+   </footer>
   </div>
  </main>;
 }
