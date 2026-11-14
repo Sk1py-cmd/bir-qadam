@@ -104,3 +104,9 @@
 @media(prefers-reduced-motion:reduce){.bq-admin-drivers-filters button{transition:none}}
 
 .bq-admin-drivers-access-note{font-size:11px;line-height:1.6;margin:0;color:var(--ui-muted)}
+
+.bq-admin-drivers-top-actions{display:flex;align-items:center;gap:10px}
+.bq-admin-drivers-logout{padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--card);font-weight:750;font-size:11px;color:var(--ink);cursor:pointer}
+.bq-admin-drivers-logout:hover{background:var(--tint)}
+.bq-admin-drivers-logout:disabled,.bq-admin-drivers-row-actions button:disabled{opacity:.55;cursor:wait}
+@media(max-width:375px){.bq-admin-drivers-demo{display:none}}

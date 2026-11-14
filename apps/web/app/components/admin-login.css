@@ -1,0 +1,16 @@
+.bq-admin-login{min-height:100dvh;background:var(--surface);color:var(--ink);display:flex;justify-content:center;padding:48px 20px;font-family:var(--font-onest),Arial,sans-serif}
+.bq-admin-login-shell{width:100%;max-width:388px;margin:auto}
+.bq-admin-login-back{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ui-muted);font-weight:700;margin-bottom:32px}
+.bq-admin-login-mark{width:56px;height:56px;display:grid;place-items:center;border-radius:17px;background:var(--tint);color:var(--ink);margin-bottom:22px}
+.bq-admin-login-eyebrow{font-size:10px;font-weight:850;letter-spacing:.13em;color:var(--accent-strong)}
+.bq-admin-login h1{font-size:28px;letter-spacing:-.05em;line-height:1.22;margin:9px 0}
+.bq-admin-login-caption{color:var(--ui-muted);font-size:13px;line-height:1.55;margin:0 0 25px}
+.bq-admin-login-form{display:flex;flex-direction:column;gap:17px;padding:21px;border:1px solid var(--border);background:var(--card);border-radius:19px}
+.bq-admin-login-form label{display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:750}
+.bq-admin-login-form input{height:46px;padding:0 13px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--ink);outline:0;font-size:14px}
+.bq-admin-login-form input:focus{border-color:var(--accent-strong);box-shadow:0 0 0 2px var(--tint)}
+.bq-admin-login-form button{display:flex;justify-content:center;align-items:center;gap:9px;min-height:46px;border:0;border-radius:11px;background:var(--accent);color:var(--accent-on);font-weight:800;font-size:13px;cursor:pointer}
+.bq-admin-login-form button:disabled{opacity:.6;cursor:wait}
+.bq-admin-login-error{font-size:11px;line-height:1.55;color:#bb3333;margin:0}
+.bq-admin-login-hint{display:flex;align-items:flex-start;gap:9px;margin:17px 2px 0;color:var(--ui-muted);font-size:11px;line-height:1.5}
+.bq-admin-login-hint svg{flex-shrink:0;color:var(--accent-strong)}

@@ -1,27 +1,29 @@
-# Administrator-managed drivers
+# BIR QADAM — administrator-managed drivers
 
-This is the planned production workflow. The /admin/drivers interface currently operates entirely in browser memory as a visual prototype. It does not persist data or issue real account access.
+The admin driver screen is connected to PostgreSQL via **same-origin Next.js API routes** once a dedicated database, environment variable and administrator account are configured.
 
-## Ownership and status
+## Security and behavior
 
-- Only an authenticated administrator with the required server-side permission may create, edit, activate, disable or soft-delete a driver. Never expose a public driver signup endpoint.
-- A newly added driver starts disabled, including during API creation even if the client sends active=true. A separate explicit administrator activation is required.
-- All registry and status changes must happen server-side inside transactions and create driver_audit_events rows recording the authenticated actor.
-- Delete a driver by setting status='deleted' and deleted_at=now() rather than erasing the row, preserving audit history. Do not allow activation of deleted drivers without a distinct restore workflow.
-- All dispatch, journey acceptance and visibility must check active status from the database, never a cached UI flag.
-- A regional administrator should manage only their authorized region; central administrators may have broader scope. Enforce scope in the API and SQL, not only in UI filters.
+- Drivers are only created by authenticated BIR QADAM administrators. There is no self-registration.
+- New drivers always start **disabled**. Activation is a separate administrator action.
+- Admin login uses a phone and password generated/provisioned on a trusted machine. scrypt hashes are stored; server sessions use random HttpOnly Secure-on-HTTPS SameSite=Strict cookies and hashed revocable tokens. All driver API actions check the database-backed administrator role.
+- All state-changing API requests require the same browser origin and a custom request header. Queries are parameterized. Failed logins are limited per phone to five attempts in 15 minutes; deploy WAF/IP rate limits for additional protection.
+- Updates, activation, disabling and soft deletion write audit events in one transaction. A removed driver is marked deleted rather than physically erased.
+- The list returns up to 200 drivers; add pagination before large-scale usage.
+- Driver login and rides/dispatch are **not** connected. A future driver login will require a verified SMS OTP for a phone previously added by an administrator. Driver status must be checked before assigning or accepting orders.
 
-## Account access (future)
+## Setup before use
 
-1. Administrator creates the driver record with E.164 Uzbek phone (+998XXXXXXXXX). Do not create or verify an account using phone text alone.
-2. Driver starts an OTP challenge in the login screen using a trusted SMS provider, rate limits and expiry.
-3. Only after server-side verification may the service associate an identity with the matching admin-created driver record. Require a unique verified phone identity.
-4. When the driver is disabled, revoked or deleted, deny new driver sessions and driver actions; revoke existing sessions or re-check status on each protected request.
-5. Use short-lived tokens, secure refresh and revocation, audit trails, per-role authorization and privacy controls. Never log OTP secrets.
+1. Create a **separate PostgreSQL database for BIR QADAM**. Do NOT use the DELIS or delis-agent databases.
+2. Set DATABASE_URL securely for apps/web (and services/api if applying migrations through that service). Never put DATABASE_URL in NEXT_PUBLIC variables or commit it.
+3. From a trusted shell with the API database connection set, run migrations from the repository root:
+   npm run db:migrate
+   This applies 001 through 007. Database migrations must be tested on a staging instance first and backed up before production.
+4. Provision the first administrator locally with environment variables ADMIN_PHONE (+998XXXXXXXXX), ADMIN_PASSWORD (at least 14 characters) and DATABASE_URL:
+   node services/api/scripts/create-admin.mjs
+   Password must be supplied privately as an environment variable, not committed or pasted in chat. This script fails rather than promoting an existing non-admin user and revokes all previous sessions when rotating the password.
+5. Configure the same DATABASE_URL as a **server-only secret** in the web deployment and redeploy.
+6. Visit /admin/login to log in, then /admin/drivers. Create a test driver, confirm persistence after page reload, activate/disable, edit and soft-delete. Inspect driver_audit_events for correct actor IDs.
+7. Rotate database credentials and monitor database/logs. Ensure TLS to managed Postgres. Use web/CDN request throttling, HTTPS, backups and periodic cleanup for admin_sessions/admin_login_failures.
 
-## Current UI and integration
-
-- Admin route: /admin/drivers, linked from /admin, not from public /profile.
-- Admin can add/edit/remove preview entries, change status and filter by status. All changes are temporary until a secured API is installed.
-- To enable persistence, deploy PostgreSQL migrations including 006_admin_drivers.sql. Then implement authenticated admin CRUD, validation, audit events and status checks before connecting the frontend. Do not add unauthenticated write routes.
-- Do not collect real identity details in the current prototype.
+No live database was created and no credentials were generated automatically. Until setup finishes, protected pages return an unavailable message instead of fake success.
