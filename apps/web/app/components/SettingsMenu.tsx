@@ -2,7 +2,7 @@
 
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import {createPortal} from 'react-dom';
-import {Check,Languages,Monitor,Moon,Palette,SlidersHorizontal,Sun,X} from 'lucide-react';
+import {Check,Languages,Monitor,Moon,Palette as PaletteIcon,SlidersHorizontal,Sun,X} from 'lucide-react';
 import {useLanguage,translate} from './Language';
 import {useAppearance,PALETTES,isHex,type AppearanceMode,type Palette} from './AppearanceProvider';
 
@@ -77,7 +77,7 @@ export default function SettingsMenu({compact=false}:{compact?:boolean}){
    <div className="bq-mini-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setOpen(false)}}>
     <section ref={sheetRef} className="bq-mini-sheet" role="dialog" aria-modal="true" aria-labelledby="bq-mini-title" aria-describedby="bq-mini-subtitle">
      <header className="bq-mini-head">
-      <div className="bq-mini-head-icon"><Palette size={21} aria-hidden="true"/></div>
+      <div className="bq-mini-head-icon"><PaletteIcon size={21} aria-hidden="true"/></div>
       <div className="bq-mini-head-copy">
        <h2 id="bq-mini-title">{text('title')}</h2>
        <p id="bq-mini-subtitle">{text('subtitle')}</p>
@@ -112,7 +112,7 @@ export default function SettingsMenu({compact=false}:{compact?:boolean}){
       </div>
 
       <div className="bq-mini-section bq-mini-section-color">
-       <div className="bq-mini-section-title"><Palette size={16} aria-hidden="true"/><span>{text('colors')}</span></div>
+       <div className="bq-mini-section-title"><PaletteIcon size={16} aria-hidden="true"/><span>{text('colors')}</span></div>
        <div className="bq-mini-palette-grid" role="group" aria-label={text('colors')}>
         {(Object.keys(PALETTES) as Palette[]).map(color=><button key={color} type="button"
           className="bq-mini-palette" aria-pressed={!customEnabled&&palette===color}
