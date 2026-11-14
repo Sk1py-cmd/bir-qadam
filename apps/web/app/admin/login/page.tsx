@@ -3,7 +3,7 @@
 import {useEffect,useRef,useState,type FormEvent,type PointerEvent as ReactPointerEvent,type KeyboardEvent as ReactKeyboardEvent} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import {ArrowLeft,ArrowUpRight,ChevronLeft,ChevronRight,Eye,EyeOff,LayoutDashboard,KeyRound,Route,ShieldCheck,UserRound} from 'lucide-react';
+import {ArrowLeft,ArrowUpRight,Eye,EyeOff,LayoutDashboard,KeyRound,ShieldCheck,UserRound} from 'lucide-react';
 import SettingsMenu from '../../components/SettingsMenu';
 import {useLanguage} from '../../components/Language';
 import '../../components/admin-login.css';
@@ -27,9 +27,6 @@ const copy={
  unavailable:{uz:'Kirish xizmati vaqtincha ishlamayapti.',ru:'Сервис входа временно недоступен.',en:'Sign-in service temporarily unavailable.'},
  security:{uz:'Himoyalangan kirish',ru:'Защищённый вход',en:'Secure access'},
  back:{uz:'Bosh sahifa',ru:'На главную',en:'Home'},
- previous:{uz:'Oldingi slayd',ru:'Предыдущий слайд',en:'Previous slide'},
- next:{uz:'Keyingi slayd',ru:'Следующий слайд',en:'Next slide'},
- slide:{uz:'Slayd',ru:'Слайд',en:'Slide'},
 } as const;
 
 const stories=[
@@ -141,25 +138,6 @@ function StorySlider({locale}:{locale:Locale}){
      </div>)}
   </div>
 
-  <div className="bq-flow-slider-footer">
-   <span className="bq-flow-motto"><Route size={15} strokeWidth={1.7} aria-hidden="true"/> ONE STEP TO EVERYTHING</span>
-   <div className="bq-flow-slider-controls" role="group" aria-label={copy.slide[locale]}>
-    <button className="bq-flow-arrow" type="button" aria-label={copy.previous[locale]}
-     onClick={()=>switchTo(current-1)}><ChevronLeft size={20} strokeWidth={1.8}/></button>
-    <div className="bq-flow-pagination">
-     {stories.map((_,index)=><button key={index} type="button"
-       aria-label={copy.slide[locale]+' '+(index+1)}
-       aria-current={current===index?'true':undefined}
-       onClick={()=>switchTo(index)}
-       className={'bq-flow-step'+(index===current?' is-active':'')}>
-        <span key={current===index?'active-'+current:'rest-'+index}
-         className={index===current&&!paused&&!reducedMotion?'bq-flow-progress':''}/>
-       </button>)}
-    </div>
-    <button className="bq-flow-arrow" type="button" aria-label={copy.next[locale]}
-      onClick={()=>switchTo(current+1)}><ChevronRight size={20} strokeWidth={1.8}/></button>
-   </div>
-  </div>
  </section>;
 }
 
