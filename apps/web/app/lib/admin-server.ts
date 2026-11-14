@@ -7,13 +7,22 @@ import type {NextRequest} from 'next/server';
 const derive=promisify(scrypt);
 export const ADMIN_COOKIE='bq_admin_session';
 const MAX_SESSION_AGE=8*60*60;
-type AdminSession={id:string;phone:string;name:string};
+type AdminSession={
+ id:string;
+ phone:string|null;
+ username:string|null;
+ role:'admin'|'super_admin';
+ name:string;
+};
 const globalDb=globalThis as typeof globalThis & {bqAdminPool?:Pool};
 
 export function pool(){
- if(!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not configured');
+ if(!process.env.DATABASE_URL)throw new Error('DATABASE_URL is not configured');
  if(!globalDb.bqAdminPool){
-  globalDb.bqAdminPool=new Pool({connectionString:process.env.DATABASE_URL,max:5,idleTimeoutMillis:30000,connectionTimeoutMillis:7000});
+  globalDb.bqAdminPool=new Pool({
+   connectionString:process.env.DATABASE_URL,max:5,
+   idleTimeoutMillis:30000,connectionTimeoutMillis:7000
+  });
  }
  return globalDb.bqAdminPool;
 }
@@ -21,7 +30,7 @@ export const tokenDigest=(token:string)=>createHash('sha256').update(token).dige
 
 export function csrfSafe(request:NextRequest){
  const origin=request.headers.get('origin');
- return Boolean(origin && origin===new URL(request.url).origin && request.headers.get('x-bq-admin')==='1');
+ return Boolean(origin&&origin===new URL(request.url).origin&&request.headers.get('x-bq-admin')==='1');
 }
 export function normalizePhone(value:string){
  const digits=value.replace(/\D/g,'');
@@ -29,20 +38,22 @@ export function normalizePhone(value:string){
 }
 export async function verifyPassword(password:string,stored:string|undefined){
  const pieces=stored?.split(':');
- // Always execute scrypt even for an unknown admin to limit account enumeration.
- const valid=pieces?.length===3&&pieces[0]==='scrypt-v1'&&/^[a-f0-9]{32}$/.test(pieces[1])&&/^[a-f0-9]{128}$/.test(pieces[2]);
+ // Always compute a hash for unknown accounts to avoid basic enumeration by timing.
+ const valid=pieces?.length===3&&pieces[0]==='scrypt-v1'
+  &&/^[a-f0-9]{32}$/.test(pieces[1])&&/^[a-f0-9]{128}$/.test(pieces[2]);
  const salt=valid?Buffer.from(pieces![1],'hex'):Buffer.alloc(16);
  const expected=valid?Buffer.from(pieces![2],'hex'):Buffer.alloc(64);
  const actual=await derive(password,salt,64) as Buffer;
- return Boolean(valid && timingSafeEqual(actual,expected));
+ return Boolean(valid&&timingSafeEqual(actual,expected));
 }
 export async function adminFromToken(token:string|undefined):Promise<AdminSession|null>{
  if(!token||!/^[a-f0-9]{64}$/.test(token))return null;
  const result=await pool().query(
-  `SELECT u.id,u.phone,COALESCE(u.display_name,'Administrator') AS name
+  `SELECT u.id,u.phone,u.username,u.role,COALESCE(u.display_name,'Administrator') AS name
    FROM admin_sessions s JOIN users u ON u.id=s.admin_id
    WHERE s.token_hash=$1 AND s.revoked_at IS NULL AND s.expires_at>now()
-   AND u.role='admin' AND EXISTS(SELECT 1 FROM admin_credentials c WHERE c.user_id=u.id)
+   AND u.role IN ('admin','super_admin')
+   AND EXISTS(SELECT 1 FROM admin_credentials c WHERE c.user_id=u.id)
    LIMIT 1`,[tokenDigest(token)]);
  return result.rows[0]??null;
 }
@@ -51,6 +62,10 @@ export async function adminFromCookies(){
  return adminFromToken(jar.get(ADMIN_COOKIE)?.value);
 }
 export function newAdminToken(){return randomBytes(32).toString('hex');}
-export function sessionCookie(token:string){return {name:ADMIN_COOKIE,value:token,httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'strict' as const,path:'/',maxAge:MAX_SESSION_AGE};}
+export function sessionCookie(token:string){
+ return {name:ADMIN_COOKIE,value:token,httpOnly:true,
+  secure:process.env.NODE_ENV==='production',sameSite:'strict' as const,
+  path:'/',maxAge:MAX_SESSION_AGE};
+}
 export function deletedSessionCookie(){return {...sessionCookie(''),maxAge:0};}
 export const sessionSeconds=MAX_SESSION_AGE;

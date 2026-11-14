@@ -12,3 +12,6 @@ No phone OTP, order writes, payments or real dispatch yet. Do not enable partner
 
 ## Administrator driver management
 The Next.js web app exposes authenticated, same-origin administrator endpoints for the driver registry using the same PostgreSQL connection string. Migrations 006 and 007 define the driver registry, audit trail, password credentials and revocable sessions. See docs/driver-management.md for setup and security requirements. No public driver signup is provided.
+
+## Super Admin (username + password)
+Migration 008 adds a single Super Admin with a username (no phone). Provision once with `node services/api/scripts/create-super-admin.mjs` using private `DATABASE_URL`, `SUPER_ADMIN_LOGIN` and `SUPER_ADMIN_PASSWORD` environment variables. Existing admin phone login stays available for regional admin accounts; the main `/admin/login` page is for Super Admin.
