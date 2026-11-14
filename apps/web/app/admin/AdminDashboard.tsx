@@ -80,10 +80,24 @@ const textByLocale={
  reload:{ru:'Обновить данные',uz:'Ma’lumotlarni yangilash',en:'Refresh data'},
  previewLabel:{ru:'Демонстрация интерфейса',uz:'Interfeys namoyishi',en:'Interface preview'},
  liveLabel:{ru:'Защищённая панель',uz:'Himoyalangan panel',en:'Private dashboard'},
- heroTag:{ru:'BIR QADAM / ЦЕНТР УПРАВЛЕНИЯ',uz:'BIR QADAM / BOSHQARUV',en:'BIR QADAM / CONTROL CENTER'},
- heroTitle:{ru:'Всё под вашим управлением.',uz:'Hammasi nazoratingizda.',en:'Everything in your control.'},
- heroDescription:{ru:'Главное о платформе — на одном экране. Без лишнего шума.',uz:'Platformadagi eng muhim ma’lumotlar bir ekranda.',en:'The essentials of your platform, all in one clear view.'},
- heroPreview:{ru:'Это безопасный просмотр дизайна. Данные клиентов и доступ к управлению здесь не отображаются.',uz:'Bu xavfsiz dizayn namoyishi. Mijozlar ma’lumotlari va boshqaruv yopiq.',en:'This is a safe design preview. No customer data or management access is available.'},
+ heroTag:{ru:'BIR QADAM / ЦЕНТР ЭКОСИСТЕМЫ',uz:'BIR QADAM / EKOTIZIM MARKAZI',en:'BIR QADAM / ECOSYSTEM HQ'},
+ heroTitle:{ru:'Один центр. Все сервисы под рукой.',uz:'Bir markaz. Barcha xizmatlar bir joyda.',en:'One hub. Every service in reach.'},
+ heroDescription:{ru:'Такси, объявления, магазины, рестораны и мастера — в одной системе управления.',uz:'Taksi, e’lonlar, do‘konlar, restoranlar va ustalar — yagona boshqaruv tizimida.',en:'Taxi, listings, shops, restaurants and local professionals — all in one workspace.'},
+ heroPreview:{ru:'Это демонстрация интерфейса. Реальные данные клиентов здесь недоступны.',uz:'Bu interfeys namoyishi. Mijozlarning haqiqiy ma’lumotlari bu yerda yopiq.',en:'This is a design preview. Real customer data stays private.'},
+ heroServices:{ru:'Все направления',uz:'Barcha yo‘nalishlar',en:'Explore services'},
+ showcaseLabel:{ru:'НАПРАВЛЕНИЯ ПЛАТФОРМЫ',uz:'PLATFORMA YO‘NALISHLARI',en:'PLATFORM SERVICES'},
+ showcaseTaxi:{ru:'Такси и водители',uz:'Taksi va haydovchilar',en:'Taxi & drivers'},
+ showcaseTaxiDesc:{ru:'Городские и междугородние поездки. Инструменты администратора для водителей.',uz:'Shahar va shaharlararo safarlar. Haydovchilar uchun administrator boshqaruvi.',en:'City and intercity rides. Admin tools for managing drivers.'},
+ showcaseCommerce:{ru:'Магазины и рестораны',uz:'Do‘konlar va restoranlar',en:'Shops & restaurants'},
+ showcaseCommerceDesc:{ru:'Независимые партнёры, каталоги и заказы — в планах развития.',uz:'Mustaqil hamkorlar, kataloglar va buyurtmalar — rivojlanish rejasida.',en:'Independent partners, catalogs and orders are on the roadmap.'},
+ showcaseLocal:{ru:'Мастера и объявления',uz:'Ustalar va e’lonlar',en:'Pros & classifieds'},
+ showcaseLocalDesc:{ru:'Сантехники, электрики, монтажники и частные объявления.',uz:'Santexniklar, elektriklar, montajchilar va shaxsiy e’lonlar.',en:'Plumbers, electricians, installers and local classifieds.'},
+ showcaseDriverStatus:{ru:'Панель водителей готова',uz:'Haydovchilar paneli tayyor',en:'Driver admin ready'},
+ showcasePlannedStatus:{ru:'В разработке',uz:'Rejalashtirilmoqda',en:'Planned'},
+ showcaseChange:{ru:'Показать направление',uz:'Yo‘nalishni ko‘rsatish',en:'Show service'},
+ showcaseView:{ru:'Открыть водителей',uz:'Haydovchilarni ochish',en:'View drivers'},
+ showcasePreview:{ru:'Только просмотр интерфейса',uz:'Faqat interfeys namoyishi',en:'Design preview only'},
+ showcaseSlide:{ru:'Направление',uz:'Yo‘nalish',en:'Service'},
  superAdmin:{ru:'Главный администратор',uz:'Bosh administrator',en:'Super administrator'},
  administrator:{ru:'Администратор',uz:'Administrator',en:'Administrator'},
  statsTitle:{ru:'Платформа в цифрах',uz:'Platforma raqamlarda',en:'Platform at a glance'},
@@ -141,6 +155,11 @@ const upcoming=[
  {id:'finances',icon:Wallet,key:'finances'},
  {id:'team',icon:UsersRound,key:'team'}
 ] as const;
+const heroShowcase=[
+ {id:'taxi',icon:CarFront,title:'showcaseTaxi',desc:'showcaseTaxiDesc',status:'showcaseDriverStatus',icons:[CarFront,MapPinned,UsersRound]},
+ {id:'commerce',icon:ShoppingBag,title:'showcaseCommerce',desc:'showcaseCommerceDesc',status:'showcasePlannedStatus',icons:[ShoppingBag,UtensilsCrossed,PackageCheck]},
+ {id:'local',icon:Wrench,title:'showcaseLocal',desc:'showcaseLocalDesc',status:'showcasePlannedStatus',icons:[Wrench,Megaphone,Scissors]}
+] as const;
 const ecosystem=[
  {id:'taxi',icon:TaxiIcon,key:'catTaxi',desc:'catTaxiDesc'},
  {id:'classifieds',icon:Megaphone,key:'catClassifieds',desc:'catClassifiedsDesc'},
@@ -161,6 +180,10 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
  const [signingOut,setSigningOut]=useState(false);
  const [error,setError]=useState('');
  const [refreshing,startRefresh]=useTransition();
+ const [heroSlide,setHeroSlide]=useState(0);
+ const [heroPause,setHeroPause]=useState(false);
+ const [heroVisible,setHeroVisible]=useState(true);
+ const [heroReducedMotion,setHeroReducedMotion]=useState(false);
  const menuButtonRef=useRef<HTMLButtonElement>(null);
  const closeMenuButtonRef=useRef<HTMLButtonElement>(null);
  const t=(key:keyof typeof textByLocale)=>textByLocale[key][locale];
@@ -170,6 +193,8 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
  const regionName=(id:string)=>UZ_REGIONS.find(region=>region.id===id)?.[locale]??id;
  const ratio=stats.drivers!==null&&stats.drivers>0&&stats.activeDrivers!==null?Math.round(stats.activeDrivers/stats.drivers*100):null;
  const snapshotTime=updatedAt?new Intl.DateTimeFormat(locale==='uz'?'uz-UZ':locale==='ru'?'ru-RU':'en-US',{timeZone:'Asia/Tashkent',hour:'2-digit',minute:'2-digit'}).format(new Date(updatedAt)):null;
+ const showcased=heroShowcase[heroSlide];
+ const ShowcaseIcon=showcased.icon;
  const statCards=[
   {id:'drivers',icon:CarFront,label:'totalDrivers' as const,count:stats.drivers,detail:null},
   {id:'active',icon:ShieldCheck,label:'activeDrivers' as const,count:stats.activeDrivers,detail:!preview&&ratio!==null?ratio+'% '+t('activeRatio'):null},
@@ -187,6 +212,21 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
   window.addEventListener('keydown',keydown);
   return()=>{window.removeEventListener('keydown',keydown);document.body.style.overflow=old};
  },[drawerOpen]);
+
+ useEffect(()=>{
+  const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const onMotion=()=>setHeroReducedMotion(media.matches);
+  const onVisibility=()=>setHeroVisible(!document.hidden);
+  onMotion();onVisibility();
+  media.addEventListener('change',onMotion);
+  document.addEventListener('visibilitychange',onVisibility);
+  return()=>{media.removeEventListener('change',onMotion);document.removeEventListener('visibilitychange',onVisibility)};
+ },[]);
+ useEffect(()=>{
+  if(heroPause||!heroVisible||heroReducedMotion)return;
+  const timer=window.setTimeout(()=>setHeroSlide(current=>(current+1)%heroShowcase.length),5100);
+  return()=>window.clearTimeout(timer);
+ },[heroSlide,heroPause,heroVisible,heroReducedMotion]);
 
  const doLogout=async()=>{
   if(signingOut)return;
@@ -261,23 +301,61 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
     </div>
     {error&&<p role="alert" className="bq-console-error">{error}</p>}
 
-    <section className="bq-console-hero">
+    <section className="bq-console-hero bq-console-hero-v3" aria-label={t('heroTag')}>
      <div className="bq-console-hero-copy">
-      <span className="bq-console-hero-kicker"><Compass size={15} strokeWidth={1.8}/>{t('heroTag')}</span>
+      <span className="bq-console-hero-kicker"><Compass size={16} strokeWidth={1.8}/>{t('heroTag')}</span>
       <h2>{t('heroTitle')}</h2>
-      <p>{preview?t('heroPreview'):t('heroDescription')}</p>
-      <Link href={preview?'/admin/demo/drivers':'/admin/drivers'} className="bq-console-hero-action">
-       {t('openDrivers')}<ArrowUpRight size={18} strokeWidth={1.75}/>
-      </Link>
+      <p>{t('heroDescription')}</p>
+      <div className="bq-console-hero-chips" aria-label={t('categoriesCaption')}>
+       {[
+        {icon:CarFront,key:'catTaxi'},
+        {icon:Megaphone,key:'catClassifieds'},
+        {icon:ShoppingBag,key:'catShops'},
+        {icon:UtensilsCrossed,key:'catFood'},
+        {icon:Wrench,key:'catMasters'}
+       ].map(({icon:Icon,key})=><span className="bq-console-hero-chip" key={key}><Icon size={14} strokeWidth={1.8}/>{t(key as keyof typeof textByLocale)}</span>)}
+      </div>
+      <div className="bq-console-hero-actions">
+       <Link href={preview?'/admin/demo/drivers':'/admin/drivers'} className="bq-console-hero-action">
+        {t('openDrivers')}<ArrowUpRight size={17} strokeWidth={1.8}/>
+       </Link>
+       <a href="#bq-console-services" className="bq-console-hero-secondary">
+        {t('heroServices')}<ArrowRight size={16} strokeWidth={1.8}/>
+       </a>
+      </div>
      </div>
-     <svg className="bq-console-hero-art" viewBox="0 0 480 330" fill="none" aria-hidden="true">
-      <ellipse cx="311" cy="158" rx="215" ry="93" transform="rotate(-31 311 158)" stroke="currentColor" strokeOpacity=".22"/>
-      <ellipse cx="311" cy="158" rx="170" ry="122" transform="rotate(36 311 158)" stroke="currentColor" strokeOpacity=".13"/>
-      <path d="M61 240C107 81 232 42 340 98C421 140 448 241 365 287C281 330 170 300 129 276" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 10"/>
-      <circle cx="340" cy="98" r="8" fill="var(--accent)" stroke="#17181C" strokeWidth="5"/>
-      <circle cx="365" cy="287" r="8" fill="var(--accent)" stroke="#17181C" strokeWidth="5"/>
-      <circle className="bq-console-orbit-dot" cx="61" cy="240" r="6" fill="var(--accent)"/>
-     </svg>
+     <div className="bq-console-hero-visual"
+      onMouseEnter={()=>setHeroPause(true)} onMouseLeave={()=>setHeroPause(false)}
+      onFocusCapture={()=>setHeroPause(true)}
+      onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setHeroPause(false)}}>
+      <span className="bq-console-visual-orbit bq-console-visual-orbit-one" aria-hidden="true"/>
+      <span className="bq-console-visual-orbit bq-console-visual-orbit-two" aria-hidden="true"/>
+      <div className="bq-console-showcase">
+       <div className="bq-console-showcase-top">
+        <div className="bq-console-showcase-brand"><span className="bq-console-showcase-brand-dot"/>BIR QADAM <span className="bq-console-showcase-slash">/</span> {t('showcaseLabel')}</div>
+        <div className="bq-console-showcase-minimark" aria-hidden="true"><span/><span/><span/></div>
+       </div>
+       <div key={showcased.id} className="bq-console-showcase-active" role="group" aria-roledescription="slide" aria-label={t('showcaseSlide')+' '+(heroSlide+1)+' / '+heroShowcase.length}>
+        <div className="bq-console-showcase-symbol"><ShowcaseIcon size={36} strokeWidth={1.45} aria-hidden="true"/><span className="bq-console-showcase-symbol-orbit"/></div>
+        <div className="bq-console-showcase-state"><span className={'bq-console-showcase-state-dot'+(heroSlide===0?' is-ready':'')}/>{t(showcased.status)}</div>
+        <h3>{t(showcased.title)}</h3>
+        <p>{t(showcased.desc)}</p>
+        <div className="bq-console-showcase-icons" aria-hidden="true">
+         {showcased.icons.map((Icon,i)=><span key={i}><Icon size={16} strokeWidth={1.7}/></span>)}
+        </div>
+       </div>
+       <div className="bq-console-showcase-footer">
+        <span>{preview?t('showcasePreview'):t('categoriesCaption')}</span>
+        <div className="bq-console-showcase-tabs" role="group" aria-label={t('categoriesCaption')}>
+         {heroShowcase.map((slide,i)=><button type="button" key={slide.id}
+          onClick={()=>setHeroSlide(i)}
+          className={'bq-console-showcase-tab'+(heroSlide===i?' is-current':'')}
+          aria-label={t('showcaseChange')+': '+t(slide.title)}
+          aria-pressed={heroSlide===i}><span/></button>)}
+        </div>
+       </div>
+      </div>
+     </div>
     </section>
 
     <section className="bq-console-stats" aria-labelledby="bq-console-stats-heading">
