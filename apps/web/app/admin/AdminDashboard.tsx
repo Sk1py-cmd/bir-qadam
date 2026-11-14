@@ -7,7 +7,7 @@ import Image from 'next/image';
 import {
  ArrowRight,ArrowUpRight,CarFront,ChevronRight,Compass,Handshake,
  LayoutDashboard,LockKeyhole,LogOut,MapPinned,Menu,PackageCheck,
- RefreshCw,ShieldCheck,UsersRound,Wallet,X
+ RefreshCw,ShieldCheck,UsersRound,Wallet,X,Megaphone,ShoppingBag,UtensilsCrossed,Scissors,Wrench,Truck,Hotel,Stethoscope,BusFront,CarFront as TaxiIcon
 } from 'lucide-react';
 import {useLanguage} from '../components/Language';
 import SettingsMenu from '../components/SettingsMenu';
@@ -42,6 +42,33 @@ const textByLocale={
  orders:{ru:'Заказы',uz:'Buyurtmalar',en:'Orders'},
  finances:{ru:'Финансы',uz:'Moliya',en:'Finance'},
  team:{ru:'Доступ и роли',uz:'Rollar va ruxsatlar',en:'Access & roles'},
+ categories:{ru:'Все направления',uz:'Barcha yo‘nalishlar',en:'All services'},
+ categoriesCaption:{ru:'Направления экосистемы',uz:'Ekotizim yo‘nalishlari',en:'Ecosystem services'},
+ categoriesDesc:{ru:'BIR QADAM объединяет клиентов с независимыми компаниями и специалистами. Мы предоставляем площадку, а не владеем этими заведениями.',uz:'BIR QADAM mijozlarni mustaqil korxonalar va mutaxassislar bilan bog‘laydi. Biz xizmatlarni birlashtiruvchi platformamiz.',en:'BIR QADAM connects customers with independent businesses and professionals. We operate the platform, not the businesses.'},
+ catTaxi:{ru:'Такси',uz:'Taksi',en:'Taxi'},
+ catClassifieds:{ru:'Объявления',uz:'E’lonlar',en:'Classifieds'},
+ catShops:{ru:'Магазины',uz:'Do‘konlar',en:'Shops'},
+ catFood:{ru:'Рестораны и кафе',uz:'Restoran va kafelar',en:'Restaurants & cafés'},
+ catBeauty:{ru:'Парикмахерские и салоны',uz:'Sartaroshxona va salonlar',en:'Barbers & salons'},
+ catMasters:{ru:'Мастера и специалисты',uz:'Ustalar va mutaxassislar',en:'Home service pros'},
+ catDelivery:{ru:'Доставка',uz:'Yetkazib berish',en:'Delivery'},
+ catHotels:{ru:'Гостиницы',uz:'Mehmonxonalar',en:'Hotels'},
+ catMedical:{ru:'Медицина',uz:'Tibbiyot',en:'Healthcare'},
+ catAuto:{ru:'Автосервисы',uz:'Avtoservislar',en:'Auto services'},
+ catTransport:{ru:'Транспорт',uz:'Transport',en:'Transport'},
+ catClassifiedsDesc:{ru:'Товары, услуги и частные предложения',uz:'Tovarlar, xizmatlar va shaxsiy e’lonlar',en:'Goods, services and local listings'},
+ catTaxiDesc:{ru:'Городские и междугородние поездки',uz:'Shahar va shaharlararo safarlar',en:'City and intercity rides'},
+ catShopsDesc:{ru:'Продавцы и местные магазины',uz:'Sotuvchilar va mahalliy do‘konlar',en:'Local retailers and stores'},
+ catFoodDesc:{ru:'Кафе, рестораны и еда',uz:'Kafe, restoran va taomlar',en:'Cafés, restaurants and food'},
+ catBeautyDesc:{ru:'Стрижки, уход и салоны',uz:'Soch olish, parvarish va salonlar',en:'Haircuts, care and salons'},
+ catMastersDesc:{ru:'Сантехники, электрики, монтажники и ремонт',uz:'Santexnik, elektrik, montajchi va ta’mirlash',en:'Plumbers, electricians, installers and repairs'},
+ catDeliveryDesc:{ru:'Курьеры и перевозка заказов',uz:'Kuryerlar va buyurtma yetkazish',en:'Couriers and order delivery'},
+ catHotelsDesc:{ru:'Отели и размещение',uz:'Mehmonxona va turar joy',en:'Hotels and stays'},
+ catMedicalDesc:{ru:'Врачи, клиники и аптеки',uz:'Shifokor, klinika va dorixonalar',en:'Doctors, clinics and pharmacies'},
+ catAutoDesc:{ru:'Сервис, ремонт и уход за авто',uz:'Avto ta’mir va xizmatlar',en:'Car repair and maintenance'},
+ catTransportDesc:{ru:'Маршруты, автобусы и междугородние услуги',uz:'Yo‘nalishlar, avtobuslar va shaharlararo xizmatlar',en:'Routes, buses and intercity services'},
+ servicePlanned:{ru:'Планируется',uz:'Rejada',en:'Planned'},
+ noDriverAccount:{ru:'Водителей добавляет только администратор',uz:'Haydovchilarni faqat administrator qo‘shadi',en:'Only admins add drivers'},
  workspace:{ru:'Рабочее пространство',uz:'Ish maydoni',en:'Workspace'},
  manage:{ru:'Управление',uz:'Boshqaruv',en:'Management'},
  soon:{ru:'Позже',uz:'Tez orada',en:'Soon'},
@@ -104,7 +131,8 @@ const textByLocale={
 
 const primary=[
  {id:'overview',icon:LayoutDashboard,key:'overview',href:'/admin'},
- {id:'drivers',icon:CarFront,key:'drivers',href:'/admin/drivers'}
+ {id:'drivers',icon:CarFront,key:'drivers',href:'/admin/drivers'},
+ {id:'categories',icon:ShoppingBag,key:'categories',href:'#bq-console-services'}
 ] as const;
 const upcoming=[
  {id:'regions',icon:MapPinned,key:'regions'},
@@ -113,13 +141,19 @@ const upcoming=[
  {id:'finances',icon:Wallet,key:'finances'},
  {id:'team',icon:UsersRound,key:'team'}
 ] as const;
-const upcomingCards=[
- {id:'partners',icon:Handshake,title:'partners',desc:'partnerText'},
- {id:'regions',icon:MapPinned,title:'regions',desc:'regionText'},
- {id:'orders',icon:PackageCheck,title:'orders',desc:'orderText'},
- {id:'finances',icon:Wallet,title:'finances',desc:'financeText'}
+const ecosystem=[
+ {id:'taxi',icon:TaxiIcon,key:'catTaxi',desc:'catTaxiDesc'},
+ {id:'classifieds',icon:Megaphone,key:'catClassifieds',desc:'catClassifiedsDesc'},
+ {id:'shops',icon:ShoppingBag,key:'catShops',desc:'catShopsDesc'},
+ {id:'food',icon:UtensilsCrossed,key:'catFood',desc:'catFoodDesc'},
+ {id:'beauty',icon:Scissors,key:'catBeauty',desc:'catBeautyDesc'},
+ {id:'masters',icon:Wrench,key:'catMasters',desc:'catMastersDesc'},
+ {id:'delivery',icon:Truck,key:'catDelivery',desc:'catDeliveryDesc'},
+ {id:'hotels',icon:Hotel,key:'catHotels',desc:'catHotelsDesc'},
+ {id:'medical',icon:Stethoscope,key:'catMedical',desc:'catMedicalDesc'},
+ {id:'auto',icon:CarFront,key:'catAuto',desc:'catAutoDesc'},
+ {id:'transport',icon:BusFront,key:'catTransport',desc:'catTransportDesc'}
 ] as const;
-
 export default function AdminDashboard({preview=false,adminName,adminRole='super_admin',stats,recentDrivers=[],updatedAt}:Props){
  const {locale}=useLanguage();
  const router=useRouter();
@@ -179,7 +213,7 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
    <div className="bq-console-sidebar-subbrand"><span className="bq-console-tiny-dot"/>{t('controlCenter')}</div>
    <nav className="bq-console-nav" aria-label={t('manage')}>
     <p className="bq-console-nav-caption">{t('workspace')}</p>
-    {primary.map(({id,icon:Icon,key,href})=><Link key={id} href={preview?(id==='drivers'?loginHref:'/admin/demo'):href}
+    {primary.map(({id,icon:Icon,key,href})=><Link key={id} href={preview?(id==='drivers'?'/admin/demo/drivers':id==='categories'?'#bq-console-services':'/admin/demo'):href}
       className={'bq-console-nav-link'+(id==='overview'?' is-active':'')}
       onClick={()=>setDrawerOpen(false)} aria-current={id==='overview'?'page':undefined}>
       <Icon size={19} strokeWidth={1.75} aria-hidden="true"/><span>{t(key)}</span>
@@ -232,8 +266,8 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
       <span className="bq-console-hero-kicker"><Compass size={15} strokeWidth={1.8}/>{t('heroTag')}</span>
       <h2>{t('heroTitle')}</h2>
       <p>{preview?t('heroPreview'):t('heroDescription')}</p>
-      <Link href={preview?loginHref:'/admin/drivers'} className="bq-console-hero-action">
-       {preview?t('signInToManage'):t('openDrivers')}<ArrowUpRight size={18} strokeWidth={1.75}/>
+      <Link href={preview?'/admin/demo/drivers':'/admin/drivers'} className="bq-console-hero-action">
+       {t('openDrivers')}<ArrowUpRight size={18} strokeWidth={1.75}/>
       </Link>
      </div>
      <svg className="bq-console-hero-art" viewBox="0 0 480 330" fill="none" aria-hidden="true">
@@ -268,7 +302,7 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
       <div className="bq-console-section-heading">
        <div><h2 id="bq-console-quick-title">{t('quickTitle')}</h2><p>{t('quickSubtitle')}</p></div>
       </div>
-      <Link className="bq-console-driver-row" href={preview?loginHref:'/admin/drivers'}>
+      <Link className="bq-console-driver-row" href={preview?'/admin/demo/drivers':'/admin/drivers'}>
        <span className="bq-console-driver-icon"><CarFront size={24} strokeWidth={1.65}/></span>
        <span className="bq-console-driver-copy"><strong>{t('drivers')}</strong><span>{t('driversDescription')}</span></span>
        <span className="bq-console-driver-arrow"><ArrowRight size={20}/></span>
@@ -294,14 +328,31 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
      </section>
     </div>
 
+    <section id="bq-console-services" className="bq-console-services" aria-labelledby="bq-console-services-title">
+     <div className="bq-console-section-heading">
+      <div><h2 id="bq-console-services-title">{t('categoriesCaption')}</h2><p>{t('categoriesDesc')}</p></div>
+     </div>
+     <div className="bq-console-service-grid">
+      {ecosystem.map(({id,icon:Icon,key,desc})=><article key={id} className="bq-console-service-card">
+       <span className="bq-console-service-icon"><Icon size={21} strokeWidth={1.65} aria-hidden="true"/></span>
+       <div className="bq-console-service-copy"><strong>{t(key)}</strong><p>{t(desc)}</p></div>
+       <span className="bq-console-service-status">{t('servicePlanned')}</span>
+      </article>)}
+     </div>
+    </section>
     <section className="bq-console-roadmap" aria-labelledby="bq-console-roadmap-title">
      <div className="bq-console-section-heading">
       <div><h2 id="bq-console-roadmap-title">{t('moduleTitle')}</h2><p>{t('moduleSubtitle')}</p></div>
      </div>
      <div className="bq-console-roadmap-grid">
-      {upcomingCards.map(({id,icon:Icon,title,desc})=><article className="bq-console-roadmap-item" key={id}>
+      {[
+       {id:'partners',icon:Handshake,title:'partners',desc:'partnerText'},
+       {id:'regions',icon:MapPinned,title:'regions',desc:'regionText'},
+       {id:'orders',icon:PackageCheck,title:'orders',desc:'orderText'},
+       {id:'finances',icon:Wallet,title:'finances',desc:'financeText'}
+      ].map(({id,icon:Icon,title,desc})=><article className="bq-console-roadmap-item" key={id}>
        <span className="bq-console-roadmap-icon"><Icon size={21} strokeWidth={1.65}/></span>
-       <div><strong>{t(title)}</strong><p>{t(desc)}</p></div>
+       <div><strong>{t(title as keyof typeof textByLocale)}</strong><p>{t(desc as keyof typeof textByLocale)}</p></div>
        <span className="bq-console-roadmap-soon">{t('soon')}</span>
       </article>)}
      </div>

@@ -464,3 +464,57 @@
  .bq-console-page-heading{margin-bottom:19px}
 }
 @media(prefers-reduced-motion:reduce){.bq-console-refresh .is-spinning{animation:none}}
+
+/* Full BIR QADAM marketplace taxonomy — scoped, truthful planned categories. */
+.bq-console-services{margin-bottom:34px;scroll-margin-top:104px}
+.bq-console-services>.bq-console-section-heading p{max-width:800px;line-height:1.65}
+.bq-console-service-grid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:11px;
+}
+.bq-console-service-card{
+ display:flex;align-items:flex-start;gap:12px;position:relative;min-width:0;
+ padding:17px 16px;border-radius:16px;
+ background:var(--cq-paper);border:1px solid var(--cq-line);
+}
+.bq-console-service-icon{
+ display:grid;place-items:center;flex:none;
+ width:40px;height:40px;border-radius:12px;
+ color:var(--cq-ink);background:var(--cq-well);
+}
+.bq-console-service-copy{min-width:0;flex:1;padding-top:1px}
+.bq-console-service-copy strong{
+ display:block;color:var(--cq-ink);
+ font-size:12px;font-weight:790;letter-spacing:-.02em;
+ line-height:1.4;
+}
+.bq-console-service-copy p{
+ margin:6px 0 0;font-size:10px;line-height:1.55;
+ color:var(--cq-muted);
+}
+.bq-console-service-status{
+ display:inline-flex;align-items:center;flex:none;
+ padding:4px 7px;border-radius:7px;font-size:9px;line-height:1.2;
+ background:var(--cq-well);color:var(--cq-muted);font-weight:650;
+}
+.bq-console-nav-link:target{
+ color:var(--cq-ink);
+ background:color-mix(in srgb,var(--accent) 14%,var(--cq-well));
+}
+@media(max-width:1260px){
+ .bq-console-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bq-console-service-card{min-height:84px}
+}
+@media(max-width:720px){
+ .bq-console-service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .bq-console-service-card{padding:14px;flex-wrap:wrap;gap:10px}
+ .bq-console-service-copy{flex-basis:calc(100% - 52px);align-self:center}
+ .bq-console-service-status{margin-left:52px}
+ .bq-console-services{scroll-margin-top:80px}
+}
+@media(max-width:450px){
+ .bq-console-service-grid{grid-template-columns:repeat(1,minmax(0,1fr));gap:8px}
+ .bq-console-service-card{padding:14px 15px;align-items:center;flex-wrap:nowrap;min-height:78px}
+ .bq-console-service-copy{flex:1;flex-basis:auto}
+ .bq-console-service-status{margin-left:0;font-size:9px}
+}
