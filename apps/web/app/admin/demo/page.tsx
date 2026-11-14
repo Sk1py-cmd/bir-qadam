@@ -10,6 +10,6 @@ export const metadata:Metadata={
 // The actual admin pages and their API routes still require a valid administrator session.
 export default function AdminDemo(){
  return <AdminDashboard preview stats={{
-  drivers:null,activeDrivers:null,partners:null,orders:null
+  drivers:null,activeDrivers:null,partners:null,orders:null,activePartners:null,openOrders:null
  }} recentDrivers={[]}/>;
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState,useTransition} from 'react';
 import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import {useLanguage} from '../components/Language';
 import SettingsMenu from '../components/SettingsMenu';
+import {UZ_REGIONS} from '../lib/uzbekistan-locations';
 import './admin-dashboard.css';
 
 export type DashboardStats={
@@ -18,6 +19,8 @@ export type DashboardStats={
  activeDrivers:number|null;
  partners:number|null;
  orders:number|null;
+ activePartners:number|null;
+ openOrders:number|null;
 };
 export type RecentDriver={
  id:string;first:string;last:string;region:string;active:boolean;
@@ -28,6 +31,7 @@ type Props={
  adminRole?:'super_admin'|'admin';
  stats:DashboardStats;
  recentDrivers?:RecentDriver[];
+ updatedAt?:string|null;
 };
 
 const textByLocale={
@@ -49,14 +53,14 @@ const textByLocale={
  reload:{ru:'Обновить данные',uz:'Ma’lumotlarni yangilash',en:'Refresh data'},
  previewLabel:{ru:'Демонстрация интерфейса',uz:'Interfeys namoyishi',en:'Interface preview'},
  liveLabel:{ru:'Защищённая панель',uz:'Himoyalangan panel',en:'Private dashboard'},
- heroTag:{ru:'BIR QADAM / CONTROL CENTER',uz:'BIR QADAM / BOSHQARUV',en:'BIR QADAM / CONTROL CENTER'},
+ heroTag:{ru:'BIR QADAM / ЦЕНТР УПРАВЛЕНИЯ',uz:'BIR QADAM / BOSHQARUV',en:'BIR QADAM / CONTROL CENTER'},
  heroTitle:{ru:'Всё под вашим управлением.',uz:'Hammasi nazoratingizda.',en:'Everything in your control.'},
  heroDescription:{ru:'Главное о платформе — на одном экране. Без лишнего шума.',uz:'Platformadagi eng muhim ma’lumotlar bir ekranda.',en:'The essentials of your platform, all in one clear view.'},
  heroPreview:{ru:'Это безопасный просмотр дизайна. Данные клиентов и доступ к управлению здесь не отображаются.',uz:'Bu xavfsiz dizayn namoyishi. Mijozlar ma’lumotlari va boshqaruv yopiq.',en:'This is a safe design preview. No customer data or management access is available.'},
  superAdmin:{ru:'Главный администратор',uz:'Bosh administrator',en:'Super administrator'},
  administrator:{ru:'Администратор',uz:'Administrator',en:'Administrator'},
  statsTitle:{ru:'Платформа в цифрах',uz:'Platforma raqamlarda',en:'Platform at a glance'},
- statsNote:{ru:'Данные из базы Neon',uz:'Neon bazasidan olingan',en:'From the Neon database'},
+ statsNote:{ru:'Актуальные данные из системы',uz:'Tizimdagi joriy ma’lumotlar',en:'Latest system data'},
  statsPreviewNote:{ru:'В демо цифры скрыты',uz:'Namoyishda raqamlar yashirilgan',en:'Numbers hidden in demo'},
  totalDrivers:{ru:'Всего водителей',uz:'Jami haydovchilar',en:'Total drivers'},
  activeDrivers:{ru:'Активных водителей',uz:'Faol haydovchilar',en:'Active drivers'},
@@ -83,9 +87,19 @@ const textByLocale={
  active:{ru:'Активен',uz:'Faol',en:'Active'},
  inactive:{ru:'Отключён',uz:'O‘chirilgan',en:'Disabled'},
  foundationTitle:{ru:'Всё начинается с первого шага',uz:'Hammasi birinchi qadamdan boshlanadi',en:'Everything starts with one step'},
- foundationText:{ru:'Рабочий кабинет защищён. Настройка главного администратора и новые модули — следующий этап.',uz:'Kabinet himoyalangan. Bosh administrator va yangi modullar keyingi bosqichda.',en:'Your workspace is protected. Admin setup and new modules are next.'},
+ foundationText:{ru:'Водителей добавляет и активирует администратор — доступ контролируется.',uz:'Haydovchilarni faqat administrator qo‘shadi va faollashtiradi.',en:'Only administrators can add and activate drivers.'},
  seeDrivers:{ru:'К водителям',uz:'Haydovchilarga',en:'View drivers'},
- noStatsHint:{ru:'Счётчики временно недоступны. Данные не подменяются примерными значениями.',uz:'Hisoblagichlar vaqtincha ishlamayapti. Taxminiy sonlar ko‘rsatilmaydi.',en:'Counters are unavailable. No estimated numbers are shown.'}
+ noStatsHint:{ru:'Счётчики временно недоступны. Данные не подменяются примерными значениями.',uz:'Hisoblagichlar vaqtincha ishlamayapti. Taxminiy sonlar ko‘rsatilmaydi.',en:'Counters are unavailable. No estimated numbers are shown.'},
+ controlCenter:{ru:'Центр управления',uz:'Boshqaruv markazi',en:'Control center'},
+ footerLabel:{ru:'Платформа Узбекистана',uz:'O‘zbekiston platformasi',en:'Uzbekistan platform'},
+ updatedAt:{ru:'Обновлено',uz:'Yangilandi',en:'Updated'},
+ tashkentTime:{ru:'Ташкент',uz:'Toshkent',en:'Tashkent'},
+ activePartnersNote:{ru:'активных партнёров',uz:'faol hamkor',en:'active partners'},
+ openOrdersNote:{ru:'заказов в работе',uz:'jarayondagi buyurtma',en:'orders in progress'},
+ activeRatio:{ru:'от всех водителей',uz:'barcha haydovchilardan',en:'of all drivers'},
+ refreshing:{ru:'Обновляем…',uz:'Yangilanmoqda…',en:'Refreshing…'},
+ unavailableTitle:{ru:'Нет связи с базой',uz:'Baza bilan aloqa yo‘q',en:'Database unavailable'},
+ demoInfo:{ru:'Предпросмотр без доступа к данным',uz:'Ma’lumotlarsiz ko‘rish rejimi',en:'Preview with no data access'}
 } as const;
 
 const primary=[
@@ -106,21 +120,36 @@ const upcomingCards=[
  {id:'finances',icon:Wallet,title:'finances',desc:'financeText'}
 ] as const;
 
-export default function AdminDashboard({preview=false,adminName,adminRole='super_admin',stats,recentDrivers=[]}:Props){
+export default function AdminDashboard({preview=false,adminName,adminRole='super_admin',stats,recentDrivers=[],updatedAt}:Props){
  const {locale}=useLanguage();
  const router=useRouter();
  const [drawerOpen,setDrawerOpen]=useState(false);
  const [signingOut,setSigningOut]=useState(false);
  const [error,setError]=useState('');
+ const [refreshing,startRefresh]=useTransition();
+ const menuButtonRef=useRef<HTMLButtonElement>(null);
+ const closeMenuButtonRef=useRef<HTMLButtonElement>(null);
  const t=(key:keyof typeof textByLocale)=>textByLocale[key][locale];
- const roleLabel=adminRole==='super_admin'?t('superAdmin'):t('administrator');
+ const roleLabel=preview?t('demoInfo'):adminRole==='super_admin'?t('superAdmin'):t('administrator');
  const fmt=(n:number|null)=>n===null?'—':new Intl.NumberFormat(locale==='en'?'en-US':locale==='ru'?'ru-RU':'uz-UZ').format(n);
  const loginHref='/admin/login';
+ const regionName=(id:string)=>UZ_REGIONS.find(region=>region.id===id)?.[locale]??id;
+ const ratio=stats.drivers!==null&&stats.drivers>0&&stats.activeDrivers!==null?Math.round(stats.activeDrivers/stats.drivers*100):null;
+ const snapshotTime=updatedAt?new Intl.DateTimeFormat(locale==='uz'?'uz-UZ':locale==='ru'?'ru-RU':'en-US',{timeZone:'Asia/Tashkent',hour:'2-digit',minute:'2-digit'}).format(new Date(updatedAt)):null;
+ const statCards=[
+  {id:'drivers',icon:CarFront,label:'totalDrivers' as const,count:stats.drivers,detail:null},
+  {id:'active',icon:ShieldCheck,label:'activeDrivers' as const,count:stats.activeDrivers,detail:!preview&&ratio!==null?ratio+'% '+t('activeRatio'):null},
+  {id:'partners',icon:Handshake,label:'partnerCount' as const,count:stats.partners,detail:!preview&&stats.activePartners!==null?fmt(stats.activePartners)+' '+t('activePartnersNote'):null},
+  {id:'orders',icon:PackageCheck,label:'orderCount' as const,count:stats.orders,detail:!preview&&stats.openOrders!==null?fmt(stats.openOrders)+' '+t('openOrdersNote'):null}
+ ];
  useEffect(()=>{
   if(!drawerOpen)return;
   const old=document.body.style.overflow;
   document.body.style.overflow='hidden';
-  const keydown=(event:KeyboardEvent)=>{if(event.key==='Escape')setDrawerOpen(false)};
+  const keydown=(event:KeyboardEvent)=>{
+   if(event.key==='Escape'){event.preventDefault();setDrawerOpen(false);menuButtonRef.current?.focus()}
+  };
+  closeMenuButtonRef.current?.focus();
   window.addEventListener('keydown',keydown);
   return()=>{window.removeEventListener('keydown',keydown);document.body.style.overflow=old};
  },[drawerOpen]);
@@ -145,9 +174,9 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
      <Image className="bq-console-logo-day" src="/brand/bir-qadam-horizontal.svg" alt="BIR QADAM" width={172} height={27} priority unoptimized/>
      <Image className="bq-console-logo-night" src="/brand/bir-qadam-horizontal-inverse.svg" alt="" aria-hidden="true" width={172} height={27} priority unoptimized/>
     </Link>
-    <button className="bq-console-close-menu" type="button" onClick={()=>setDrawerOpen(false)} aria-label={t('closeMenu')}><X size={19}/></button>
+    <button className="bq-console-close-menu" ref={closeMenuButtonRef} type="button" onClick={()=>{setDrawerOpen(false);menuButtonRef.current?.focus()}} aria-label={t('closeMenu')}><X size={19}/></button>
    </div>
-   <div className="bq-console-sidebar-subbrand"><span className="bq-console-tiny-dot"/>CONTROL CENTER</div>
+   <div className="bq-console-sidebar-subbrand"><span className="bq-console-tiny-dot"/>{t('controlCenter')}</div>
    <nav className="bq-console-nav" aria-label={t('manage')}>
     <p className="bq-console-nav-caption">{t('workspace')}</p>
     {primary.map(({id,icon:Icon,key,href})=><Link key={id} href={preview?(id==='drivers'?loginHref:'/admin/demo'):href}
@@ -177,12 +206,12 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
   <div className="bq-console-main">
    <header className="bq-console-topbar">
     <div className="bq-console-topbar-start">
-     <button className="bq-console-hamburger" type="button" aria-label={t('menu')} aria-expanded={drawerOpen}
+     <button className="bq-console-hamburger" ref={menuButtonRef} type="button" aria-label={t('menu')} aria-expanded={drawerOpen}
       onClick={()=>setDrawerOpen(true)}><Menu size={21}/></button>
      <div className="bq-console-breadcrumb"><span>BIR QADAM</span><ChevronRight size={15}/><strong>{t('overview')}</strong></div>
     </div>
     <div className="bq-console-topbar-actions">
-     {!preview&&<button type="button" className="bq-console-refresh" onClick={()=>router.refresh()} title={t('reload')} aria-label={t('reload')}><RefreshCw size={18}/></button>}
+     {!preview&&<button type="button" className="bq-console-refresh" disabled={refreshing} onClick={()=>startRefresh(()=>router.refresh())} title={refreshing?t('refreshing'):t('reload')} aria-label={refreshing?t('refreshing'):t('reload')}><RefreshCw className={refreshing?'is-spinning':undefined} size={18}/></button>}
      <SettingsMenu compact/>
      {preview?<Link className="bq-console-top-login" href={loginHref}><LockKeyhole size={16}/><span>{t('login')}</span></Link>:
       <button type="button" disabled={signingOut} className="bq-console-top-login" onClick={doLogout}><LogOut size={16}/><span>{t('logout')}</span></button>}
@@ -215,24 +244,20 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
       <circle cx="365" cy="287" r="8" fill="var(--accent)" stroke="#17181C" strokeWidth="5"/>
       <circle className="bq-console-orbit-dot" cx="61" cy="240" r="6" fill="var(--accent)"/>
      </svg>
-     <span className="bq-console-hero-corner">BQ / 01</span>
     </section>
 
     <section className="bq-console-stats" aria-labelledby="bq-console-stats-heading">
      <div className="bq-console-section-heading">
-      <div><h2 id="bq-console-stats-heading">{t('statsTitle')}</h2><p>{preview?t('statsPreviewNote'):t('statsNote')}</p></div>
+      <div><h2 id="bq-console-stats-heading">{t('statsTitle')}</h2><p>{preview?t('statsPreviewNote'):snapshotTime?t('updatedAt')+' '+snapshotTime+' · '+t('tashkentTime'):t('statsNote')}</p></div>
       <span className="bq-console-section-mark"><span className="bq-console-section-mark-dot"/>{preview?t('previewLabel'):t('liveLabel')}</span>
      </div>
      <div className="bq-console-stat-grid">
-      {[
-       {id:'drivers',icon:CarFront,label:'totalDrivers',count:stats.drivers},
-       {id:'active',icon:ShieldCheck,label:'activeDrivers',count:stats.activeDrivers},
-       {id:'partners',icon:Handshake,label:'partnerCount',count:stats.partners},
-       {id:'orders',icon:PackageCheck,label:'orderCount',count:stats.orders}
-      ].map(({id,icon:Icon,label,count})=><article className="bq-console-stat" key={id}>
-       <div className="bq-console-stat-top"><Icon size={20} strokeWidth={1.6} aria-hidden="true"/><span>0{id==='drivers'?'1':id==='active'?'2':id==='partners'?'3':'4'}</span></div>
+      {statCards.map(({id,icon:Icon,label,count,detail})=><article className="bq-console-stat" key={id}>
+       <div className="bq-console-stat-top"><span className="bq-console-stat-icon"><Icon size={19} strokeWidth={1.65} aria-hidden="true"/></span></div>
        <strong className="bq-console-stat-value">{fmt(count)}</strong>
-       <p>{t(label as keyof typeof textByLocale)}</p>
+       <p>{t(label)}</p>
+       {detail&&<small className="bq-console-stat-detail">{detail}</small>}
+       {id==='active'&&ratio!==null&&!preview&&<div className="bq-console-ratio" role="img" aria-label={ratio+'% '+t('activeRatio')}><span style={{width:ratio+'%'}}/></div>}
       </article>)}
      </div>
      {!preview&&Object.values(stats).some(value=>value===null)&&<p className="bq-console-unavailable">{t('noStatsHint')}</p>}
@@ -259,12 +284,12 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
       {recentDrivers.length&&!preview? <div className="bq-console-recent-list">
        {recentDrivers.map(driver=><div key={driver.id} className="bq-console-recent-driver">
         <span className="bq-console-recent-icon"><CarFront size={18}/></span>
-        <span className="bq-console-recent-names"><strong>{driver.first} {driver.last}</strong><small>{driver.region}</small></span>
+        <span className="bq-console-recent-names"><strong>{driver.first} {driver.last}</strong><small>{regionName(driver.region)}</small></span>
         <span className={'bq-console-driver-status'+(driver.active?' is-active':'')}>{driver.active?t('active'):t('inactive')}</span>
        </div>)}
       </div>:<div className="bq-console-empty">
        <span className="bq-console-empty-icon"><CarFront size={25} strokeWidth={1.5}/></span>
-       <strong>{t('emptyTitle')}</strong><p>{preview?t('previewEmpty'):t('emptyText')}</p>
+       <strong>{!preview&&stats.drivers===null?t('unavailableTitle'):t('emptyTitle')}</strong><p>{preview?t('previewEmpty'):stats.drivers===null?t('noStatsHint'):t('emptyText')}</p>
       </div>}
      </section>
     </div>
@@ -281,7 +306,7 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
       </article>)}
      </div>
     </section>
-    <footer className="bq-console-footer"><span>© BIR QADAM 2026</span><span>CONTROL CENTER · UZBEKISTAN</span></footer>
+    <footer className="bq-console-footer"><span>© BIR QADAM 2026</span><span>{t('controlCenter')} · {t('footerLabel')}</span></footer>
    </div>
   </div>
  </main>;
