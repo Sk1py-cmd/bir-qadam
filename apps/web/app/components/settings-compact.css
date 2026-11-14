@@ -128,3 +128,19 @@
  .bq-pref-panel *{transition:none!important}
  .bq-pref-panel{animation:none!important}
 }
+
+/* Fine-line icon refresh — existing settings behavior retained. */
+.bq-pref-trigger svg{color:inherit}
+.bq-pref .bq-pref-trigger-dot{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 10%,transparent)}
+.bq-pref-themes button svg{transition:transform .25s ease,color .25s ease}
+.bq-pref-themes button:hover svg{transform:translateY(-2px)}
+.bq-pref-themes button[aria-pressed="true"] svg{color:var(--accent-strong)}
+.bq-pref-custom-swatch{width:26px;height:26px;opacity:.78}
+.bq-pref-custom-icon{
+ position:absolute;inset:auto 2px 2px auto;
+ z-index:1;color:var(--pref-ink);background:var(--pref-paper);
+ border-radius:50%;padding:1px;pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce){
+ .bq-pref-themes button svg{transition:none}
+}

@@ -299,3 +299,104 @@
  .bq-flow-track,.bq-flow-login *{transition:none!important;animation:none!important}
  .bq-flow-step.is-active span{transform:scaleX(1)}
 }
+
+
+/* FLOW v2 — deliberate lightweight iconography and tactile controls. */
+.bq-flow-motto{
+ display:inline-flex;align-items:center;gap:9px;
+}
+.bq-flow-motto svg{color:var(--accent);flex:none}
+.bq-flow-slider-controls{gap:5px;padding:5px;box-shadow:0 8px 23px rgba(0,0,0,.16)}
+.bq-flow-arrow{width:35px;height:35px;transition:background .22s ease,transform .22s ease,color .22s ease}
+.bq-flow-arrow:hover{color:var(--accent);background:rgba(255,255,255,.12)}
+.bq-flow-slide-counter{
+ display:inline-flex;align-items:center;gap:4px;
+ min-width:43px;justify-content:center;
+ font-size:10px;letter-spacing:.04em;font-variant-numeric:tabular-nums;
+ font-weight:750;color:#f5f3ec;
+}
+.bq-flow-slide-counter i{font-style:normal;opacity:.45}
+.bq-flow-form-role{gap:11px}
+.bq-flow-form-role .bq-flow-form-role-mark{
+ display:grid;place-items:center;flex:none;
+ width:39px;height:39px;
+ border-radius:13px;
+ background:color-mix(in srgb,var(--accent) 14%,var(--bq-field));
+ color:var(--bq-ink);
+ transition:background .3s ease;
+}
+.bq-flow-form-role .bq-flow-form-role-mark svg{
+ width:21px;height:21px;flex:none;padding:0;
+ border:0;background:transparent;border-radius:0;
+}
+.bq-flow-form .bq-flow-input{
+ display:flex;align-items:center;gap:12px;
+ width:100%;min-height:53px;
+ border:1px solid var(--bq-border);border-radius:13px;
+ background:var(--bq-field);
+ padding:0 12px 0 15px;
+ color:var(--bq-muted);
+ transition:border-color .25s ease,background .25s ease,box-shadow .25s ease;
+}
+.bq-flow-form .bq-flow-input:hover{border-color:color-mix(in srgb,var(--bq-ink) 18%,var(--bq-border))}
+.bq-flow-form .bq-flow-input:focus-within{
+ background:var(--bq-paper);border-color:var(--accent-strong);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 13%,transparent);
+}
+.bq-flow-input-icon{
+ flex:none;color:var(--bq-muted);
+ transition:color .25s ease,transform .25s ease;
+}
+.bq-flow-input:focus-within .bq-flow-input-icon{
+ color:var(--accent-strong);
+ transform:translateY(-1px);
+}
+.bq-flow-form .bq-flow-input input,
+.bq-flow-form .bq-flow-password input{
+ min-width:0;flex:1;width:100%;min-height:51px;height:51px;
+ padding:0;border:0;border-radius:0;box-shadow:none;
+ background:transparent;outline:0;color:var(--bq-ink);
+}
+.bq-flow-form .bq-flow-input input:focus,
+.bq-flow-form .bq-flow-input input:hover,
+.bq-flow-form .bq-flow-input input:focus-visible{
+ background:transparent;border:0;box-shadow:none;outline:0;
+}
+.bq-flow-form .bq-flow-password button{
+ position:static;transform:none;
+ display:grid;place-items:center;flex:none;
+ width:39px;height:39px;
+ border-radius:10px;
+ transition:color .2s ease,background .2s ease;
+}
+.bq-flow-form .bq-flow-password button:hover{
+ color:var(--bq-ink);
+ background:color-mix(in srgb,var(--bq-ink) 7%,transparent);
+}
+.bq-flow-submit{
+ border:1px solid transparent;
+ box-shadow:0 4px 14px rgba(0,0,0,.035);
+}
+.bq-flow-submit-arrow{transition:transform .3s cubic-bezier(.2,.75,.2,1),background .25s ease}
+.bq-flow-submit:hover:not(:disabled) .bq-flow-submit-arrow{transform:rotate(8deg) translate(1px,-1px)}
+.bq-flow-security{gap:10px}
+.bq-flow-security-mark{
+ display:grid;place-items:center;flex:none;
+ width:28px;height:28px;
+ border-radius:9px;
+ background:color-mix(in srgb,var(--accent) 11%,var(--bq-field));
+ color:var(--accent-strong);
+}
+.bq-flow-security-mark svg{color:inherit}
+@media(max-width:700px){
+ .bq-flow-arrow{width:31px;height:31px}
+ .bq-flow-slide-counter{min-width:36px;font-size:9px}
+ .bq-flow-motto svg{width:13px;height:13px}
+ .bq-flow-slider-controls{gap:3px}
+ .bq-flow-form .bq-flow-input input{min-height:50px;height:50px}
+}
+@media(max-width:390px){
+ .bq-flow-motto{font-size:7px;gap:4px}
+ .bq-flow-slider-controls{gap:2px;padding:3px}
+ .bq-flow-slide-counter{min-width:32px}
+}

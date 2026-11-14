@@ -2,7 +2,7 @@
 
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import {createPortal} from 'react-dom';
-import {Check,Monitor,Moon,Settings2,Sun,X} from 'lucide-react';
+import {Check,Monitor,MoonStar,Pipette,SlidersHorizontal,SunMedium,X} from 'lucide-react';
 import {useLanguage,translate} from './Language';
 import {useAppearance,PALETTES,isHex,type AppearanceMode,type Palette} from './AppearanceProvider';
 
@@ -19,7 +19,7 @@ const words={
  close:{uz:'Yopish',ru:'Закрыть',en:'Close'},
 } as const;
 const locales=[{key:'uz',name:'UZ'},{key:'ru',name:'RU'},{key:'en',name:'EN'}] as const;
-const modes=[{key:'light',Icon:Sun},{key:'dark',Icon:Moon},{key:'system',Icon:Monitor}] as const;
+const modes=[{key:'light',Icon:SunMedium},{key:'dark',Icon:MoonStar},{key:'system',Icon:Monitor}] as const;
 const names:Record<Palette,'settings.palette.lime'|'settings.palette.ocean'|'settings.palette.rose'|'settings.palette.terracotta'|'settings.palette.violet'>={
  lime:'settings.palette.lime',ocean:'settings.palette.ocean',rose:'settings.palette.rose',terracotta:'settings.palette.terracotta',violet:'settings.palette.violet'
 };
@@ -83,7 +83,7 @@ export default function SettingsMenu({compact=false}:{compact?:boolean}){
   <button ref={triggerRef} type="button" className="bq-settings-trigger bq-pref-trigger"
    aria-label={t('title')} aria-haspopup="dialog" aria-expanded={open}
    onClick={()=>setOpen(true)}>
-   <Settings2 size={18} aria-hidden="true"/>
+   <SlidersHorizontal size={18} strokeWidth={1.7} aria-hidden="true"/>
    <span className="bq-pref-trigger-lang">{locale.toUpperCase()}</span>
    <span className="bq-pref-trigger-dot" style={{backgroundColor:selectedColor}} aria-hidden="true"/>
    {!compact&&<span className="bq-pref-trigger-text">{t('title')}</span>}
@@ -121,7 +121,7 @@ export default function SettingsMenu({compact=false}:{compact?:boolean}){
         </button>)}
        <label className={'bq-pref-custom'+(customEnabled?' is-active':'')}
          title={t('custom')}>
-        <span className="bq-pref-custom-swatch" style={{backgroundColor:custom}} aria-hidden="true"/>
+        <span className="bq-pref-custom-swatch" style={{backgroundColor:custom}} aria-hidden="true"/><Pipette className="bq-pref-custom-icon" size={13} strokeWidth={1.8} aria-hidden="true"/>
         <span className="bq-pref-custom-text">{t('custom')}</span>
         <input type="color" aria-label={t('custom')} value={custom}
          onChange={e=>{if(isHex(e.target.value)){setCustom(e.target.value);setCustomEnabled(true)}}}/>

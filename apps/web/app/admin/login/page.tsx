@@ -3,7 +3,7 @@
 import {useEffect,useRef,useState,type FormEvent,type PointerEvent as ReactPointerEvent,type KeyboardEvent as ReactKeyboardEvent} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import {ArrowLeft,ArrowRight,ChevronLeft,ChevronRight,Eye,EyeOff,LockKeyhole,ShieldCheck} from 'lucide-react';
+import {ArrowLeft,ArrowUpRight,ChevronLeft,ChevronRight,Eye,EyeOff,Fingerprint,KeyRound,Route,ShieldCheck,UserRound} from 'lucide-react';
 import SettingsMenu from '../../components/SettingsMenu';
 import {useLanguage} from '../../components/Language';
 import '../../components/admin-login.css';
@@ -135,10 +135,10 @@ function StorySlider({locale}:{locale:Locale}){
   </div>
 
   <div className="bq-flow-slider-footer">
-   <span className="bq-flow-motto">ONE STEP TO EVERYTHING</span>
+   <span className="bq-flow-motto"><Route size={15} strokeWidth={1.7} aria-hidden="true"/> ONE STEP TO EVERYTHING</span>
    <div className="bq-flow-slider-controls" role="group" aria-label="Slider">
     <button className="bq-flow-arrow" type="button" aria-label={copy.previous[locale]}
-     onClick={()=>switchTo(current-1)}><ChevronLeft size={18}/></button>
+     onClick={()=>switchTo(current-1)}><ChevronLeft size={20} strokeWidth={1.8}/></button>
     <div className="bq-flow-pagination">
      {stories.map((_,index)=><button key={index} type="button"
        aria-label={copy.slide[locale]+' '+(index+1)}
@@ -149,8 +149,9 @@ function StorySlider({locale}:{locale:Locale}){
          className={index===current&&!paused&&!reducedMotion?'bq-flow-progress':''}/>
        </button>)}
     </div>
+    <span className="bq-flow-slide-counter" aria-hidden="true">{String(current+1).padStart(2,"0")}<i>/</i>{String(stories.length).padStart(2,"0")}</span>
     <button className="bq-flow-arrow" type="button" aria-label={copy.next[locale]}
-      onClick={()=>switchTo(current+1)}><ChevronRight size={18}/></button>
+      onClick={()=>switchTo(current+1)}><ChevronRight size={20} strokeWidth={1.8}/></button>
    </div>
   </div>
  </section>;
@@ -197,17 +198,21 @@ export default function AdminLogin(){
     </header>
     <div className="bq-flow-form-shell">
      <div className="bq-flow-form">
-      <div className="bq-flow-form-role"><LockKeyhole size={15} aria-hidden="true"/>{t('role')}</div>
+      <div className="bq-flow-form-role"><span className="bq-flow-form-role-mark"><Fingerprint size={19} strokeWidth={1.7} aria-hidden="true"/></span>{t('role')}</div>
       <h1>{t('title')}</h1>
       <p className="bq-flow-subtitle">{t('subtitle')}</p>
       <form onSubmit={submit}>
        <label htmlFor="bq-super-login">{t('username')}</label>
-       <input id="bq-super-login" type="text" autoCapitalize="none" autoComplete="username"
+       <div className="bq-flow-input bq-flow-login-input">
+        <UserRound size={18} strokeWidth={1.7} aria-hidden="true" className="bq-flow-input-icon"/>
+        <input id="bq-super-login" type="text" autoCapitalize="none" autoComplete="username"
          spellCheck={false} value={login} onChange={e=>setLogin(e.target.value)}
          placeholder={t('usernamePlaceholder')} pattern="[A-Za-z][A-Za-z0-9_.-]{3,31}"
          minLength={4} maxLength={32} required/>
+       </div>
        <label htmlFor="bq-super-pass">{t('password')}</label>
-       <div className="bq-flow-password">
+       <div className="bq-flow-input bq-flow-password">
+        <KeyRound size={18} strokeWidth={1.7} className="bq-flow-input-icon" aria-hidden="true"/>
         <input id="bq-super-pass" type={showPassword?'text':'password'}
          autoComplete="current-password" placeholder={t('passwordPlaceholder')}
          value={password} onChange={e=>setPassword(e.target.value)} maxLength={256} required/>
@@ -217,14 +222,14 @@ export default function AdminLogin(){
        {error&&<p className="bq-flow-error" role="alert">{t(error)}</p>}
        <button className="bq-flow-submit" type="submit" disabled={pending}>
         <span>{pending?t('loading'):t('submit')}</span>
-        <span className="bq-flow-submit-arrow"><ArrowRight size={18}/></span>
+        <span className="bq-flow-submit-arrow"><ArrowUpRight size={20} strokeWidth={1.8} aria-hidden="true"/></span>
        </button>
       </form>
-      <p className="bq-flow-security"><ShieldCheck size={16}/>{t('security')}</p>
+      <p className="bq-flow-security"><span className="bq-flow-security-mark"><ShieldCheck size={15} strokeWidth={1.8} aria-hidden="true"/></span>{t('security')}</p>
      </div>
     </div>
     <footer className="bq-flow-portal-footer">
-     <Link href="/"><ArrowLeft size={15}/>{t('back')}</Link>
+     <Link href="/"><ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true"/>{t('back')}</Link>
      <span>© BIR QADAM 2026</span>
     </footer>
    </div>
