@@ -102,3 +102,5 @@
  .bq-admin-drivers-row-actions .bq-admin-drivers-status-button{margin-right:auto}
 }
 @media(prefers-reduced-motion:reduce){.bq-admin-drivers-filters button{transition:none}}
+
+.bq-admin-drivers-access-note{font-size:11px;line-height:1.6;margin:0;color:var(--ui-muted)}
