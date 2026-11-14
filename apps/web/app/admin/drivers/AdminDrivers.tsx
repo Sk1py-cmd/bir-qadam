@@ -1,12 +1,11 @@
 'use client';
 
-import {useMemo,useState, type FormEvent} from 'react';
+import {useEffect,useMemo,useState, type FormEvent} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,CarFront,Check,ChevronRight,Edit3,Plus,Search,Trash2,UsersRound,X} from 'lucide-react';
 import {useLanguage} from '../../components/Language';
 import {UZ_REGIONS} from '../../lib/uzbekistan-locations';
 
-type Language='uz'|'ru'|'en';
 type Driver={id:string;first:string;last:string;phone:string;region:string;make:string;model:string;plate:string;city:boolean;intercity:boolean};
 type Draft=Omit<Driver,'id'>;
 const blank:Draft={first:'',last:'',phone:'',region:'',make:'',model:'',plate:'',city:true,intercity:false};
@@ -60,6 +59,7 @@ export default function AdminDrivers(){
  const [draft,setDraft]=useState<Draft>(blank);
  const [error,setError]=useState('');
  const [removing,setRemoving]=useState<string|null>(null);
+ useEffect(()=>{if(!open)return;const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape')setOpen(false);};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);},[open]);
  const visible=useMemo(()=>drivers.filter(driver=>[driver.first,driver.last,driver.phone,driver.make,driver.model,driver.plate].some(value=>value.toLowerCase().includes(search.toLowerCase().trim()))),[drivers,search]);
  const regionName=(id:string)=>UZ_REGIONS.find(region=>region.id===id)?.[locale]||'—';
  const update=(key:keyof Draft,value:string|boolean)=>{setDraft(current=>({...current,[key]:value}));setError('');};
@@ -104,7 +104,7 @@ export default function AdminDrivers(){
     <div className="bq-admin-drivers-dialog-head"><h2 id="bq-add-driver-title">{editing?t('editTitle'):t('newTitle')}</h2><button type="button" onClick={()=>setOpen(false)} aria-label={t('cancel')}><X size={20}/></button></div>
     <form onSubmit={submit} className="bq-admin-drivers-form">
      <div className="bq-admin-drivers-pair">
-      <label>{t('first')}<input required autoComplete="off" value={draft.first} onChange={e=>update('first',e.target.value)} maxLength={70}/></label>
+      <label>{t('first')}<input autoFocus required autoComplete="off" value={draft.first} onChange={e=>update('first',e.target.value)} maxLength={70}/></label>
       <label>{t('last')}<input required autoComplete="off" value={draft.last} onChange={e=>update('last',e.target.value)} maxLength={70}/></label>
      </div>
      <label>{t('phone')}<input type="tel" required value={draft.phone} onChange={e=>update('phone',e.target.value)} placeholder="+998 90 123 45 67" maxLength={22}/></label>
