@@ -19,6 +19,7 @@ import './components/settings-guidance.css';
 import './components/taxi-elegant.css';
 import './components/trip-calendar.css';
 import './components/taxi-next.css';
+import './components/admin-drivers.css';
 import { LanguageProvider } from './components/Language';
 import { AppearanceProvider } from './components/AppearanceProvider';
 import { CityProvider } from './components/CityProvider';
