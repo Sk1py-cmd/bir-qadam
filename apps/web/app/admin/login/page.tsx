@@ -103,7 +103,7 @@ function StorySlider({locale}:{locale:Locale}){
   if(event.key==='ArrowLeft'){event.preventDefault();switchTo(current-1)}
  };
 
- return <section className="bq-flow-story" aria-label="BIR QADAM" role="region" aria-roledescription="carousel"
+ return <section className={"bq-flow-story bq-flow-story-"+stories[current].tone} aria-label="BIR QADAM" role="region" aria-roledescription="carousel"
    tabIndex={0}
    onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>{if(!touchActive.current)setPaused(false)}}
    onFocusCapture={()=>setPaused(true)}
@@ -115,6 +115,13 @@ function StorySlider({locale}:{locale:Locale}){
    {stories.map((story,index)=><div key={index} className={'bq-flow-slide bq-flow-slide-'+story.tone}
        role="group" aria-roledescription="slide" aria-label={(index+1)+' / '+stories.length}
        aria-hidden={index!==current}>
+      <div className="bq-flow-slide-header">
+       <Link className="bq-flow-slide-brand" href="/" tabIndex={index===current?0:-1} aria-label="BIR QADAM">
+        <Image src={story.tone==='lime'?"/brand/bir-qadam-horizontal.svg":"/brand/bir-qadam-horizontal-inverse.svg"}
+         alt="bir qadam" width={182} height={31} priority={index===0} unoptimized/>
+       </Link>
+       <span className="bq-flow-slide-hq">BIR QADAM / HQ</span>
+      </div>
       <div className="bq-flow-slide-glow" aria-hidden="true"/>
       <svg className="bq-flow-route" viewBox="0 0 600 540" aria-hidden="true">
        <ellipse cx="340" cy="255" rx="250" ry="132" transform="rotate(-29 340 255)" />
@@ -136,7 +143,7 @@ function StorySlider({locale}:{locale:Locale}){
 
   <div className="bq-flow-slider-footer">
    <span className="bq-flow-motto"><Route size={15} strokeWidth={1.7} aria-hidden="true"/> ONE STEP TO EVERYTHING</span>
-   <div className="bq-flow-slider-controls" role="group" aria-label="Slider">
+   <div className="bq-flow-slider-controls" role="group" aria-label={copy.slide[locale]}>
     <button className="bq-flow-arrow" type="button" aria-label={copy.previous[locale]}
      onClick={()=>switchTo(current-1)}><ChevronLeft size={20} strokeWidth={1.8}/></button>
     <div className="bq-flow-pagination">
@@ -182,12 +189,6 @@ export default function AdminLogin(){
  return <main className="bq-flow-login">
   <div className="bq-flow-layout">
    <div className="bq-flow-left">
-    <header className="bq-flow-brand-header">
-     <Link href="/" aria-label="BIR QADAM" className="bq-flow-brand">
-      <Image src="/brand/bir-qadam-horizontal-inverse.svg" alt="bir qadam" width={183} height={30} priority unoptimized />
-     </Link>
-     <span className="bq-flow-version">BIR QADAM / HQ</span>
-    </header>
     <StorySlider locale={locale}/>
    </div>
    <div className="bq-flow-portal">
