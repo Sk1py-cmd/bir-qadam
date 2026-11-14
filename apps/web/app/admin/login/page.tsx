@@ -1,44 +1,172 @@
 'use client';
 
-import {useState,type FormEvent} from 'react';
+import {useEffect,useRef,useState,type FormEvent,type PointerEvent as ReactPointerEvent,type KeyboardEvent as ReactKeyboardEvent} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import {ArrowRight,ArrowLeft,Eye,EyeOff,LockKeyhole,ShieldCheck,UserRound} from 'lucide-react';
+import {ArrowLeft,ArrowRight,ChevronLeft,ChevronRight,Eye,EyeOff,LockKeyhole,ShieldCheck} from 'lucide-react';
 import SettingsMenu from '../../components/SettingsMenu';
 import {useLanguage} from '../../components/Language';
 import '../../components/admin-login.css';
 
+type Locale='uz'|'ru'|'en';
+
 const copy={
- eyebrow:{uz:'SUPER ADMIN',ru:'SUPER ADMIN',en:'SUPER ADMIN'},
- title:{uz:'Boshqaruvga kirish',ru:'Вход в систему',en:'Welcome back'},
- intro:{uz:'BIR QADAM boshqaruv paneliga xush kelibsiz.',ru:'Добро пожаловать в пространство BIR QADAM.',en:'Your BIR QADAM workspace is ready.'},
+ role:{uz:'Bosh administrator',ru:'Главный администратор',en:'Super Admin'},
+ title:{uz:'Xush kelibsiz',ru:'С возвращением',en:'Welcome back'},
+ subtitle:{uz:'BIR QADAM boshqaruviga kiring',ru:'Вход в пространство BIR QADAM',en:'Sign in to your BIR QADAM workspace'},
  username:{uz:'Login',ru:'Логин',en:'Username'},
  usernamePlaceholder:{uz:'Loginingiz',ru:'Ваш логин',en:'Your username'},
  password:{uz:'Parol',ru:'Пароль',en:'Password'},
  passwordPlaceholder:{uz:'Parolingiz',ru:'Ваш пароль',en:'Your password'},
- reveal:{uz:'Parolni ko‘rsatish',ru:'Показать пароль',en:'Show password'},
- conceal:{uz:'Parolni yashirish',ru:'Скрыть пароль',en:'Hide password'},
- submit:{uz:'Kirish',ru:'Войти',en:'Sign in'},
+ show:{uz:'Parolni ko‘rsatish',ru:'Показать пароль',en:'Show password'},
+ hide:{uz:'Parolni yashirish',ru:'Скрыть пароль',en:'Hide password'},
+ submit:{uz:'Kirish',ru:'Продолжить',en:'Continue'},
  loading:{uz:'Tekshirilmoqda…',ru:'Проверяем…',en:'Checking…'},
  error:{uz:'Login yoki parol noto‘g‘ri',ru:'Неверный логин или пароль',en:'Incorrect username or password'},
  blocked:{uz:'Urinishlar ko‘p. Keyinroq urinib ko‘ring.',ru:'Слишком много попыток. Попробуйте позже.',en:'Too many attempts. Try again later.'},
- unavailable:{uz:'Kirish xizmati vaqtincha ishlamayapti.',ru:'Сервис входа временно недоступен.',en:'The sign-in service is temporarily unavailable.'},
- security:{uz:'Xavfsiz va himoyalangan kirish',ru:'Безопасный вход',en:'Secure sign in'},
- back:{uz:'Asosiy sahifaga',ru:'На главную',en:'Back to home'},
+ unavailable:{uz:'Kirish xizmati vaqtincha ishlamayapti.',ru:'Сервис входа временно недоступен.',en:'Sign-in service temporarily unavailable.'},
+ security:{uz:'Himoyalangan kirish',ru:'Защищённый вход',en:'Secure access'},
+ back:{uz:'Bosh sahifa',ru:'На главную',en:'Home'},
+ previous:{uz:'Oldingi slayd',ru:'Предыдущий слайд',en:'Previous slide'},
+ next:{uz:'Keyingi slayd',ru:'Следующий слайд',en:'Next slide'},
+ slide:{uz:'Slayd',ru:'Слайд',en:'Slide'},
 } as const;
+
+const stories=[
+ {
+  tone:'night',
+  eyebrow:{uz:'BIR QADAM / 01',ru:'BIR QADAM / 01',en:'BIR QADAM / 01'},
+  first:{uz:'Hammasi',ru:'Всё',en:'Everything'},
+  second:{uz:'bog‘liq.',ru:'связано.',en:'connects.'},
+  third:{uz:'Bir qadam.',ru:'Один шаг.',en:'One step.'},
+  subtitle:{uz:'Barcha xizmatlar va hamkorlar yagona ekotizimda.',ru:'Все сервисы и партнёры — в единой экосистеме.',en:'Every service and partner in one connected ecosystem.'},
+ },
+ {
+  tone:'lime',
+  eyebrow:{uz:'YAGONA PLATFORMA / 02',ru:'ЕДИНАЯ ПЛАТФОРМА / 02',en:'ONE PLATFORM / 02'},
+  first:{uz:'Barcha',ru:'Важное',en:'What matters'},
+  second:{uz:'imkoniyatlar.',ru:'рядом.',en:'is close.'},
+  third:{uz:'Bir joyda.',ru:'В одном месте.',en:'One place.'},
+  subtitle:{uz:'Shaharlar, xizmatlar va imkoniyatlar bir joyda.',ru:'Города, услуги и возможности — в одном месте.',en:'Cities, services and opportunities, all in one place.'},
+ },
+ {
+  tone:'night',
+  eyebrow:{uz:'BIR QADAM / 03',ru:'BIR QADAM / 03',en:'BIR QADAM / 03'},
+  first:{uz:'Sizning',ru:'Ваш',en:'Your'},
+  second:{uz:'ritmingiz.',ru:'ритм.',en:'rhythm.'},
+  third:{uz:'Bizning yo‘l.',ru:'Наш маршрут.',en:'Our route.'},
+  subtitle:{uz:'Boshqaruv osonroq, har bir qadam aniqroq.',ru:'Управлять легче, когда каждый шаг продуман.',en:'A smoother way to manage every step.'},
+ }
+] as const;
+
+function StorySlider({locale}:{locale:Locale}){
+ const [current,setCurrent]=useState(0);
+ const [paused,setPaused]=useState(false);
+ const [visible,setVisible]=useState(true);
+ const [reducedMotion,setReducedMotion]=useState(false);
+ const startX=useRef<number|null>(null);
+ const touchActive=useRef(false);
+ const switchTo=(index:number)=>setCurrent((index+stories.length)%stories.length);
+
+ useEffect(()=>{
+  const onVisibility=()=>setVisible(!document.hidden);
+  const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const onMotion=()=>setReducedMotion(media.matches);
+  onVisibility();onMotion();
+  document.addEventListener('visibilitychange',onVisibility);
+  media.addEventListener('change',onMotion);
+  return()=>{document.removeEventListener('visibilitychange',onVisibility);media.removeEventListener('change',onMotion)};
+ },[]);
+ useEffect(()=>{
+  if(paused||!visible||reducedMotion)return;
+  const timer=window.setTimeout(()=>setCurrent(index=>(index+1)%stories.length),6800);
+  return()=>window.clearTimeout(timer);
+ },[current,paused,visible,reducedMotion]);
+
+ const onPointerDown=(event:ReactPointerEvent<HTMLElement>)=>{
+  if(event.pointerType==='touch'||event.pointerType==='pen'){
+   startX.current=event.clientX;
+   touchActive.current=true;
+   setPaused(true);
+  }
+ };
+ const onPointerUp=(event:ReactPointerEvent<HTMLElement>)=>{
+  if(startX.current!==null){
+   const delta=event.clientX-startX.current;
+   if(Math.abs(delta)>42)switchTo(current+(delta<0?1:-1));
+  }
+  startX.current=null;touchActive.current=false;setPaused(false);
+ };
+ const onKeyDown=(event:ReactKeyboardEvent<HTMLElement>)=>{
+  if(event.target!==event.currentTarget)return;
+  if(event.key==='ArrowRight'){event.preventDefault();switchTo(current+1)}
+  if(event.key==='ArrowLeft'){event.preventDefault();switchTo(current-1)}
+ };
+
+ return <section className="bq-flow-story" aria-label="BIR QADAM" role="region" aria-roledescription="carousel"
+   tabIndex={0}
+   onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>{if(!touchActive.current)setPaused(false)}}
+   onFocusCapture={()=>setPaused(true)}
+   onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setPaused(false)}}
+   onPointerDown={onPointerDown} onPointerUp={onPointerUp}
+   onPointerCancel={()=>{startX.current=null;touchActive.current=false;setPaused(false)}}
+   onKeyDown={onKeyDown}>
+  <div className="bq-flow-track" style={{transform:'translate3d(-'+(current*100)+'%,0,0)'}}>
+   {stories.map((story,index)=><div key={index} className={'bq-flow-slide bq-flow-slide-'+story.tone}
+       role="group" aria-roledescription="slide" aria-label={(index+1)+' / '+stories.length}
+       aria-hidden={index!==current}>
+      <div className="bq-flow-slide-glow" aria-hidden="true"/>
+      <svg className="bq-flow-route" viewBox="0 0 600 540" aria-hidden="true">
+       <ellipse cx="340" cy="255" rx="250" ry="132" transform="rotate(-29 340 255)" />
+       <ellipse cx="340" cy="255" rx="180" ry="225" transform="rotate(30 340 255)" />
+       <path className="bq-flow-route-path" d="M56 360 C95 90 304 51 450 135 S661 357 524 449 S198 524 75 440"/>
+       <circle className="bq-flow-route-node" cx="450" cy="135" r="7"/>
+       <circle className="bq-flow-route-node" cx="524" cy="449" r="7"/>
+       <circle className="bq-flow-route-traveler" r="5">
+        {!reducedMotion&&<animateMotion dur="11s" repeatCount="indefinite" path="M56 360 C95 90 304 51 450 135 S661 357 524 449 S198 524 75 440"/>}
+       </circle>
+      </svg>
+      <div className="bq-flow-slide-core">
+       <div className="bq-flow-eyebrow"><span className="bq-flow-eyebrow-line"/>{story.eyebrow[locale]}</div>
+       <h2><span>{story.first[locale]}</span><span>{story.second[locale]}</span><em>{story.third[locale]}</em></h2>
+       <p>{story.subtitle[locale]}</p>
+      </div>
+     </div>)}
+  </div>
+
+  <div className="bq-flow-slider-footer">
+   <span className="bq-flow-motto">ONE STEP TO EVERYTHING</span>
+   <div className="bq-flow-slider-controls" role="group" aria-label="Slider">
+    <button className="bq-flow-arrow" type="button" aria-label={copy.previous[locale]}
+     onClick={()=>switchTo(current-1)}><ChevronLeft size={18}/></button>
+    <div className="bq-flow-pagination">
+     {stories.map((_,index)=><button key={index} type="button"
+       aria-label={copy.slide[locale]+' '+(index+1)}
+       aria-current={current===index?'true':undefined}
+       onClick={()=>switchTo(index)}
+       className={'bq-flow-step'+(index===current?' is-active':'')}>
+        <span key={current===index?'active-'+current:'rest-'+index}
+         className={index===current&&!paused&&!reducedMotion?'bq-flow-progress':''}/>
+       </button>)}
+    </div>
+    <button className="bq-flow-arrow" type="button" aria-label={copy.next[locale]}
+      onClick={()=>switchTo(current+1)}><ChevronRight size={18}/></button>
+   </div>
+  </div>
+ </section>;
+}
 
 export default function AdminLogin(){
  const {locale}=useLanguage();
  const t=(key:keyof typeof copy)=>copy[key][locale];
  const [login,setLogin]=useState('');
  const [password,setPassword]=useState('');
- const [visible,setVisible]=useState(false);
+ const [showPassword,setShowPassword]=useState(false);
  const [pending,setPending]=useState(false);
  const [error,setError]=useState<'error'|'blocked'|'unavailable'|null>(null);
 
  const submit=async(event:FormEvent<HTMLFormElement>)=>{
-  event.preventDefault();
-  if(pending)return;
+  event.preventDefault();if(pending)return;
   setPending(true);setError(null);
   try{
    const response=await fetch('/api/admin/session',{
@@ -46,66 +174,60 @@ export default function AdminLogin(){
     headers:{'Content-Type':'application/json','X-BQ-Admin':'1'},
     body:JSON.stringify({login:login.trim().toLowerCase(),password})
    });
-   if(!response.ok){
-    setError(response.status===429?'blocked':response.status>=500?'unavailable':'error');
-    return;
-   }
+   if(!response.ok){setError(response.status===429?'blocked':response.status>=500?'unavailable':'error');return}
    window.location.assign('/admin');
   }catch{setError('unavailable')}
   finally{setPending(false)}
  };
-
- return <main className="bq-soft-login">
-  <div className="bq-soft-login-shell">
-   <header className="bq-soft-login-header">
-    <Link href="/" className="bq-soft-login-logo" aria-label="BIR QADAM">
-     <Image className="bq-soft-login-logo-light" src="/brand/bir-qadam-horizontal.svg"
-       alt="BIR QADAM" width={190} height={30} priority unoptimized/>
-     <Image className="bq-soft-login-logo-dark" src="/brand/bir-qadam-horizontal-inverse.svg"
-       alt="" aria-hidden="true" width={190} height={30} priority unoptimized/>
-    </Link>
-    <SettingsMenu compact/>
-   </header>
-
-   <div className="bq-soft-login-content">
-    <section className="bq-soft-login-card" aria-labelledby="bq-soft-login-title">
-     <div className="bq-soft-login-card-inner">
-      <div className="bq-soft-login-eyebrow"><span className="bq-soft-login-eyebrow-icon"><LockKeyhole size={15} aria-hidden="true"/></span>{t('eyebrow')}</div>
-      <h1 id="bq-soft-login-title">{t('title')}<span>.</span></h1>
-      <p className="bq-soft-login-caption">{t('intro')}</p>
-
-      <form className="bq-soft-login-form" onSubmit={submit}>
+ return <main className="bq-flow-login">
+  <div className="bq-flow-layout">
+   <div className="bq-flow-left">
+    <header className="bq-flow-brand-header">
+     <Link href="/" aria-label="BIR QADAM" className="bq-flow-brand">
+      <Image src="/brand/bir-qadam-horizontal-inverse.svg" alt="bir qadam" width={183} height={30} priority unoptimized />
+     </Link>
+     <span className="bq-flow-version">BIR QADAM / HQ</span>
+    </header>
+    <StorySlider locale={locale}/>
+   </div>
+   <div className="bq-flow-portal">
+    <header className="bq-flow-portal-header">
+     <span className="bq-flow-private">SUPER ADMIN · PRIVATE ACCESS</span>
+     <SettingsMenu compact/>
+    </header>
+    <div className="bq-flow-form-shell">
+     <div className="bq-flow-form">
+      <div className="bq-flow-form-role"><LockKeyhole size={15} aria-hidden="true"/>{t('role')}</div>
+      <h1>{t('title')}</h1>
+      <p className="bq-flow-subtitle">{t('subtitle')}</p>
+      <form onSubmit={submit}>
        <label htmlFor="bq-super-login">{t('username')}</label>
-       <div className="bq-soft-login-field">
-        <UserRound size={17} aria-hidden="true"/>
-        <input id="bq-super-login" type="text" autoCapitalize="none" autoComplete="username" spellCheck={false}
-         value={login} onChange={e=>setLogin(e.target.value)} placeholder={t('usernamePlaceholder')}
-         pattern="[A-Za-z][A-Za-z0-9_.-]{3,31}" minLength={4} maxLength={32} required/>
+       <input id="bq-super-login" type="text" autoCapitalize="none" autoComplete="username"
+         spellCheck={false} value={login} onChange={e=>setLogin(e.target.value)}
+         placeholder={t('usernamePlaceholder')} pattern="[A-Za-z][A-Za-z0-9_.-]{3,31}"
+         minLength={4} maxLength={32} required/>
+       <label htmlFor="bq-super-pass">{t('password')}</label>
+       <div className="bq-flow-password">
+        <input id="bq-super-pass" type={showPassword?'text':'password'}
+         autoComplete="current-password" placeholder={t('passwordPlaceholder')}
+         value={password} onChange={e=>setPassword(e.target.value)} maxLength={256} required/>
+        <button type="button" aria-label={showPassword?t('hide'):t('show')} aria-pressed={showPassword}
+          onClick={()=>setShowPassword(v=>!v)}>{showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button>
        </div>
-       <label htmlFor="bq-super-password">{t('password')}</label>
-       <div className="bq-soft-login-field">
-        <LockKeyhole size={17} aria-hidden="true"/>
-        <input id="bq-super-password" type={visible?'text':'password'} autoComplete="current-password"
-         value={password} onChange={e=>setPassword(e.target.value)}
-         placeholder={t('passwordPlaceholder')} maxLength={256} required/>
-        <button type="button" className="bq-soft-login-eye"
-         aria-label={visible?t('conceal'):t('reveal')} aria-pressed={visible}
-         onClick={()=>setVisible(v=>!v)}>{visible?<EyeOff size={18}/>:<Eye size={18}/>}</button>
-       </div>
-       {error&&<p className="bq-soft-login-error" role="alert">{t(error)}</p>}
-       <button className="bq-soft-login-submit" type="submit" disabled={pending}>
-        <span>{pending?t('loading'):t('submit')}</span><ArrowRight size={18} aria-hidden="true"/>
+       {error&&<p className="bq-flow-error" role="alert">{t(error)}</p>}
+       <button className="bq-flow-submit" type="submit" disabled={pending}>
+        <span>{pending?t('loading'):t('submit')}</span>
+        <span className="bq-flow-submit-arrow"><ArrowRight size={18}/></span>
        </button>
       </form>
-      <p className="bq-soft-login-security"><ShieldCheck size={15} aria-hidden="true"/>{t('security')}</p>
+      <p className="bq-flow-security"><ShieldCheck size={16}/>{t('security')}</p>
      </div>
-    </section>
+    </div>
+    <footer className="bq-flow-portal-footer">
+     <Link href="/"><ArrowLeft size={15}/>{t('back')}</Link>
+     <span>© BIR QADAM 2026</span>
+    </footer>
    </div>
-
-   <footer className="bq-soft-login-footer">
-    <Link href="/" className="bq-soft-login-back"><ArrowLeft size={14} aria-hidden="true"/>{t('back')}</Link>
-    <span>© BIR QADAM</span>
-   </footer>
   </div>
  </main>;
 }
