@@ -228,10 +228,6 @@
  .bq-soft-login-frame{animation:bq-soft-appear .65s .06s cubic-bezier(.16,1,.3,1) both}
  .bq-soft-login-footer{animation:bq-soft-appear .55s .16s ease-out both}
  @keyframes bq-soft-appear{from{opacity:0;transform:translate3d(0,11px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
- body:has(.bq-soft-login) .bq-mini-backdrop{animation:bq-soft-overlay .25s ease-out both}
- body:has(.bq-soft-login) .bq-mini-sheet{animation:bq-soft-sheet .34s cubic-bezier(.16,1,.3,1) both}
- @keyframes bq-soft-overlay{from{opacity:0}to{opacity:1}}
- @keyframes bq-soft-sheet{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 }
 @media(prefers-reduced-motion:reduce){
  .bq-soft-login *{animation:none!important;transition:none!important}
