@@ -81,3 +81,24 @@
  .bq-admin-drivers-pair{gap:8px}
 }
 @media(prefers-reduced-motion:reduce){.admin-drivers-shortcut,.bq-admin-drivers-add{transition:none}}
+
+
+/* Driver status controls */
+.bq-admin-drivers-filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--border)}
+.bq-admin-drivers-filters button{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:7px 11px;border:1px solid transparent;background:transparent;color:var(--ui-muted);border-radius:9px;cursor:pointer;font-size:11px;font-weight:750;transition:background-color .15s ease,color .15s ease}
+.bq-admin-drivers-filters button[aria-pressed="true"]{background:var(--tint);border-color:var(--border);color:var(--ink)}
+.bq-admin-drivers-filters button span{font-size:10px;opacity:.8}
+.bq-admin-drivers-tags .bq-admin-drivers-status{border:1px solid var(--border);font-weight:800}
+.bq-admin-drivers-status.is-active{background:var(--tint);color:var(--accent-strong);border-color:var(--accent-strong)}
+.bq-admin-drivers-status.is-disabled{background:var(--surface);color:var(--ui-muted)}
+.bq-admin-drivers-row-actions .bq-admin-drivers-status-button{width:auto;height:auto;min-height:35px;padding:7px 11px;white-space:nowrap;font-size:11px;font-weight:760;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--ink)}
+.bq-admin-drivers-row-actions .bq-admin-drivers-status-button:hover{background:var(--tint)}
+.bq-admin-drivers-access{display:flex;flex-direction:column;align-items:flex-start!important;gap:7px!important}
+.bq-admin-drivers-access p{font-size:10px;line-height:1.55;margin:0;color:var(--ui-muted)}
+@media(max-width:640px){
+ .bq-admin-drivers-filters{padding:9px 12px}
+ .bq-admin-drivers-tags{order:3;padding-left:53px}
+ .bq-admin-drivers-row-actions{order:4;width:100%;justify-content:flex-end}
+ .bq-admin-drivers-row-actions .bq-admin-drivers-status-button{margin-right:auto}
+}
+@media(prefers-reduced-motion:reduce){.bq-admin-drivers-filters button{transition:none}}
