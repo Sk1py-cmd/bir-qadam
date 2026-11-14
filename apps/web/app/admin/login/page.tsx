@@ -58,7 +58,8 @@ export default function AdminLogin(){
   <div className="bq-admin-login-shell">
    <header className="bq-admin-login-header">
     <Link href="/" aria-label="BIR QADAM — home" className="bq-admin-login-brand">
-     <Image src="/brand/bir-qadam-horizontal.svg" width={218} height={34} alt="BIR QADAM" priority unoptimized/>
+     <Image className="bq-admin-login-brand-light" src="/brand/bir-qadam-horizontal.svg" width={218} height={34} alt="BIR QADAM" priority unoptimized/>
+     <Image className="bq-admin-login-brand-dark" src="/brand/bir-qadam-horizontal-inverse.svg" width={218} height={34} alt="" aria-hidden="true" priority unoptimized/>
     </Link>
     <Link className="bq-admin-login-back" href="/"><ArrowLeft size={16} aria-hidden="true"/>{t('back')}</Link>
    </header>
