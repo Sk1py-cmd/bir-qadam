@@ -39,6 +39,7 @@ const textByLocale={
  drivers:{ru:'Водители',uz:'Haydovchilar',en:'Drivers'},
  regions:{ru:'Регионы',uz:'Hududlar',en:'Regions'},
  partners:{ru:'Партнёры',uz:'Hamkorlar',en:'Partners'},
+ classifieds:{ru:'Объявления',uz:'E’lonlar',en:'Classifieds'},
  orders:{ru:'Заказы',uz:'Buyurtmalar',en:'Orders'},
  finances:{ru:'Финансы',uz:'Moliya',en:'Finance'},
  team:{ru:'Доступ и роли',uz:'Rollar va ruxsatlar',en:'Access & roles'},
@@ -146,11 +147,12 @@ const textByLocale={
 const primary=[
  {id:'overview',icon:LayoutDashboard,key:'overview',href:'/admin'},
  {id:'drivers',icon:CarFront,key:'drivers',href:'/admin/drivers'},
+ {id:'partners',icon:Handshake,key:'partners',href:'/admin/partners'},
+ {id:'classifieds',icon:Megaphone,key:'classifieds',href:'/admin/classifieds'},
  {id:'categories',icon:ShoppingBag,key:'categories',href:'#bq-console-services'}
 ] as const;
 const upcoming=[
  {id:'regions',icon:MapPinned,key:'regions'},
- {id:'partners',icon:Handshake,key:'partners'},
  {id:'orders',icon:PackageCheck,key:'orders'},
  {id:'finances',icon:Wallet,key:'finances'},
  {id:'team',icon:UsersRound,key:'team'}
@@ -253,7 +255,7 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
    <div className="bq-console-sidebar-subbrand"><span className="bq-console-tiny-dot"/>{t('controlCenter')}</div>
    <nav className="bq-console-nav" aria-label={t('manage')}>
     <p className="bq-console-nav-caption">{t('workspace')}</p>
-    {primary.map(({id,icon:Icon,key,href})=><Link key={id} href={preview?(id==='drivers'?'/admin/demo/drivers':id==='categories'?'#bq-console-services':'/admin/demo'):href}
+    {primary.map(({id,icon:Icon,key,href})=><Link key={id} href={preview?(id==='drivers'?'/admin/demo/drivers':id==='partners'?'/admin/demo/partners':id==='classifieds'?'/admin/demo/classifieds':id==='categories'?'#bq-console-services':'/admin/demo'):href}
       className={'bq-console-nav-link'+(id==='overview'?' is-active':'')}
       onClick={()=>setDrawerOpen(false)} aria-current={id==='overview'?'page':undefined}>
       <Icon size={19} strokeWidth={1.75} aria-hidden="true"/><span>{t(key)}</span>
@@ -424,7 +426,6 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
      </div>
      <div className="bq-console-roadmap-grid">
       {[
-       {id:'partners',icon:Handshake,title:'partners',desc:'partnerText'},
        {id:'regions',icon:MapPinned,title:'regions',desc:'regionText'},
        {id:'orders',icon:PackageCheck,title:'orders',desc:'orderText'},
        {id:'finances',icon:Wallet,title:'finances',desc:'financeText'}

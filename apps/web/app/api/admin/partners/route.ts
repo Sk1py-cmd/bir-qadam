@@ -1,0 +1,46 @@
+import {NextRequest,NextResponse} from 'next/server';
+import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../lib/admin-server';
+import {partnerData} from '../../../lib/marketplace-validation';
+
+export const runtime='nodejs';
+export const dynamic='force-dynamic';
+const fail=(status:number,error:string)=>NextResponse.json({error},{status,headers:{'Cache-Control':'no-store'}});
+
+export async function GET(request:NextRequest){
+ try{
+  const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
+  if(!admin)return fail(401,'Unauthorized');
+  const data=await pool().query(`SELECT p.id,p.name,p.kind,p.service_category AS category,p.city,p.address,p.is_active AS active,
+    u.phone AS "ownerPhone",p.created_at AS "createdAt"
+    FROM partners p JOIN users u ON u.id=p.owner_id ORDER BY p.created_at DESC LIMIT 300`);
+  return NextResponse.json({data:data.rows},{headers:{'Cache-Control':'no-store'}});
+ }catch{return fail(503,'Database unavailable');}
+}
+
+export async function POST(request:NextRequest){
+ if(!csrfSafe(request))return fail(403,'Invalid origin');
+ const parsed=partnerData.safeParse(await request.json().catch(()=>null));
+ if(!parsed.success)return fail(400,'Invalid partner data');
+ try{
+  const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
+  if(!admin)return fail(401,'Unauthorized');
+  const x=parsed.data;
+  const db=await pool().connect();
+  try{
+   await db.query('BEGIN');
+   // Never overwrite the role or credentials of an existing account.
+   let owner=await db.query('SELECT id FROM users WHERE phone=$1 FOR UPDATE',[x.ownerPhone]);
+   if(!owner.rowCount)owner=await db.query("INSERT INTO users(phone,role) VALUES($1,'partner') RETURNING id",[x.ownerPhone]);
+   const result=await db.query(`INSERT INTO partners(owner_id,name,kind,service_category,city,address,is_active)
+    VALUES($1,$2,$3,$4,$5,$6,false) RETURNING id`,
+    [owner.rows[0].id,x.name,x.kind,x.category,x.city,x.address||null]);
+   await db.query("INSERT INTO partner_admin_events(partner_id,actor_id,action) VALUES($1,$2,'created')",[result.rows[0].id,admin.id]);
+   await db.query('COMMIT');
+   return NextResponse.json({id:result.rows[0].id},{status:201,headers:{'Cache-Control':'no-store'}});
+  }catch(e){
+   await db.query('ROLLBACK');
+   if((e as {code?:string}).code==='23505')return fail(409,'Duplicate record; retry');
+   return fail(503,'Could not create partner');
+  }finally{db.release();}
+ }catch{return fail(503,'Database unavailable');}
+}

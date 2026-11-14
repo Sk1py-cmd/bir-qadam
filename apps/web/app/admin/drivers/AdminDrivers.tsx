@@ -3,7 +3,7 @@
 import {useEffect,useMemo,useRef,useState, type FormEvent} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import {CarFront,Check,ChevronRight,Edit3,Plus,Search,Trash2,UsersRound,X,Menu,LayoutDashboard,ShoppingBag,Handshake,MapPinned,Wallet,PackageCheck,ShieldCheck,LogOut,LockKeyhole,RefreshCw} from 'lucide-react';
+import {CarFront,Check,ChevronRight,Edit3,Plus,Search,Trash2,UsersRound,X,Menu,LayoutDashboard,ShoppingBag,Handshake,MapPinned,Wallet,PackageCheck,ShieldCheck,LogOut,LockKeyhole,RefreshCw,Megaphone} from 'lucide-react';
 import {useLanguage} from '../../components/Language';
 import {UZ_REGIONS} from '../../lib/uzbekistan-locations';
 import SettingsMenu from '../../components/SettingsMenu';
@@ -61,6 +61,7 @@ const copy={
  overview:{ru:'Обзор',uz:'Umumiy ko‘rinish',en:'Overview'},
  categories:{ru:'Все направления',uz:'Barcha yo‘nalishlar',en:'All services'},
  partners:{ru:'Партнёры',uz:'Hamkorlar',en:'Partners'},
+ classifieds:{ru:'Объявления',uz:'E’lonlar',en:'Classifieds'},
  orders:{ru:'Заказы',uz:'Buyurtmalar',en:'Orders'},
  regions:{ru:'Регионы',uz:'Hududlar',en:'Regions'},
  finances:{ru:'Финансы',uz:'Moliya',en:'Finance'},
@@ -200,10 +201,11 @@ export default function AdminDrivers({preview=false}:{preview?:boolean}){
     <p className="bq-console-nav-caption">{t('workingSpace')}</p>
     <Link className="bq-console-nav-link" href={preview?'/admin/demo':'/admin'}><LayoutDashboard size={19}/>{t('overview')}</Link>
     <Link className="bq-console-nav-link is-active" href={preview?'/admin/demo/drivers':'/admin/drivers'} aria-current="page"><CarFront size={19}/>{t('title')}</Link>
+    <Link className="bq-console-nav-link" href={preview?'/admin/demo/partners':'/admin/partners'}><Handshake size={19}/>{t('partners')}</Link>
+    <Link className="bq-console-nav-link" href={preview?'/admin/demo/classifieds':'/admin/classifieds'}><Megaphone size={19}/>{t('classifieds')}</Link>
     <Link className="bq-console-nav-link" href={preview?'/admin/demo#bq-console-services':'/admin#bq-console-services'}><ShoppingBag size={19}/>{t('categories')}</Link>
     <p className="bq-console-nav-caption bq-console-nav-caption-second">{t('management')}</p>
     {[
-     {key:'partners',icon:Handshake},
      {key:'orders',icon:PackageCheck},
      {key:'regions',icon:MapPinned},
      {key:'finances',icon:Wallet}
