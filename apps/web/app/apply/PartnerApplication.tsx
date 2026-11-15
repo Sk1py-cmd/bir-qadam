@@ -1,11 +1,12 @@
 'use client';
-import {useEffect,useState,type FormEvent,type ChangeEvent} from 'react';
+import {useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,ArrowRight,CheckCircle2,Handshake,ShieldCheck,Store,UtensilsCrossed,Wrench,Camera,X} from 'lucide-react';
 import MarketplaceChrome from '../components/MarketplaceChrome';
 import SettingsMenu from '../components/SettingsMenu';
 import {useLanguage} from '../components/Language';
 import './apply.css';
+import MediaPicker from '../components/MediaPicker';
 const dictionary={
  eyebrow:{ru:'ПАРТНЁРСТВО / BIR QADAM',uz:'HAMKORLIK / BIR QADAM',en:'PARTNERSHIP / BIR QADAM'},
  title:{ru:'Присоединяйтесь к BIR QADAM.',uz:'BIR QADAM hamkori bo‘ling.',en:'Join BIR QADAM.'},
@@ -28,6 +29,10 @@ const dictionary={
  failed:{ru:'Не удалось отправить заявку. Проверьте данные и попробуйте снова.',uz:'Ariza yuborilmadi. Ma’lumotlarni tekshirib qayta urinib ko‘ring.',en:'Could not submit. Check the form and try again.'},
  back:{ru:'Вернуться на сайт',uz:'Saytga qaytish',en:'Back to site'},
  secure:{ru:'Публикация только после проверки',uz:'Faqat tekshiruvdan keyin e’lon qilinadi',en:'Published only after review'},
+ logo:{ru:'Логотип компании',uz:'Korxona logotipi',en:'Business logo'},
+ cover:{ru:'Главная обложка',uz:'Asosiy muqova rasmi',en:'Main cover image'},
+ gallery:{ru:'Фотогалерея — до 10 фото',uz:'Fotogalereya — 10 tagacha',en:'Photo gallery — up to 10'},
+ mediaLimit:{ru:'Общий размер всех фото не должен превышать 3,2 МБ.',uz:'Barcha rasmlar jami 3,2 MB dan oshmasligi kerak.',en:'Combined images must be below 3.2 MB.'},
  photo:{ru:'Фото заведения или вашей работы',uz:'Joyingiz yoki ishingiz surati',en:'Photo of your business or work'},
  photoHint:{ru:'JPEG, PNG или WebP · до 1 МБ. Не загружайте документы и фотографии удостоверений.',uz:'JPEG, PNG yoki WebP · 1 MB gacha. Hujjat va shaxsiy guvohnoma rasmini yuklamang.',en:'JPEG, PNG or WebP · up to 1 MB. Do not upload IDs or personal documents.'},
  photoSelect:{ru:'Выбрать фото',uz:'Rasm tanlash',en:'Choose photo'},
@@ -63,30 +68,21 @@ export default function PartnerApplication(){
  const [busy,setBusy]=useState(false);
  const [status,setStatus]=useState<'form'|'success'>('form');
  const [error,setError]=useState('');
- const [photo,setPhoto]=useState<File|null>(null);
- const [previewUrl,setPreviewUrl]=useState<string|null>(null);
- useEffect(()=>{
-  if(!photo){setPreviewUrl(null);return}
-  const url=URL.createObjectURL(photo);
-  setPreviewUrl(url);
-  return()=>URL.revokeObjectURL(url);
- },[photo]);
- const choosePhoto=(event:ChangeEvent<HTMLInputElement>)=>{
-  const image=event.target.files?.[0];
-  event.target.value='';
-  if(!image)return;
-  if(!['image/jpeg','image/png','image/webp'].includes(image.type)||image.size>1048576||image.size<32){
-   setError('photoError');return;
-  }
-  setPhoto(image);setError('');
- };
+ const [logo,setLogo]=useState<File[]>([]);
+ const [cover,setCover]=useState<File[]>([]);
+ const [gallery,setGallery]=useState<File[]>([]);
+ const mediaTotal=[...logo,...cover,...gallery].reduce((n,f)=>n+f.size,0);
+ const [mediaError,setMediaError]=useState(false);
  const submit=async(event:FormEvent<HTMLFormElement>)=>{
   event.preventDefault();if(busy||!form.consent)return;
+  if(mediaTotal>3355443){setMediaError(true);return}setMediaError(false);
   setBusy(true);setError('');
   try{
    const payload=new FormData();
    payload.append('application',JSON.stringify(form));
-   if(photo)payload.append('photo',photo,photo.name);
+   logo.forEach(f=>payload.append('logo',f,f.name));
+   cover.forEach(f=>payload.append('cover',f,f.name));
+   gallery.forEach(f=>payload.append('gallery',f,f.name));
    const response=await fetch('/api/partner-applications',{method:'POST',credentials:'same-origin',body:payload});
    if(!response.ok){setError(response.status===409?'duplicate':response.status===429?'limit':'failed');return}
    setStatus('success');
@@ -112,21 +108,12 @@ export default function PartnerApplication(){
     <label>{t('city')}<input required minLength={2} maxLength={100} value={form.city} onChange={e=>setForm({...form,city:e.target.value})}/></label>
     <label>{t('address')}<input maxLength={250} value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>
     <label>{t('description')}<textarea rows={3} maxLength={1500} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
-    <div className="bq-apply-photo">
-     <span className="bq-apply-photo-label">{t('photo')}</span>
-     <div className="bq-apply-photo-content">
-      <div className="bq-apply-photo-preview">
-       {previewUrl?<img src={previewUrl} alt={t('photo')} />:<Camera size={30} strokeWidth={1.5} aria-hidden="true"/>}
-      </div>
-      <div className="bq-apply-photo-actions">
-       <label className="bq-apply-photo-picker"><Camera size={16}/>{photo?t('photoReplace'):t('photoSelect')}
-        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} disabled={busy} />
-       </label>
-       {photo&&<button type="button" className="bq-apply-photo-remove" onClick={()=>{setPhoto(null);setError('')}} disabled={busy}><X size={15}/>{t('photoRemove')}</button>}
-       <small>{t('photoHint')}</small>
-      </div>
-     </div>
-     <small className="bq-apply-photo-private"><ShieldCheck size={15}/>{t('photoPrivacy')}</small>
+    <div className="bq-apply-multi">
+     <MediaPicker title={t('logo')} max={1} files={logo} onChange={setLogo} locale={locale} />
+     <MediaPicker title={t('cover')} max={1} files={cover} onChange={setCover} locale={locale} />
+     <MediaPicker title={t('gallery')} max={10} files={gallery} onChange={setGallery} locale={locale} />
+     <small>{t('photoPrivacy')}</small>
+     {mediaError&&<p role="alert" className="bq-apply-error">{t('mediaLimit')}</p>}
     </div>
     <div className="bq-apply-honey" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={e=>setForm({...form,website:e.target.value})}/></label></div>
     <label className="bq-apply-consent"><input type="checkbox" required checked={form.consent} onChange={e=>setForm({...form,consent:e.target.checked})}/><span>{t('consent')}</span></label>

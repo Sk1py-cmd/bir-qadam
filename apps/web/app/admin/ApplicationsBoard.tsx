@@ -6,7 +6,7 @@ import SettingsMenu from '../components/SettingsMenu';
 import {useLanguage} from '../components/Language';
 import './applications.css';
 
-type Application={id:string;name:string;contactName:string;phone:string;kind:string;category:string;city:string;address:string;description:string;status:'pending'|'approved'|'rejected';note:string|null;createdAt:string;reviewedAt:string|null;partnerId:string|null;hasPhoto:boolean};
+type Application={id:string;name:string;contactName:string;phone:string;kind:string;category:string;city:string;address:string;description:string;status:'pending'|'approved'|'rejected';note:string|null;createdAt:string;reviewedAt:string|null;partnerId:string|null;hasPhoto:boolean;media:{id:string;role:'logo'|'cover'|'gallery';position:number}[]};
 const copy={
  title:{ru:'Заявки партнёров',uz:'Hamkorlik arizalari',en:'Partner applications'},
  subtitle:{ru:'Проверяйте новые заявки перед подключением компаний и специалистов.',uz:'Korxona va mutaxassislarni ulashdan oldin arizalarni tekshiring.',en:'Review new applications before onboarding businesses and professionals.'},
@@ -34,6 +34,7 @@ const copy={
  phone:{ru:'Телефон',uz:'Telefon',en:'Phone'},
  description:{ru:'Описание',uz:'Tavsif',en:'Description'},
  photo:{ru:'Фото партнёра',uz:'Hamkor rasmi',en:'Partner photo'},
+ gallery:{ru:'Галерея фотографий',uz:'Rasmlar galereyasi',en:'Photo gallery'},
  location:{ru:'Адрес',uz:'Manzil',en:'Address'},
  important:{ru:'Одобрение создаёт неактивный профиль партнёра. Для публикации его необходимо активировать отдельно.',uz:'Tasdiqlash nofaol hamkor profilini yaratadi. E’lon qilish uchun uni alohida faollashtirish kerak.',en:'Approving creates an inactive partner. You must activate the profile separately to publish it.'},
  login:{ru:'Войти',uz:'Kirish',en:'Sign in'},
@@ -130,7 +131,9 @@ export default function ApplicationsBoard({preview=false}:{preview?:boolean}){
     <div className="bq-appreview-sheet-head"><h2 id="bq-appreview-dialog-title">{selected.name}</h2><button aria-label={t('cancel')} type="button" disabled={busy} onClick={()=>setSelected(null)}><X size={19}/></button></div>
     <div className="bq-appreview-detail">
      <span className={'bq-appreview-status is-'+selected.status}>{t(selected.status)}</span>
-     {selected.hasPhoto&&<div className="bq-appreview-photo"><img src={'/api/admin/applications/'+selected.id+'/photo'} alt={t('photo')}/></div>}
+     {selected.media?.length>0?<div className="bq-appreview-gallery" aria-label={t('gallery')}>{selected.media.map(image=>
+      <div key={image.id}><img loading="lazy" src={'/api/admin/applications/'+selected.id+'/media/'+image.id} alt={image.role+' '+(image.position+1)}/><small>{image.role==='logo'?'Logo':image.role==='cover'?'Cover':String(image.position+1)}</small></div>
+     )}</div>:selected.hasPhoto&&<div className="bq-appreview-photo"><img src={'/api/admin/applications/'+selected.id+'/photo'} alt={t('photo')}/></div>}
      <p><strong>{t('contact')}</strong>{selected.contactName}</p>
      <p><strong>{t('phone')}</strong><a href={'tel:'+selected.phone}><Phone size={15}/>{selected.phone}</a></p>
      <p><strong>{t('location')}</strong><span><MapPin size={15}/>{selected.city}{selected.address?' · '+selected.address:''}</span></p>

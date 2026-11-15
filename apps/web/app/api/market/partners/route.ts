@@ -12,7 +12,11 @@ export async function GET(request:NextRequest){
  if(kind&&!['store','restaurant','hotel','service'].includes(kind))return fail(400,'Invalid kind');
  try{
   const result=await pool().query(`SELECT p.id,p.name,p.kind,p.service_category AS category,p.city,p.address,p.description,
-    CASE WHEN ph.partner_id IS NOT NULL THEN '/api/market/partners/'||p.id::text||'/photo' ELSE p.photo_url END AS "photoUrl",p.public_phone AS "publicPhone"
+    COALESCE((SELECT '/api/market/partners/'||p.id::text||'/media/'||m.id::text
+      FROM partner_media m WHERE m.partner_id=p.id AND m.role='cover' LIMIT 1),
+      CASE WHEN ph.partner_id IS NOT NULL THEN '/api/market/partners/'||p.id::text||'/photo' ELSE p.photo_url END) AS "photoUrl",
+    (SELECT '/api/market/partners/'||p.id::text||'/media/'||m.id::text
+      FROM partner_media m WHERE m.partner_id=p.id AND m.role='logo' LIMIT 1) AS "logoUrl",p.public_phone AS "publicPhone"
     FROM partners p LEFT JOIN partner_profile_photos ph ON ph.partner_id=p.id WHERE p.is_active=true
     AND ($1::text='' OR p.kind=$1)
     AND ($2::text='' OR p.service_category=$2)

@@ -72,3 +72,16 @@
  .bq-public-partner-info h1{font-size:35px}
 }
 @media(prefers-reduced-motion:reduce){.bq-public-card{transition:none}}
+
+.bq-public-partner-brand{display:flex;align-items:center;gap:14px;min-width:0}
+.bq-public-partner-brand img{height:60px;width:60px;object-fit:cover;border-radius:16px;border:1px solid var(--pub-line);flex:none}
+.bq-public-gallery{margin:30px 0}
+.bq-public-gallery-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.bq-public-gallery-grid a{display:block;aspect-ratio:1.15;border-radius:13px;overflow:hidden;background:var(--pub-paper);border:1px solid var(--pub-line)}
+.bq-public-gallery-grid img{height:100%;width:100%;object-fit:cover;transition:transform .22s ease}
+.bq-public-gallery-grid a:hover img{transform:scale(1.04)}
+.bq-public-offer-images{display:flex;gap:6px;padding:0 13px 11px;overflow-x:auto}
+.bq-public-offer-images a{display:block;width:48px;height:48px;flex:none;border-radius:8px;overflow:hidden;border:1px solid var(--pub-line)}
+.bq-public-offer-images img{height:100%;width:100%;object-fit:cover}
+@media(max-width:700px){.bq-public-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.bq-public-partner-brand img{height:48px;width:48px;border-radius:12px}}
+@media(prefers-reduced-motion:reduce){.bq-public-gallery-grid img{transition:none}}

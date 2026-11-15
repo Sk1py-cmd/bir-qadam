@@ -46,3 +46,6 @@
 .bq-apply-photo-private{display:flex;align-items:center;gap:7px;color:var(--ui-muted);font-size:10px;line-height:1.55}
 .bq-apply-photo-private svg{color:var(--accent-strong);flex:none}
 @media(max-width:520px){.bq-apply-photo{padding:13px}.bq-apply-photo-preview{width:96px;height:91px}.bq-apply-photo-content{gap:12px;align-items:flex-start}.bq-apply-photo-actions{gap:6px}.bq-apply-photo-picker,.bq-apply-photo-remove{padding:7px 9px;min-height:35px}}
+
+.bq-apply-multi{display:flex;flex-direction:column;gap:11px}
+.bq-apply-multi>small{font-size:10px;color:var(--ui-muted);line-height:1.6}

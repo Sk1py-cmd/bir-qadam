@@ -2,6 +2,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {createHash} from 'node:crypto';
 import {pool} from '../../lib/admin-server';
 import {applicationInput} from '../../lib/application-validation';
+import {MAX_UPLOAD_BYTES,readMedia} from '../../lib/market-media';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -10,14 +11,16 @@ export async function POST(request:NextRequest){
  const origin=request.headers.get('origin');
  if(!origin||origin!==new URL(request.url).origin)return fail(403,'Invalid origin');
  const contentType=request.headers.get('content-type')||'';
- const limit=1420000;
+ const limit=MAX_UPLOAD_BYTES;
  if(Number(request.headers.get('content-length')||'0')>limit)return fail(413,'Photo too large');
  let body:unknown;
  let picture:Buffer|null=null;
  let pictureMime:string|null=null;
+ let media:Awaited<ReturnType<typeof readMedia>>=[];
  if(contentType.startsWith('multipart/form-data')){
   const form=await request.formData().catch(()=>null);
   if(!form)return fail(400,'Invalid form');
+  try{media=await readMedia(form)}catch{return fail(400,'Invalid images; max 10 gallery and 3.2 MB total')}
   const json=form.get('application');
   if(typeof json!=='string'||json.length>7000)return fail(400,'Invalid application');
   try{body=JSON.parse(json)}catch{return fail(400,'Invalid application')}
@@ -64,6 +67,7 @@ export async function POST(request:NextRequest){
     (name,contact_name,contact_phone,kind,service_category,city,address,description)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
     [x.name,x.contactName,x.phone,x.kind,x.category,x.city,x.address,x.description]);
+   for(const item of media){await db.query('INSERT INTO partner_application_media(application_id,role,position,content_type,body) VALUES($1,$2,$3,$4,$5)',[submission.rows[0].id,item.role,item.position,item.image.mime,item.image.body]);}
    if(picture&&pictureMime)await db.query(
     'INSERT INTO partner_application_photos(application_id,content_type,body) VALUES($1,$2,$3)',
     [submission.rows[0].id,pictureMime,picture]);

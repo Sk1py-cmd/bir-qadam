@@ -6,6 +6,7 @@ import SettingsMenu from '../components/SettingsMenu';
 import {useLanguage} from '../components/Language';
 import './admin-market.css';
 import PartnerOffers from './PartnerOffers';
+import PartnerMedia from './PartnerMedia';
 
 type Partner={id:string;name:string;kind:string;category:string;city:string;address:string|null;active:boolean;ownerPhone:string;description:string;photoUrl:string|null;publicPhone:string|null;createdAt:string};
 type Ad={id:string;title:string;description:string;category:string;city:string;phone:string;price:string|null;status:'pending'|'approved'|'rejected';createdAt:string};
@@ -86,6 +87,7 @@ const words={
  publicPhone:{ru:'Публичный телефон (необязательно)',uz:'Ochiq telefon (ixtiyoriy)',en:'Public phone (optional)'},
  offers:{ru:'Предложения',uz:'Takliflar',en:'Offers'},
  viewProfile:{ru:'Карточка партнёра',uz:'Hamkor kartasi',en:'Business profile'},
+ media:{ru:'Фотографии',uz:'Suratlar',en:'Photos'},
 }
 const kinds=['store','restaurant','hotel','service'] as const;
 const categories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services'] as const;
@@ -108,6 +110,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
  const [ad,setAd]=useState<AForm>(initialAd);
  const [busy,setBusy]=useState(false);
  const [selectedOffers,setSelectedOffers]=useState<Partner|null>(null);
+ const [selectedMedia,setSelectedMedia]=useState<Partner|null>(null);
  const isPartner=kind==='partners';
  const base='/api/admin/'+kind;
  const load=useCallback(async()=>{
@@ -221,7 +224,8 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
        </div>
        <div className="bq-market-row-actions">
         <span className={'bq-market-status is-'+status}>{label(status)}</span>
-        {isPartner?<><button type="button" disabled={busy} onClick={()=>setSelectedOffers(row as Partner)}>{t('offers')}</button>
+        {isPartner?<><button type="button" disabled={busy} onClick={()=>setSelectedMedia(row as Partner)}>{t('media')}</button>
+         <button type="button" disabled={busy} onClick={()=>setSelectedOffers(row as Partner)}>{t('offers')}</button>
          <button type="button" disabled={busy} onClick={()=>startEdit(row as Partner)}>{t('edit')}</button>
          <button type="button" disabled={busy} onClick={()=>change(row.id,!(row as Partner).active)}>{(row as Partner).active?t('suspend'):t('approve')}</button></>:
          <>{status!=='approved'&&<button type="button" disabled={busy} onClick={()=>change(row.id,'approved')}>{t('approve')}</button>}
@@ -232,6 +236,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
      })}</div>}
    </section>
   </div>
+  {selectedMedia&&!preview&&<PartnerMedia id={selectedMedia.id} name={selectedMedia.name} onClose={()=>setSelectedMedia(null)} onSaved={()=>{load().catch(()=>setError('network'))}}/>}
   {selectedOffers&&!preview&&<PartnerOffers partnerId={selectedOffers.id} partnerName={selectedOffers.name} onClose={()=>setSelectedOffers(null)}/>}
   {formOpen&&!preview&&<div className="bq-market-overlay" onPointerDown={e=>{if(e.target===e.currentTarget)close()}}>
    <section className="bq-market-sheet" role="dialog" aria-modal="true" aria-labelledby="bq-market-form-title">

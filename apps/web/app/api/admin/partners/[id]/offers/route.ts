@@ -12,8 +12,9 @@ export async function GET(request:NextRequest,ctx:C){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
-  const data=await pool().query(`SELECT id,title,description,price_uzs::text AS price,photo_url AS "photoUrl",is_active AS active
-   FROM partner_offers WHERE partner_id=$1 ORDER BY created_at DESC LIMIT 150`,[id]);
+  const data=await pool().query(`SELECT o.id,o.title,o.description,o.price_uzs::text AS price,o.photo_url AS "photoUrl",o.is_active AS active,
+   COALESCE((SELECT json_agg(json_build_object('id',m.id,'url','/api/admin/partners/'||o.partner_id::text||'/offers/'||o.id::text||'/media/'||m.id::text) ORDER BY m.position) FROM partner_offer_media m WHERE m.offer_id=o.id),'[]'::json) AS media
+   FROM partner_offers o WHERE o.partner_id=$1 ORDER BY o.created_at DESC LIMIT 150`,[id]);
   return NextResponse.json({data:data.rows},{headers:{'Cache-Control':'no-store'}});
  }catch{return fail(503,'Database unavailable');}
 }

@@ -99,3 +99,11 @@
 .bq-offers-actions button:disabled{opacity:.5;cursor:progress}
 .bq-offers-row .bq-market-status{padding:4px 7px}
 @media(max-width:480px){.bq-offers-body{padding:15px}.bq-offers-row{flex-wrap:wrap}.bq-offers-actions{flex-direction:row;width:100%}.bq-offer-sheet{max-height:94dvh}.bq-offers-body>.bq-market-add{width:100%}}
+
+.bq-offers-existing>strong{display:block;color:var(--mk-text);font-size:11px;margin-bottom:8px}
+.bq-offers-existing-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bq-offers-existing-grid>div{background:var(--mk-bg);border-radius:10px;overflow:hidden;border:1px solid var(--mk-border)}
+.bq-offers-existing-grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.bq-offers-existing-controls{display:flex;gap:4px;padding:3px;justify-content:space-around}
+.bq-offers-existing-controls button{border:0;border-radius:5px;background:transparent;color:var(--mk-text);padding:4px;cursor:pointer}
+.bq-offers-existing-controls button:disabled{opacity:.3}

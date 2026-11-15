@@ -1,9 +1,10 @@
 'use client';
 import {useCallback,useEffect,useState,type FormEvent} from 'react';
-import {Check,ExternalLink,Image as ImageIcon,Plus,ShieldCheck,X} from 'lucide-react';
+import {Check,ChevronLeft,ChevronRight,ExternalLink,Image as ImageIcon,Plus,ShieldCheck,Trash2,X} from 'lucide-react';
+import MediaPicker from '../components/MediaPicker';
 import {useLanguage} from '../components/Language';
 
-type Offer={id:string;title:string;description:string;price:string|null;photoUrl:string|null;active:boolean};
+type Offer={id:string;title:string;description:string;price:string|null;photoUrl:string|null;active:boolean;media:{id:string;url:string}[]};
 type Form={title:string;description:string;price:string;photoUrl:string};
 const empty:Form={title:'',description:'',price:'',photoUrl:''};
 const dict={
@@ -14,6 +15,9 @@ const dict={
  description:{ru:'Описание',uz:'Tavsif',en:'Description'},
  price:{ru:'Цена в сумах (необязательно)',uz:'Narx, so‘m (ixtiyoriy)',en:'Price in UZS (optional)'},
  image:{ru:'Ссылка на фото (HTTPS, необязательно)',uz:'Rasm havolasi (HTTPS, ixtiyoriy)',en:'Photo link (HTTPS, optional)'},
+ gallery:{ru:'Фотографии товара или услуги — до 5',uz:'Mahsulot yoki xizmat surati — 5 tagacha',en:'Offer photos — up to 5'},
+ existing:{ru:'Уже загруженные фото',uz:'Yuklangan rasmlar',en:'Existing photos'},
+ mediaLimit:{ru:'Не более 5 фото общим размером до 3,2 МБ.',uz:'5 tagacha surat, jami 3,2 MB.',en:'Up to 5 images, 3.2 MB total.'},
  save:{ru:'Сохранить',uz:'Saqlash',en:'Save'},
  cancel:{ru:'Отмена',uz:'Bekor qilish',en:'Cancel'},
  edit:{ru:'Изменить',uz:'Tahrirlash',en:'Edit'},
@@ -35,6 +39,9 @@ export default function PartnerOffers({partnerId,partnerName,onClose}:{partnerId
  const [editing,setEditing]=useState<string|null>(null);
  const [open,setOpen]=useState(false);
  const [draft,setDraft]=useState<Form>(empty);
+ const [files,setFiles]=useState<File[]>([]);
+ const [existing,setExisting]=useState<{id:string;url:string}[]>([]);
+ const [mediaDirty,setMediaDirty]=useState(false);
  const [busy,setBusy]=useState(false);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState('');
@@ -56,8 +63,8 @@ export default function PartnerOffers({partnerId,partnerName,onClose}:{partnerId
   document.addEventListener('keydown',onKey);
   return()=>document.removeEventListener('keydown',onKey);
  },[busy,open,onClose]);
- const start=()=>{setEditing(null);setDraft({...empty});setError('');setOpen(true)};
- const edit=(o:Offer)=>{setEditing(o.id);setDraft({title:o.title,description:o.description,photoUrl:o.photoUrl??'',price:o.price??''});setError('');setOpen(true)};
+ const start=()=>{setEditing(null);setDraft({...empty});setFiles([]);setExisting([]);setMediaDirty(false);setError('');setOpen(true)};
+ const edit=(o:Offer)=>{setEditing(o.id);setDraft({title:o.title,description:o.description,photoUrl:o.photoUrl??'',price:o.price??''});setExisting(o.media??[]);setFiles([]);setMediaDirty(false);setError('');setOpen(true)};
  const send=async(url:string,method:'POST'|'PUT'|'PATCH',data:unknown)=>{
   const response=await fetch(url,{method,credentials:'same-origin',headers:{'Content-Type':'application/json','X-BQ-Admin':'1'},body:JSON.stringify(data)});
   if(response.status===401){window.location.assign('/admin/login');throw Error('unauthorized');}
@@ -68,13 +75,27 @@ export default function PartnerOffers({partnerId,partnerName,onClose}:{partnerId
   e.preventDefault();
   const price=draft.price.trim()===''?null:Number(draft.price);
   if(draft.title.trim().length<2||draft.title.trim().length>120||draft.description.trim().length>1000||
-    (price!==null&&(!Number.isSafeInteger(price)||price<0))||!validPhoto(draft.photoUrl)){setError('invalid');return;}
+   (price!==null&&(!Number.isSafeInteger(price)||price<0))||!validPhoto(draft.photoUrl)||
+   existing.length+files.length>5||files.reduce((n,f)=>n+f.size,0)>3355443){setError('invalid');return}
   setBusy(true);setError('');
   try{
-   await send(editing?endpoint+'/'+editing:endpoint,editing?'PUT':'POST',{
-    title:draft.title,description:draft.description,price,photoUrl:draft.photoUrl
-   });
-   setEditing(null);setOpen(false);
+   const url=editing?endpoint+'/'+editing:endpoint;
+   const response=await fetch(url,{method:editing?'PUT':'POST',credentials:'same-origin',
+    headers:{'Content-Type':'application/json','X-BQ-Admin':'1'},
+    body:JSON.stringify({title:draft.title,description:draft.description,price,photoUrl:draft.photoUrl})});
+   if(response.status===401){window.location.assign('/admin/login');return}
+   if(!response.ok)throw Error('offer');
+   const created=editing?editing:(await response.json() as {id:string}).id;
+   if(files.length||mediaDirty){
+    const payload=new FormData();
+    const order=[...existing.map(m=>m.id),...files.map((_,i)=>'new:'+i)];
+    payload.set('order',JSON.stringify(order));
+    files.forEach(f=>payload.append('gallery',f,f.name));
+    const saved=await fetch(endpoint+'/'+created+'/media',{method:'PUT',credentials:'same-origin',
+     headers:{'X-BQ-Admin':'1'},body:payload});
+    if(!saved.ok)throw Error('media');
+   }
+   await load();setEditing(null);setOpen(false);setFiles([]);setExisting([]);setMediaDirty(false);
   }catch{setError('error')}finally{setBusy(false)}
  };
  const toggle=async(o:Offer)=>{setBusy(true);setError('');try{await send(endpoint+'/'+o.id,'PATCH',{active:!o.active})}catch{setError('error')}finally{setBusy(false)}};
@@ -92,6 +113,19 @@ export default function PartnerOffers({partnerId,partnerName,onClose}:{partnerId
      <label>{t('description')}<textarea maxLength={1000} rows={3} value={draft.description} onChange={e=>setDraft({...draft,description:e.target.value})}/></label>
      <label>{t('price')}<input type="number" min={0} step={1} value={draft.price} onChange={e=>setDraft({...draft,price:e.target.value})}/></label>
      <label>{t('image')}<input type="url" placeholder="https://…" maxLength={2048} value={draft.photoUrl} onChange={e=>setDraft({...draft,photoUrl:e.target.value})}/></label>
+     {existing.length>0&&<div className="bq-offers-existing">
+      <strong>{t('existing')}</strong>
+      <div className="bq-offers-existing-grid">{existing.map((image,index)=><div key={image.id}>
+       <img src={image.url} alt={t('gallery')+' '+(index+1)}/>
+       <div className="bq-offers-existing-controls">
+        <button type="button" disabled={index===0} aria-label="Earlier" onClick={()=>{const a=[...existing];[a[index],a[index-1]]=[a[index-1],a[index]];setExisting(a);setMediaDirty(true)}}><ChevronLeft size={14}/></button>
+        <button type="button" disabled={index===existing.length-1} aria-label="Later" onClick={()=>{const a=[...existing];[a[index],a[index+1]]=[a[index+1],a[index]];setExisting(a);setMediaDirty(true)}}><ChevronRight size={14}/></button>
+        <button type="button" aria-label="Remove" onClick={()=>{setExisting(existing.filter(m=>m.id!==image.id));setMediaDirty(true)}}><Trash2 size={14}/></button>
+       </div>
+      </div>)}</div>
+     </div>}
+     <MediaPicker title={t('gallery')} max={Math.max(0,5-existing.length)} files={files} onChange={v=>{setFiles(v);setMediaDirty(true)}} locale={locale} compact/>
+     <small>{t('mediaLimit')}</small>
      <div className="bq-market-form-buttons"><button type="button" disabled={busy} onClick={()=>setOpen(false)}>{t('cancel')}</button><button type="submit" disabled={busy}><Check size={16}/>{t('save')}</button></div>
     </form>}
     {loading?<p className="bq-offers-subtitle">…</p>:records.length===0?<div className="bq-market-empty"><ImageIcon size={25}/><strong>{t('empty')}</strong></div>:
