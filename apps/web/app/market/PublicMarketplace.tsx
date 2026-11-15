@@ -1,10 +1,9 @@
 'use client';
 
-import {useEffect,useState,useMemo} from 'react';
+import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import {ArrowLeft,ArrowRight,ArrowUpRight,Building2,Handshake,Image as ImageIcon,MapPin,Search,Store,UtensilsCrossed,Wrench,Megaphone,Phone,BriefcaseBusiness,CarFront,House,RefreshCw} from 'lucide-react';
+import {ArrowLeft,ArrowRight,ArrowUpRight,Building2,Handshake,Image as ImageIcon,MapPin,Search,Store,UtensilsCrossed,Wrench,Megaphone,Phone,BriefcaseBusiness,CarFront,House,RefreshCw,ShieldCheck,SlidersHorizontal,ShoppingBag,Briefcase,Building,LayoutGrid,CheckCircle2,X} from 'lucide-react';
 import MarketplaceChrome from '../components/MarketplaceChrome';
-import SettingsMenu from '../components/SettingsMenu';
 import {useLanguage} from '../components/Language';
 import './market-public.css';
 
@@ -42,10 +41,19 @@ const copy={
  more:{ru:'Показать ещё',uz:'Yana ko‘rsatish',en:'Load more'},
  loading:{ru:'Загрузка…',uz:'Yuklanmoqda…',en:'Loading…'},
  explore:{ru:'Исследуйте BIR QADAM',uz:'BIR QADAM bilan tanishing',en:'Discover BIR QADAM'},
- onlyApproved:{ru:'Только опубликованные записи',uz:'Faqat tasdiqlangan yozuvlar',en:'Approved listings only'}
+ onlyApproved:{ru:'Проверенные партнёры',uz:'Tasdiqlangan hamkorlar',en:'Verified partners'},
+ onlyApprovedAds:{ru:'Объявления после проверки',uz:'Tekshirilgan e’lonlar',en:'Reviewed listings'},
+ searchPartners:{ru:'Найти магазин, ресторан или мастера',uz:'Do‘kon, restoran yoki usta qidiring',en:'Find a shop, restaurant or professional'},
+ searchAds:{ru:'Найти товары, услуги или работу',uz:'Tovar, xizmat yoki ish qidiring',en:'Find goods, services or jobs'},
+ filters:{ru:'Поиск и категории',uz:'Qidiruv va toifalar',en:'Search and categories'},
+ clear:{ru:'Сбросить',uz:'Tozalash',en:'Clear'},
+ emptyFiltered:{ru:'Ничего не найдено',uz:'Hech narsa topilmadi',en:'Nothing found'},
+ emptyFilteredHint:{ru:'Попробуйте другой город или категорию.',uz:'Boshqa shahar yoki toifani tanlang.',en:'Try another city or category.'},
+ publishedSoon:{ru:'Скоро здесь появятся новые места',uz:'Tez orada yangi joylar paydo bo‘ladi',en:'New places will appear here soon'}
 } as const;
 const filtersPartners=[['','allPartners'],['store','store'],['restaurant','restaurant'],['service','service'],['hotel','hotel']] as const;
 const filtersAds=[['','all'],['items','items'],['services','services'],['jobs','jobs'],['property','property'],['vehicles','vehicles'],['other','other']] as const;
+const icons={store:ShoppingBag,restaurant:UtensilsCrossed,service:Wrench,hotel:Building2,items:ShoppingBag,services:Wrench,jobs:BriefcaseBusiness,property:House,vehicles:CarFront,other:LayoutGrid} as const;
 
 function SafePhoto({src,name}:{src:string|null;name:string}){
  const [failed,setFailed]=useState(false);
@@ -90,29 +98,47 @@ export default function PublicMarketplace({kind}:{kind:Kind}){
  const updateFilters=()=>{setItems([]);setOffset(0);setMore(false)};
  const price=(value:string|null)=>value!==null?new Intl.NumberFormat(locale==='en'?'en-US':locale==='ru'?'ru-RU':'uz-UZ').format(Number(value))+' '+t('price'):null;
  const heading=kind==='partners'?t('headingPartners'):t('headingClassifieds');
- return <MarketplaceChrome active="services">
-  <div className="bq-public-market">
-   <div className="bq-public-market-top"><Link href="/"><ArrowLeft size={17}/>{t('back')}</Link><SettingsMenu compact/></div>
+ const filtering=Boolean(query.trim()||city.trim()||category);
+ const reset=()=>{setQuery('');setCity('');setCategory('');updateFilters()};
+ return <MarketplaceChrome active={kind==='classifieds'?'ads':'services'}>
+  <div className="bq-public-market bq-public-market-v2">
+   <div className="bq-public-market-top"><Link href="/"><ArrowLeft size={17}/>{t('back')}</Link></div>
    <header className="bq-public-market-hero">
-    <div className="bq-public-market-kicker"><span/>{t('explore')}</div>
-    <h1>{heading}<b>.</b></h1>
-    <p>{t(kind==='partners'?'descPartners':'descClassifieds')}</p>
-    <div className="bq-public-market-verified"><Handshake size={16}/>{t('onlyApproved')}</div>
+    <div className="bq-public-market-hero-copy">
+     <span className="bq-public-market-kicker"><span/>{t('explore')}</span>
+     <h1>{heading}<b>.</b></h1>
+     <p>{t(kind==='partners'?'descPartners':'descClassifieds')}</p>
+     <div className="bq-public-market-verified"><ShieldCheck size={15}/>{t(kind==='partners'?'onlyApproved':'onlyApprovedAds')}</div>
+    </div>
+    <div className="bq-public-market-hero-visual" aria-hidden="true">
+     <span className="bq-public-visual-ring bq-public-visual-ring-one"/>
+     <span className="bq-public-visual-ring bq-public-visual-ring-two"/>
+     <div className="bq-public-visual-core"><Building2 size={31} strokeWidth={1.4}/></div>
+     <span className="bq-public-visual-icon is-top">{kind==='partners'?<ShoppingBag size={19}/>:<Megaphone size={19}/>}</span>
+     <span className="bq-public-visual-icon is-bottom">{kind==='partners'?<UtensilsCrossed size={19}/>:<BriefcaseBusiness size={19}/>}</span>
+    </div>
    </header>
-   <div className="bq-public-controls">
-    <label className="bq-public-query"><Search size={19}/><input value={query} placeholder={t('search')} maxLength={100}
-     onChange={event=>{updateFilters();setQuery(event.target.value)}} aria-label={t('search')}/></label>
-    <label className="bq-public-city"><MapPin size={18}/><input value={city} placeholder={t('city')} maxLength={100}
-     onChange={event=>{updateFilters();setCity(event.target.value)}} aria-label={t('city')}/></label>
-   </div>
-   <nav className="bq-public-filter-list" aria-label={t('all')}>
-    {filters.map(([code,label])=><button key={code} type="button" aria-pressed={category===code}
-     onClick={()=>{updateFilters();setCategory(code)}}>{t(label)}</button>)}
-   </nav>
+   <section className="bq-public-discovery" aria-label={t('filters')}>
+    <div className="bq-public-discovery-title"><span><SlidersHorizontal size={15}/>{t('filters')}</span>{filtering&&<button type="button" onClick={reset}><X size={14}/>{t('clear')}</button>}</div>
+    <div className="bq-public-controls">
+     <label className="bq-public-query"><Search size={19}/><input value={query} placeholder={t(kind==='partners'?'searchPartners':'searchAds')} maxLength={100}
+      onChange={event=>{updateFilters();setQuery(event.target.value)}} aria-label={t('search')}/></label>
+     <label className="bq-public-city"><MapPin size={18}/><input value={city} placeholder={t('city')} maxLength={100}
+      onChange={event=>{updateFilters();setCity(event.target.value)}} aria-label={t('city')}/></label>
+    </div>
+    <nav className="bq-public-filter-list" aria-label={t('all')}>
+     {filters.map(([code,label])=>{const Icon=code?icons[code as keyof typeof icons]:LayoutGrid;return <button key={code} type="button" aria-pressed={category===code}
+      onClick={()=>{updateFilters();setCategory(code)}}><Icon size={15} strokeWidth={1.9}/>{t(label)}</button>})}
+    </nav>
+   </section>
    {failed&&<div className="bq-public-empty"><RefreshCw size={31}/><h2>{t('error')}</h2>
     <button onClick={()=>setRetry(n=>n+1)} type="button">{t('retry')}<ArrowRight size={17}/></button></div>}
-   {!failed&&!loading&&items.length===0&&<div className="bq-public-empty"><Building2 size={32}/><h2>{t('empty')}</h2><p>{t('emptyHint')}</p></div>}
-   {items.length>0&&<section className="bq-public-grid" aria-label={heading}>{items.map((row)=>{
+   {!failed&&!loading&&items.length===0&&<div className="bq-public-empty bq-public-empty-v2">
+    <div className="bq-public-empty-art" aria-hidden="true"><span/><Building2 size={30} strokeWidth={1.5}/><span/></div>
+    <h2>{t(filtering?'emptyFiltered':'empty')}</h2><p>{t(filtering?'emptyFilteredHint':'emptyHint')}</p>
+    {filtering&&<button type="button" onClick={reset}>{t('clear')}<ArrowRight size={16}/></button>}
+   </div>}
+   {items.length>0&&<section className="bq-public-grid bq-public-grid-animated" aria-label={heading}>{items.map((row)=>{
     const partner=kind==='partners'?row as Partner:null;
     const ad=kind==='classifieds'?row as Classified:null;
     return partner?

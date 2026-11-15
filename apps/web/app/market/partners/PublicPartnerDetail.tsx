@@ -3,7 +3,6 @@ import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,ArrowUpRight,Building2,MapPin,Phone,ShieldCheck,Image as ImageIcon,PackageOpen} from 'lucide-react';
 import MarketplaceChrome from '../../components/MarketplaceChrome';
-import SettingsMenu from '../../components/SettingsMenu';
 import {useLanguage} from '../../components/Language';
 import {SafePhoto} from '../PublicMarketplace';
 import '../market-public.css';
@@ -48,7 +47,7 @@ export default function PublicPartnerDetail({id}:{id:string}){
  const fmt=(s:string|null)=>s===null?'':new Intl.NumberFormat(locale==='en'?'en-US':locale==='ru'?'ru-RU':'uz-UZ').format(Number(s))+' '+t('price');
  return <MarketplaceChrome active="services">
   <main className="bq-public-market bq-public-detail">
-   <div className="bq-public-market-top"><Link href="/market/partners"><ArrowLeft size={17}/>{t('back')}</Link><SettingsMenu compact/></div>
+   <div className="bq-public-market-top"><Link href="/market/partners"><ArrowLeft size={17}/>{t('back')}</Link></div>
    {state!=='ready'?<div className="bq-public-empty"><Building2 size={32}/><h1>{t(state==='loading'?'loading':state==='error'?'unavailable':'notFound')}</h1></div>:
     record&&<><section className="bq-public-partner-head">
       <div className="bq-public-partner-image"><SafePhoto src={record.photoUrl} name={record.name}/></div>
