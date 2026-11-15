@@ -11,14 +11,14 @@ export async function GET(request:NextRequest){
   return fail(400,'Invalid filters');
  if(kind&&!['store','restaurant','hotel','service'].includes(kind))return fail(400,'Invalid kind');
  try{
-  const result=await pool().query(`SELECT id,name,kind,service_category AS category,city,address,description,
-    photo_url AS "photoUrl",public_phone AS "publicPhone"
-    FROM partners WHERE is_active=true
-    AND ($1::text='' OR kind=$1)
-    AND ($2::text='' OR service_category=$2)
-    AND ($3::text='' OR city ILIKE '%'||$3||'%')
-    AND ($4::text='' OR name ILIKE '%'||$4||'%' OR description ILIKE '%'||$4||'%')
-    ORDER BY created_at DESC,id DESC LIMIT 25 OFFSET $5::int`,
+  const result=await pool().query(`SELECT p.id,p.name,p.kind,p.service_category AS category,p.city,p.address,p.description,
+    CASE WHEN ph.partner_id IS NOT NULL THEN '/api/market/partners/'||p.id::text||'/photo' ELSE p.photo_url END AS "photoUrl",p.public_phone AS "publicPhone"
+    FROM partners p LEFT JOIN partner_profile_photos ph ON ph.partner_id=p.id WHERE p.is_active=true
+    AND ($1::text='' OR p.kind=$1)
+    AND ($2::text='' OR p.service_category=$2)
+    AND ($3::text='' OR p.city ILIKE '%'||$3||'%')
+    AND ($4::text='' OR p.name ILIKE '%'||$4||'%' OR p.description ILIKE '%'||$4||'%')
+    ORDER BY p.created_at DESC,p.id DESC LIMIT 25 OFFSET $5::int`,
     [kind,category,city,q,Number(rawOffset)]);
   return NextResponse.json({data:result.rows.slice(0,24),has_more:result.rows.length>24},
    {headers:{'Cache-Control':'no-store'}});

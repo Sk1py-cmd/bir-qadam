@@ -31,3 +31,18 @@
 .bq-apply-confirm p{font-size:13px;line-height:1.7;color:var(--ui-muted)}
 @media(max-width:760px){.bq-apply-layout{grid-template-columns:1fr}.bq-apply-intro{position:static;min-height:0;padding:27px;border-radius:19px}.bq-apply-intro h1{font-size:36px;margin:19px 0 12px}.bq-apply-symbols{margin-top:20px}.bq-apply-safe{margin-top:19px}.bq-apply-form{padding:20px;border-radius:19px}}
 @media(max-width:420px){.bq-apply-double{grid-template-columns:1fr}.bq-apply{padding-left:14px;padding-right:14px}}
+
+/* Photo selection: native mobile gallery, local preview, private until approval. */
+.bq-apply-photo{display:flex;flex-direction:column;gap:12px;border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:16px}
+.bq-apply-photo-label{font-size:12px;font-weight:800;color:var(--ink)}
+.bq-apply-photo-content{display:flex;gap:16px;align-items:center}
+.bq-apply-photo-preview{width:124px;height:100px;flex:none;display:grid;place-items:center;background:var(--tint);border:1px dashed var(--border);border-radius:13px;overflow:hidden;color:var(--ui-muted)}
+.bq-apply-photo-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.bq-apply-photo-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.bq-apply-photo-picker,.bq-apply-photo-remove{min-height:38px;display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--ink);font-size:11px;font-weight:760;cursor:pointer}
+.bq-apply-photo-picker input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.bq-apply-photo-picker:focus-within{outline:2px solid var(--accent-strong);outline-offset:2px}
+.bq-apply-photo-actions small{display:block;width:100%;font-size:10px;line-height:1.6;color:var(--ui-muted)}
+.bq-apply-photo-private{display:flex;align-items:center;gap:7px;color:var(--ui-muted);font-size:10px;line-height:1.55}
+.bq-apply-photo-private svg{color:var(--accent-strong);flex:none}
+@media(max-width:520px){.bq-apply-photo{padding:13px}.bq-apply-photo-preview{width:96px;height:91px}.bq-apply-photo-content{gap:12px;align-items:flex-start}.bq-apply-photo-actions{gap:6px}.bq-apply-photo-picker,.bq-apply-photo-remove{padding:7px 9px;min-height:35px}}

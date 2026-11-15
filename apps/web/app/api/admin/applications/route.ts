@@ -6,10 +6,12 @@ export async function GET(request:NextRequest){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return NextResponse.json({error:'Unauthorized'},{status:401,headers:{'Cache-Control':'no-store'}});
-  const result=await pool().query(`SELECT id,name,contact_name AS "contactName",contact_phone AS phone,
-    kind,service_category AS category,city,address,description,status,review_note AS note,
-    created_at AS "createdAt",reviewed_at AS "reviewedAt",partner_id AS "partnerId"
-    FROM partner_applications ORDER BY CASE WHEN status='pending' THEN 0 ELSE 1 END,created_at DESC LIMIT 300`);
+  const result=await pool().query(`SELECT a.id,a.name,a.contact_name AS "contactName",a.contact_phone AS phone,
+    a.kind,a.service_category AS category,a.city,a.address,a.description,a.status,a.review_note AS note,
+    a.created_at AS "createdAt",a.reviewed_at AS "reviewedAt",a.partner_id AS "partnerId",
+    (ph.application_id IS NOT NULL) AS "hasPhoto"
+    FROM partner_applications a LEFT JOIN partner_application_photos ph ON ph.application_id=a.id
+    ORDER BY CASE WHEN a.status='pending' THEN 0 ELSE 1 END,a.created_at DESC LIMIT 300`);
   return NextResponse.json({data:result.rows},{headers:{'Cache-Control':'no-store'}});
  }catch{return NextResponse.json({error:'Database unavailable'},{status:503,headers:{'Cache-Control':'no-store'}})}
 }

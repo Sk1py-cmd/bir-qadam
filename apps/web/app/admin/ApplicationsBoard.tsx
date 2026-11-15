@@ -6,7 +6,7 @@ import SettingsMenu from '../components/SettingsMenu';
 import {useLanguage} from '../components/Language';
 import './applications.css';
 
-type Application={id:string;name:string;contactName:string;phone:string;kind:string;category:string;city:string;address:string;description:string;status:'pending'|'approved'|'rejected';note:string|null;createdAt:string;reviewedAt:string|null;partnerId:string|null};
+type Application={id:string;name:string;contactName:string;phone:string;kind:string;category:string;city:string;address:string;description:string;status:'pending'|'approved'|'rejected';note:string|null;createdAt:string;reviewedAt:string|null;partnerId:string|null;hasPhoto:boolean};
 const copy={
  title:{ru:'Заявки партнёров',uz:'Hamkorlik arizalari',en:'Partner applications'},
  subtitle:{ru:'Проверяйте новые заявки перед подключением компаний и специалистов.',uz:'Korxona va mutaxassislarni ulashdan oldin arizalarni tekshiring.',en:'Review new applications before onboarding businesses and professionals.'},
@@ -33,6 +33,7 @@ const copy={
  contact:{ru:'Контактное лицо',uz:'Mas’ul shaxs',en:'Contact person'},
  phone:{ru:'Телефон',uz:'Telefon',en:'Phone'},
  description:{ru:'Описание',uz:'Tavsif',en:'Description'},
+ photo:{ru:'Фото партнёра',uz:'Hamkor rasmi',en:'Partner photo'},
  location:{ru:'Адрес',uz:'Manzil',en:'Address'},
  important:{ru:'Одобрение создаёт неактивный профиль партнёра. Для публикации его необходимо активировать отдельно.',uz:'Tasdiqlash nofaol hamkor profilini yaratadi. E’lon qilish uchun uni alohida faollashtirish kerak.',en:'Approving creates an inactive partner. You must activate the profile separately to publish it.'},
  login:{ru:'Войти',uz:'Kirish',en:'Sign in'},
@@ -117,7 +118,7 @@ export default function ApplicationsBoard({preview=false}:{preview?:boolean}){
     {error&&!selected&&<p className="bq-appreview-error" role="alert">{t('error')}</p>}
     {loading?<div className="bq-appreview-empty">…</div>:shown.length===0?<div className="bq-appreview-empty"><Handshake size={31}/><h2>{t('empty')}</h2><p>{t('emptyDescription')}</p></div>:
      <div className="bq-appreview-list">{shown.map(item=><article key={item.id} className="bq-appreview-row">
-      <div className="bq-appreview-row-symbol"><Handshake size={20}/></div>
+      <div className="bq-appreview-row-symbol">{item.hasPhoto?<img src={'/api/admin/applications/'+item.id+'/photo'} alt="" loading="lazy"/>:<Handshake size={20}/>}</div>
       <div className="bq-appreview-row-copy"><strong>{item.name}</strong><span>{label(item.kind)} · {label(item.category)} · {item.city}</span><small>{fmt(item.createdAt)}</small></div>
       <span className={'bq-appreview-status is-'+item.status}>{t(item.status)}</span>
       <button type="button" onClick={()=>{setSelected(item);setNote(item.note??'');setError('')}}>{item.status==='pending'?t('review'):t('view')}<ArrowRight size={16}/></button>
@@ -129,6 +130,7 @@ export default function ApplicationsBoard({preview=false}:{preview?:boolean}){
     <div className="bq-appreview-sheet-head"><h2 id="bq-appreview-dialog-title">{selected.name}</h2><button aria-label={t('cancel')} type="button" disabled={busy} onClick={()=>setSelected(null)}><X size={19}/></button></div>
     <div className="bq-appreview-detail">
      <span className={'bq-appreview-status is-'+selected.status}>{t(selected.status)}</span>
+     {selected.hasPhoto&&<div className="bq-appreview-photo"><img src={'/api/admin/applications/'+selected.id+'/photo'} alt={t('photo')}/></div>}
      <p><strong>{t('contact')}</strong>{selected.contactName}</p>
      <p><strong>{t('phone')}</strong><a href={'tel:'+selected.phone}><Phone size={15}/>{selected.phone}</a></p>
      <p><strong>{t('location')}</strong><span><MapPin size={15}/>{selected.city}{selected.address?' · '+selected.address:''}</span></p>

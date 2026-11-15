@@ -34,6 +34,9 @@ export async function PATCH(request:NextRequest,ctx:Context){
      (owner_id,name,kind,service_category,city,address,description,public_phone,is_active)
      VALUES($1,$2,$3,$4,$5,$6,$7,NULL,false) RETURNING id`,
      [ownerId,row.name,row.kind,row.service_category,row.city,row.address||null,row.description]);
+    await db.query(`INSERT INTO partner_profile_photos(partner_id,content_type,body)
+     SELECT $2,content_type,body FROM partner_application_photos WHERE application_id=$1
+     ON CONFLICT(partner_id) DO NOTHING`,[id,partner.rows[0].id]);
     await db.query(`UPDATE partner_applications SET status='approved',reviewed_by=$2,
      reviewed_at=now(),review_note=$3,partner_id=$4 WHERE id=$1`,[id,admin.id,x.note||null,partner.rows[0].id]);
     await db.query("INSERT INTO partner_admin_events(partner_id,actor_id,action) VALUES($1,$2,'created')",[partner.rows[0].id,admin.id]);

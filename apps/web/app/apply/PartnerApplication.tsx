@@ -1,7 +1,7 @@
 'use client';
-import {useState,type FormEvent} from 'react';
+import {useEffect,useState,type FormEvent,type ChangeEvent} from 'react';
 import Link from 'next/link';
-import {ArrowLeft,ArrowRight,CheckCircle2,Handshake,ShieldCheck,Store,UtensilsCrossed,Wrench} from 'lucide-react';
+import {ArrowLeft,ArrowRight,CheckCircle2,Handshake,ShieldCheck,Store,UtensilsCrossed,Wrench,Camera,X} from 'lucide-react';
 import MarketplaceChrome from '../components/MarketplaceChrome';
 import SettingsMenu from '../components/SettingsMenu';
 import {useLanguage} from '../components/Language';
@@ -28,6 +28,13 @@ const dictionary={
  failed:{ru:'Не удалось отправить заявку. Проверьте данные и попробуйте снова.',uz:'Ariza yuborilmadi. Ma’lumotlarni tekshirib qayta urinib ko‘ring.',en:'Could not submit. Check the form and try again.'},
  back:{ru:'Вернуться на сайт',uz:'Saytga qaytish',en:'Back to site'},
  secure:{ru:'Публикация только после проверки',uz:'Faqat tekshiruvdan keyin e’lon qilinadi',en:'Published only after review'},
+ photo:{ru:'Фото заведения или вашей работы',uz:'Joyingiz yoki ishingiz surati',en:'Photo of your business or work'},
+ photoHint:{ru:'JPEG, PNG или WebP · до 1 МБ. Не загружайте документы и фотографии удостоверений.',uz:'JPEG, PNG yoki WebP · 1 MB gacha. Hujjat va shaxsiy guvohnoma rasmini yuklamang.',en:'JPEG, PNG or WebP · up to 1 MB. Do not upload IDs or personal documents.'},
+ photoSelect:{ru:'Выбрать фото',uz:'Rasm tanlash',en:'Choose photo'},
+ photoReplace:{ru:'Заменить',uz:'Almashtirish',en:'Replace'},
+ photoRemove:{ru:'Удалить',uz:'O‘chirish',en:'Remove'},
+ photoError:{ru:'Подойдёт только JPEG, PNG или WebP размером до 1 МБ.',uz:'Faqat JPEG, PNG yoki WebP, 1 MB gacha.',en:'Only JPEG, PNG or WebP images up to 1 MB are accepted.'},
+ photoPrivacy:{ru:'Фото увидит администратор; на сайте оно появится только после одобрения и публикации.',uz:'Rasmni administrator ko‘radi; saytga faqat tasdiqlanib e’lon qilingandan so‘ng chiqadi.',en:'Only an administrator can see your photo until approval and publication.'},
  store:{ru:'Магазин',uz:'Do‘kon',en:'Shop'},
  restaurant:{ru:'Ресторан / кафе',uz:'Restoran / kafe',en:'Restaurant / café'},
  hotel:{ru:'Гостиница',uz:'Mehmonxona',en:'Hotel'},
@@ -56,12 +63,31 @@ export default function PartnerApplication(){
  const [busy,setBusy]=useState(false);
  const [status,setStatus]=useState<'form'|'success'>('form');
  const [error,setError]=useState('');
+ const [photo,setPhoto]=useState<File|null>(null);
+ const [previewUrl,setPreviewUrl]=useState<string|null>(null);
+ useEffect(()=>{
+  if(!photo){setPreviewUrl(null);return}
+  const url=URL.createObjectURL(photo);
+  setPreviewUrl(url);
+  return()=>URL.revokeObjectURL(url);
+ },[photo]);
+ const choosePhoto=(event:ChangeEvent<HTMLInputElement>)=>{
+  const image=event.target.files?.[0];
+  event.target.value='';
+  if(!image)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(image.type)||image.size>1048576||image.size<32){
+   setError('photoError');return;
+  }
+  setPhoto(image);setError('');
+ };
  const submit=async(event:FormEvent<HTMLFormElement>)=>{
   event.preventDefault();if(busy||!form.consent)return;
   setBusy(true);setError('');
   try{
-   const response=await fetch('/api/partner-applications',{method:'POST',credentials:'same-origin',
-    headers:{'Content-Type':'application/json'},body:JSON.stringify(form)});
+   const payload=new FormData();
+   payload.append('application',JSON.stringify(form));
+   if(photo)payload.append('photo',photo,photo.name);
+   const response=await fetch('/api/partner-applications',{method:'POST',credentials:'same-origin',body:payload});
    if(!response.ok){setError(response.status===409?'duplicate':response.status===429?'limit':'failed');return}
    setStatus('success');
   }catch{setError('failed')}finally{setBusy(false)}
@@ -86,9 +112,25 @@ export default function PartnerApplication(){
     <label>{t('city')}<input required minLength={2} maxLength={100} value={form.city} onChange={e=>setForm({...form,city:e.target.value})}/></label>
     <label>{t('address')}<input maxLength={250} value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>
     <label>{t('description')}<textarea rows={3} maxLength={1500} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
+    <div className="bq-apply-photo">
+     <span className="bq-apply-photo-label">{t('photo')}</span>
+     <div className="bq-apply-photo-content">
+      <div className="bq-apply-photo-preview">
+       {previewUrl?<img src={previewUrl} alt={t('photo')} />:<Camera size={30} strokeWidth={1.5} aria-hidden="true"/>}
+      </div>
+      <div className="bq-apply-photo-actions">
+       <label className="bq-apply-photo-picker"><Camera size={16}/>{photo?t('photoReplace'):t('photoSelect')}
+        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} disabled={busy} />
+       </label>
+       {photo&&<button type="button" className="bq-apply-photo-remove" onClick={()=>{setPhoto(null);setError('')}} disabled={busy}><X size={15}/>{t('photoRemove')}</button>}
+       <small>{t('photoHint')}</small>
+      </div>
+     </div>
+     <small className="bq-apply-photo-private"><ShieldCheck size={15}/>{t('photoPrivacy')}</small>
+    </div>
     <div className="bq-apply-honey" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={e=>setForm({...form,website:e.target.value})}/></label></div>
     <label className="bq-apply-consent"><input type="checkbox" required checked={form.consent} onChange={e=>setForm({...form,consent:e.target.checked})}/><span>{t('consent')}</span></label>
-    {error&&<p role="alert" className="bq-apply-error">{t(error as 'duplicate'|'limit'|'failed')}</p>}
+    {error&&<p role="alert" className="bq-apply-error">{t(error as 'duplicate'|'limit'|'failed'|'photoError')}</p>}
     <button type="submit" disabled={busy||!form.consent}>{busy?t('pending'):t('submit')}<ArrowRight size={17}/></button>
    </form>}
   </div>
