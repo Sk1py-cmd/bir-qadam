@@ -7,7 +7,7 @@ import Image from 'next/image';
 import {
  ArrowRight,ArrowUpRight,CarFront,ChevronRight,Compass,Handshake,
  LayoutDashboard,LockKeyhole,LogOut,MapPinned,Menu,PackageCheck,
- RefreshCw,ShieldCheck,UsersRound,Wallet,X,Megaphone,ShoppingBag,UtensilsCrossed,Scissors,Wrench,Truck,Hotel,Stethoscope,BusFront,CarFront as TaxiIcon
+ RefreshCw,ShieldCheck,UsersRound,Wallet,X,ClipboardList,Megaphone,ShoppingBag,UtensilsCrossed,Scissors,Wrench,Truck,Hotel,Stethoscope,BusFront,CarFront as TaxiIcon
 } from 'lucide-react';
 import {useLanguage} from '../components/Language';
 import SettingsMenu from '../components/SettingsMenu';
@@ -39,6 +39,7 @@ const textByLocale={
  drivers:{ru:'Водители',uz:'Haydovchilar',en:'Drivers'},
  regions:{ru:'Регионы',uz:'Hududlar',en:'Regions'},
  partners:{ru:'Партнёры',uz:'Hamkorlar',en:'Partners'},
+ applications:{ru:'Заявки партнёров',uz:'Hamkorlik arizalari',en:'Partner applications'},
  classifieds:{ru:'Объявления',uz:'E’lonlar',en:'Classifieds'},
  orders:{ru:'Заказы',uz:'Buyurtmalar',en:'Orders'},
  finances:{ru:'Финансы',uz:'Moliya',en:'Finance'},
@@ -148,6 +149,7 @@ const primary=[
  {id:'overview',icon:LayoutDashboard,key:'overview',href:'/admin'},
  {id:'drivers',icon:CarFront,key:'drivers',href:'/admin/drivers'},
  {id:'partners',icon:Handshake,key:'partners',href:'/admin/partners'},
+ {id:'applications',icon:ClipboardList,key:'applications',href:'/admin/applications'},
  {id:'classifieds',icon:Megaphone,key:'classifieds',href:'/admin/classifieds'},
  {id:'categories',icon:ShoppingBag,key:'categories',href:'#bq-console-services'}
 ] as const;
@@ -255,7 +257,7 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
    <div className="bq-console-sidebar-subbrand"><span className="bq-console-tiny-dot"/>{t('controlCenter')}</div>
    <nav className="bq-console-nav" aria-label={t('manage')}>
     <p className="bq-console-nav-caption">{t('workspace')}</p>
-    {primary.map(({id,icon:Icon,key,href})=><Link key={id} href={preview?(id==='drivers'?'/admin/demo/drivers':id==='partners'?'/admin/demo/partners':id==='classifieds'?'/admin/demo/classifieds':id==='categories'?'#bq-console-services':'/admin/demo'):href}
+    {primary.map(({id,icon:Icon,key,href})=><Link key={id} href={preview?(id==='drivers'?'/admin/demo/drivers':id==='partners'?'/admin/demo/partners':id==='applications'?'/admin/demo/applications':id==='classifieds'?'/admin/demo/classifieds':id==='categories'?'#bq-console-services':'/admin/demo'):href}
       className={'bq-console-nav-link'+(id==='overview'?' is-active':'')}
       onClick={()=>setDrawerOpen(false)} aria-current={id==='overview'?'page':undefined}>
       <Icon size={19} strokeWidth={1.75} aria-hidden="true"/><span>{t(key)}</span>
