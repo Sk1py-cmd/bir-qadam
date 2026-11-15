@@ -4,7 +4,6 @@ import {useEffect,useRef,useState,type FormEvent,type PointerEvent as ReactPoint
 import Link from 'next/link';
 import Image from 'next/image';
 import {ArrowLeft,ArrowUpRight,Eye,EyeOff,LayoutDashboard,KeyRound,ShieldCheck,UserRound} from 'lucide-react';
-import SettingsMenu from '../../components/SettingsMenu';
 import {useLanguage} from '../../components/Language';
 import '../../components/admin-login.css';
 
@@ -172,7 +171,7 @@ export default function AdminLogin(){
    <div className="bq-flow-portal">
     <header className="bq-flow-portal-header">
      <span className="bq-flow-private">SUPER ADMIN · PRIVATE ACCESS</span>
-     <SettingsMenu compact/>
+     
     </header>
     <div className="bq-flow-form-shell">
      <div className="bq-flow-form">

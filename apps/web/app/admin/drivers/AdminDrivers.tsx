@@ -6,7 +6,6 @@ import Image from 'next/image';
 import {CarFront,Check,ChevronRight,Edit3,Plus,Search,Trash2,UsersRound,X,Menu,LayoutDashboard,ShoppingBag,Handshake,MapPinned,Wallet,PackageCheck,ShieldCheck,LogOut,LockKeyhole,RefreshCw,Megaphone,ClipboardList} from 'lucide-react';
 import {useLanguage} from '../../components/Language';
 import {UZ_REGIONS} from '../../lib/uzbekistan-locations';
-import SettingsMenu from '../../components/SettingsMenu';
 import '../admin-dashboard.css';
 
 type Driver={id:string;first:string;last:string;phone:string;region:string;make:string;model:string;plate:string;city:boolean;intercity:boolean;active:boolean};
@@ -226,7 +225,7 @@ export default function AdminDrivers({preview=false}:{preview?:boolean}){
     </div>
     <div className="bq-console-topbar-actions">
      {!preview&&<button type="button" className="bq-console-refresh" disabled={refreshing} title={t('refresh')} aria-label={t('refresh')} onClick={refreshList}><RefreshCw size={18} className={refreshing?'is-spinning':undefined}/></button>}
-     <SettingsMenu compact/>
+     
      {preview?<Link className="bq-console-top-login" href="/admin/login"><LockKeyhole size={16}/><span>{t('login')}</span></Link>:
       <button type="button" className="bq-console-top-login" onClick={logout} disabled={busy}><LogOut size={16}/><span>{t('logout')}</span></button>}
     </div>

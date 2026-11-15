@@ -2,7 +2,6 @@
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,ArrowRight,Check,ClipboardList,Clock3,Handshake,LockKeyhole,MapPin,Phone,RefreshCw,ShieldCheck,X} from 'lucide-react';
-import SettingsMenu from '../components/SettingsMenu';
 import {useLanguage} from '../components/Language';
 import './applications.css';
 
@@ -102,7 +101,7 @@ export default function ApplicationsBoard({preview=false}:{preview?:boolean}){
   }catch{setError('error')}finally{setBusy(false)}
  };
  return <main className="bq-appreview">
-  <header className="bq-appreview-top"><Link href={preview?'/admin/demo':'/admin'}><ArrowLeft size={18}/>{t('back')}</Link><SettingsMenu compact/></header>
+  <header className="bq-appreview-top"><Link href={preview?'/admin/demo':'/admin'}><ArrowLeft size={18}/>{t('back')}</Link></header>
   <div className="bq-appreview-inner">
    <div className="bq-appreview-eyebrow"><span/>{preview?t('preview'):t('secure')} / BIR QADAM</div>
    <div className="bq-appreview-heading"><div><h1>{t('title')}</h1><p>{t('subtitle')}</p></div>

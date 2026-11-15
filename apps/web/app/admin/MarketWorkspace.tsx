@@ -2,7 +2,6 @@
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,ArrowRight,Check,ClipboardList,Handshake,LockKeyhole,Megaphone,Plus,Search,ShieldCheck,X} from 'lucide-react';
-import SettingsMenu from '../components/SettingsMenu';
 import {useLanguage} from '../components/Language';
 import './admin-market.css';
 import PartnerOffers from './PartnerOffers';
@@ -187,7 +186,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
  return <main className="bq-market">
   <header className="bq-market-top">
    <Link href={preview?'/admin/demo':'/admin'}><ArrowLeft size={18}/>{t('overview')}</Link>
-   <SettingsMenu compact/>
+   
   </header>
   <div className="bq-market-inner">
    <div className="bq-market-eyebrow"><span/>{preview?t('demo'):t('real')} / BIR QADAM</div>

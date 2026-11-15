@@ -3,7 +3,6 @@ import {useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,ArrowRight,CheckCircle2,Handshake,ShieldCheck,Store,UtensilsCrossed,Wrench,Camera,X} from 'lucide-react';
 import MarketplaceChrome from '../components/MarketplaceChrome';
-import SettingsMenu from '../components/SettingsMenu';
 import {useLanguage} from '../components/Language';
 import './apply.css';
 import MediaPicker from '../components/MediaPicker';
@@ -89,7 +88,7 @@ export default function PartnerApplication(){
   }catch{setError('failed')}finally{setBusy(false)}
  };
  return <MarketplaceChrome active="services"><div className="bq-apply">
-  <div className="bq-apply-header"><Link href="/services"><ArrowLeft size={17}/>{t('back')}</Link><SettingsMenu compact/></div>
+  <div className="bq-apply-header"><Link href="/services"><ArrowLeft size={17}/>{t('back')}</Link></div>
   <div className="bq-apply-layout">
    <section className="bq-apply-intro"><div className="bq-apply-eyebrow"><span/>{t('eyebrow')}</div>
     <h1>{t('title')}</h1><p>{t('subtitle')}</p>

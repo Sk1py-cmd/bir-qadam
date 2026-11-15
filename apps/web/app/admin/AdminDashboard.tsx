@@ -10,7 +10,6 @@ import {
  RefreshCw,ShieldCheck,UsersRound,Wallet,X,ClipboardList,Megaphone,ShoppingBag,UtensilsCrossed,Scissors,Wrench,Truck,Hotel,Stethoscope,BusFront,CarFront as TaxiIcon
 } from 'lucide-react';
 import {useLanguage} from '../components/Language';
-import SettingsMenu from '../components/SettingsMenu';
 import {UZ_REGIONS} from '../lib/uzbekistan-locations';
 import './admin-dashboard.css';
 
@@ -290,7 +289,7 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
     </div>
     <div className="bq-console-topbar-actions">
      {!preview&&<button type="button" className="bq-console-refresh" disabled={refreshing} onClick={()=>startRefresh(()=>router.refresh())} title={refreshing?t('refreshing'):t('reload')} aria-label={refreshing?t('refreshing'):t('reload')}><RefreshCw className={refreshing?'is-spinning':undefined} size={18}/></button>}
-     <SettingsMenu compact/>
+     
      {preview?<Link className="bq-console-top-login" href={loginHref}><LockKeyhole size={16}/><span>{t('login')}</span></Link>:
       <button type="button" disabled={signingOut} className="bq-console-top-login" onClick={doLogout}><LogOut size={16}/><span>{t('logout')}</span></button>}
     </div>
