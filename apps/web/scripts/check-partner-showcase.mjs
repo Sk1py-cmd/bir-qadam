@@ -30,5 +30,10 @@ assert.ok(css.includes('@media(max-width:760px)'),'Mobile breakpoint missing');
 assert.ok(!css.includes('.bq-entry-story-pagination'),'Unused numbered progress styles must be removed');
 assert.ok(css.includes('margin:auto 0'),'Slides must remain visually centered after removing pagination');
 assert.ok(css.includes('prefers-reduced-motion'),'Reduced-motion styles missing');
+for(const token of ['var(--ink,#101014)','var(--surface,#f5f3ec)','var(--accent,#c8f31d)']){
+ assert.ok(css.includes(token),'Partner colors must follow established BIR QADAM tokens: '+token);
+}
+assert.ok(css.includes('background:var(--entry-ink)'),'Partner story must follow brand dark canvas');
+
 assert.ok(!css.includes('.bq-flow-layout'),'Old administrator layout must not be reused');
 console.log('PASS: independent partner entry, real brand, carousel, form, mobile styles and reduced motion.');
