@@ -11,6 +11,11 @@ type Locale='uz'|'ru'|'en';
 
 const copy={
  role:{uz:'Bosh administrator',ru:'Главный администратор',en:'Super Admin'},
+ regionalRole:{uz:'Hududiy administrator',ru:'Региональный администратор',en:'Regional administrator'},
+ ownerMode:{uz:'Bosh administrator',ru:'Главный администратор',en:'Platform owner'},
+ regionalMode:{uz:'Hududiy administrator',ru:'Региональный администратор',en:'Regional administrator'},
+ phone:{uz:'Telefon raqami',ru:'Телефон администратора',en:'Administrator phone'},
+ phonePlaceholder:{uz:'+998901234567',ru:'+998901234567',en:'+998901234567'},
  title:{uz:'Xush kelibsiz',ru:'С возвращением',en:'Welcome back'},
  subtitle:{uz:'BIR QADAM boshqaruviga kiring',ru:'Вход в пространство BIR QADAM',en:'Sign in to your BIR QADAM workspace'},
  username:{uz:'Login',ru:'Логин',en:'Username'},
@@ -144,6 +149,8 @@ export default function AdminLogin(){
  const {locale}=useLanguage();
  const t=(key:keyof typeof copy)=>copy[key][locale];
  const [login,setLogin]=useState('');
+ const [phone,setPhone]=useState('');
+ const [regional,setRegional]=useState(false);
  const [password,setPassword]=useState('');
  const [showPassword,setShowPassword]=useState(false);
  const [pending,setPending]=useState(false);
@@ -156,7 +163,7 @@ export default function AdminLogin(){
    const response=await fetch('/api/admin/session',{
     method:'POST',credentials:'same-origin',
     headers:{'Content-Type':'application/json','X-BQ-Admin':'1'},
-    body:JSON.stringify({login:login.trim().toLowerCase(),password})
+    body:JSON.stringify(regional?{phone:phone.trim(),password}:{login:login.trim().toLowerCase(),password})
    });
    if(!response.ok){setError(response.status===429?'blocked':response.status>=500?'unavailable':'error');return}
    window.location.assign('/admin');
@@ -170,22 +177,28 @@ export default function AdminLogin(){
    </div>
    <div className="bq-flow-portal">
     <header className="bq-flow-portal-header">
-     <span className="bq-flow-private">SUPER ADMIN · PRIVATE ACCESS</span>
+     <span className="bq-flow-private">BIR QADAM · PRIVATE ACCESS</span>
      
     </header>
     <div className="bq-flow-form-shell">
      <div className="bq-flow-form">
-      <div className="bq-flow-form-role"><span className="bq-flow-form-role-mark"><LayoutDashboard size={19} strokeWidth={1.7} aria-hidden="true"/></span>{t('role')}</div>
+      <div className="bq-flow-form-role"><span className="bq-flow-form-role-mark"><LayoutDashboard size={19} strokeWidth={1.7} aria-hidden="true"/></span>{t(regional?'regionalRole':'role')}</div>
       <h1>{t('title')}</h1>
       <p className="bq-flow-subtitle">{t('subtitle')}</p>
+      <div role="group" aria-label={locale==='ru'?'Тип администратора':locale==='uz'?'Administrator turi':'Administrator type'} style={{display:'flex',gap:8,marginBottom:20,flexWrap:'wrap'}}>
+       <button type="button" aria-pressed={!regional} onClick={()=>{setRegional(false);setError(null)}} style={{padding:'10px 12px',borderRadius:10,border:'1px solid var(--border)',background:!regional?'var(--tint)':'var(--surface)',color:'var(--ink)',cursor:'pointer',fontWeight:700}}>{t('ownerMode')}</button>
+       <button type="button" aria-pressed={regional} onClick={()=>{setRegional(true);setError(null)}} style={{padding:'10px 12px',borderRadius:10,border:'1px solid var(--border)',background:regional?'var(--tint)':'var(--surface)',color:'var(--ink)',cursor:'pointer',fontWeight:700}}>{t('regionalMode')}</button>
+      </div>
       <form onSubmit={submit}>
-       <label htmlFor="bq-super-login">{t('username')}</label>
+       <label htmlFor="bq-super-login">{regional?t('phone'):t('username')}</label>
        <div className="bq-flow-input bq-flow-login-input">
         <UserRound size={18} strokeWidth={1.7} aria-hidden="true" className="bq-flow-input-icon"/>
-        <input id="bq-super-login" type="text" autoCapitalize="none" autoComplete="username"
-         spellCheck={false} value={login} onChange={e=>setLogin(e.target.value)}
-         placeholder={t('usernamePlaceholder')} pattern="[A-Za-z][A-Za-z0-9_.-]{3,31}"
-         minLength={4} maxLength={32} required/>
+        {regional?<input id="bq-super-login" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)}
+          placeholder={t('phonePlaceholder')} pattern="[+]998[0-9]{9}" maxLength={13} required/>:
+         <input id="bq-super-login" type="text" autoCapitalize="none" autoComplete="username"
+          spellCheck={false} value={login} onChange={e=>setLogin(e.target.value)}
+          placeholder={t('usernamePlaceholder')} pattern="[A-Za-z][A-Za-z0-9_.-]{3,31}"
+          minLength={4} maxLength={32} required/>}
        </div>
        <label htmlFor="bq-super-pass">{t('password')}</label>
        <div className="bq-flow-input bq-flow-password">
