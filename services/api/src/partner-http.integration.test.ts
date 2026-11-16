@@ -10,7 +10,7 @@ test('application -> regional review -> invitation -> owner offer -> publication
  const url=process.env.DATABASE_URL||'';
  if(process.env.BQ_TEST_ISOLATED_DB!=='yes'||!url.endsWith('/birqadam_test'))
   throw Error('Refusing HTTP fixture test outside disposable CI database birqadam_test');
- const base=process.env.BQ_TEST_BASE_URL||'http://127.0.0.1:3000';
+ const base=process.env.BQ_TEST_BASE_URL||'http://localhost:3000';
  const pool=getPool();
  const suffix=(parseInt(randomBytes(5).toString('hex'),16)%1000000).toString().padStart(6,'0');
  const phone=(prefix:number)=>'+998'+prefix.toString().padStart(3,'0')+suffix;
