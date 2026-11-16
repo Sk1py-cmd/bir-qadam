@@ -19,8 +19,18 @@ const globalDb=globalThis as typeof globalThis & {bqAdminPool?:Pool};
 export function pool(){
  if(!process.env.DATABASE_URL)throw new Error('DATABASE_URL is not configured');
  if(!globalDb.bqAdminPool){
+  // Neon-managed Vercel connections may default to a different database than the app schema.
+  // Override only the database path; preserve the managed host, role and rotating password.
+  let connectionString=process.env.DATABASE_URL;
+  const databaseName=process.env.BQ_DATABASE_NAME;
+  if(databaseName){
+   if(!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(databaseName))throw new Error('Invalid BQ_DATABASE_NAME');
+   const connectionUrl=new URL(connectionString);
+   connectionUrl.pathname='/'+databaseName;
+   connectionString=connectionUrl.toString();
+  }
   globalDb.bqAdminPool=new Pool({
-   connectionString:process.env.DATABASE_URL,max:5,
+   connectionString,max:5,
    idleTimeoutMillis:30000,connectionTimeoutMillis:7000
   });
  }
