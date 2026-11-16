@@ -29,3 +29,7 @@
 .bq-territories-muted{font-size:12px;line-height:1.7;color:var(--ui-muted)}
 .bq-territories-error{font-size:12px;color:#c44848;line-height:1.5}
 @media(max-width:800px){.bq-territories-grid{grid-template-columns:1fr}.bq-territories{padding-left:16px;padding-right:16px}}
+
+
+.bq-territories-panel input[type="number"]{min-height:46px;width:100%;border:1px solid var(--border);border-radius:11px;padding:10px 12px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px}
+.bq-territories-panel>p svg{vertical-align:middle}
