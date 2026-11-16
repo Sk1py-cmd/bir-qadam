@@ -1,11 +1,11 @@
 'use client';
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import Link from 'next/link';
-import {ArrowLeft,ArrowRight,Check,ClipboardList,Clock3,Handshake,LockKeyhole,MapPin,Phone,RefreshCw,ShieldCheck,X} from 'lucide-react';
+import {ArrowLeft,ArrowRight,Check,ClipboardList,Clock3,Handshake,LockKeyhole,MapPin,Phone,RefreshCw,ShieldCheck,Search,ExternalLink,X} from 'lucide-react';
 import {useLanguage} from '../components/Language';
 import './applications.css';
 
-type Application={id:string;name:string;contactName:string;phone:string;kind:string;category:string;city:string;address:string;description:string;status:'pending'|'approved'|'rejected';note:string|null;createdAt:string;reviewedAt:string|null;partnerId:string|null;hasPhoto:boolean;media:{id:string;role:'logo'|'cover'|'gallery';position:number}[]};
+type Application={id:string;name:string;contactName:string;phone:string;kind:string;category:string;city:string;address:string;description:string;status:'pending'|'approved'|'rejected';note:string|null;createdAt:string;reviewedAt:string|null;partnerId:string|null;isPublished:boolean;hasPhoto:boolean;media:{id:string;role:'logo'|'cover'|'gallery';position:number}[]};
 const copy={
  title:{ru:'Заявки партнёров',uz:'Hamkorlik arizalari',en:'Partner applications'},
  subtitle:{ru:'Проверяйте новые заявки перед подключением компаний и специалистов.',uz:'Korxona va mutaxassislarni ulashdan oldin arizalarni tekshiring.',en:'Review new applications before onboarding businesses and professionals.'},
@@ -53,6 +53,14 @@ const copy={
  medical:{ru:'Медицина',uz:'Tibbiyot',en:'Healthcare'},
  delivery:{ru:'Доставка',uz:'Yetkazib berish',en:'Delivery'},
  cafe:{ru:'Кафе',uz:'Kafe',en:'Café'},
+ search:{ru:'Поиск по названию, городу или телефону',uz:'Nomi, shahar yoki telefon bo‘yicha qidirish',en:'Search by name, city or phone'},
+ publish:{ru:'Опубликовать партнёра',uz:'Hamkorni e’lon qilish',en:'Publish partner'},
+ published:{ru:'Опубликован в каталоге',uz:'Katalogda e’lon qilingan',en:'Published in catalog'},
+ unpublished:{ru:'Ожидает публикации',uz:'E’lon qilinishini kutmoqda',en:'Awaiting publication'},
+ publishConfirm:{ru:'Опубликовать этого партнёра в открытом каталоге BIR QADAM?',uz:'Bu hamkorni BIR QADAM ochiq katalogida e’lon qilasizmi?',en:'Publish this partner in the public BIR QADAM catalog?'},
+ viewPublic:{ru:'Открыть в каталоге',uz:'Katalogda ko‘rish',en:'View public listing'},
+ managePartner:{ru:'Управление партнёрами',uz:'Hamkorlarni boshqarish',en:'Manage partners'},
+ contactEmpty:{ru:'Контактные данные не указаны',uz:'Aloqa ma’lumotlari kiritilmagan',en:'Contact details not provided'},
  other_services:{ru:'Другие услуги',uz:'Boshqa xizmatlar',en:'Other services'}
 } as const;
 
@@ -62,6 +70,7 @@ export default function ApplicationsBoard({preview=false}:{preview?:boolean}){
  const [loading,setLoading]=useState(!preview);
  const [error,setError]=useState('');
  const [filter,setFilter]=useState('pending');
+ const [search,setSearch]=useState('');
  const [selected,setSelected]=useState<Application|null>(null);
  const [note,setNote]=useState('');
  const [busy,setBusy]=useState(false);
@@ -87,8 +96,21 @@ export default function ApplicationsBoard({preview=false}:{preview?:boolean}){
   window.addEventListener('keydown',onKey);
   return()=>{document.body.style.overflow=old;window.removeEventListener('keydown',onKey)};
  },[selected,busy]);
- const shown=useMemo(()=>rows.filter(x=>filter==='all'||x.status===filter),[rows,filter]);
+ const shown=useMemo(()=>rows.filter(x=>(filter==='all'||x.status===filter)&&
+  [x.name,x.contactName,x.phone,x.city,x.category].join(' ').toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())),[rows,filter,search]);
  const fmt=(d:string)=>new Intl.DateTimeFormat(locale==='ru'?'ru-RU':locale==='en'?'en-US':'uz-UZ',{timeZone:'Asia/Tashkent',day:'2-digit',month:'short',year:'numeric'}).format(new Date(d));
+ const publish=async()=>{
+  if(!selected?.partnerId||selected.status!=='approved'||selected.isPublished||busy||preview)return;
+  if(!window.confirm(t('publishConfirm')))return;
+  setBusy(true);setError('');
+  try{
+   const res=await fetch('/api/admin/partners/'+selected.partnerId,{method:'PATCH',credentials:'same-origin',
+    headers:{'Content-Type':'application/json','X-BQ-Admin':'1'},body:JSON.stringify({active:true})});
+   if(res.status===401){window.location.assign('/admin/login');return}
+   if(!res.ok)throw Error('publish');
+   await refresh();setSelected({...selected,isPublished:true});
+  }catch{setError('error')}finally{setBusy(false)}
+ };
  const decision=async(status:'approved'|'rejected')=>{
   if(!selected||busy||preview)return;
   setBusy(true);setError('');
@@ -114,13 +136,14 @@ export default function ApplicationsBoard({preview=false}:{preview?:boolean}){
    </div>
    <div className="bq-appreview-notice"><ShieldCheck size={19}/>{t('important')}</div>
    <section className="bq-appreview-panel">
-    <div className="bq-appreview-filters">{(['pending','all','approved','rejected'] as const).map(key=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)}>{t(key)}</button>)}</div>
+    <div className="bq-appreview-filters">{(['pending','all','approved','rejected'] as const).map(key=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)}>{t(key)}{!preview&&<span>{key==='all'?rows.length:rows.filter(x=>x.status===key).length}</span>}</button>)}</div>
+    <label className="bq-appreview-search"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t('search')} aria-label={t('search')} maxLength={120}/></label>
     {error&&!selected&&<p className="bq-appreview-error" role="alert">{t('error')}</p>}
     {loading?<div className="bq-appreview-empty">…</div>:shown.length===0?<div className="bq-appreview-empty"><Handshake size={31}/><h2>{t('empty')}</h2><p>{t('emptyDescription')}</p></div>:
      <div className="bq-appreview-list">{shown.map(item=><article key={item.id} className="bq-appreview-row">
       <div className="bq-appreview-row-symbol">{item.hasPhoto?<img src={'/api/admin/applications/'+item.id+'/photo'} alt="" loading="lazy"/>:<Handshake size={20}/>}</div>
       <div className="bq-appreview-row-copy"><strong>{item.name}</strong><span>{label(item.kind)} · {label(item.category)} · {item.city}</span><small>{fmt(item.createdAt)}</small></div>
-      <span className={'bq-appreview-status is-'+item.status}>{t(item.status)}</span>
+      <span className={'bq-appreview-status is-'+item.status}>{t(item.status)}{item.status==='approved'&&<small> · {t(item.isPublished?'published':'unpublished')}</small>}</span>
       <button type="button" onClick={()=>{setSelected(item);setNote(item.note??'');setError('')}}>{item.status==='pending'?t('review'):t('view')}<ArrowRight size={16}/></button>
      </article>)}</div>}
    </section>
@@ -139,6 +162,12 @@ export default function ApplicationsBoard({preview=false}:{preview?:boolean}){
      <p><strong>{t('description')}</strong>{selected.description||'—'}</p>
      {selected.status==='pending'&&<><label>{t('note')}<textarea maxLength={500} rows={3} value={note} onChange={e=>setNote(e.target.value)}/></label>
       <div className="bq-appreview-actions"><button type="button" disabled={busy} onClick={()=>decision('rejected')}><X size={16}/>{t('reject')}</button><button type="button" disabled={busy} onClick={()=>decision('approved')}><Check size={16}/>{t('approve')}</button></div></>}
+     {selected.status==='approved'&&selected.partnerId&&<div className="bq-appreview-publication">
+      <p><ShieldCheck size={17}/>{t(selected.isPublished?'published':'unpublished')}</p>
+      {selected.isPublished?<Link href={'/market/partners/'+selected.partnerId} target="_blank" rel="noopener noreferrer"><ExternalLink size={16}/>{t('viewPublic')}</Link>:
+       <button type="button" disabled={busy} onClick={publish}><Check size={16}/>{t('publish')}</button>}
+      <Link href="/admin/partners"><Handshake size={16}/>{t('managePartner')}</Link>
+     </div>}
      {error&&<p role="alert" className="bq-appreview-error">{t('error')}</p>}
      <p className="bq-appreview-reminder"><ShieldCheck size={16}/>{t('important')}</p>
     </div>

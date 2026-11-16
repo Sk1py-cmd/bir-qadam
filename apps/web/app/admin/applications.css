@@ -60,3 +60,15 @@
 .bq-appreview-photo{border-radius:14px;overflow:hidden;background:var(--ap-bg);border:1px solid var(--ap-line);margin-bottom:17px;max-height:265px}
 .bq-appreview-photo img{display:block;width:100%;max-height:265px;object-fit:contain}
 .bq-appreview-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}.bq-appreview-gallery>div{border:1px solid var(--ap-line);border-radius:10px;overflow:hidden;background:var(--ap-bg)}.bq-appreview-gallery img{width:100%;aspect-ratio:1.2;object-fit:cover;display:block}.bq-appreview-gallery small{font-size:10px;display:block;padding:6px 8px;color:var(--ap-muted)}
+/* Quick moderation search and publish flow */
+.bq-appreview-filters button span{margin-left:7px;font-variant-numeric:tabular-nums;color:var(--ap-muted);opacity:.85}
+.bq-appreview-search{margin:12px 14px 4px;min-height:43px;display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid var(--ap-line);border-radius:11px;background:var(--ap-bg);color:var(--ap-muted)}
+.bq-appreview-search input{width:100%;min-width:0;background:transparent;color:var(--ap-ink);font:inherit;font-size:12px;border:0;outline:0}
+.bq-appreview-search:focus-within{outline:2px solid var(--accent-strong);outline-offset:2px}
+.bq-appreview-status small{font-size:inherit;font-weight:550}
+.bq-appreview-publication{display:flex;flex-direction:column;align-items:stretch;gap:9px;margin:20px 0 10px;padding:16px;border:1px solid var(--ap-line);background:var(--ap-bg);border-radius:13px}
+.bq-appreview-publication p{margin:0 0 2px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:760;color:var(--ap-ink)}
+.bq-appreview-publication a,.bq-appreview-publication button{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px;border:1px solid var(--ap-line);background:var(--ap-card);color:var(--ap-ink);border-radius:10px;font-size:12px;font-weight:740;cursor:pointer}
+.bq-appreview-publication button{background:var(--accent);color:var(--accent-on);border:0}
+.bq-appreview-publication button:disabled{opacity:.55}
+@media(max-width:700px){.bq-appreview-row>.bq-appreview-status{max-width:100%;white-space:normal}}
