@@ -5,6 +5,7 @@ on:
     paths:
       - 'services/api/**'
       - 'apps/web/app/partner/**'
+      - 'apps/web/scripts/check-partner-showcase.mjs'
       - 'apps/web/app/layout.tsx'
       - 'package*.json'
       - '.github/workflows/database-contract.yml'
@@ -14,6 +15,7 @@ on:
     paths:
       - 'services/api/**'
       - 'apps/web/app/partner/**'
+      - 'apps/web/scripts/check-partner-showcase.mjs'
       - 'apps/web/app/layout.tsx'
       - 'package*.json'
       - '.github/workflows/database-contract.yml'
@@ -77,6 +79,8 @@ jobs:
           done
           cat /tmp/bq-next.log
           exit 1
+      - name: Smoke test animated partner login and stylesheet
+        run: node apps/web/scripts/check-partner-showcase.mjs
       - name: Test real HTTP application, invite, ownership and offer moderation
         run: |
           node --import tsx --test services/api/src/partner-http.integration.test.ts || {
