@@ -1,7 +1,7 @@
 'use client';
-import {useState,type FormEvent} from 'react';
+import {useEffect,useState,type FormEvent} from 'react';
 import Link from 'next/link';
-import {ArrowLeft,ArrowRight,CheckCircle2,Handshake,ShieldCheck,Store,UtensilsCrossed,Wrench,Camera,X} from 'lucide-react';
+import {ArrowLeft,ArrowRight,CheckCircle2,Handshake,ShieldCheck,Store,UtensilsCrossed,Wrench,Check,Images,ClipboardCheck} from 'lucide-react';
 import MarketplaceChrome from '../components/MarketplaceChrome';
 import {useLanguage} from '../components/Language';
 import './apply.css';
@@ -55,6 +55,19 @@ const dictionary={
  delivery:{ru:'Доставка',uz:'Yetkazib berish',en:'Delivery'},
  cafe:{ru:'Кафе',uz:'Kafe',en:'Café'},
  other_services:{ru:'Другие услуги',uz:'Boshqa xizmatlar',en:'Other services'}
+ stepOne:{ru:'О бизнесе',uz:'Biznes haqida',en:'Business details'},
+ stepTwo:{ru:'Фотографии',uz:'Suratlar',en:'Photos'},
+ stepThree:{ru:'Проверка',uz:'Tekshirish',en:'Review'},
+ step:{ru:'Шаг',uz:'Qadam',en:'Step'},
+ continue:{ru:'Продолжить',uz:'Davom etish',en:'Continue'},
+ previous:{ru:'Назад',uz:'Orqaga',en:'Back'},
+ required:{ru:'Заполните название, контакт, телефон и город. Телефон должен быть в формате +998XXXXXXXXX.',uz:'Nom, aloqa, telefon va shaharni kiriting. Telefon +998XXXXXXXXX shaklida bo‘lsin.',en:'Enter business name, contact, phone and city. Use phone format +998XXXXXXXXX.'},
+ optionalPhotos:{ru:'Фото можно добавить сейчас или позже. Они помогают представить бизнес.',uz:'Suratlarni hozir yoki keyinroq qo‘shish mumkin.',en:'Add photos now or later to showcase your business.'},
+ reviewTitle:{ru:'Проверьте заявку',uz:'Arizani tekshiring',en:'Review your application'},
+ reviewHint:{ru:'После отправки данные попадут администратору. Публикация возможна только после проверки.',uz:'Yuborilgach ma’lumotlar administratorga boradi. E’lon faqat tekshiruvdan keyin chiqadi.',en:'An administrator will review your submission before publication.'},
+ contacts:{ru:'Контакты',uz:'Aloqa',en:'Contact'},
+ mediaSummary:{ru:'Загружено фото',uz:'Yuklangan suratlar',en:'Photos attached'},
+ saved:{ru:'Текст анкеты сохраняется в этом браузере. Фотографии после обновления нужно выбрать снова.',uz:'Matn brauzerda saqlanadi. Sahifa yangilangach suratlarni qayta tanlang.',en:'Your text is saved in this browser. Re-select photos after refreshing.'},
 } as const;
 const types=['store','restaurant','hotel','service'] as const;
 const categories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services'] as const;
@@ -62,63 +75,135 @@ type Draft={name:string;contactName:string;phone:string;kind:typeof types[number
 const initial:Draft={name:'',contactName:'',phone:'',kind:'store',category:'other',city:'',address:'',description:'',consent:false,website:''};
 export default function PartnerApplication(){
  const {locale}=useLanguage();
- const t=(k:keyof typeof dictionary)=>dictionary[k][locale];
+ const t=(key:keyof typeof dictionary)=>dictionary[key][locale];
  const [form,setForm]=useState<Draft>(initial);
+ const [step,setStep]=useState(1);
+ const [ready,setReady]=useState(false);
  const [busy,setBusy]=useState(false);
  const [status,setStatus]=useState<'form'|'success'>('form');
  const [error,setError]=useState('');
  const [logo,setLogo]=useState<File[]>([]);
  const [cover,setCover]=useState<File[]>([]);
  const [gallery,setGallery]=useState<File[]>([]);
- const mediaTotal=[...logo,...cover,...gallery].reduce((n,f)=>n+f.size,0);
  const [mediaError,setMediaError]=useState(false);
+ const mediaTotal=[...logo,...cover,...gallery].reduce((total,file)=>total+file.size,0);
+ const photoCount=logo.length+cover.length+gallery.length;
+ useEffect(()=>{
+  try{
+   const stored=localStorage.getItem('bq-partner-application-draft-v1');
+   if(stored){
+    const parsed=JSON.parse(stored) as Partial<Draft>;
+    const validKind=types.includes(parsed.kind as Draft['kind']);
+    const validCategory=categories.includes(parsed.category as Draft['category']);
+    setForm({...initial,
+     name:typeof parsed.name==='string'?parsed.name.slice(0,120):'',
+     contactName:typeof parsed.contactName==='string'?parsed.contactName.slice(0,120):'',
+     phone:typeof parsed.phone==='string'?parsed.phone.slice(0,20):'',
+     city:typeof parsed.city==='string'?parsed.city.slice(0,100):'',
+     address:typeof parsed.address==='string'?parsed.address.slice(0,250):'',
+     description:typeof parsed.description==='string'?parsed.description.slice(0,1500):'',
+     kind:validKind?parsed.kind as Draft['kind']:initial.kind,
+     category:validCategory?parsed.category as Draft['category']:initial.category,
+     consent:parsed.consent===true,website:''});
+   }
+  }catch{/* Browser storage may be unavailable. */}
+  setReady(true);
+ },[]);
+ useEffect(()=>{if(!ready||status==='success')return;try{localStorage.setItem('bq-partner-application-draft-v1',JSON.stringify({...form,website:''}))}catch{/* Private mode */}},[form,ready,status]);
+ const checkDetails=()=>form.name.trim().length>=2&&form.contactName.trim().length>=2&&
+  /^\+998\d{9}$/.test(form.phone)&&form.city.trim().length>=2;
+ const next=()=>{
+  setError('');
+  if(step===1&&!checkDetails()){setError('required');return}
+  if(step===2&&mediaTotal>3355443){setMediaError(true);return}
+  setMediaError(false);
+  setStep(value=>Math.min(3,value+1));
+  window.scrollTo({top:0,behavior:'smooth'});
+ };
+ const previous=()=>{setError('');setStep(value=>Math.max(1,value-1));window.scrollTo({top:0,behavior:'smooth'})};
  const submit=async(event:FormEvent<HTMLFormElement>)=>{
-  event.preventDefault();if(busy||!form.consent)return;
-  if(mediaTotal>3355443){setMediaError(true);return}setMediaError(false);
-  setBusy(true);setError('');
+  event.preventDefault();
+  if(step!==3){next();return}
+  if(busy||!form.consent)return;
+  if(!checkDetails()){setStep(1);setError('required');return}
+  if(mediaTotal>3355443){setStep(2);setMediaError(true);return}
+  setBusy(true);setError('');setMediaError(false);
   try{
    const payload=new FormData();
    payload.append('application',JSON.stringify(form));
-   logo.forEach(f=>payload.append('logo',f,f.name));
-   cover.forEach(f=>payload.append('cover',f,f.name));
-   gallery.forEach(f=>payload.append('gallery',f,f.name));
+   logo.forEach(file=>payload.append('logo',file,file.name));
+   cover.forEach(file=>payload.append('cover',file,file.name));
+   gallery.forEach(file=>payload.append('gallery',file,file.name));
    const response=await fetch('/api/partner-applications',{method:'POST',credentials:'same-origin',body:payload});
    if(!response.ok){setError(response.status===409?'duplicate':response.status===429?'limit':'failed');return}
+   try{localStorage.removeItem('bq-partner-application-draft-v1')}catch{}
    setStatus('success');
   }catch{setError('failed')}finally{setBusy(false)}
  };
- return <MarketplaceChrome active="services"><div className="bq-apply">
+ const translate=(key:string)=>t((key in dictionary?key:'other') as keyof typeof dictionary);
+ return <MarketplaceChrome active="services"><main className="bq-apply">
   <div className="bq-apply-header"><Link href="/services"><ArrowLeft size={17}/>{t('back')}</Link></div>
   <div className="bq-apply-layout">
-   <section className="bq-apply-intro"><div className="bq-apply-eyebrow"><span/>{t('eyebrow')}</div>
+   <section className="bq-apply-intro">
+    <div className="bq-apply-eyebrow"><span/>{t('eyebrow')}</div>
     <h1>{t('title')}</h1><p>{t('subtitle')}</p>
-    <div className="bq-apply-symbols"><span><Store size={21}/></span><span><UtensilsCrossed size={21}/></span><span><Wrench size={21}/></span><span><Handshake size={21}/></span></div>
-    <div className="bq-apply-safe"><ShieldCheck size={18}/>{t('secure')}</div>
+    <div className="bq-apply-symbols"><span><Store size={20}/></span><span><UtensilsCrossed size={20}/></span><span><Wrench size={20}/></span><span><Handshake size={20}/></span></div>
+    <div className="bq-apply-safe"><ShieldCheck size={17}/>{t('secure')}</div>
    </section>
-   {status==='success'?<div className="bq-apply-confirm"><CheckCircle2 size={40}/><h2>{t('success')}</h2><p>{t('successBody')}</p><Link href="/services">{t('back')}<ArrowRight size={17}/></Link></div>:
-   <form className="bq-apply-form" onSubmit={submit}>
-    <label>{t('name')}<input required minLength={2} maxLength={120} value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label>
-    <label>{t('contact')}<input required minLength={2} maxLength={120} value={form.contactName} onChange={e=>setForm({...form,contactName:e.target.value})}/></label>
-    <label>{t('phone')}<input required type="tel" inputMode="tel" placeholder="+998901234567" pattern="[+]998[0-9]{9}" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label>
-    <div className="bq-apply-double">
-     <label>{t('kind')}<select value={form.kind} onChange={e=>setForm({...form,kind:e.target.value as Draft['kind']})}>{types.map(k=><option value={k} key={k}>{t(k)}</option>)}</select></label>
-     <label>{t('category')}<select value={form.category} onChange={e=>setForm({...form,category:e.target.value as Draft['category']})}>{categories.map(k=><option value={k} key={k}>{t(k)}</option>)}</select></label>
+   {status==='success'?<section className="bq-apply-confirm" role="status">
+    <CheckCircle2 size={46}/><h2>{t('success')}</h2><p>{t('successBody')}</p><Link href="/services">{t('back')}<ArrowRight size={17}/></Link>
+   </section>:
+   <form className="bq-apply-form bq-apply-wizard" onSubmit={submit} noValidate>
+    <div className="bq-apply-progress">
+     <div className="bq-apply-progress-top"><span>{t('step')} {step} / 3</span><strong>{t(step===1?'stepOne':step===2?'stepTwo':'stepThree')}</strong></div>
+     <div className="bq-apply-progress-track"><span style={{width:step*100/3+'%'}}/></div>
+     <div className="bq-apply-steps">{(['stepOne','stepTwo','stepThree'] as const).map((key,index)=>
+      <span className={index+1===step?'is-current':index+1<step?'is-complete':''} key={key}>{index+1<step?<Check size={12}/>:index+1} {t(key)}</span>)}</div>
     </div>
-    <label>{t('city')}<input required minLength={2} maxLength={100} value={form.city} onChange={e=>setForm({...form,city:e.target.value})}/></label>
-    <label>{t('address')}<input maxLength={250} value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>
-    <label>{t('description')}<textarea rows={3} maxLength={1500} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
-    <div className="bq-apply-multi">
-     <MediaPicker title={t('logo')} max={1} files={logo} onChange={setLogo} locale={locale} />
-     <MediaPicker title={t('cover')} max={1} files={cover} onChange={setCover} locale={locale} />
-     <MediaPicker title={t('gallery')} max={10} files={gallery} onChange={setGallery} locale={locale} />
-     <small>{t('photoPrivacy')}</small>
-     {mediaError&&<p role="alert" className="bq-apply-error">{t('mediaLimit')}</p>}
+    <div className="bq-apply-stage" key={step}>
+    {step===1&&<div className="bq-apply-fields">
+     <label>{t('name')}<input required autoComplete="organization" minLength={2} maxLength={120} value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label>
+     <label>{t('contact')}<input required autoComplete="name" minLength={2} maxLength={120} value={form.contactName} onChange={e=>setForm({...form,contactName:e.target.value})}/></label>
+     <label>{t('phone')}<input required type="tel" inputMode="tel" autoComplete="tel" placeholder="+998901234567" pattern="[+]998[0-9]{9}" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label>
+     <div className="bq-apply-double">
+      <label>{t('kind')}<select value={form.kind} onChange={e=>setForm({...form,kind:e.target.value as Draft['kind']})}>{types.map(k=><option value={k} key={k}>{t(k)}</option>)}</select></label>
+      <label>{t('category')}<select value={form.category} onChange={e=>setForm({...form,category:e.target.value as Draft['category']})}>{categories.map(k=><option value={k} key={k}>{t(k)}</option>)}</select></label>
+     </div>
+     <label>{t('city')}<input required minLength={2} maxLength={100} value={form.city} onChange={e=>setForm({...form,city:e.target.value})}/></label>
+     <label>{t('address')}<input maxLength={250} value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>
+     <label>{t('description')}<textarea rows={3} maxLength={1500} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
+    </div>}
+    {step===2&&<div className="bq-apply-multi">
+     <div className="bq-apply-stage-title"><Images size={21}/><div><h2>{t('stepTwo')}</h2><p>{t('optionalPhotos')}</p></div></div>
+     <MediaPicker title={t('logo')} max={1} files={logo} onChange={setLogo} locale={locale} totalBytes={3355443-mediaTotal+logo.reduce((n,f)=>n+f.size,0)}/>
+     <MediaPicker title={t('cover')} max={1} files={cover} onChange={setCover} locale={locale} totalBytes={3355443-mediaTotal+cover.reduce((n,f)=>n+f.size,0)}/>
+     <MediaPicker title={t('gallery')} max={10} files={gallery} onChange={setGallery} locale={locale} totalBytes={3355443-mediaTotal+gallery.reduce((n,f)=>n+f.size,0)}/>
+     <small>{t('photoPrivacy')} {t('mediaLimit')}</small>
+     {mediaError&&<p className="bq-apply-error" role="alert">{t('mediaLimit')}</p>}
+    </div>}
+    {step===3&&<div className="bq-apply-review">
+     <div className="bq-apply-stage-title"><ClipboardCheck size={22}/><div><h2>{t('reviewTitle')}</h2><p>{t('reviewHint')}</p></div></div>
+     <dl>
+      <div><dt>{t('name')}</dt><dd>{form.name}</dd></div>
+      <div><dt>{t('contact')}</dt><dd>{form.contactName}</dd></div>
+      <div><dt>{t('phone')}</dt><dd>{form.phone}</dd></div>
+      <div><dt>{t('kind')} · {t('category')}</dt><dd>{translate(form.kind)} · {translate(form.category)}</dd></div>
+      <div><dt>{t('city')}</dt><dd>{form.city}{form.address?' · '+form.address:''}</dd></div>
+      {form.description&&<div><dt>{t('description')}</dt><dd>{form.description}</dd></div>}
+      <div><dt>{t('mediaSummary')}</dt><dd>{photoCount}</dd></div>
+     </dl>
+     <label className="bq-apply-consent"><input type="checkbox" required checked={form.consent} onChange={e=>setForm({...form,consent:e.target.checked})}/><span>{t('consent')}</span></label>
+    </div>}
     </div>
     <div className="bq-apply-honey" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={e=>setForm({...form,website:e.target.value})}/></label></div>
-    <label className="bq-apply-consent"><input type="checkbox" required checked={form.consent} onChange={e=>setForm({...form,consent:e.target.checked})}/><span>{t('consent')}</span></label>
-    {error&&<p role="alert" className="bq-apply-error">{t(error as 'duplicate'|'limit'|'failed'|'photoError')}</p>}
-    <button type="submit" disabled={busy||!form.consent}>{busy?t('pending'):t('submit')}<ArrowRight size={17}/></button>
+    {error&&<p role="alert" className="bq-apply-error">{t(error as 'required'|'duplicate'|'limit'|'failed')}</p>}
+    <div className="bq-apply-actions">
+     {step>1&&<button type="button" className="bq-apply-prev" onClick={previous} disabled={busy}><ArrowLeft size={16}/>{t('previous')}</button>}
+     {step<3?<button type="button" className="bq-apply-next" onClick={next}>{t('continue')}<ArrowRight size={17}/></button>:
+      <button type="submit" className="bq-apply-next" disabled={busy||!form.consent}>{busy?t('pending'):t('submit')}<ArrowRight size={17}/></button>}
+    </div>
+    <p className="bq-apply-draft"><ShieldCheck size={14}/>{t('saved')}</p>
    </form>}
   </div>
- </div></MarketplaceChrome>;
+ </main></MarketplaceChrome>;
 }
