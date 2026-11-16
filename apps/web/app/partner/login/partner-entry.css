@@ -31,12 +31,6 @@
 }
 .bq-entry-brand{display:inline-flex;align-items:center;min-width:0}
 .bq-entry-brand img{display:block;width:clamp(147px,14vw,185px);height:auto}
-.bq-entry-home{
- color:#b9b9b4;font-size:12px;font-weight:680;
- padding:11px 0;border-bottom:1px solid #555a59;
- transition:color .22s,border-color .22s;
-}
-.bq-entry-home:hover{color:var(--entry-accent);border-color:var(--entry-accent)}
 .bq-entry-main{
  display:grid;grid-template-columns:minmax(390px,.81fr) minmax(0,1.19fr);
  align-items:stretch;
