@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../lib/admin-server';
 import {partnerData} from '../../../lib/marketplace-validation';
+import {territoryFilter,adminCanAccess} from '../../../lib/admin-territory';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -10,9 +11,10 @@ export async function GET(request:NextRequest){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
-  const data=await pool().query(`SELECT p.id,p.name,p.kind,p.service_category AS category,p.city,p.address,p.description,p.photo_url AS "photoUrl",p.public_phone AS "publicPhone",p.is_active AS active,
+  const scope=territoryFilter('p',admin,'manage',1);
+  const data=await pool().query(`SELECT p.id,p.name,p.kind,p.service_category AS category,p.city,p.region_code AS "regionCode",p.district_code AS "districtCode",p.address,p.description,p.photo_url AS "photoUrl",p.public_phone AS "publicPhone",p.is_active AS active,
     u.phone AS "ownerPhone",p.created_at AS "createdAt"
-    FROM partners p JOIN users u ON u.id=p.owner_id ORDER BY p.created_at DESC LIMIT 300`);
+    FROM partners p JOIN users u ON u.id=p.owner_id WHERE ${scope.sql} ORDER BY p.created_at DESC LIMIT 300`,scope.params);
   return NextResponse.json({data:data.rows},{headers:{'Cache-Control':'no-store'}});
  }catch{return fail(503,'Database unavailable');}
 }
@@ -28,12 +30,15 @@ export async function POST(request:NextRequest){
   const db=await pool().connect();
   try{
    await db.query('BEGIN');
+   if(!await adminCanAccess(db,admin,'manage',x.regionCode,x.districtCode)){
+    await db.query('ROLLBACK');return fail(403,'Outside assigned territory');
+   }
    // Never overwrite the role or credentials of an existing account.
    let owner=await db.query('SELECT id FROM users WHERE phone=$1 FOR UPDATE',[x.ownerPhone]);
    if(!owner.rowCount)owner=await db.query("INSERT INTO users(phone,role) VALUES($1,'partner') RETURNING id",[x.ownerPhone]);
-   const result=await db.query(`INSERT INTO partners(owner_id,name,kind,service_category,city,address,description,photo_url,public_phone,is_active)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,false) RETURNING id`,
-    [owner.rows[0].id,x.name,x.kind,x.category,x.city,x.address||null,x.description,x.photoUrl||null,x.publicPhone||null]);
+   const result=await db.query(`INSERT INTO partners(owner_id,name,kind,service_category,city,region_code,district_code,address,description,photo_url,public_phone,is_active)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,false) RETURNING id`,
+    [owner.rows[0].id,x.name,x.kind,x.category,x.city,x.regionCode,x.districtCode||null,x.address||null,x.description,x.photoUrl||null,x.publicPhone||null]);
    await db.query("INSERT INTO partner_admin_events(partner_id,actor_id,action) VALUES($1,$2,'created')",[result.rows[0].id,admin.id]);
    await db.query('COMMIT');
    return NextResponse.json({id:result.rows[0].id},{status:201,headers:{'Cache-Control':'no-store'}});
