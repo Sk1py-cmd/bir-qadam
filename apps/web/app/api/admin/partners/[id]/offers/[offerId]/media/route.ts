@@ -1,3 +1,4 @@
+import {adminMayManagePartner} from '../../../../../../../lib/admin-territory';
 import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../../../../../lib/admin-server';
 import {MAX_UPLOAD_BYTES,readMedia} from '../../../../../../../lib/market-media';
@@ -25,6 +26,7 @@ export async function PUT(req:NextRequest,ctx:C){
   const db=await pool().connect();
   try{
    await db.query('BEGIN');
+   if(!await adminMayManagePartner(db,admin,id)){await db.query('ROLLBACK');return fail(403,'Outside assigned territory')}
    const offer=await db.query('SELECT id FROM partner_offers WHERE id=$1 AND partner_id=$2 FOR UPDATE',[offerId,id]);
    if(!offer.rowCount){await db.query('ROLLBACK');return fail(404,'not_found')}
    const old=await db.query('SELECT id,content_type,body FROM partner_offer_media WHERE offer_id=$1',[offerId]);
