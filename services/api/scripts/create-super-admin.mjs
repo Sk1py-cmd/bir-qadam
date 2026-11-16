@@ -53,15 +53,15 @@ if(!username||!validName.test(username)){
 let password=process.env.SUPER_ADMIN_PASSWORD;
 delete process.env.SUPER_ADMIN_PASSWORD;
 if(!password){
- password=await hiddenPassword('Choose a unique password (16–256 characters, hidden): ');
+ password=await hiddenPassword('Choose a unique password (12–256 characters, hidden): ');
  const confirm=await hiddenPassword('Repeat password (hidden): ');
  if(password!==confirm){
   console.error('Passwords do not match. No account was created.');
   process.exit(1);
  }
 }
-if(password.length<16||password.length>256||password.toLowerCase()===username){
- console.error('Choose a different password with 16–256 characters. No account was created.');
+if(password.length<12||password.length>256||password.toLowerCase()===username){
+ console.error('Choose a different password with 12–256 characters. No account was created.');
  process.exit(1);
 }
 const salt=randomBytes(16);

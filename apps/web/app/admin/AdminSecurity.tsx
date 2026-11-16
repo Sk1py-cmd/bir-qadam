@@ -14,13 +14,13 @@ const translations={
  current:{ru:'Текущий пароль',uz:'Amaldagi parol',en:'Current password'},
  next:{ru:'Новый пароль',uz:'Yangi parol',en:'New password'},
  repeat:{ru:'Повторите новый пароль',uz:'Yangi parolni tasdiqlang',en:'Confirm new password'},
- rule:{ru:'Не меньше 16 символов. Используйте уникальный пароль.',uz:'Kamida 16 belgi. Noyob paroldan foydalaning.',en:'At least 16 characters. Use a unique password.'},
+ rule:{ru:'Не меньше 12 символов. Используйте уникальный пароль.',uz:'Kamida 16 belgi. Noyob paroldan foydalaning.',en:'At least 12 characters. Use a unique password.'},
  caution:{ru:'После изменения остальные устройства будут отключены. Текущая сессия останется активной.',uz:'Parol o‘zgargach boshqa qurilmalar chiqadi. Joriy seans faol qoladi.',en:'Other devices will be signed out. This session stays active.'},
  submit:{ru:'Сменить пароль',uz:'Parolni almashtirish',en:'Change password'},
  submitting:{ru:'Сохраняем…',uz:'Saqlanmoqda…',en:'Saving…'},
  success:{ru:'Пароль изменён. Остальные сеансы завершены.',uz:'Parol o‘zgartirildi. Boshqa seanslar yakunlandi.',en:'Password updated. Other sessions have been signed out.'},
  mismatch:{ru:'Новые пароли не совпадают.',uz:'Yangi parollar mos kelmadi.',en:'New passwords do not match.'},
- short:{ru:'Пароль должен содержать минимум 16 символов.',uz:'Parol kamida 16 belgidan iborat bo‘lishi kerak.',en:'Password must have at least 16 characters.'},
+ short:{ru:'Пароль должен содержать минимум 12 символов.',uz:'Parol kamida 12 belgidan iborat bo‘lishi kerak.',en:'Password must have at least 12 characters.'},
  incorrect:{ru:'Неверный текущий пароль.',uz:'Amaldagi parol noto‘g‘ri.',en:'Current password is incorrect.'},
  rate:{ru:'Слишком много попыток. Повторите позже.',uz:'Urinishlar ko‘p. Keyinroq qayta urining.',en:'Too many attempts. Try again later.'},
  failure:{ru:'Не удалось сохранить изменения. Попробуйте ещё раз.',uz:'O‘zgarishlarni saqlab bo‘lmadi. Qayta urining.',en:'Could not save changes. Please try again.'},
@@ -41,7 +41,7 @@ export default function AdminSecurity({username}:{username:string}){
  const [error,setError]=useState<''|'mismatch'|'short'|'incorrect'|'rate'|'failure'>('');
  const submit=async(event:FormEvent<HTMLFormElement>)=>{
   event.preventDefault();if(busy)return;
-  if(next.length<16||next.length>256){setError('short');return}
+  if(next.length<12||next.length>256){setError('short');return}
   if(next!==repeat){setError('mismatch');return}
   setBusy(true);setError('');setSuccess(false);
   try{
@@ -74,10 +74,10 @@ export default function AdminSecurity({username}:{username:string}){
       value={current} onChange={e=>setCurrent(e.target.value)} required maxLength={256}/>
      <label htmlFor="bq-admin-new">{t('next')}</label>
      <input id="bq-admin-new" type={visible?'text':'password'} autoComplete="new-password"
-      value={next} onChange={e=>setNext(e.target.value)} required minLength={16} maxLength={256}/>
+      value={next} onChange={e=>setNext(e.target.value)} required minLength={12} maxLength={256}/>
      <label htmlFor="bq-admin-repeat">{t('repeat')}</label>
      <input id="bq-admin-repeat" type={visible?'text':'password'} autoComplete="new-password"
-      value={repeat} onChange={e=>setRepeat(e.target.value)} required minLength={16} maxLength={256}/>
+      value={repeat} onChange={e=>setRepeat(e.target.value)} required minLength={12} maxLength={256}/>
      <button type="button" className="bq-admin-sec-toggle" onClick={()=>setVisible(v=>!v)}>
       {visible?<EyeOff size={16}/>:<Eye size={16}/>}
       {visible?t('hide'):t('show')}

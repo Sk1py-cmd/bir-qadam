@@ -9,7 +9,7 @@ export const dynamic='force-dynamic';
 const derive=promisify(scrypt);
 const input=z.object({
  currentPassword:z.string().min(1).max(256),
- newPassword:z.string().min(16).max(256)
+ newPassword:z.string().min(12).max(256)
 }).strict();
 function fail(status:number,error:string){
  return NextResponse.json({error},{status,headers:{'Cache-Control':'no-store'}});
@@ -18,14 +18,14 @@ function fail(status:number,error:string){
 export async function POST(request:NextRequest){
  if(!csrfSafe(request))return fail(403,'Invalid origin');
  const parsed=input.safeParse(await request.json().catch(()=>null));
- if(!parsed.success)return fail(400,'Password must contain 16–256 characters');
+ if(!parsed.success)return fail(400,'Password must contain 12–256 characters');
  if(parsed.data.newPassword===parsed.data.currentPassword)return fail(400,'Choose a new password');
  const token=request.cookies.get(ADMIN_COOKIE)?.value;
  try{
   const admin=await adminFromToken(token);
   if(!admin)return fail(401,'Unauthorized');
   if(admin.role!=='super_admin')return fail(403,'Super Admin only');
-  if(parsed.data.newPassword.trim().length<16||
+  if(parsed.data.newPassword.trim().length<12||
      parsed.data.newPassword.toLowerCase()===admin.username?.toLowerCase())return fail(400,'Choose a stronger password');
   const db=await pool().connect();
   try{
