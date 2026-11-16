@@ -72,6 +72,11 @@ const dictionary={
 const types=['store','restaurant','hotel','service'] as const;
 const categories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services'] as const;
 type Draft={name:string;contactName:string;phone:string;kind:typeof types[number];category:typeof categories[number];city:string;address:string;description:string;consent:boolean;website:string};
+const categoryChoices:Record<Draft['kind'],readonly Draft['category'][]>={
+ store:['other'],restaurant:['cafe','other'],hotel:['other'],
+ service:['other_services','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','other']
+};
+const defaultCategory:Record<Draft['kind'],Draft['category']>={store:'other',restaurant:'cafe',hotel:'other',service:'other_services'};
 const initial:Draft={name:'',contactName:'',phone:'',kind:'store',category:'other',city:'',address:'',description:'',consent:false,website:''};
 export default function PartnerApplication(){
  const {locale}=useLanguage();
@@ -103,7 +108,7 @@ export default function PartnerApplication(){
      address:typeof parsed.address==='string'?parsed.address.slice(0,250):'',
      description:typeof parsed.description==='string'?parsed.description.slice(0,1500):'',
      kind:validKind?parsed.kind as Draft['kind']:initial.kind,
-     category:validCategory?parsed.category as Draft['category']:initial.category,
+     category:validCategory&&categoryChoices[validKind?parsed.kind as Draft['kind']:initial.kind].includes(parsed.category as Draft['category'])?parsed.category as Draft['category']:defaultCategory[validKind?parsed.kind as Draft['kind']:initial.kind],
      consent:parsed.consent===true,website:''});
    }
   }catch{/* Browser storage may be unavailable. */}
@@ -165,10 +170,15 @@ export default function PartnerApplication(){
      <label>{t('name')}<input required autoComplete="organization" minLength={2} maxLength={120} value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label>
      <label>{t('contact')}<input required autoComplete="name" minLength={2} maxLength={120} value={form.contactName} onChange={e=>setForm({...form,contactName:e.target.value})}/></label>
      <label>{t('phone')}<input required type="tel" inputMode="tel" autoComplete="tel" placeholder="+998901234567" pattern="[+]998[0-9]{9}" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label>
-     <div className="bq-apply-double">
-      <label>{t('kind')}<select value={form.kind} onChange={e=>setForm({...form,kind:e.target.value as Draft['kind']})}>{types.map(k=><option value={k} key={k}>{t(k)}</option>)}</select></label>
-      <label>{t('category')}<select value={form.category} onChange={e=>setForm({...form,category:e.target.value as Draft['category']})}>{categories.map(k=><option value={k} key={k}>{t(k)}</option>)}</select></label>
-     </div>
+     <fieldset className="bq-apply-kind">
+      <legend>{t('kind')}</legend>
+      <div className="bq-apply-kind-options">{types.map(k=><label key={k} className={form.kind===k?'is-selected':''}>
+       <input type="radio" name="business-kind" value={k} checked={form.kind===k} onChange={()=>setForm({...form,kind:k,category:defaultCategory[k]})}/>
+       <span className="bq-apply-kind-icon">{k==='store'?<Store size={20}/>:k==='restaurant'?<UtensilsCrossed size={20}/>:k==='hotel'?<Handshake size={20}/>:<Wrench size={20}/>}</span>
+       <span>{t(k)}</span><CheckCircle2 className="bq-apply-kind-check" size={17}/>
+      </label>)}</div>
+     </fieldset>
+     {categoryChoices[form.kind].length>1&&<label>{t('category')}<select value={form.category} onChange={e=>setForm({...form,category:e.target.value as Draft['category']})}>{categoryChoices[form.kind].map(k=><option value={k} key={k}>{t(k)}</option>)}</select></label>}
      <label>{t('city')}<input required minLength={2} maxLength={100} value={form.city} onChange={e=>setForm({...form,city:e.target.value})}/></label>
      <label>{t('address')}<input maxLength={250} value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>
      <label>{t('description')}<textarea rows={3} maxLength={1500} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
