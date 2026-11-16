@@ -40,3 +40,14 @@ export async function adminCanAccess(db:Db,admin:ScopedAdmin,permission:Territor
   LIMIT 1`,[admin.id,region,district||null]);
  return Boolean(result.rowCount);
 }
+
+export async function adminMayViewApplication(db:Db,admin:ScopedAdmin,id:string):Promise<boolean>{
+ const result=await db.query('SELECT region_code,district_code FROM partner_applications WHERE id=$1',[id]);
+ if(!result.rowCount)return false;
+ return adminCanAccess(db,admin,'review',result.rows[0].region_code,result.rows[0].district_code);
+}
+export async function adminMayManagePartner(db:Db,admin:ScopedAdmin,id:string):Promise<boolean>{
+ const result=await db.query('SELECT region_code,district_code FROM partners WHERE id=$1',[id]);
+ if(!result.rowCount)return false;
+ return adminCanAccess(db,admin,'manage',result.rows[0].region_code,result.rows[0].district_code);
+}
