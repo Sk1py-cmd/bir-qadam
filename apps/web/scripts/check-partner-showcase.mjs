@@ -9,6 +9,7 @@ for(const required of ['bq-entry','bq-entry-panel','bq-entry-story','bq-entry-st
  assert.ok(html.includes(required),'Partner entry is missing a required element: '+required);
 }
 assert.ok(html.includes('BIR QADAM'),'Brand must be present');
+assert.ok(!html.includes('bq-entry-home'),'Redundant underlined home link must not return');
 
 const source=await readFile(new URL('../app/partner/login/page.tsx',import.meta.url),'utf8');
 assert.ok(source.includes("import './partner-entry.css'"),'Dedicated partner entry stylesheet must be imported');
