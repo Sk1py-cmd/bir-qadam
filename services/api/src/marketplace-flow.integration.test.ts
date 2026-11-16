@@ -15,8 +15,8 @@ test('regional ownership and draft -> approval -> edit flow',async()=>{
  const pool=getPool();
  const db=await pool.connect();
  const suffix=randomBytes(5).toString('hex');
- const phone=n=>'+998'+String(n)+suffix.slice(0,6); // nine digits required below
- const number=(n:number)=>'+998'+n.toString().padStart(3,'0')+(Math.floor(Math.random()*1000000)).toString().padStart(6,'0');
+ const digits=(parseInt(suffix,16)%1000000).toString().padStart(6,'0');
+ const number=(n:number)=>'+998'+n.toString().padStart(3,'0')+digits;
  const phones=[number(100),number(101),number(102),number(103)];
  try{
   await db.query('BEGIN');
