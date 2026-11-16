@@ -3,6 +3,7 @@ import {useCallback,useEffect,useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,ArrowRight,Building2,Check,ChevronLeft,ChevronRight,ExternalLink,Image as ImageIcon,LogOut,PackageOpen,Plus,RefreshCw,ShieldCheck,Trash2,X} from 'lucide-react';
 import MediaPicker from '../components/MediaPicker';
+import PartnerPreferences from '../components/PartnerPreferences';
 import {useLanguage} from '../components/Language';
 import './portal.css';
 
@@ -147,7 +148,8 @@ export default function PartnerWorkspace({ownerName}:{ownerName:string}){
   <div className="bq-portal-inner">
    <header className="bq-portal-header">
     <Link href="/" className="bq-portal-mark">BIR QADAM<span>.</span></Link>
-    <div><Link href="/"><ArrowLeft size={16}/>{t('home')}</Link>
+    <div><PartnerPreferences/>
+     <Link href="/"><ArrowLeft size={16}/>{t('home')}</Link>
      <button type="button" disabled={busy} onClick={signOut}><LogOut size={16}/>{t('logout')}</button></div>
    </header>
    <div className="bq-portal-hero">
