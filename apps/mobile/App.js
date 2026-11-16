@@ -1,25 +1,25 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
-  AccessibilityInfo, Animated, Image, Modal, Pressable, SafeAreaView,
+  AccessibilityInfo, Animated, Modal, Pressable, SafeAreaView,
   ScrollView, StatusBar, StyleSheet, Text, useColorScheme,
   useWindowDimensions, View,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {LinearGradient} from 'expo-linear-gradient';
 
-// All photographs are real, credited Uzbekistan photographs from Unsplash.
-// A calm fallback remains visible if a remote image cannot load.
+// Local photo crops come directly from the user's approved slider mockup.
+// Bundling the images means the welcome screen also works offline.
 const PHOTOS = [
-  {id: 'tashkent-people', uri: 'https://images.unsplash.com/photo-1654861857587-9f2aafece7ad?auto=format&fit=crop&w=1000&q=78', by: 'Dmitriy Efimov', place: 'Toshkent'},
-  {id: 'chorsu-woman', uri: 'https://images.unsplash.com/photo-1743416982500-cd1f71ad7bb1?auto=format&fit=crop&w=1000&q=78', by: 'Dasha Novikova', place: 'Chorsu, Toshkent'},
-  {id: 'registan', uri: 'https://images.unsplash.com/photo-1763144967763-2a8a98cb8431?auto=format&fit=crop&w=1000&q=78', by: 'LKHTK', place: 'Samarqand'},
-  {id: 'tashkent-cafe', uri: 'https://images.unsplash.com/photo-1679312077871-b9fa1df308aa?auto=format&fit=crop&w=1000&q=78', by: 'Kristina Goncharova', place: 'Toshkent'},
-  {id: 'tashkent-young-man', uri: 'https://images.unsplash.com/photo-1774810305765-52542714e548?auto=format&fit=crop&w=1000&q=78', by: 'Mehmet Can Özgümüş', place: 'Toshkent'},
-  {id: 'chorsu-people', uri: 'https://images.unsplash.com/photo-1743416982529-a3af4fbad124?auto=format&fit=crop&w=1000&q=78', by: 'Dasha Novikova', place: 'Chorsu, Toshkent'},
-  {id: 'tashkent-evening', uri: 'https://images.unsplash.com/photo-1792173680392-e579ad2318fd?auto=format&fit=crop&w=1000&q=78', by: 'Bernd Dittrich', place: 'Toshkent'},
+  {id: 'cafe', source: require('./assets/onboarding/slide-1.webp')},
+  {id: 'shop', source: require('./assets/onboarding/slide-2.webp')},
+  {id: 'restaurant-team', source: require('./assets/onboarding/slide-3.webp')},
+  {id: 'beauty', source: require('./assets/onboarding/slide-4.webp')},
+  {id: 'delivery', source: require('./assets/onboarding/slide-5.webp')},
+  {id: 'business', source: require('./assets/onboarding/slide-6.webp')},
 ];
 
 const PALETTES = {
-  sage: {name: 'Sage', accent: '#D8F28A', ink: '#1F3325'},
+  sage: {name: 'Sage', accent: '#BAE622', ink: '#1F3325'},
   blue: {name: 'Blue', accent: '#B9D9F5', ink: '#18334C'},
   clay: {name: 'Clay', accent: '#F0CCB2', ink: '#51352C'},
   lilac: {name: 'Lilac', accent: '#DCD3F6', ink: '#342D56'},
@@ -27,15 +27,14 @@ const PALETTES = {
 
 const WORDS = {
   uz: {
-    tag: 'O‘ZBEKISTON — BIR QADAM NARIDA',
+    tag: 'BIR QADAM — O‘ZBEKISTON BO‘YLAB',
     slides: [
-      ['Har bir kunning o‘z yo‘li bor.', 'Shaharni o‘zingizga qulay tarzda kashf eting.'],
-      ['Yaqiningizdagi hamma narsa.', 'Do‘konlar, bozorlar va kerakli manzillar bir joyda.'],
-      ['Yangi joylarga yaqinroq.', 'Safaringizni bir qadamdan boshlang.'],
-      ['Sevimli joylaringizni toping.', 'Kafe va restoranlarni oson kashf eting.'],
-      ['Shaharda o‘z ritmingizda.', 'Kundalik ishlar uchun qulay xizmatlar.'],
-      ['Odamlar va imkoniyatlar.', 'Mahalliy xizmatlar bilan oson bog‘laning.'],
-      ['Bir qadam. Ko‘p imkoniyat.', 'O‘zbekiston bo‘ylab hayot va sayohat uchun.'],
+      ["Biznesingiz bir joyda", "Kafe va do‘konlaringiz mijozlarga yaqinroq."],
+      ["Biznesingiz yaqinroq", "Savdo va xaridlar uchun qulay platforma."],
+      ["Jamoangiz bir platformada", "Xizmatlar va buyurtmalar bir joyda."],
+      ["Xizmatlar yaqinroq", "Kerakli mutaxassisni oson toping."],
+      ["Buyurtmalar tezroq", "Yetkazib berish va buyurtmalar bir joyda."],
+      ["O‘sish uchun barcha imkoniyatlar", "Butun O‘zbekiston bo‘ylab birgamiz."],
     ],
     next: 'Davom etish', start: 'Boshlash', skip: 'O‘tkazib yuborish',
     settings: 'Sozlamalar', language: 'Til', appearance: 'Ko‘rinish',
@@ -49,15 +48,14 @@ const WORDS = {
     descriptions: ['Shahar bo‘ylab', 'Taom va kafe', 'Xaridlar', 'Jo‘natmalar', 'Dam olish', 'Shaharlararo', 'Yaqin yordam', 'Ko‘proq xizmat'],
   },
   ru: {
-    tag: 'УЗБЕКИСТАН — НА РАССТОЯНИИ ШАГА',
+    tag: 'BIR QADAM — ПО ВСЕМУ УЗБЕКИСТАНУ',
     slides: [
-      ['У каждого дня свой маршрут.', 'Открывайте город в своём ритме.'],
-      ['Всё нужное рядом.', 'Магазины, рынки и полезные места в одном приложении.'],
-      ['Ближе к новым открытиям.', 'Каждое путешествие начинается с первого шага.'],
-      ['Находите любимые места.', 'Кафе и рестораны — без лишних поисков.'],
-      ['Город в вашем ритме.', 'Удобные сервисы для повседневных дел.'],
-      ['Ближе к людям и возможностям.', 'Находите местные услуги проще.'],
-      ['Один шаг. Много возможностей.', 'Для жизни и путешествий по Узбекистану.'],
+      ["Ваш бизнес в одном месте", "Кафе и магазины ближе к клиентам."],
+      ["Ваш бизнес рядом", "Магазины и покупки — в одном приложении."],
+      ["Команда на одной платформе", "Услуги и заказы — вместе."],
+      ["Услуги ближе", "Нужные специалисты рядом."],
+      ["Заказы быстрее", "Доставка и заказы без лишних шагов."],
+      ["Все возможности для роста", "Для бизнеса по всему Узбекистану."],
     ],
     next: 'Далее', start: 'Начать', skip: 'Пропустить',
     settings: 'Настройки', language: 'Язык', appearance: 'Оформление',
@@ -71,15 +69,14 @@ const WORDS = {
     descriptions: ['По городу', 'Еда и кафе', 'Покупки', 'Посылки', 'Отдых', 'Межгород', 'Помощь рядом', 'Все услуги'],
   },
   en: {
-    tag: 'UZBEKISTAN — ONE STEP AWAY',
+    tag: 'BIR QADAM — ACROSS UZBEKISTAN',
     slides: [
-      ['Every day has its own way.', 'Explore the city at your own pace.'],
-      ['Everything you need, nearby.', 'Shops, markets and useful places together.'],
-      ['Closer to what’s next.', 'Every journey starts with a single step.'],
-      ['Find your favourite spots.', 'Discover cafés and restaurants with ease.'],
-      ['Your city, your rhythm.', 'Everyday services without the hassle.'],
-      ['Closer to local life.', 'Connect with services around you.'],
-      ['One step. More possibilities.', 'For everyday life and travel in Uzbekistan.'],
+      ["Your business in one place", "Bring your café or shop closer to customers."],
+      ["Your business, nearby", "Shops and everyday purchases together."],
+      ["One place for your team", "Services and orders in one place."],
+      ["Services closer to you", "Find the professionals you need."],
+      ["Faster orders", "Delivery and orders made easier."],
+      ["More room to grow", "For businesses across Uzbekistan."],
     ],
     next: 'Continue', start: 'Get started', skip: 'Skip',
     settings: 'Settings', language: 'Language', appearance: 'Appearance',
@@ -94,7 +91,7 @@ const WORDS = {
   },
 };
 const ICONS = ['🚕', '🍽️', '🛍️', '📦', '🛏️', '🚌', '✚', '•••'];
-const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone'];
+const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v2'];
 
 function Label({children, style, ...props}) {
   return <Text style={style} {...props}>{children}</Text>;
@@ -158,11 +155,6 @@ export default function App() {
     animation.start();
     return () => animation.stop();
   }, [slide, reduceMotion, fade]);
-
-  useEffect(() => {
-    if (!ready || introDone) return;
-    Image.prefetch(PHOTOS[(slide + 1) % PHOTOS.length].uri).catch(() => {});
-  }, [slide, ready, introDone]);
 
   const savePref = (key, value, setter) => {
     setter(value);
@@ -240,9 +232,9 @@ export default function App() {
       }}>
         <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
         {!broken[PHOTOS[slide].id] && (
-          <Animated.Image key={PHOTOS[slide].id} source={{uri: PHOTOS[slide].uri}} resizeMode="cover" onError={() => setBroken(old => ({...old, [PHOTOS[slide].id]: true}))} style={[StyleSheet.absoluteFillObject, {width, height, opacity: fade}]} />
+          <Animated.Image key={PHOTOS[slide].id} source={PHOTOS[slide].source} resizeMode="cover" onError={() => setBroken(old => ({...old, [PHOTOS[slide].id]: true}))} style={[StyleSheet.absoluteFillObject, {width, height, opacity: fade}]} />
         )}
-        <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, {backgroundColor: 'rgba(9,20,16,0.20)'}]} />
+        <LinearGradient pointerEvents="none" colors={['rgba(8,18,14,0.07)', 'rgba(8,18,14,0.14)', 'rgba(6,12,10,0.90)']} locations={[0, 0.43, 1]} style={StyleSheet.absoluteFillObject} />
         <SafeAreaView style={s.introSafe}>
           <View style={s.introTop}>
             <View style={s.introLogo}>
@@ -255,10 +247,9 @@ export default function App() {
           </View>
           <View style={{flex: 1}} />
           <View style={[s.introBottom, {paddingHorizontal: compact ? 22 : 30}]}>
-            <View style={[s.bottomDim, StyleSheet.absoluteFillObject]} pointerEvents="none" />
             <View style={{maxWidth: 540, width: '100%', alignSelf: 'center'}}>
               <Label style={[s.introTag, {color: brand.accent}]}>{copy.tag}</Label>
-              <Label style={[s.introHeading, {fontSize: compact ? 35 : Math.min(42, width * 0.108)}]}>{copy.slides[slide][0]}</Label>
+              <Label style={[s.introHeading, {fontSize: copy.slides[slide][0].length > 28 ? (compact ? 28 : 32) : (compact ? 35 : Math.min(42, width * 0.108))}]}>{copy.slides[slide][0]}</Label>
               <Label style={s.introDescription}>{copy.slides[slide][1]}</Label>
               <View style={s.progress} accessibilityLabel={(slide + 1) + ' / ' + PHOTOS.length}>
                 {PHOTOS.map((item, index) => (
@@ -273,7 +264,7 @@ export default function App() {
                 <Pressable accessibilityRole="button" onPress={finishIntro} hitSlop={12}>
                   <Label style={s.skip}>{copy.skip}</Label>
                 </Pressable>
-                <Label style={s.credit} numberOfLines={1}>{PHOTOS[slide].place} · {PHOTOS[slide].by}</Label>
+                <Label style={s.credit} numberOfLines={1}>BIR QADAM</Label>
               </View>
             </View>
           </View>
@@ -337,7 +328,7 @@ export default function App() {
               </View>
               <View style={[s.homeBanner, {backgroundColor: brand.accent}]}>
                 <Label style={[s.bannerBrand, {color: brand.ink}]}>BIR QADAM</Label>
-                <Label style={[s.bannerBody, {color: brand.ink}]}>{copy.slides[6][0]}</Label>
+                <Label style={[s.bannerBody, {color: brand.ink}]}>{copy.slides[5][0]}</Label>
               </View>
               <Label style={[s.homeFootnote, {color: secondary}]}>{copy.status}</Label>
             </>
@@ -359,12 +350,11 @@ const s = StyleSheet.create({
   introSettings: {backgroundColor: 'rgba(10,20,18,0.36)', borderColor: 'rgba(255,255,255,0.28)', borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9},
   introSettingsText: {color: '#FFF', fontWeight: '700', fontSize: 12, letterSpacing: 0.5},
   introBottom: {paddingTop: 63, paddingBottom: 17, overflow: 'hidden'},
-  bottomDim: {backgroundColor: 'rgba(8,19,17,0.77)'},
   introTag: {fontSize: 10, fontWeight: '800', letterSpacing: 1.6, marginBottom: 15},
   introHeading: {fontWeight: '800', color: '#FFF', letterSpacing: -1.1, lineHeight: 47, marginBottom: 13},
   introDescription: {fontSize: 15, lineHeight: 23, color: '#E4EAE6', maxWidth: 410, minHeight: 48},
-  progress: {flexDirection: 'row', gap: 6, marginTop: 28, marginBottom: 24},
-  progressBar: {height: 3, borderRadius: 3, flex: 1, minHeight: 3},
+  progress: {flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 26, marginBottom: 22},
+  progressBar: {width: 7, height: 7, borderRadius: 4},
   introButton: {height: 56, borderRadius: 16, paddingHorizontal: 21, justifyContent: 'space-between', alignItems: 'center', flexDirection: 'row'},
   introButtonText: {fontSize: 16, fontWeight: '800'},
   introArrow: {fontSize: 26, fontWeight: '400'},
