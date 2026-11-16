@@ -54,9 +54,9 @@
 .bq-entry-panel-top{
  display:flex;align-items:center;gap:10px;
  font-size:10px;font-weight:790;letter-spacing:.11em;
- text-transform:uppercase;color:#7c827b;
+ text-transform:uppercase;color:#76776f;
 }
-.bq-entry-panel-rule{width:23px;height:2px;background:#6f8d72}
+.bq-entry-panel-rule{width:23px;height:2px;background:var(--entry-accent-strong)}
 .bq-entry-panel-index{margin-left:auto;color:#b5b6b0;font-size:9px}
 .bq-entry-panel-center{width:100%;max-width:390px;margin:auto}
 .bq-entry-kicker{
@@ -68,7 +68,7 @@
  margin:19px 0 11px;
  font-size:clamp(34px,3.3vw,47px);
  line-height:1.1;letter-spacing:-.065em;
- font-weight:800;color:#202328;
+ font-weight:800;color:var(--entry-ink);
 }
 .bq-entry-panel-subtitle{
  font-size:13px;line-height:1.7;margin:0 0 33px;
@@ -82,14 +82,14 @@
 .bq-entry-form>input,.bq-entry-password input{
  width:100%;min-width:0;min-height:52px;
  border:1px solid #d9ddd4;border-radius:11px;
- background:#fff;color:#202528;
+ background:#fff;color:var(--entry-ink);
  padding:0 16px;font-size:14px;
  outline:none;
  transition:border-color .22s,box-shadow .22s,background .22s;
 }
 .bq-entry-form input::placeholder{color:#abb0a9}
 .bq-entry-form input:focus{
- border-color:#8a9d83;
+ border-color:var(--entry-accent-strong);
  box-shadow:0 0 0 3px rgba(123,156,111,.14);
 }
 .bq-entry-password{position:relative;display:flex;align-items:center}
@@ -100,7 +100,7 @@
  background:transparent;border:0;border-radius:8px;
  color:#777c79;font-size:11px;font-weight:700;cursor:pointer;
 }
-.bq-entry-password button:hover{color:#303b34;background:#f1f3ee}
+.bq-entry-password button:hover{color:var(--entry-ink);background:var(--entry-paper)}
 .bq-entry-submit{
  display:flex;align-items:center;justify-content:space-between;
  margin-top:16px;min-height:55px;width:100%;
@@ -112,7 +112,7 @@
 }
 .bq-entry-submit:hover:not(:disabled){
  transform:translateY(-2px);
- background:#303034;box-shadow:0 10px 24px rgba(16,16,20,.13);
+ background:var(--entry-ink);box-shadow:0 10px 24px rgba(16,16,20,.13);
 }
 .bq-entry-submit:disabled{opacity:.57;cursor:progress}
 .bq-entry-submit-mark{
@@ -121,11 +121,11 @@
  position:relative;display:grid;place-items:center;
 }
 .bq-entry-submit-mark:before{
- content:"";width:12px;height:12px;border-top:2px solid #1d2920;
- border-right:2px solid #1d2920;transform:translate(-2px,2px);
+ content:"";width:12px;height:12px;border-top:2px solid var(--entry-ink);
+ border-right:2px solid var(--entry-ink);transform:translate(-2px,2px);
 }
 .bq-entry-submit-mark:after{
- content:"";position:absolute;width:17px;height:2px;background:#1d2920;
+ content:"";position:absolute;width:17px;height:2px;background:var(--entry-ink);
  transform:rotate(-45deg) translate(2px,1px);
 }
 .bq-entry-switch{
@@ -134,11 +134,11 @@
  font-size:11px;color:#868c87;
 }
 .bq-entry-switch button{
- border:0;border-bottom:1px solid #8f9d80;
+ border:0;border-bottom:1px solid var(--entry-accent-strong);
  padding:3px 0;background:transparent;
- font-size:11px;font-weight:770;color:#566c50;cursor:pointer;
+ font-size:11px;font-weight:770;color:var(--entry-ink);cursor:pointer;
 }
-.bq-entry-switch button:hover{color:#223b29}
+.bq-entry-switch button:hover{color:var(--entry-ink)}
 .bq-entry-error{
  margin:4px 0 0;padding:10px 12px;
  font-size:12px;line-height:1.5;
@@ -185,7 +185,7 @@
  display:flex;align-items:center;gap:16px;
  color:#91918a;font-size:10px;font-weight:780;letter-spacing:.16em;
 }
-.bq-entry-story-overline span:first-child{color:#d1d9ce}
+.bq-entry-story-overline span:first-child{color:var(--entry-paper)}
 .bq-entry-story-slide{
  width:100%;max-width:710px;position:relative;z-index:1;
  margin:auto 0;
@@ -201,7 +201,7 @@
 .bq-entry-story-slide h2{
  margin:0;font-size:clamp(43px,5.2vw,84px);
  line-height:1.065;letter-spacing:-.07em;font-weight:810;
- text-wrap:balance;max-width:600px;color:#f7f7ef;
+ text-wrap:balance;max-width:600px;color:var(--entry-paper);
 }
 .bq-entry-story-slide h2 span,.bq-entry-story-slide h2 em{display:block}
 .bq-entry-story-slide h2 em{
@@ -218,9 +218,9 @@
  color:#767f7b;font-size:10px;letter-spacing:.09em;
 }
 .bq-entry :is(a,button,input):focus-visible{
- outline:2px solid #a3c38b;outline-offset:3px;
+ outline:2px solid var(--entry-accent);outline-offset:3px;
 }
-.bq-entry-story:focus-visible{outline:2px solid #a3c38b;outline-offset:-3px}
+.bq-entry-story:focus-visible{outline:2px solid var(--entry-accent);outline-offset:-3px}
 @keyframes bqEntryPanel{
  from{opacity:0;transform:translateY(12px)}
  to{opacity:1;transform:translateY(0)}
