@@ -23,7 +23,7 @@ assert.ok(source.includes("'/api/partner/'"),'Original partner session and activ
 assert.ok(source.includes('/brand/bir-qadam-horizontal-inverse.svg'),'Use real BIR QADAM brand logo');
 
 const css=await readFile(new URL('../app/partner/login/partner-entry.css',import.meta.url),'utf8');
-for(const selector of ['.bq-entry-main','.bq-entry-panel','.bq-entry-story','.bq-entry-story-slide','.bq-entry-story-progress','.bq-entry-form','.bq-entry-submit']){
+for(const selector of ['.bq-entry-main','.bq-entry-panel','.bq-entry-story','.bq-entry-story-slide','.bq-entry-story-overline','.bq-entry-form','.bq-entry-submit']){
  assert.ok(css.includes(selector),'Missing original entry CSS: '+selector);
 }
 assert.ok(css.includes('@media(max-width:760px)'),'Mobile breakpoint missing');
