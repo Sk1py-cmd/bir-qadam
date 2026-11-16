@@ -7,10 +7,10 @@ CREATE TABLE IF NOT EXISTS partner_admin_events (
  partner_id uuid NOT NULL REFERENCES partners(id),
  actor_id uuid NOT NULL REFERENCES users(id),
  action text NOT NULL CHECK(action IN ('created','updated','approved','suspended')),
- created_at timestamptz NOT NULL DEFAULT now()
+ happened_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_partner_admin_events_partner
- ON partner_admin_events(partner_id,created_at DESC);
+ ON partner_admin_events(partner_id,happened_at DESC);
 
 CREATE TABLE IF NOT EXISTS classified_ads (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -37,9 +37,9 @@ CREATE TABLE IF NOT EXISTS classified_admin_events (
  ad_id uuid NOT NULL REFERENCES classified_ads(id),
  actor_id uuid NOT NULL REFERENCES users(id),
  action text NOT NULL CHECK(action IN ('created','approved','rejected','returned_to_review')),
- created_at timestamptz NOT NULL DEFAULT now()
+ happened_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_classified_admin_events_ad
- ON classified_admin_events(ad_id,created_at DESC);
+ ON classified_admin_events(ad_id,happened_at DESC);
 
 -- This migration deliberately does not grant any admin rights or publish ads.
