@@ -1,7 +1,6 @@
 'use client';
 import {useEffect,useState,type FormEvent} from 'react';
 import Link from 'next/link';
-import {ArrowLeft,ArrowRight,Eye,EyeOff,LockKeyhole,ShieldCheck,Store,PackageCheck,ClipboardCheck,CheckCircle2,ChevronLeft,ChevronRight,LayoutDashboard,BarChart3,ShoppingBag,Sparkles} from 'lucide-react';
 import {useLanguage} from '../../components/Language';
 import '../portal.css';
 import './showcase.css';
@@ -95,75 +94,106 @@ export default function PartnerLogin(){
   }catch{setError('unavailable')}
   finally{setBusy(false)}
  };
- const slides=[{title:t('slideOne'),description:t('slideOneDesc'),icon:LayoutDashboard},
-  {title:t('slideTwo'),description:t('slideTwoDesc'),icon:ShoppingBag},
-  {title:t('slideThree'),description:t('slideThreeDesc'),icon:ClipboardCheck}];
+ const slides=[
+  {title:t('slideOne'),description:t('slideOneDesc'),label:t('step1')},
+  {title:t('slideTwo'),description:t('slideTwoDesc'),label:t('step2')},
+  {title:t('slideThree'),description:t('slideThreeDesc'),label:t('step3')}
+ ];
  const current=slides[slide];
- const CurrentIcon=current.icon;
- const selectSlide=(index:number)=>setSlide((index+3)%3);
+ const selectSlide=(index:number)=>setSlide((index+slides.length)%slides.length);
  return <main className="bq-portal-login bq-showcase">
   <div className="bq-showcase-shell">
    <header className="bq-showcase-header">
     <Link href="/" className="bq-showcase-brand">BIR QADAM<span>.</span></Link>
-    <Link href="/" className="bq-showcase-home"><ArrowLeft size={15}/>{t('home')}</Link>
+    <Link href="/" className="bq-showcase-home">{t('home')}</Link>
    </header>
    <div className="bq-showcase-grid">
-    <section className="bq-showcase-stage" aria-label={t('workspace')} onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onFocusCapture={()=>setPaused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setPaused(false)}}>
-     <div className="bq-showcase-stage-light" aria-hidden="true"/>
-     <div className="bq-showcase-topline"><span className="bq-showcase-live"><Sparkles size={14}/> BIR QADAM / PARTNER</span><span className="bq-showcase-number">0{slide+1} / 03</span></div>
+    <section className="bq-showcase-stage" aria-label={t('workspace')}
+     onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)}
+     onFocusCapture={()=>setPaused(true)}
+     onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setPaused(false)}}>
+     <div className="bq-showcase-topline"><span className="bq-showcase-overline">BIR QADAM / BUSINESS</span><span className="bq-showcase-counter">0{slide+1} <span>/ 03</span></span></div>
      <div className="bq-showcase-slides" aria-live="off">
       <div key={slide} className="bq-showcase-slide">
-       <div className="bq-showcase-slide-heading"><span className="bq-showcase-icon"><CurrentIcon size={20}/></span><h1>{current.title}</h1><p>{current.description}</p></div>
+       <div className="bq-showcase-slide-heading">
+        <span className="bq-showcase-kicker">{t('kicker')}</span>
+        <h1>{current.title}</h1>
+        <p>{current.description}</p>
+       </div>
        <div className="bq-showcase-art" aria-hidden="true">
-        {slide===0?<div className="bq-art-dashboard">
-         <div className="bq-art-top"><span className="bq-art-dot"/><span className="bq-art-dot"/><span className="bq-art-dot"/><span className="bq-art-dash-label">BIR QADAM</span></div>
-         <div className="bq-art-dashboard-body"><div className="bq-art-sidebar"><span className="bq-art-side-active"><LayoutDashboard size={17}/></span><span><ShoppingBag size={16}/></span><span><BarChart3 size={16}/></span></div>
-          <div className="bq-art-overview"><small>{t('sampleOverview')}</small><strong>{t('sampleCompany')}</strong>
-           <div className="bq-art-stat-grid"><div><Store size={19}/><span className="bq-art-skeleton-long"/><span className="bq-art-skeleton-short"/></div><div><PackageCheck size={19}/><span className="bq-art-skeleton-long"/><span className="bq-art-skeleton-short"/></div></div>
-           <div className="bq-art-chart">{[37,61,45,72,55,80,67,92,75].map((h,i)=><i key={i} style={{height:h+'%'}}/>)}</div>
-          </div></div>
-        </div>:slide===1?<div className="bq-art-products">
-         <div className="bq-art-product-main"><div className="bq-art-product-shape"><ShoppingBag size={48}/></div><div className="bq-art-product-lines"><span/><span/><span/></div></div>
-         <div className="bq-art-product-small"><div className="bq-art-product-shape bq-art-product-shape-small"><PackageCheck size={29}/></div><span/><span/></div>
-         <div className="bq-art-product-bubble"><CheckCircle2 size={17}/>{t('sampleOffers')}</div>
-        </div>:<div className="bq-art-moderation">
-         <div className="bq-art-flow-card"><span><ClipboardCheck size={22}/></span><div><small>01</small><strong>{t('sampleOffers')}</strong></div><CheckCircle2 size={19}/></div>
-         <div className="bq-art-flow-line"/>
-         <div className="bq-art-flow-card bq-art-flow-review"><span><ShieldCheck size={22}/></span><div><small>02</small><strong>{t('sampleReview')}</strong></div><span className="bq-art-flow-loader"/></div>
-         <div className="bq-art-flow-line"/>
-         <div className="bq-art-flow-card bq-art-flow-done"><span><CheckCircle2 size={22}/></span><div><small>03</small><strong>{t('samplePublished')}</strong></div><CheckCircle2 size={19}/></div>
+        {slide===0?<div className="bq-showcase-preview">
+         <div className="bq-showcase-preview-top"><span>BIR QADAM</span><span>{t('preview')}</span></div>
+         <div className="bq-showcase-preview-title">{t('sampleCompany')}</div>
+         <div className="bq-showcase-preview-columns">
+          <div><small>01</small><strong>{t('sampleOverview')}</strong><span className="bq-showcase-rule"/><span className="bq-showcase-rule short"/></div>
+          <div><small>02</small><strong>{t('sampleOffers')}</strong><span className="bq-showcase-rule"/><span className="bq-showcase-rule short"/></div>
+         </div>
+        </div>:slide===1?<div className="bq-showcase-preview bq-showcase-preview-catalog">
+         <div className="bq-showcase-preview-top"><span>BIR QADAM</span><span>{t('preview')}</span></div>
+         <div className="bq-showcase-preview-title">{t('sampleMenu')}</div>
+         <div className="bq-showcase-catalog-line"><span>01</span><strong>{t('sampleOffers')}</strong><span className="bq-showcase-catalog-pill"/></div>
+         <div className="bq-showcase-catalog-line"><span>02</span><strong>{t('step2')}</strong><span className="bq-showcase-catalog-pill"/></div>
+        </div>:<div className="bq-showcase-preview bq-showcase-preview-status">
+         <div className="bq-showcase-preview-top"><span>BIR QADAM</span><span>{t('preview')}</span></div>
+         <div className="bq-showcase-preview-title">{t('step3')}</div>
+         <div className="bq-showcase-status-flow">
+          <div><span>01</span><strong>{t('sampleOffers')}</strong></div>
+          <div><span>02</span><strong>{t('sampleReview')}</strong></div>
+          <div><span>03</span><strong>{t('samplePublished')}</strong></div>
+         </div>
         </div>}
        </div>
       </div>
      </div>
      <div className="bq-showcase-stage-bottom">
       <div className="bq-showcase-dots" role="group" aria-label={t('workspace')}>
-       {slides.map((item,i)=><button key={i} type="button" aria-label={t('slideGo')+' '+(i+1)+': '+item.title} aria-current={slide===i?'step':undefined} className={slide===i?'active':''} onClick={()=>selectSlide(i)}><span className="bq-showcase-dot-fill"/></button>)}
+       {slides.map((item,i)=><button key={i} type="button"
+        aria-label={t('slideGo')+' '+(i+1)+': '+item.label}
+        aria-current={slide===i?'step':undefined}
+        className={slide===i?'active':''}
+        onClick={()=>selectSlide(i)}>
+        <span className="bq-showcase-progress-base"><span className="bq-showcase-progress-fill" style={slide===i?{animationPlayState:paused||reduceMotion?'paused':'running'}:undefined}/></span>
+        <span className="bq-showcase-step-num">0{i+1}</span>
+       </button>)}
       </div>
-      <div className="bq-showcase-arrows">
-       <button type="button" onClick={()=>selectSlide(slide-1)} aria-label={t('slidePrevious')}><ChevronLeft size={19}/></button>
-       <button type="button" onClick={()=>selectSlide(slide+1)} aria-label={t('slideNext')}><ChevronRight size={19}/></button>
-      </div>
+      <span className="bq-showcase-step-caption">{current.label}</span>
      </div>
     </section>
     <section className="bq-showcase-auth">
      <div className="bq-showcase-auth-inner">
-      <div className="bq-showcase-form-heading"><span className="bq-showcase-auth-kicker"><LockKeyhole size={14}/>{t('workspace')}</span>
-       <h2>{t(activation?'welcomeFirst':'welcome')}</h2><p>{t(activation?'formSubtitleFirst':'formSubtitle')}</p></div>
+      <div className="bq-showcase-form-heading">
+       <span className="bq-showcase-auth-kicker">{t('workspace')}</span>
+       <h2>{t(activation?'welcomeFirst':'welcome')}</h2>
+       <p>{t(activation?'formSubtitleFirst':'formSubtitle')}</p>
+      </div>
       <div className="bq-showcase-tabs" role="group" aria-label={t('workspace')}>
        <span className={'bq-showcase-tab-indicator'+(activation?' right':'')} aria-hidden="true"/>
        <button type="button" aria-pressed={!activation} onClick={()=>{setActivation(false);setError(null)}}>{t('login')}</button>
        <button type="button" aria-pressed={activation} onClick={()=>{setActivation(true);setError(null)}}>{t('activation')}</button>
       </div>
       <form className="bq-showcase-form" onSubmit={submit}>
-       <label>{t('phone')}<input type="tel" inputMode="tel" autoComplete="tel" pattern="[+]998[0-9]{9}" placeholder="+998901234567" minLength={13} maxLength={13} value={phone} onChange={e=>setPhone(e.target.value)} required/></label>
-       {activation&&<label className="bq-showcase-activation-code">{t('code')}<input type="text" autoCapitalize="none" autoComplete="off" spellCheck={false} pattern="[a-fA-F0-9]{48}" minLength={48} maxLength={48} value={code} onChange={e=>setCode(e.target.value)} required/></label>}
-       <label>{activation?t('newPassword'):t('password')}<div className="bq-showcase-pass"><input type={visible?'text':'password'} autoComplete={activation?'new-password':'current-password'} minLength={activation?12:1} maxLength={256} value={password} onChange={e=>setPassword(e.target.value)} required/><button type="button" aria-label={t(visible?'hide':'show')} onClick={()=>setVisible(x=>!x)}>{visible?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></label>
+       <label>{t('phone')}<input type="tel" inputMode="tel" autoComplete="tel"
+        pattern="[+]998[0-9]{9}" placeholder="+998901234567" minLength={13} maxLength={13}
+        value={phone} onChange={e=>setPhone(e.target.value)} required/></label>
+       {activation&&<label className="bq-showcase-activation-code">{t('code')}
+        <input type="text" autoCapitalize="none" autoComplete="off" spellCheck={false}
+         pattern="[a-fA-F0-9]{48}" minLength={48} maxLength={48}
+         value={code} onChange={e=>setCode(e.target.value)} required/></label>}
+       <label>{activation?t('newPassword'):t('password')}
+        <div className="bq-showcase-pass">
+         <input type={visible?'text':'password'} autoComplete={activation?'new-password':'current-password'}
+          minLength={activation?12:1} maxLength={256}
+          value={password} onChange={e=>setPassword(e.target.value)} required/>
+         <button type="button" aria-label={t(visible?'hide':'show')} onClick={()=>setVisible(x=>!x)}>{t(visible?'hide':'show')}</button>
+        </div>
+       </label>
        {error&&<p className="bq-showcase-error" role="alert">{t(error)}</p>}
-       <button className="bq-showcase-submit" type="submit" disabled={busy}>{busy?t('processing'):t(activation?'submitActivate':'submitLogin')}<ArrowRight size={18}/></button>
+       <button className="bq-showcase-submit" type="submit" disabled={busy}>{busy?t('processing'):t(activation?'submitActivate':'submitLogin')}</button>
       </form>
-      <div className="bq-showcase-switch"><span>{t(activation?'signinPrompt':'switchPrompt')}</span><button type="button" onClick={()=>{setActivation(!activation);setError(null)}}>{t(activation?'login':'activation')} <ArrowRight size={14}/></button></div>
-      <div className="bq-showcase-safe"><ShieldCheck size={17}/><p>{t('safety')}</p></div>
+      <div className="bq-showcase-switch"><span>{t(activation?'signinPrompt':'switchPrompt')}</span>
+       <button type="button" onClick={()=>{setActivation(!activation);setError(null)}}>{t(activation?'login':'activation')}</button>
+      </div>
+      <p className="bq-showcase-safe">{t('safety')}</p>
      </div>
     </section>
    </div>
