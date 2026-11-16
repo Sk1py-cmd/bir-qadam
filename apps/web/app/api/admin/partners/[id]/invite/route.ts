@@ -29,6 +29,12 @@ export async function POST(request:NextRequest,ctx:C){
    if(!p.is_active||!p.phone||p.role==='admin'||p.role==='super_admin'){
     await db.query('ROLLBACK');return fail(409,'Partner must be approved and have a separate owner phone');
    }
+   // An invitation can ONLY activate a new account. It is not a password reset:
+   // a regional admin must never be able to overwrite an existing owner's password.
+   const activated=await db.query('SELECT 1 FROM partner_portal_credentials WHERE user_id=$1',[p.owner_id]);
+   if(activated.rowCount){
+    await db.query('ROLLBACK');return fail(409,'Owner already activated. Use the existing account');
+   }
    // Remove any earlier unused codes for this partner. A replacement code may be
    // issued, but cannot silently change the current owner.
    await db.query(`UPDATE partner_portal_invites SET revoked_at=now()
