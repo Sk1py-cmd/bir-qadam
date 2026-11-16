@@ -1,12 +1,13 @@
 /* BIR QADAM / PARTNER — original editorial entry.
    No dependency on the administrator login's layout or styles. */
 .bq-entry{
- --entry-bg:var(--ink,#101014);
- --entry-paper:var(--surface,#f5f3ec);
- --entry-ink:var(--ink,#101014);
+ --entry-bg:#100f14;
+ --entry-paper:#ffffff;
+ --entry-ink:#100f14;
+ --entry-surface:#f5f4f0;
  --entry-accent:var(--accent,#c8f31d);
  --entry-accent-strong:var(--accent-strong,#789300);
- --entry-muted:#6b6c63;
+ --entry-muted:#6e6c74;
  min-height:100dvh;
  background:var(--entry-bg);
  color:var(--entry-paper);
@@ -54,7 +55,7 @@
 .bq-entry-panel-top{
  display:flex;align-items:center;gap:10px;
  font-size:10px;font-weight:790;letter-spacing:.11em;
- text-transform:uppercase;color:#76776f;
+ text-transform:uppercase;color:var(--entry-muted);
 }
 .bq-entry-panel-rule{width:23px;height:2px;background:var(--entry-accent-strong)}
 .bq-entry-panel-index{margin-left:auto;color:#b5b6b0;font-size:9px}
@@ -62,7 +63,7 @@
 .bq-entry-kicker{
  display:inline-flex;align-items:center;gap:9px;
  font-size:10px;font-weight:790;letter-spacing:.14em;
- color:#74736b;
+ color:var(--entry-muted);
 }
 .bq-entry-panel-center h1{
  margin:19px 0 11px;
@@ -72,7 +73,7 @@
 }
 .bq-entry-panel-subtitle{
  font-size:13px;line-height:1.7;margin:0 0 33px;
- color:#858985;
+ color:var(--entry-muted);
 }
 .bq-entry-form{display:flex;flex-direction:column;gap:10px}
 .bq-entry-form label{
@@ -82,7 +83,7 @@
 .bq-entry-form>input,.bq-entry-password input{
  width:100%;min-width:0;min-height:52px;
  border:1px solid #d9ddd4;border-radius:11px;
- background:#fff;color:var(--entry-ink);
+ background:var(--entry-surface);color:var(--entry-ink);
  padding:0 16px;font-size:14px;
  outline:none;
  transition:border-color .22s,box-shadow .22s,background .22s;
@@ -98,7 +99,7 @@
  position:absolute;right:8px;top:50%;transform:translateY(-50%);
  height:38px;padding:0 10px;
  background:transparent;border:0;border-radius:8px;
- color:#777c79;font-size:11px;font-weight:700;cursor:pointer;
+ color:var(--entry-muted);font-size:11px;font-weight:700;cursor:pointer;
 }
 .bq-entry-password button:hover{color:var(--entry-ink);background:var(--entry-paper)}
 .bq-entry-submit{
@@ -131,7 +132,7 @@
 .bq-entry-switch{
  display:flex;align-items:center;justify-content:center;
  flex-wrap:wrap;gap:7px;margin:23px 0 0;
- font-size:11px;color:#868c87;
+ font-size:11px;color:var(--entry-muted);
 }
 .bq-entry-switch button{
  border:0;border-bottom:1px solid var(--entry-accent-strong);
