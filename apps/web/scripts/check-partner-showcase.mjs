@@ -21,8 +21,9 @@ assert.ok(source.includes('prefers-reduced-motion'),'Respect reduced-motion pref
 assert.ok(source.includes('images.pexels.com'),'Use recent verified contemporary Uzbekistan photos');
 const photoStories=source.split("image:'https://images.pexels.com/photos/").length-1;
 assert.ok(photoStories>=8,'Keep eight current Uzbekistan documentary photographs');
-assert.ok(source.includes('38891841')&&source.includes('36771059'),'Use modern Tashkent skyline and street vendor photos');
-assert.ok(source.includes('slide.credit')&&source.includes('slide.source'),'Photographers must be credited');
+assert.ok(source.includes('6205514')&&source.includes('7679473')&&source.includes('19250421'),'Use approved business-led café, shop and restaurant story categories');
+assert.ok(source.includes('story.credit')&&source.includes('story.source'),'Photographers must be credited');
+assert.ok(source.includes('bq-photo-strip')&&source.includes('visibleStories'),'Use multi-card desktop rail and one mobile story');
 assert.ok(!source.includes('images.unsplash.com'),'Remove older editorial selection');
 assert.ok(!source.includes('bq-entry-story-pagination'),'Old numbered progress bars must not return');
 assert.ok(!source.includes('PARTNER / 2026'),'Unwanted year tag must not return');
@@ -48,4 +49,4 @@ assert.ok(preferences.includes('useAppearance')&&preferences.includes('useLangua
 assert.ok(preferences.includes('setLocale')&&preferences.includes('setMode')&&preferences.includes('setPalette'),'All preference controls must work');
 assert.ok(preferences.includes('setCustomEnabled(false)'),'A palette choice must disable stale custom accent override');
 assert.ok(cssPreferences.includes('[data-mode=dark] .bq-partner-photo')&&cssPreferences.includes('[data-mode=dark] .bq-portal'),'Both screens must support dark mode');
-console.log('PASS: eight photo-led slides, shared UZ/RU/EN controls, persisted mode/color and compact mobile UI.');
+console.log('PASS: eight business-focused portrait stories, desktop rail, mobile slider, shared UZ/RU/EN and saved color settings.');
