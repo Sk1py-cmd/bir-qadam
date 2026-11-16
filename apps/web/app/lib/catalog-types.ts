@@ -13,6 +13,7 @@ export type Product={
  name:string;
  description:string|null;
  price_uzs:string|null;
+ photoUrl?:string|null;
 };
 export type CatalogReply={
  data:Partner[];
