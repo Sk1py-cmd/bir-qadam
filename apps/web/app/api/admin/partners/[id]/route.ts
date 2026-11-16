@@ -37,8 +37,8 @@ async function change(request:NextRequest,ctx:C,statusOnly:boolean){
     }
     let owner=await db.query('SELECT id FROM users WHERE phone=$1 FOR UPDATE',[x.ownerPhone]);
     if(!owner.rowCount)owner=await db.query("INSERT INTO users(phone,role) VALUES($1,'partner') RETURNING id",[x.ownerPhone]);
-    await db.query('UPDATE partners SET owner_id=$2,name=$3,kind=$4,service_category=$5,city=$6,region_code=$7,district_code=$8,address=$9,description=$10,photo_url=$11,public_phone=$12 WHERE id=$1',
-      [id,owner.rows[0].id,x.name,x.kind,x.category,x.city,x.regionCode,x.districtCode||null,x.address||null,x.description,x.photoUrl||null,x.publicPhone||null]);
+    await db.query('UPDATE partners SET owner_id=$2,name=$3,kind=$4,service_category=$5,city=$6,region_code=$7,district_code=$8,address=$9,description=$10,photo_url=$11,public_phone=$12,store_categories=$13 WHERE id=$1',
+      [id,owner.rows[0].id,x.name,x.kind,x.category,x.city,x.regionCode,x.districtCode||null,x.address||null,x.description,x.photoUrl||null,x.publicPhone||null,x.storeCategories]);
    }
    await db.query('INSERT INTO partner_admin_events(partner_id,actor_id,action) VALUES($1,$2,$3)',[id,admin.id,action]);
    await db.query('COMMIT');
