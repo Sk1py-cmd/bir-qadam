@@ -18,12 +18,12 @@ assert.ok(source.includes("'/api/partner/'"),'Authentication and activation APIs
 assert.ok(source.includes('window.setTimeout'),'Photo slider auto-advance must exist');
 assert.ok(source.includes('onPointerDown')&&source.includes('onKeyDown'),'Swipe and keyboard support required');
 assert.ok(source.includes('prefers-reduced-motion'),'Respect reduced-motion preference');
-assert.ok(source.includes('images.unsplash.com'),'Use real photographic images');
-const photoStories=source.split("image:'https://images.unsplash.com/photo-").length-1;
-assert.ok(photoStories>=8,'Keep at least eight Uzbek documentary photo stories');
-assert.ok(source.includes('photo-1743416981942-7c44376179ee')&&source.includes('photo-1638310533874-6c124c012e1d'),'Use real Uzbekistan market and artisan photography');
-assert.ok(source.includes('slide.credit')&&source.includes('slide.source'),'Credit documentary photographers');
-assert.ok(!source.includes('photo-1580489944761-15a19d654956'),'Remove generic stock portraits');
+assert.ok(source.includes('images.pexels.com'),'Use recent verified contemporary Uzbekistan photos');
+const photoStories=source.split("image:'https://images.pexels.com/photos/").length-1;
+assert.ok(photoStories>=8,'Keep eight current Uzbekistan documentary photographs');
+assert.ok(source.includes('38891841')&&source.includes('36771059'),'Use modern Tashkent skyline and street vendor photos');
+assert.ok(source.includes('slide.credit')&&source.includes('slide.source'),'Photographers must be credited');
+assert.ok(!source.includes('images.unsplash.com'),'Remove older editorial selection');
 assert.ok(!source.includes('bq-entry-story-pagination'),'Old numbered progress bars must not return');
 assert.ok(!source.includes('PARTNER / 2026'),'Unwanted year tag must not return');
 
