@@ -9,6 +9,8 @@ export async function GET(request:NextRequest){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
+  // Legacy records are not yet tagged to a verified district; owner-only until migrated.
+  if(admin.role!=='super_admin')return fail(403,'Not available to regional administrators');
   const data=await pool().query(`SELECT id,title,description,category,city,contact_phone AS phone,
     price_uzs::text AS price,status,created_at AS "createdAt"
     FROM classified_ads ORDER BY created_at DESC LIMIT 300`);
@@ -22,6 +24,8 @@ export async function POST(request:NextRequest){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
+  // Legacy records are not yet tagged to a verified district; owner-only until migrated.
+  if(admin.role!=='super_admin')return fail(403,'Not available to regional administrators');
   const x=parsed.data,db=await pool().connect();
   try{
    await db.query('BEGIN');
