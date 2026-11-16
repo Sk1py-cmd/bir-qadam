@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { getPool } from './db.js';
-const migrations=['001_initial.sql','002_auth_and_order_events.sql','003_regions_commissions.sql','004_partner_store_categories.sql','005_partner_flowers.sql','006_admin_drivers.sql','007_admin_auth.sql','008_super_admin_username.sql','009_regional_admin_billing.sql','010_partner_portal.sql'];
+import {migrations} from './migration-list.js';
 const pool=getPool();
 try {
  await pool.query('CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())');
