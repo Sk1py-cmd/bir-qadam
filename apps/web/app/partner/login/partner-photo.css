@@ -296,3 +296,26 @@
  .bq-partner-photo .bq-photo-story{height:250px;min-height:250px}
  .bq-partner-photo .bq-photo-brand img{width:130px}
 }
+
+/* Editorial photography: one candid scene, very quiet type and restrained UI. */
+.bq-partner-photo .bq-photo-slide{animation:bqPhotoEditorial 440ms ease-out both}
+.bq-partner-photo .bq-photo-visual{inset:0;background-size:cover;filter:saturate(.87) contrast(.98);animation:none;transform:none;will-change:auto}
+.bq-partner-photo .bq-photo-fade{background:linear-gradient(0deg,rgba(11,17,19,.84) 0%,rgba(11,17,19,.47) 28%,rgba(11,17,19,.02) 73%)}
+.bq-partner-photo .bq-photo-content{margin:auto 32px 76px;max-width:min(510px,80%);align-self:flex-start}
+.bq-partner-photo .bq-photo-kicker{font-size:9px;letter-spacing:.12em}
+.bq-partner-photo .bq-photo-kicker i{width:22px;height:2px}
+.bq-partner-photo .bq-photo-content h2{font-size:clamp(28px,3vw,44px);line-height:1.12;margin:13px 0 9px;letter-spacing:-.045em}
+.bq-partner-photo .bq-photo-content p{max-width:350px;font-size:12px;line-height:1.55;color:#e5e4e2}
+.bq-partner-photo .bq-photo-dots{bottom:19px;left:25px}
+.bq-partner-photo .bq-photo-credit{position:absolute;z-index:3;right:18px;top:16px;color:rgba(255,255,255,.85);font-size:9px;letter-spacing:.01em;text-decoration:none;padding:6px 8px;background:rgba(0,0,0,.25);border-radius:6px}
+.bq-partner-photo .bq-photo-credit:hover{text-decoration:underline}
+.bq-partner-photo .bq-photo-credit:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@keyframes bqPhotoEditorial{from{opacity:.3}to{opacity:1}}
+@media(max-width:780px){
+ .bq-partner-photo .bq-photo-content{margin:auto 20px 53px;max-width:86%}
+ .bq-partner-photo .bq-photo-content h2{font-size:clamp(24px,6vw,34px);margin:9px 0 6px}
+ .bq-partner-photo .bq-photo-content p{font-size:11px}
+ .bq-partner-photo .bq-photo-dots{bottom:10px;left:14px}
+ .bq-partner-photo .bq-photo-credit{top:9px;right:9px;font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.bq-partner-photo .bq-photo-slide{animation:none!important}}
