@@ -31,10 +31,7 @@ const copy={
  invalid:{uz:'Telefon, parol yoki taklif kodini tekshiring.',ru:'Проверьте телефон, пароль или код приглашения.',en:'Check your phone, password or invitation code.'},
  blocked:{uz:'Urinishlar ko‘p. Keyinroq urinib ko‘ring.',ru:'Слишком много попыток. Повторите позже.',en:'Too many attempts. Try again later.'},
  unavailable:{uz:'Xizmat vaqtincha ishlamayapti.',ru:'Сервис временно недоступен.',en:'Service temporarily unavailable.'},
- previous:{uz:'Oldingi slayd',ru:'Предыдущий слайд',en:'Previous slide'},
- next:{uz:'Keyingi slayd',ru:'Следующий слайд',en:'Next slide'},
- select:{uz:'Slayd',ru:'Слайд',en:'Slide'}
-} as const;
+ } as const;
 
 const stories=[
  {
@@ -45,8 +42,7 @@ const stories=[
    uz:'Kompaniyangiz, mahsulotlar va xizmatlar — hammasi bir joyda.',
    ru:'Компания, товары и услуги — всё в одном удобном пространстве.',
    en:'Your business, products and services in one considered workspace.'
-  },
-  footer:{uz:'BIR JOYDAN BOSHQARUV',ru:'УПРАВЛЕНИЕ В ОДНОМ МЕСТЕ',en:'ONE PLACE TO MANAGE'}
+  }
  },
  {
   label:{uz:'HAR BIR TAKLIF MUHIM',ru:'КАЖДОЕ ПРЕДЛОЖЕНИЕ ВАЖНО',en:'EVERY OFFER MATTERS'},
@@ -56,8 +52,7 @@ const stories=[
    uz:'Narxlarni yangilang, tavsif va suratlarni o‘zingiz boshqaring.',
    ru:'Обновляйте цены, описания и фотографии самостоятельно.',
    en:'Update pricing, descriptions and photos whenever you need.'
-  },
-  footer:{uz:'MAHSULOTLAR VA XIZMATLAR',ru:'ТОВАРЫ И УСЛУГИ',en:'PRODUCTS & SERVICES'}
+  }
  },
  {
   label:{uz:'ODDIY VA TUSHUNARLI',ru:'ПРОСТО И ПОНЯТНО',en:'CLEAR BY DESIGN'},
@@ -67,8 +62,7 @@ const stories=[
    uz:'Taklif yuboring. Hududiy administrator tekshirgach, u mijozlarga ko‘rinadi.',
    ru:'Отправьте предложение: после проверки администратором его увидят клиенты.',
    en:'Submit an offer. It goes live after your regional administrator approves it.'
-  },
-  footer:{uz:'TASDIQLANGANDAN SO‘NG E’LON',ru:'ПУБЛИКАЦИЯ ПОСЛЕ ПРОВЕРКИ',en:'REVIEWED BEFORE PUBLISHING'}
+  }
  }
 ] as const;
 
@@ -121,24 +115,11 @@ function EditorialStory({locale}:{locale:Locale}){
   onPointerDown={onPointerDown} onPointerUp={onPointerUp}
   onPointerCancel={()=>{startX.current=null;setPaused(false)}} onKeyDown={onKeyDown}>
   <div className="bq-entry-story-guides" aria-hidden="true"><span/><span/><span/></div>
-  <div className="bq-entry-story-overline"><span>BIR QADAM</span><span>PARTNER / 2026</span></div>
+  <div className="bq-entry-story-overline"><span>BIR QADAM</span></div>
   <div key={index} className="bq-entry-story-slide" role="group" aria-roledescription="slide" aria-label={(index+1)+' / 3'}>
    <p className="bq-entry-story-label"><span className="bq-entry-story-label-rule"/>{story.label[locale]}</p>
    <h2><span>{story.first[locale]}</span><em>{story.second[locale]}</em></h2>
    <p className="bq-entry-story-description">{story.description[locale]}</p>
-  </div>
-  <div className="bq-entry-story-bottom">
-   <div className="bq-entry-story-pagination" role="group" aria-label="BIR QADAM slides">
-    {stories.map((item,i)=><button key={i} type="button" aria-label={copy.select[locale]+' '+(i+1)+': '+item.label[locale]}
-     aria-current={index===i?'step':undefined} onClick={()=>select(i)}>
-      <span className="bq-entry-story-progress">
-       {index===i&&<span className="bq-entry-story-progress-fill" key={index}
-        style={{animationPlayState:paused||reduced||!visible?'paused':'running'}}/>}
-      </span>
-      <small>0{i+1}</small>
-     </button>)}
-   </div>
-   <span className="bq-entry-story-footer-label">{story.footer[locale]}</span>
   </div>
  </section>;
 }
@@ -181,9 +162,8 @@ export default function PartnerLogin(){
    </header>
    <div className="bq-entry-main">
     <section className="bq-entry-panel" aria-label={t('access')}>
-     <div className="bq-entry-panel-top"><span className="bq-entry-panel-rule"/><span>{t('access')}</span><span className="bq-entry-panel-index">01 — BQ</span></div>
+     <div className="bq-entry-panel-top"><span className="bq-entry-panel-rule"/><span>{t('access')}</span></div>
      <div className="bq-entry-panel-center">
-      <span className="bq-entry-kicker">BIR QADAM / PARTNER</span>
       <h1>{t(activation?'activate':'welcome')}</h1>
       <p className="bq-entry-panel-subtitle">{t(activation?'activationSubtitle':'subtitle')}</p>
       <form onSubmit={submit} className="bq-entry-form">
