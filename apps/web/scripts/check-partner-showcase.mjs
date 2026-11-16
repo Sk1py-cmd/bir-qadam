@@ -3,30 +3,27 @@ import {readFile} from 'node:fs/promises';
 
 const base=(process.env.BQ_TEST_BASE_URL||'http://localhost:3000').replace(/\/$/,'');
 const page=await fetch(base+'/partner/login',{redirect:'manual'});
-assert.equal(page.status,200,'Partner login page must respond 200');
+assert.equal(page.status,200,'Partner entry page should respond 200');
 const html=await page.text();
-for(const expected of ['bq-flow-login','bq-partner-classic','bq-flow-story','bq-flow-track','bq-flow-portal','bq-partner-switch','bq-flow-submit']){
- assert.ok(html.includes(expected),'Partner login missing approved layout element: '+expected);
+for(const required of ['bq-entry','bq-entry-panel','bq-entry-story','bq-entry-story-pagination','bq-entry-form','bq-partner-phone','bq-partner-password']){
+ assert.ok(html.includes(required),'Partner entry is missing a required element: '+required);
 }
-assert.ok(html.includes('BIR QADAM'),'Partner brand missing');
-assert.ok(html.includes('bq-partner-phone')&&html.includes('bq-partner-password'),'Login inputs missing');
+assert.ok(html.includes('BIR QADAM'),'Brand must be present');
 
 const source=await readFile(new URL('../app/partner/login/page.tsx',import.meta.url),'utf8');
-assert.ok(source.includes("import '../../components/admin-login.css'"),'Shared reference admin login stylesheet must be imported');
-assert.ok(source.includes("import './partner-classic.css'"),'Partner-specific stylesheet must be imported');
-assert.ok(source.includes('window.setTimeout'),'Auto-sliding text presentation missing');
-assert.ok(source.includes('prefers-reduced-motion'),'Reduced-motion support missing');
-assert.ok(!source.includes('bq-showcase-arrows'),'Removed carousel arrows must not return');
-assert.ok(source.includes("'/api/partner/'"),'Partner authentication API must be retained');
+assert.ok(source.includes("import './partner-entry.css'"),'Dedicated partner entry stylesheet must be imported');
+assert.ok(!source.includes('admin-login.css'),'Partner design must not reuse admin layout styling');
+assert.ok(!source.includes('bq-flow-login'),'Partner design must not copy admin layout markup');
+assert.ok(source.includes('window.setTimeout'),'Automatic slide advance must be implemented');
+assert.ok(source.includes('prefers-reduced-motion'),'Motion preferences must be respected');
+assert.ok(source.includes("'/api/partner/'"),'Original partner session and activation API must be retained');
+assert.ok(source.includes('/brand/bir-qadam-horizontal-inverse.svg'),'Use real BIR QADAM brand logo');
 
-const shared=await readFile(new URL('../app/components/admin-login.css',import.meta.url),'utf8');
-for(const selector of ['.bq-flow-layout','.bq-flow-left','.bq-flow-portal','.bq-flow-slide','.bq-flow-track']){
- assert.ok(shared.includes(selector),'Reference layout CSS missing selector: '+selector);
+const css=await readFile(new URL('../app/partner/login/partner-entry.css',import.meta.url),'utf8');
+for(const selector of ['.bq-entry-main','.bq-entry-panel','.bq-entry-story','.bq-entry-story-slide','.bq-entry-story-progress','.bq-entry-form','.bq-entry-submit']){
+ assert.ok(css.includes(selector),'Missing original entry CSS: '+selector);
 }
-const css=await readFile(new URL('../app/partner/login/partner-classic.css',import.meta.url),'utf8');
-for(const selector of ['.bq-partner-classic','.bq-partner-switch','.bq-flow-submit']){
- assert.ok(css.includes(selector),'Partner login CSS missing selector: '+selector);
-}
-assert.ok(css.includes('@media(max-width:700px)'),'Mobile layout rules missing');
-assert.ok(css.includes('prefers-reduced-motion'),'Reduced-motion CSS rules missing');
-console.log('Partner login renders 200 using reference admin styling, motion, mobile layout and original auth API.');
+assert.ok(css.includes('@media(max-width:760px)'),'Mobile breakpoint missing');
+assert.ok(css.includes('prefers-reduced-motion'),'Reduced-motion styles missing');
+assert.ok(!css.includes('.bq-flow-layout'),'Old administrator layout must not be reused');
+console.log('PASS: independent partner entry, real brand, carousel, form, mobile styles and reduced motion.');
