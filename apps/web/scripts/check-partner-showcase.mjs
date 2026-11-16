@@ -9,7 +9,7 @@ for(const expected of ['bq-flow-login','bq-partner-classic','bq-flow-story','bq-
  assert.ok(html.includes(expected),'Partner login missing approved layout element: '+expected);
 }
 assert.ok(html.includes('BIR QADAM'),'Partner brand missing');
-assert.ok(html.includes('Kirish'),'Uzbek partner login content missing');
+assert.ok(html.includes('bq-partner-phone')&&html.includes('bq-partner-password'),'Login inputs missing');
 
 const source=await readFile(new URL('../app/partner/login/page.tsx',import.meta.url),'utf8');
 assert.ok(source.includes("import '../../components/admin-login.css'"),'Shared reference admin login stylesheet must be imported');
