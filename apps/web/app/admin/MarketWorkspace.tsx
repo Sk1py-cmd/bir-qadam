@@ -2,18 +2,19 @@
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,ArrowRight,Check,ClipboardList,Handshake,LockKeyhole,Megaphone,Plus,Search,ShieldCheck,X} from 'lucide-react';
-import {useLanguage} from '../components/Language';
+import {useLanguage,translate} from '../components/Language';
+import {STORE_CATEGORY_IDS} from '../lib/store-categories';
 import './admin-market.css';
 import PartnerOffers from './PartnerOffers';
 import PartnerMedia from './PartnerMedia';
 import {UZ_REGIONS,UZ_PLACES} from '../lib/uzbekistan-locations';
 
-type Partner={id:string;name:string;kind:string;category:string;city:string;regionCode:string|null;districtCode:string|null;address:string|null;active:boolean;ownerPhone:string;description:string;photoUrl:string|null;publicPhone:string|null;createdAt:string};
+type Partner={id:string;name:string;kind:string;category:string;storeCategories:string[];city:string;regionCode:string|null;districtCode:string|null;address:string|null;active:boolean;ownerPhone:string;description:string;photoUrl:string|null;publicPhone:string|null;createdAt:string};
 type Ad={id:string;title:string;description:string;category:string;city:string;phone:string;price:string|null;status:'pending'|'approved'|'rejected';createdAt:string};
 type Kind='partners'|'classifieds';
-type PForm={name:string;ownerPhone:string;kind:string;category:string;city:string;regionCode:string;districtCode:string;address:string;description:string;photoUrl:string;publicPhone:string};
+type PForm={name:string;ownerPhone:string;kind:string;category:string;storeCategories:string[];city:string;regionCode:string;districtCode:string;address:string;description:string;photoUrl:string;publicPhone:string};
 type AForm={title:string;description:string;category:string;city:string;phone:string;price:string};
-const initialPartner:PForm={name:'',ownerPhone:'',kind:'store',category:'other',city:'',regionCode:'',districtCode:'',address:'',description:'',photoUrl:'',publicPhone:''};
+const initialPartner:PForm={name:'',ownerPhone:'',kind:'store',category:'other',storeCategories:[],city:'',regionCode:'',districtCode:'',address:'',description:'',photoUrl:'',publicPhone:''};
 const initialAd:AForm={title:'',description:'',category:'items',city:'',phone:'',price:''};
 const words={
  partners:{ru:'Партнёры',uz:'Hamkorlar',en:'Partners'},
@@ -53,6 +54,8 @@ const words={
  phone:{ru:'Телефон (+998)',uz:'Telefon (+998)',en:'Phone (+998)'},
  kind:{ru:'Тип партнёра',uz:'Hamkor turi',en:'Business type'},
  category:{ru:'Направление',uz:'Yo‘nalish',en:'Category'},
+ storeCategories:{ru:'Отделы магазина',uz:'Do‘kon bo‘limlari',en:'Store departments'},
+ chooseCategories:{ru:'Отметьте, что продаёт магазин',uz:'Do‘konda nimalar sotilishini belgilang',en:'Select departments the shop actually sells in'},
  city:{ru:'Город',uz:'Shahar',en:'City'},
  region:{ru:'Область / регион',uz:'Viloyat / hudud',en:'Region'},
  district:{ru:'Район / город',uz:'Tuman / shahar',en:'District / city'},
@@ -152,7 +155,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
   setEditing(null);setError('');setFormOpen(true);
  };
  const startEdit=(r:Partner)=>{
-  setPartner({name:r.name,ownerPhone:r.ownerPhone??'',kind:r.kind,category:r.category,city:r.city,regionCode:r.regionCode??'',districtCode:r.districtCode??'',address:r.address??'',description:r.description??'',photoUrl:r.photoUrl??'',publicPhone:r.publicPhone??''});
+  setPartner({name:r.name,ownerPhone:r.ownerPhone??'',kind:r.kind,category:r.category,storeCategories:r.storeCategories??[],city:r.city,regionCode:r.regionCode??'',districtCode:r.districtCode??'',address:r.address??'',description:r.description??'',photoUrl:r.photoUrl??'',publicPhone:r.publicPhone??''});
   setEditing(r.id);setError('');setFormOpen(true);
  };
  const send=async(url:string,method:'POST'|'PUT'|'PATCH',payload:unknown)=>{
@@ -246,8 +249,18 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
     <form onSubmit={submit} className="bq-market-form">
      {isPartner?<><label>{t('name')}<input autoFocus required minLength={2} maxLength={120} value={partner.name} onChange={e=>setPartner({...partner,name:e.target.value})}/></label>
       <label>{t('phone')}<input required type="tel" placeholder="+998901234567" pattern="[+]998[0-9]{9}" value={partner.ownerPhone} onChange={e=>setPartner({...partner,ownerPhone:e.target.value})}/></label>
-      <label>{t('kind')}<select value={partner.kind} onChange={e=>setPartner({...partner,kind:e.target.value})}>{kinds.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>
+      <label>{t('kind')}<select value={partner.kind} onChange={e=>setPartner({...partner,kind:e.target.value,storeCategories:e.target.value==='store'?partner.storeCategories:[]})}>{kinds.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>
       <label>{t('category')}<select value={partner.category} onChange={e=>setPartner({...partner,category:e.target.value})}>{categories.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>
+      {partner.kind==='store'&&<details style={{border:'1px solid var(--border)',borderRadius:12,padding:'12px 14px'}}>
+       <summary style={{cursor:'pointer',fontWeight:750,fontSize:12}}>{t('storeCategories')} ({partner.storeCategories.length})</summary>
+       <p style={{fontSize:11,color:'var(--ui-muted)',margin:'10px 0'}}>{t('chooseCategories')}</p>
+       <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8}}>
+        {STORE_CATEGORY_IDS.map(k=><label key={k} style={{display:'flex',flexDirection:'row',alignItems:'center',gap:7,fontSize:11}}>
+         <input type="checkbox" checked={partner.storeCategories.includes(k)} onChange={e=>setPartner({...partner,storeCategories:e.target.checked?[...partner.storeCategories,k]:partner.storeCategories.filter(c=>c!==k)})}/>
+         {translate(('shops.category.'+k) as any,locale)}
+        </label>)}
+       </div>
+      </details>}
       <label>{t('region')}<select required value={partner.regionCode} onChange={e=>setPartner({...partner,regionCode:e.target.value,districtCode:''})}>
        <option value="">—</option>{UZ_REGIONS.map(r=><option value={r.id} key={r.id}>{r[locale]}</option>)}</select></label>
       {partner.regionCode&&<label>{t('district')}<select value={partner.districtCode} onChange={e=>setPartner({...partner,districtCode:e.target.value})}>
