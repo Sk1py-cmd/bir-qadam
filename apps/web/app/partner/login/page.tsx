@@ -1,7 +1,7 @@
 'use client';
 import {useState,type FormEvent} from 'react';
 import Link from 'next/link';
-import {ArrowLeft,ArrowRight,Eye,EyeOff,KeyRound,LockKeyhole,ShieldCheck} from 'lucide-react';
+import {ArrowLeft,ArrowRight,Eye,EyeOff,KeyRound,LockKeyhole,ShieldCheck,Store,PackageCheck,ClipboardCheck,CheckCircle2} from 'lucide-react';
 import {useLanguage} from '../../components/Language';
 import '../portal.css';
 
@@ -25,7 +25,19 @@ const dict={
  home:{ru:'На главную',uz:'Bosh sahifa',en:'Home'},
  show:{ru:'Показать пароль',uz:'Parolni ko‘rsatish',en:'Show password'},
  hide:{ru:'Скрыть пароль',uz:'Parolni yashirish',en:'Hide password'},
- processing:{ru:'Проверяем…',uz:'Tekshirilmoqda…',en:'Checking…'}
+ processing:{ru:'Проверяем…',uz:'Tekshirilmoqda…',en:'Checking…'},
+ kicker:{ru:'Пространство для бизнеса',uz:'Biznes uchun qulay makon',en:'Made for local businesses'},
+ introTitle:{ru:'Ваш бизнес.\nВаши возможности.',uz:'Biznesingiz.\nImkoniyatlaringiz.',en:'Your business.\nYour possibilities.'},
+ introSubtitle:{ru:'Все предложения вашей компании — в одном удобном кабинете.',uz:'Kompaniyangizning barcha takliflari bitta qulay kabinetda.',en:'Your business listings in one beautifully simple workspace.'},
+ step1:{ru:'Управляйте компанией',uz:'Kompaniyani boshqaring',en:'Manage your business'},
+ step2:{ru:'Добавляйте предложения',uz:'Takliflarni qo‘shing',en:'Add products and services'},
+ step3:{ru:'Публикуйте после проверки',uz:'Tasdiqdan so‘ng e’lon qiling',en:'Publish after approval'},
+ welcome:{ru:'С возвращением',uz:'Xush kelibsiz',en:'Welcome back'},
+ welcomeFirst:{ru:'Начните работу',uz:'Ishni boshlang',en:'Get started'},
+ formSubtitle:{ru:'Войдите, чтобы управлять своими предложениями.',uz:'Takliflaringizni boshqarish uchun tizimga kiring.',en:'Sign in to manage your listings.'},
+ formSubtitleFirst:{ru:'Активируйте приглашение от администратора.',uz:'Administrator taklifini faollashtiring.',en:'Activate your invitation from an administrator.'},
+ switchPrompt:{ru:'Впервые здесь?',uz:'Birinchi martami?',en:'New here?'},
+ signinPrompt:{ru:'Уже есть аккаунт?',uz:'Akkauntingiz bormi?',en:'Already have an account?'}
 } as const;
 
 export default function PartnerLogin(){
@@ -51,47 +63,64 @@ export default function PartnerLogin(){
   }catch{setError('unavailable')}
   finally{setBusy(false)}
  };
- return <main className="bq-portal-login">
-  <div className="bq-portal-login-layout">
-   <section className="bq-portal-login-intro">
+ return <main className="bq-portal-login bq-portal-login-v2">
+  <div className="bq-portal-login-shell">
+   <header className="bq-portal-login-topbar">
     <Link href="/" className="bq-portal-mark">BIR QADAM<span>.</span></Link>
-    <div className="bq-portal-login-message">
-     <span className="bq-portal-kicker"><ShieldCheck size={17}/> BIR QADAM / PARTNER</span>
-     <h1>{t('workspace')}</h1><p>{t('about')}</p>
-    </div>
     <Link className="bq-portal-back" href="/"><ArrowLeft size={16}/>{t('home')}</Link>
-   </section>
-   <section className="bq-portal-login-formwrap">
-    <div className="bq-portal-login-card">
-     <span className="bq-portal-kicker"><KeyRound size={16}/>{t('workspace')}</span>
-     <h2>{activation?t('activation'):t('login')}</h2>
-     <div className="bq-portal-switch" role="group" aria-label={t('workspace')}>
-      <button type="button" aria-pressed={!activation} className={!activation?'selected':''} onClick={()=>{setActivation(false);setError(null)}}>{t('login')}</button>
-      <button type="button" aria-pressed={activation} className={activation?'selected':''} onClick={()=>{setActivation(true);setError(null)}}>{t('activation')}</button>
+   </header>
+   <div className="bq-portal-login-grid">
+    <section className="bq-portal-login-story">
+     <div className="bq-portal-login-story-inner">
+      <span className="bq-portal-login-eyebrow"><span className="bq-portal-login-eyebrow-mark"><Store size={16}/></span>{t('kicker')}</span>
+      <h1>{t('introTitle').split('\n').map((line,i)=><span key={i}>{line}{i===0&&<span className="bq-portal-login-title-dot">.</span>}</span>)}</h1>
+      <p className="bq-portal-login-lead">{t('introSubtitle')}</p>
+      <div className="bq-portal-login-benefits" aria-label={t('workspace')}>
+       <div><span><Store size={19}/></span><p>{t('step1')}</p><CheckCircle2 size={16}/></div>
+       <div><span><PackageCheck size={19}/></span><p>{t('step2')}</p><CheckCircle2 size={16}/></div>
+       <div><span><ClipboardCheck size={19}/></span><p>{t('step3')}</p><CheckCircle2 size={16}/></div>
+      </div>
      </div>
-     <form onSubmit={submit}>
-      <label>{t('phone')}<input value={phone} onChange={e=>setPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="tel"
-       pattern="[+]998[0-9]{9}" placeholder="+998901234567" minLength={13} maxLength={13} required/></label>
-      {activation&&<label>{t('code')}<input value={code} onChange={e=>setCode(e.target.value)} autoCapitalize="none" autoComplete="off" spellCheck={false}
-       pattern="[a-fA-F0-9]{48}" minLength={48} maxLength={48} required/></label>}
-      <label>{activation?t('newPassword'):t('password')}
-       <div className="bq-portal-password">
-        <input value={password} onChange={e=>setPassword(e.target.value)} type={visible?'text':'password'}
-         autoComplete={activation?'new-password':'current-password'} minLength={activation?12:1} maxLength={256} required/>
-        <button type="button" onClick={()=>setVisible(x=>!x)} aria-label={t(visible?'hide':'show')}>
-         {visible?<EyeOff size={17}/>:<Eye size={17}/>}
-        </button>
-       </div>
-      </label>
-      <p className="bq-portal-help">{t(activation?'returning':'first')}</p>
-      {error&&<p role="alert" className="bq-portal-error">{t(error)}</p>}
-      <button className="bq-portal-primary" disabled={busy} type="submit">
-       <LockKeyhole size={17}/>{busy?t('processing'):t(activation?'submitActivate':'submitLogin')}<ArrowRight size={18}/>
-      </button>
-     </form>
-     <p className="bq-portal-security"><ShieldCheck size={16}/>{t('safety')}</p>
-    </div>
-   </section>
+     <span className="bq-portal-login-story-footer">BIR QADAM <span> / </span> PARTNER PLATFORM</span>
+    </section>
+    <section className="bq-portal-login-action">
+     <div className="bq-portal-login-card">
+      <span className="bq-portal-login-form-kicker"><ShieldCheck size={15}/>{t('workspace')}</span>
+      <h2>{t(activation?'welcomeFirst':'welcome')}</h2>
+      <p className="bq-portal-login-form-description">{t(activation?'formSubtitleFirst':'formSubtitle')}</p>
+      <div className="bq-portal-switch" role="group" aria-label={t('workspace')}>
+       <button type="button" aria-pressed={!activation} className={!activation?'selected':''} onClick={()=>{setActivation(false);setError(null)}}>{t('login')}</button>
+       <button type="button" aria-pressed={activation} className={activation?'selected':''} onClick={()=>{setActivation(true);setError(null)}}>{t('activation')}</button>
+      </div>
+      <form onSubmit={submit}>
+       <label>{t('phone')}<input value={phone} onChange={e=>setPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="tel"
+        pattern="[+]998[0-9]{9}" placeholder="+998 90 123 45 67" minLength={13} maxLength={13} required/></label>
+       {activation&&<label>{t('code')}<input value={code} onChange={e=>setCode(e.target.value)} autoCapitalize="none" autoComplete="off" spellCheck={false}
+        pattern="[a-fA-F0-9]{48}" minLength={48} maxLength={48} required/></label>}
+       <label>{activation?t('newPassword'):t('password')}
+        <div className="bq-portal-password">
+         <input value={password} onChange={e=>setPassword(e.target.value)} type={visible?'text':'password'}
+          autoComplete={activation?'new-password':'current-password'} minLength={activation?12:1} maxLength={256} required/>
+         <button type="button" onClick={()=>setVisible(x=>!x)} aria-label={t(visible?'hide':'show')}>
+          {visible?<EyeOff size={18}/>:<Eye size={18}/>}
+         </button>
+        </div>
+       </label>
+       {error&&<p role="alert" className="bq-portal-error">{t(error)}</p>}
+       <button className="bq-portal-primary" disabled={busy} type="submit">
+        {busy?t('processing'):t(activation?'submitActivate':'submitLogin')}<ArrowRight size={18}/>
+       </button>
+      </form>
+      <div className="bq-portal-login-alternative">
+       <span>{t(activation?'signinPrompt':'switchPrompt')}</span>
+       <button type="button" onClick={()=>{setActivation(!activation);setError(null)}}>
+        {t(activation?'login':'activation')} <ArrowRight size={14}/>
+       </button>
+      </div>
+      <p className="bq-portal-security"><LockKeyhole size={15}/>{t('safety')}</p>
+     </div>
+    </section>
+   </div>
   </div>
  </main>;
 }
