@@ -77,6 +77,7 @@ const textByLocale={
  closeMenu:{ru:'Закрыть меню',uz:'Menyuni yopish',en:'Close menu'},
  login:{ru:'Войти',uz:'Kirish',en:'Sign in'},
  logout:{ru:'Выйти',uz:'Chiqish',en:'Sign out'},
+ accountSecurity:{ru:'Безопасность аккаунта',uz:'Hisob xavfsizligi',en:'Account security'},
  logoutError:{ru:'Не удалось выйти. Попробуйте снова.',uz:'Chiqib bo‘lmadi. Qayta urinib ko‘ring.',en:'Could not sign out. Try again.'},
  reload:{ru:'Обновить данные',uz:'Ma’lumotlarni yangilash',en:'Refresh data'},
  previewLabel:{ru:'Демонстрация интерфейса',uz:'Interfeys namoyishi',en:'Interface preview'},
@@ -273,6 +274,9 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
      <ShieldCheck size={19} strokeWidth={1.65} aria-hidden="true"/>
      <span>{preview?t('previewLabel'):t('liveLabel')}</span>
     </div>
+    {!preview&&<Link href="/admin/security" className="bq-console-nav-link bq-console-security-link" onClick={()=>setDrawerOpen(false)}>
+     <LockKeyhole size={18} strokeWidth={1.75}/><span>{t('accountSecurity')}</span>
+    </Link>}
     <div className="bq-console-profile">
      <span className="bq-console-avatar" aria-hidden="true">BQ</span>
      <span className="bq-console-profile-detail"><strong>{roleLabel}</strong><small>{preview?t('previewLabel'):(adminName||'BIR QADAM / HQ')}</small></span>
