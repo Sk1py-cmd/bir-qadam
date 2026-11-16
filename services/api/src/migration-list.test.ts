@@ -24,6 +24,7 @@ test('marketplace and application schema exists before regional grants',()=>{
  before('010_partner_profiles_offers.sql','009_regional_admin_billing.sql');
  before('011_partner_applications.sql','009_regional_admin_billing.sql');
  before('013_partner_media.sql','009_regional_admin_billing.sql');
+ before('015_marketplace_admin_schema.sql','009_regional_admin_billing.sql');
 });
 
 test('portal schema exists after partner offer and regional schema',()=>{
@@ -47,4 +48,17 @@ test('portal auth schema references partner offers from prerequisite migration',
  const portal=await readFile(new URL('../sql/010_partner_portal.sql',import.meta.url),'utf8');
  assert.match(offers,/CREATE TABLE IF NOT EXISTS partner_offers/);
  assert.match(portal,/REFERENCES partner_offers\(id\)/);
+});
+
+test('required web admin schema is present before portal migration',async()=>{
+ before('015_marketplace_admin_schema.sql','010_partner_portal.sql');
+ const sql=await readFile(new URL('../sql/015_marketplace_admin_schema.sql',import.meta.url),'utf8');
+ for(const required of [
+  'ALTER TABLE partners ADD COLUMN IF NOT EXISTS service_category',
+  'CREATE TABLE IF NOT EXISTS partner_admin_events',
+  'CREATE TABLE IF NOT EXISTS classified_ads',
+  'CREATE TABLE IF NOT EXISTS classified_admin_events'
+ ]){
+  assert.ok(sql.includes(required),`Missing: ${required}`);
+ }
 });
