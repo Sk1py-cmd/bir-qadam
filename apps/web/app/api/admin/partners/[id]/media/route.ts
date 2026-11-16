@@ -1,3 +1,4 @@
+import {adminMayManagePartner} from '../../../../../lib/admin-territory';
 import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../../../lib/admin-server';
 import {MAX_UPLOAD_BYTES,readMedia} from '../../../../../lib/market-media';
@@ -10,6 +11,7 @@ export async function GET(req:NextRequest,ctx:C){
  if(!recordId.safeParse(id).success)return fail(400,'invalid_id');
  try{
   const admin=await adminFromToken(req.cookies.get(ADMIN_COOKIE)?.value);if(!admin)return fail(401,'unauthorized');
+  if(!await adminMayManagePartner(pool(),admin,id))return fail(403,'Outside assigned territory');
   const result=await pool().query(`SELECT id,role,position,
    '/api/admin/partners/'||partner_id::text||'/media/'||id::text AS url FROM partner_media
    WHERE partner_id=$1 ORDER BY role,position`,[id]);
@@ -40,6 +42,7 @@ export async function PUT(req:NextRequest,ctx:C){
   const db=await pool().connect();
   try{
    await db.query('BEGIN');
+   if(!await adminMayManagePartner(db,admin,id)){await db.query('ROLLBACK');return fail(403,'Outside assigned territory')}
    const partner=await db.query('SELECT id FROM partners WHERE id=$1 FOR UPDATE',[id]);
    if(!partner.rowCount){await db.query('ROLLBACK');return fail(404,'not_found')}
    const old=await db.query('SELECT id,role,content_type,body FROM partner_media WHERE partner_id=$1',[id]);
