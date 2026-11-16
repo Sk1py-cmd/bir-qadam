@@ -29,9 +29,10 @@ export async function POST(request:NextRequest){
    FOR UPDATE OF i`,[inviteDigest(code.toLowerCase()),phone]);
   if(!invite.rowCount){await db.query('ROLLBACK');return fail(400)}
   const owner=invite.rows[0].user_id;
-  await db.query(`INSERT INTO partner_portal_credentials(user_id,password_hash)
-   VALUES($1,$2) ON CONFLICT(user_id) DO UPDATE
-   SET password_hash=excluded.password_hash,password_changed_at=now()`,[owner,passwordHash]);
+  // A single-use activation is not a password reset.
+  const created=await db.query(`INSERT INTO partner_portal_credentials(user_id,password_hash)
+   VALUES($1,$2) ON CONFLICT(user_id) DO NOTHING RETURNING user_id`,[owner,passwordHash]);
+  if(!created.rowCount){await db.query('ROLLBACK');return fail(409)}
   await db.query('UPDATE partner_portal_sessions SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL',[owner]);
   await db.query('UPDATE partner_portal_invites SET used_at=now() WHERE id=$1',[invite.rows[0].id]);
   const token=makePartnerSession();
