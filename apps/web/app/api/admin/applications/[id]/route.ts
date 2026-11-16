@@ -2,6 +2,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../../lib/admin-server';
 import {applicationReview} from '../../../../lib/application-validation';
 import {recordId} from '../../../../lib/marketplace-validation';
+import {adminCanAccess} from '../../../../lib/admin-territory';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -22,6 +23,9 @@ export async function PATCH(request:NextRequest,ctx:Context){
    const result=await db.query(`SELECT * FROM partner_applications WHERE id=$1 FOR UPDATE`,[id]);
    if(!result.rowCount){await db.query('ROLLBACK');return fail(404,'Not found')}
    const row=result.rows[0];
+   if(!await adminCanAccess(db,admin,'review',row.region_code,row.district_code)){
+    await db.query('ROLLBACK');return fail(403,'Outside assigned territory');
+   }
    if(row.status!=='pending'){await db.query('ROLLBACK');return fail(409,'Already reviewed')}
    const x=parsed.data;
    if(x.status==='approved'){
@@ -31,9 +35,9 @@ export async function PATCH(request:NextRequest,ctx:Context){
     if(!owners.rowCount)throw Error('Owner not found');
     const ownerId=owners.rows[0].id;
     const partner=await db.query(`INSERT INTO partners
-     (owner_id,name,kind,service_category,city,address,description,public_phone,is_active)
-     VALUES($1,$2,$3,$4,$5,$6,$7,NULL,false) RETURNING id`,
-     [ownerId,row.name,row.kind,row.service_category,row.city,row.address||null,row.description]);
+     (owner_id,name,kind,service_category,city,region_code,district_code,address,description,public_phone,is_active)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,NULL,false) RETURNING id`,
+     [ownerId,row.name,row.kind,row.service_category,row.city,row.region_code,row.district_code,row.address||null,row.description]);
     await db.query(`INSERT INTO partner_profile_photos(partner_id,content_type,body)
      SELECT $2,content_type,body FROM partner_application_photos WHERE application_id=$1
      ON CONFLICT(partner_id) DO NOTHING`,[id,partner.rows[0].id]);
