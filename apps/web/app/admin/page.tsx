@@ -15,7 +15,8 @@ export default async function AdminHome(){
  let stats:DashboardStats=unavailable;
  let recentDrivers:RecentDriver[]=[];
  let updatedAt:string|null=null;
- try{
+ // Until driver/order finance summaries are territory-scoped, hide global stats from local administrators.
+ if(admin.role==='super_admin')try{
   const db=pool();
   const [overview,recent]=await Promise.all([
    db.query(`
