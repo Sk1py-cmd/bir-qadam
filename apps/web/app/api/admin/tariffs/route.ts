@@ -51,6 +51,10 @@ export async function POST(request:NextRequest){
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
   if(admin.role!=='super_admin'&&!x.regionCode)return fail(403,'Global prices are owner-only');
+  // Platform connection fees and monthly percentages are set centrally.
+  // Local administrators may adjust advertising/classified listing tariffs only.
+  if(admin.role!=='super_admin'&&!['ad_placement','classified_placement'].includes(x.serviceCode))
+   return fail(403,'Platform prices are owner-only');
   const db=await pool().connect();
   try{
    await db.query('BEGIN');
