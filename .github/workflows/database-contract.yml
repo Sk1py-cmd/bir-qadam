@@ -1,0 +1,61 @@
+name: BIR QADAM database contract checks
+
+on:
+  pull_request:
+    paths:
+      - 'services/api/**'
+      - 'package*.json'
+      - '.github/workflows/database-contract.yml'
+  push:
+    branches:
+      - 'feat/regional-admin-billing-foundation'
+    paths:
+      - 'services/api/**'
+      - 'package*.json'
+      - '.github/workflows/database-contract.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: birqadam_test
+          POSTGRES_PASSWORD: temporary_ci_only
+          POSTGRES_DB: birqadam_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U birqadam_test -d birqadam_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgres://birqadam_test:temporary_ci_only@localhost:5432/birqadam_test
+      BQ_TEST_ISOLATED_DB: 'yes'
+      NODE_ENV: test
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Validate migration order and files
+        run: npm run test:migrations
+      - name: Apply schema to disposable PostgreSQL
+        run: npm run db:migrate
+      - name: Verify required schema
+        run: npm run db:check
+      - name: Verify region boundaries and draft approval lifecycle
+        run: node --import tsx --test services/api/src/marketplace-flow.integration.test.ts
+      - name: Typecheck API
+        run: npm run typecheck -w @birqadam/api
