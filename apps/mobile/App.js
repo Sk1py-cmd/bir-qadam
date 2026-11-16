@@ -6,6 +6,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LinearGradient} from 'expo-linear-gradient';
+import {REGIONS, getRegionName, isValidRegion} from './regions';
 
 // Local photo crops come directly from the user's approved slider mockup.
 // Bundling the images means the welcome screen also works offline.
@@ -38,6 +39,7 @@ const WORDS = {
     ],
     next: 'Davom etish', start: 'Boshlash', skip: 'O‘tkazib yuborish',
     settings: 'Sozlamalar', language: 'Til', appearance: 'Ko‘rinish',
+    selectRegion: 'Hududni tanlang', allRegions: 'Butun O‘zbekiston', regionHint: 'Xizmatlar hali sinov rejimida. Tanlangan hudud bo‘yicha takliflar keyin ulanadi.',
     color: 'Rang', mode: 'Rejim', system: 'Tizim', light: 'Yorug‘', dark: 'Tungi',
     close: 'Tayyor', preview: 'Kirish slaydlarini ko‘rish',
     homeTag: 'BIR QADAM', homeTitle: 'Kerakli hamma narsa.\nBir qadam narida.',
@@ -59,6 +61,7 @@ const WORDS = {
     ],
     next: 'Далее', start: 'Начать', skip: 'Пропустить',
     settings: 'Настройки', language: 'Язык', appearance: 'Оформление',
+    selectRegion: 'Выберите регион', allRegions: 'Весь Узбекистан', regionHint: 'Сервисы пока в разработке. Подбор предложений по регионам подключим позже.',
     color: 'Цвет', mode: 'Режим', system: 'Система', light: 'Светлая', dark: 'Тёмная',
     close: 'Готово', preview: 'Посмотреть слайды входа',
     homeTag: 'BIR QADAM', homeTitle: 'Всё нужное.\nВ одном шаге.',
@@ -80,6 +83,7 @@ const WORDS = {
     ],
     next: 'Continue', start: 'Get started', skip: 'Skip',
     settings: 'Settings', language: 'Language', appearance: 'Appearance',
+    selectRegion: 'Choose a region', allRegions: 'All Uzbekistan', regionHint: 'Services are still in development. Local listings will be added later.',
     color: 'Colour', mode: 'Mode', system: 'System', light: 'Light', dark: 'Dark',
     close: 'Done', preview: 'View welcome slides',
     homeTag: 'BIR QADAM', homeTitle: 'Everything you need.\nOne step away.',
@@ -91,7 +95,7 @@ const WORDS = {
   },
 };
 const ICONS = ['🚕', '🍽️', '🛍️', '📦', '🛏️', '🚌', '✚', '•••'];
-const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v2'];
+const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v2', 'bq.mobile.region'];
 
 function Label({children, style, ...props}) {
   return <Text style={style} {...props}>{children}</Text>;
@@ -107,6 +111,8 @@ export default function App() {
   const [mode, setMode] = useState('system');
   const [slide, setSlide] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [regionPickerOpen, setRegionPickerOpen] = useState(false);
+  const [regionId, setRegionId] = useState('all');
   const [screen, setScreen] = useState(null);
   const [broken, setBroken] = useState({});
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -130,6 +136,7 @@ export default function App() {
       if (PALETTES[prefs[PREF_KEYS[1]]]) setPalette(prefs[PREF_KEYS[1]]);
       if (['system', 'light', 'dark'].includes(prefs[PREF_KEYS[2]])) setMode(prefs[PREF_KEYS[2]]);
       setIntroDone(prefs[PREF_KEYS[3]] === 'yes');
+      if (isValidRegion(prefs[PREF_KEYS[4]])) setRegionId(prefs[PREF_KEYS[4]]);
     }).catch(err => console.warn('BIR QADAM preferences:', err)).finally(() => {
       if (active) setReady(true);
     });
@@ -156,6 +163,11 @@ export default function App() {
     return () => animation.stop();
   }, [slide, reduceMotion, fade]);
 
+  const selectedRegionName = getRegionName(regionId, lang, copy.allRegions);
+  const selectRegion = id => {
+    savePref(PREF_KEYS[4], id, setRegionId);
+    setRegionPickerOpen(false);
+  };
   const savePref = (key, value, setter) => {
     setter(value);
     AsyncStorage.setItem(key, value).catch(err => console.warn('Could not save preference:', err));
@@ -216,6 +228,33 @@ export default function App() {
           <Pressable onPress={() => setSettingsOpen(false)} accessibilityRole="button" style={[s.doneButton, {backgroundColor: brand.accent}]}>
             <Label style={[s.doneText, {color: brand.ink}]}>{copy.close}</Label>
           </Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+
+  const regionSheet = (
+    <Modal visible={regionPickerOpen} transparent animationType="slide" onRequestClose={() => setRegionPickerOpen(false)}>
+      <View style={s.modalBackdrop}>
+        <Pressable accessibilityRole="button" accessibilityLabel={copy.close} style={StyleSheet.absoluteFill} onPress={() => setRegionPickerOpen(false)} />
+        <View style={[s.modalSheet, s.regionSheet, {backgroundColor: surface, maxWidth: 500, width: '100%', maxHeight: Math.round(height * 0.8)}]}>
+          <View style={s.modalHeader}>
+            <Label style={[s.modalTitle, {color: foreground}]}>{copy.selectRegion}</Label>
+            <Pressable style={[s.xButton, {backgroundColor: bg}]} onPress={() => setRegionPickerOpen(false)} accessibilityRole="button" accessibilityLabel={copy.close}>
+              <Label style={[s.xText, {color: foreground}]}>×</Label>
+            </Pressable>
+          </View>
+          <Label style={[s.regionHint, {color: secondary}]}>{copy.regionHint}</Label>
+          <ScrollView showsVerticalScrollIndicator={false} style={s.regionList} contentContainerStyle={s.regionListInner}>
+            {[{id: 'all'}, ...REGIONS].map(item => {
+              const active = regionId === item.id;
+              const title = getRegionName(item.id, lang, copy.allRegions);
+              return <Pressable key={item.id} onPress={() => selectRegion(item.id)} accessibilityRole="button" accessibilityState={{selected: active}} style={[s.regionRow, {backgroundColor: active ? brand.accent : bg}]}>
+                <Label style={[s.regionRowText, {color: active ? brand.ink : foreground}]}>{title}</Label>
+                {active && <Label style={[s.regionCheck, {color: brand.ink}]}>✓</Label>}
+              </Pressable>;
+            })}
+          </ScrollView>
         </View>
       </View>
     </Modal>
@@ -282,7 +321,9 @@ export default function App() {
           <View style={s.homeTop}>
             <View>
               <Label style={[s.homeBrand, {color: foreground}]}>BIR QADAM</Label>
-              <Label style={[s.homeLocation, {color: secondary}]}>⌖  {copy.location}</Label>
+              <Pressable onPress={() => setRegionPickerOpen(true)} accessibilityRole="button" accessibilityLabel={copy.selectRegion} style={s.homeLocationButton}>
+                <Label style={[s.homeLocation, {color: secondary}]} numberOfLines={2}>⌖  {selectedRegionName}  ⌄</Label>
+              </Pressable>
             </View>
             <Pressable onPress={() => setSettingsOpen(true)} accessibilityRole="button" accessibilityLabel={copy.settings} style={[s.homeSettings, {backgroundColor: surface}]}>
               <Label style={[s.homeSettingsGlyph, {color: foreground}]}>⚙</Label>
@@ -336,6 +377,7 @@ export default function App() {
         </View>
       </ScrollView>
       {settingsSheet}
+      {regionSheet}
     </SafeAreaView>
   );
 }
@@ -382,9 +424,17 @@ const s = StyleSheet.create({
   homeWrap: {width: '100%', alignSelf: 'center'},
   homeTop: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
   homeBrand: {fontSize: 17, fontWeight: '900', letterSpacing: 1.6},
-  homeLocation: {fontSize: 12, fontWeight: '600', marginTop: 6},
+  homeLocation: {fontSize: 12, fontWeight: '600'},
+  homeLocationButton: {marginTop: 7, minHeight: 28, justifyContent: 'center', maxWidth: 280, paddingVertical: 3},
   homeSettings: {height: 42, width: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center'},
   homeSettingsGlyph: {fontSize: 22},
+  regionSheet: {paddingBottom: 22},
+  regionHint: {fontSize: 12, lineHeight: 19, paddingRight: 10, marginTop: 4, marginBottom: 10},
+  regionList: {flexGrow: 0},
+  regionListInner: {paddingBottom: 4},
+  regionRow: {borderRadius: 12, paddingHorizontal: 15, minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, gap: 10},
+  regionRowText: {fontSize: 14, fontWeight: '600', flexShrink: 1},
+  regionCheck: {fontWeight: '800', fontSize: 17},
   heroSection: {marginTop: 46, marginBottom: 22},
   homeEyebrow: {fontSize: 10, fontWeight: '800', letterSpacing: 1.6, marginBottom: 12},
   homeHeading: {fontSize: 35, fontWeight: '800', lineHeight: 41, letterSpacing: -1.2},
