@@ -172,10 +172,6 @@ export default function PartnerLogin(){
       <div className="bq-flow-form-role"><span className="bq-flow-form-role-mark" aria-hidden="true">BQ</span>{t('role')}</div>
       <h1>{t(activation?'welcomeFirst':'welcome')}</h1>
       <p className="bq-flow-subtitle">{t(activation?'subtitleFirst':'subtitle')}</p>
-      <div className="bq-partner-modes" role="group" aria-label={t('workspace')}>
-       <button type="button" aria-pressed={!activation} onClick={()=>{setActivation(false);setError(null)}}>{t('login')}</button>
-       <button type="button" aria-pressed={activation} onClick={()=>{setActivation(true);setError(null)}}>{t('activation')}</button>
-      </div>
       <form onSubmit={submit}>
        <label htmlFor="bq-partner-phone">{t('phone')}</label>
        <div className="bq-flow-input bq-flow-login-input">
@@ -210,6 +206,10 @@ export default function PartnerLogin(){
         <span className="bq-flow-submit-arrow"><ArrowUpRight size={20} strokeWidth={1.8} aria-hidden="true"/></span>
        </button>
       </form>
+      <div className="bq-partner-switch">
+       <span>{activation?(locale==='ru'?'Уже есть пароль?':locale==='uz'?'Parolingiz bormi?':'Already have a password?'):(locale==='ru'?'Впервые здесь?':locale==='uz'?'Birinchi martami?':'New here?')}</span>
+       <button type="button" onClick={()=>{setActivation(v=>!v);setError(null)}}>{t(activation?'login':'activation')}</button>
+      </div>
       <p className="bq-flow-security"><span className="bq-flow-security-mark"><ShieldCheck size={15} strokeWidth={1.8} aria-hidden="true"/></span>{t('safety')}</p>
      </div>
     </div>
