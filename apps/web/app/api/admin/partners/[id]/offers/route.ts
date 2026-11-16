@@ -1,3 +1,4 @@
+import {adminMayManagePartner} from '../../../../../lib/admin-territory';
 import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../../../lib/admin-server';
 import {partnerOfferData,recordId} from '../../../../../lib/marketplace-validation';
@@ -12,6 +13,7 @@ export async function GET(request:NextRequest,ctx:C){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
+  if(!await adminMayManagePartner(pool(),admin,id))return fail(403,'Outside assigned territory');
   const data=await pool().query(`SELECT o.id,o.title,o.description,o.price_uzs::text AS price,o.photo_url AS "photoUrl",o.is_active AS active,
    COALESCE((SELECT json_agg(json_build_object('id',m.id,'url','/api/admin/partners/'||o.partner_id::text||'/offers/'||o.id::text||'/media/'||m.id::text) ORDER BY m.position) FROM partner_offer_media m WHERE m.offer_id=o.id),'[]'::json) AS media
    FROM partner_offers o WHERE o.partner_id=$1 ORDER BY o.created_at DESC LIMIT 150`,[id]);
@@ -30,6 +32,7 @@ export async function POST(request:NextRequest,ctx:C){
   const db=await pool().connect();
   try{
    await db.query('BEGIN');
+   if(!await adminMayManagePartner(db,admin,id)){await db.query('ROLLBACK');return fail(403,'Outside assigned territory')}
    const partner=await db.query('SELECT id FROM partners WHERE id=$1 FOR UPDATE',[id]);
    if(!partner.rowCount){await db.query('ROLLBACK');return fail(404,'Partner not found');}
    const x=parsed.data;
