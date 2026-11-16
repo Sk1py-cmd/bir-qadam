@@ -104,3 +104,29 @@ CREATE INDEX IF NOT EXISTS idx_billing_audit_recent ON billing_audit_events(happ
 -- This migration intentionally does not backfill territory for existing partners
 -- or applications. Such records must be classified by authorized staff before
 -- they become visible in regional admin queues.
+
+-- Explicit geographic tagging. Existing legacy rows remain unassigned (NULL)
+-- and must NOT appear in any regional administrator's queue.
+ALTER TABLE partners ADD COLUMN IF NOT EXISTS region_code text;
+ALTER TABLE partners ADD COLUMN IF NOT EXISTS district_code text;
+ALTER TABLE partners DROP CONSTRAINT IF EXISTS partners_region_codes_valid;
+ALTER TABLE partners ADD CONSTRAINT partners_region_codes_valid CHECK (
+ (region_code IS NULL OR region_code ~ '^UZB[0-9]{3}$')
+ AND (district_code IS NULL OR (region_code IS NOT NULL AND district_code ~ '^UZB[0-9]{3}D[0-9]{3}$' AND left(district_code,6)=region_code))
+);
+CREATE INDEX IF NOT EXISTS idx_partners_region_scope ON partners(region_code,district_code);
+-- partner_applications can be installed separately in older environments.
+-- Guard its absence for a clean bootstrap, but onboarding requires it.
+DO $$
+BEGIN
+ IF to_regclass('public.partner_applications') IS NOT NULL THEN
+  ALTER TABLE partner_applications ADD COLUMN IF NOT EXISTS region_code text;
+  ALTER TABLE partner_applications ADD COLUMN IF NOT EXISTS district_code text;
+  ALTER TABLE partner_applications DROP CONSTRAINT IF EXISTS applications_region_codes_valid;
+  ALTER TABLE partner_applications ADD CONSTRAINT applications_region_codes_valid CHECK (
+   (region_code IS NULL OR region_code ~ '^UZB[0-9]{3}$')
+   AND (district_code IS NULL OR (region_code IS NOT NULL AND district_code ~ '^UZB[0-9]{3}D[0-9]{3}$' AND left(district_code,6)=region_code))
+  );
+  CREATE INDEX IF NOT EXISTS idx_applications_region_scope ON partner_applications(region_code,district_code);
+ END IF;
+END $$;
