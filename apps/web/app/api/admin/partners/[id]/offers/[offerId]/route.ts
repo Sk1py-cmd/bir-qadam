@@ -1,3 +1,4 @@
+import {adminMayManagePartner} from '../../../../../../lib/admin-territory';
 import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../../../../lib/admin-server';
 import {offerStatus,partnerOfferData,recordId} from '../../../../../../lib/marketplace-validation';
@@ -18,6 +19,7 @@ async function edit(request:NextRequest,ctx:C,statusOnly:boolean){
   const db=await pool().connect();
   try{
    await db.query('BEGIN');
+   if(!await adminMayManagePartner(db,admin,id)){await db.query('ROLLBACK');return fail(403,'Outside assigned territory')}
    const locked=await db.query('SELECT id FROM partner_offers WHERE id=$1 AND partner_id=$2 FOR UPDATE',[offerId,id]);
    if(!locked.rowCount){await db.query('ROLLBACK');return fail(404,'Offer not found');}
    let action:'updated'|'activated'|'disabled'='updated';
