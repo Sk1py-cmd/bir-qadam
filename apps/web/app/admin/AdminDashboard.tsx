@@ -264,8 +264,8 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
       {id==='drivers'&&<ChevronRight size={15} className="bq-console-nav-chevron" aria-hidden="true"/>}
     </Link>)}
     <p className="bq-console-nav-caption bq-console-nav-caption-second">{t('manage')}</p>
-    {upcoming.map(({id,icon:Icon,key})=>id==='regions'&&!preview&&adminRole==='super_admin'?
-     <Link href="/admin/territories" className="bq-console-nav-link" key={id} onClick={()=>setDrawerOpen(false)}>
+    {upcoming.map(({id,icon:Icon,key})=>!preview&&((id==='regions'&&adminRole==='super_admin')||id==='finances')?
+     <Link href={id==='regions'?'/admin/territories':'/admin/tariffs'} className="bq-console-nav-link" key={id} onClick={()=>setDrawerOpen(false)}>
       <Icon size={19} strokeWidth={1.6} aria-hidden="true"/><span>{t(key)}</span><ChevronRight size={15} aria-hidden="true"/>
      </Link>:
      <div className="bq-console-nav-link is-disabled" key={id}>
