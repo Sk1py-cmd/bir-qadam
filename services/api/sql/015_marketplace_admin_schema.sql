@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS classified_ads (
  description text NOT NULL CHECK (char_length(trim(description)) BETWEEN 10 AND 2500),
  category text NOT NULL CHECK (category IN ('items','services','jobs','property','vehicles','other')),
  city text NOT NULL CHECK (char_length(trim(city)) BETWEEN 2 AND 100),
- contact_phone text NOT NULL CHECK (contact_phone ~ '^\\+998[0-9]{9}$'),
+ contact_phone text NOT NULL CHECK (contact_phone ~ '^\+998[0-9]{9}$'),
  price_uzs bigint CHECK(price_uzs IS NULL OR price_uzs>=0),
  status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),
  created_by uuid NOT NULL REFERENCES users(id),
