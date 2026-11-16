@@ -17,6 +17,8 @@ export const migrations=[
  '012_partner_application_photos.sql',
  '013_partner_media.sql',
  '014_admin_password_security.sql',
+ // Adds service_category and the moderation/audit structures required by web routes.
+ '015_marketplace_admin_schema.sql',
  // Region tagging needs partner_applications to exist.
  '009_regional_admin_billing.sql',
  // The portal audit table references partner_offers.
