@@ -1,7 +1,7 @@
 'use client';
 
 import {useState} from 'react';
-import {Check,Languages,Palette,SunMoon,X} from 'lucide-react';
+import {Check,Languages,Palette as PaletteIcon,SunMoon,X} from 'lucide-react';
 import {useLanguage} from './Language';
 import {PALETTES,useAppearance,type Palette,type AppearanceMode} from './AppearanceProvider';
 import './partner-preferences.css';
@@ -34,7 +34,7 @@ export default function PartnerPreferences(){
   <button type="button" className="bq-partner-pref-trigger"
    aria-expanded={open} aria-controls="bq-partner-preferences-panel" onClick={()=>setOpen(v=>!v)}
    aria-label={t('settings')}>
-   <Palette size={16}/><span>{locale.toUpperCase()}</span><SunMoon size={15}/>
+   <PaletteIcon size={16}/><span>{locale.toUpperCase()}</span><SunMoon size={15}/>
   </button>
   {open&&<div className="bq-partner-pref-panel" id="bq-partner-preferences-panel" role="group" aria-label={t('settings')}>
    <div className="bq-partner-pref-heading"><strong>{t('settings')}</strong>
@@ -52,7 +52,7 @@ export default function PartnerPreferences(){
       onClick={()=>setMode(item)}>{t(item)}</button>)}
     </div>
    </div>
-   <div className="bq-partner-pref-section"><span><Palette size={15}/>{t('palette')}</span>
+   <div className="bq-partner-pref-section"><span><PaletteIcon size={15}/>{t('palette')}</span>
     <div className="bq-partner-pref-colors" role="group" aria-label={t('palette')}>
      {paletteNames.map(item=><button type="button" key={item} className="bq-partner-pref-swatch"
       style={{backgroundColor:PALETTES[item]}} title={t(item)} aria-label={t(item)}
