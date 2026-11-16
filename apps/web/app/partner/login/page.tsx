@@ -122,7 +122,7 @@ function EditorialStory({locale}:{locale:Locale}){
   onPointerCancel={()=>{startX.current=null;setPaused(false)}} onKeyDown={onKeyDown}>
   <div className="bq-entry-story-guides" aria-hidden="true"><span/><span/><span/></div>
   <div className="bq-entry-story-overline"><span>BIR QADAM</span><span>PARTNER / 2026</span></div>
-  <div key={index} className="bq-entry-story-slide" role="group" aria-roledescription="slide" aria-label={(index+1)+' / 3'>
+  <div key={index} className="bq-entry-story-slide" role="group" aria-roledescription="slide" aria-label={(index+1)+' / 3'}>
    <p className="bq-entry-story-label"><span className="bq-entry-story-label-rule"/>{story.label[locale]}</p>
    <h2><span>{story.first[locale]}</span><em>{story.second[locale]}</em></h2>
    <p className="bq-entry-story-description">{story.description[locale]}</p>
