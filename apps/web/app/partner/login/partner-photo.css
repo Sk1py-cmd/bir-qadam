@@ -299,7 +299,7 @@
 
 /* Editorial photography: one candid scene, very quiet type and restrained UI. */
 .bq-partner-photo .bq-photo-slide{animation:bqPhotoEditorial 440ms ease-out both}
-.bq-partner-photo .bq-photo-visual{inset:0;background-size:cover;filter:saturate(.87) contrast(.98);animation:none;transform:none;will-change:auto}
+.bq-partner-photo .bq-photo-visual{inset:0;background-size:cover;filter:saturate(1.04) contrast(1.01);animation:none;transform:none;will-change:auto}
 .bq-partner-photo .bq-photo-fade{background:linear-gradient(0deg,rgba(11,17,19,.84) 0%,rgba(11,17,19,.47) 28%,rgba(11,17,19,.02) 73%)}
 .bq-partner-photo .bq-photo-content{margin:auto 32px 76px;max-width:min(510px,80%);align-self:flex-start}
 .bq-partner-photo .bq-photo-kicker{font-size:9px;letter-spacing:.12em}
