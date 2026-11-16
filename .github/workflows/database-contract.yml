@@ -58,3 +58,20 @@ jobs:
         run: node --import tsx --test services/api/src/marketplace-flow.integration.test.ts
       - name: Typecheck API
         run: npm run typecheck -w @birqadam/api
+      - name: Start Next.js on disposable PostgreSQL
+        run: |
+          npm run dev:web > /tmp/bq-next.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3000/profile >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/bq-next.log
+          exit 1
+      - name: Test real HTTP application, invite, ownership and offer moderation
+        run: |
+          node --import tsx --test services/api/src/partner-http.integration.test.ts || {
+            tail -n 160 /tmp/bq-next.log
+            exit 1
+          }
