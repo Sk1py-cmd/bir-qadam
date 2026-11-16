@@ -4,7 +4,7 @@ import {useEffect,useRef,useState,type FormEvent,type KeyboardEvent as ReactKeyb
 import Link from 'next/link';
 import Image from 'next/image';
 import {useLanguage} from '../../components/Language';
-import './partner-entry.css';
+import './partner-one.css';
 
 type Locale='uz'|'ru'|'en';
 const copy={
@@ -108,18 +108,17 @@ function EditorialStory({locale}:{locale:Locale}){
   if(event.key==='ArrowLeft'){event.preventDefault();select(index-1)}
  };
  const story=stories[index];
- return <section className="bq-entry-story" aria-label="BIR QADAM" aria-roledescription="carousel" role="region" tabIndex={0}
+ return <section className="bq-one-story" aria-label="BIR QADAM" role="region"
+  aria-roledescription="carousel" tabIndex={0}
   onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)}
   onFocusCapture={()=>setPaused(true)}
   onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setPaused(false)}}
   onPointerDown={onPointerDown} onPointerUp={onPointerUp}
   onPointerCancel={()=>{startX.current=null;setPaused(false)}} onKeyDown={onKeyDown}>
-  <div className="bq-entry-story-guides" aria-hidden="true"><span/><span/><span/></div>
-  <div className="bq-entry-story-overline"><span>BIR QADAM</span></div>
-  <div key={index} className="bq-entry-story-slide" role="group" aria-roledescription="slide" aria-label={(index+1)+' / 3'}>
-   <p className="bq-entry-story-label"><span className="bq-entry-story-label-rule"/>{story.label[locale]}</p>
-   <h2><span>{story.first[locale]}</span><em>{story.second[locale]}</em></h2>
-   <p className="bq-entry-story-description">{story.description[locale]}</p>
+  <div key={index} className="bq-one-slide" role="group" aria-roledescription="slide" aria-label={(index+1)+' / 3'}>
+   <div className="bq-one-eyebrow"><span className="bq-one-dash"/>{story.label[locale]}</div>
+   <h1 className="bq-one-title"><span>{story.first[locale]}</span><em>{story.second[locale]}</em></h1>
+   <p className="bq-one-description">{story.description[locale]}</p>
   </div>
  </section>;
 }
@@ -152,58 +151,62 @@ export default function PartnerLogin(){
   finally{setBusy(false)}
  };
 
- return <main className="bq-entry">
-  <div className="bq-entry-shell">
-   <header className="bq-entry-header">
-    <Link href="/" aria-label="BIR QADAM" className="bq-entry-brand">
+ return <main className="bq-one">
+  <div className="bq-one-container">
+   <header className="bq-one-header">
+    <Link className="bq-one-logo" href="/" aria-label="BIR QADAM">
      <Image src="/brand/bir-qadam-horizontal-inverse.svg" alt="bir qadam" width={184} height={32} priority unoptimized/>
     </Link>
-    <Link href="/" className="bq-entry-home">{t('home')}</Link>
+    <Link className="bq-one-home" href="/">{t('home')}</Link>
    </header>
-   <div className="bq-entry-main">
-    <section className="bq-entry-panel" aria-label={t('access')}>
-     <div className="bq-entry-panel-top"><span className="bq-entry-panel-rule"/><span>{t('access')}</span></div>
-     <div className="bq-entry-panel-center">
-      <h1>{t(activation?'activate':'welcome')}</h1>
-      <p className="bq-entry-panel-subtitle">{t(activation?'activationSubtitle':'subtitle')}</p>
-      <form onSubmit={submit} className="bq-entry-form">
-       <label htmlFor="bq-partner-phone">{t('phone')}</label>
-       <input id="bq-partner-phone" type="tel" inputMode="tel" autoComplete="tel"
-        pattern="[+]998[0-9]{9}" placeholder="+998901234567" minLength={13} maxLength={13}
-        value={phone} onChange={e=>setPhone(e.target.value)} required/>
-       {activation&&<>
+   <div className="bq-one-content">
+    <EditorialStory locale={locale}/>
+    <section className="bq-one-dock" aria-label={t('access')}>
+     <div className="bq-one-dock-intro">
+      <span className="bq-one-dock-overline">BIR QADAM / {t('access')}</span>
+      <h2>{t(activation?'activate':'welcome')}</h2>
+      <p>{t(activation?'activationSubtitle':'subtitle')}</p>
+     </div>
+     <div className="bq-one-dock-auth">
+      <form className="bq-one-form" onSubmit={submit}>
+       <div className="bq-one-field">
+        <label htmlFor="bq-partner-phone">{t('phone')}</label>
+        <input id="bq-partner-phone" type="tel" inputMode="tel" autoComplete="tel"
+         pattern="[+]998[0-9]{9}" placeholder="+998901234567" minLength={13} maxLength={13}
+         value={phone} onChange={e=>setPhone(e.target.value)} required/>
+       </div>
+       {activation&&<div className="bq-one-field bq-one-invite">
         <label htmlFor="bq-partner-invite">{t('invite')}</label>
         <input id="bq-partner-invite" type="text" autoComplete="off" autoCapitalize="none"
          spellCheck={false} pattern="[a-fA-F0-9]{48}" minLength={48} maxLength={48}
          value={code} onChange={e=>setCode(e.target.value)} required/>
-       </>}
-       <label htmlFor="bq-partner-password">{t(activation?'newPassword':'password')}</label>
-       <div className="bq-entry-password">
-        <input id="bq-partner-password" type={passwordVisible?'text':'password'}
-         autoComplete={activation?'new-password':'current-password'}
-         minLength={activation?12:1} maxLength={256} value={password}
-         onChange={e=>setPassword(e.target.value)} required/>
-        <button type="button" onClick={()=>setPasswordVisible(v=>!v)}
-         aria-label={t(passwordVisible?'hide':'show')}>{t(passwordVisible?'hide':'show')}</button>
+       </div>}
+       <div className="bq-one-field">
+        <label htmlFor="bq-partner-password">{t(activation?'newPassword':'password')}</label>
+        <div className="bq-one-password">
+         <input id="bq-partner-password" type={passwordVisible?'text':'password'}
+          autoComplete={activation?'new-password':'current-password'} minLength={activation?12:1}
+          maxLength={256} value={password} onChange={e=>setPassword(e.target.value)} required/>
+         <button type="button" onClick={()=>setPasswordVisible(v=>!v)}
+          aria-label={t(passwordVisible?'hide':'show')}>{t(passwordVisible?'hide':'show')}</button>
+        </div>
        </div>
-       {error&&<p className="bq-entry-error" role="alert">{t(error)}</p>}
-       <button className="bq-entry-submit" type="submit" disabled={busy}>
-        <span>{busy?t('pending'):t(activation?'activateButton':'signIn')}</span>
-        <span className="bq-entry-submit-mark" aria-hidden="true"/>
+       {error&&<p className="bq-one-error" role="alert">{t(error)}</p>}
+       <button className="bq-one-submit" type="submit" disabled={busy}>
+        {busy?t('pending'):t(activation?'activateButton':'signIn')}
+        <span className="bq-one-submit-arrow" aria-hidden="true">↗</span>
        </button>
       </form>
-      <div className="bq-entry-switch">
+      <div className="bq-one-after-form">
        <span>{t(activation?'already':'noPassword')}</span>
        <button type="button" onClick={()=>{setActivation(v=>!v);setError(null)}}>
         {t(activation?'signInLink':'activateLink')}
        </button>
       </div>
      </div>
-     <div className="bq-entry-panel-foot"><span className="bq-entry-foot-dot"/>{t('secure')}</div>
     </section>
-    <EditorialStory locale={locale}/>
    </div>
-   <footer className="bq-entry-footer"><span>© BIR QADAM</span><span>UZ · RU · EN</span></footer>
+   <footer className="bq-one-footer"><span>{t('secure')}</span><span>© BIR QADAM</span></footer>
   </div>
  </main>;
 }
