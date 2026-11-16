@@ -15,6 +15,8 @@ async function edit(request:NextRequest,context:Context,action:'update'|'status'
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
+  // Legacy records are not yet tagged to a verified district; owner-only until migrated.
+  if(admin.role!=='super_admin')return fail(403,'Not available to regional administrators');
   const conn=await pool().connect();
   try {
    await conn.query('BEGIN');
