@@ -6,6 +6,7 @@ import MarketplaceChrome from '../components/MarketplaceChrome';
 import {useLanguage} from '../components/Language';
 import './apply.css';
 import MediaPicker from '../components/MediaPicker';
+import {UZ_REGIONS,UZ_PLACES} from '../lib/uzbekistan-locations';
 const dictionary={
  eyebrow:{ru:'ПАРТНЁРСТВО / BIR QADAM',uz:'HAMKORLIK / BIR QADAM',en:'PARTNERSHIP / BIR QADAM'},
  title:{ru:'Присоединяйтесь к BIR QADAM.',uz:'BIR QADAM hamkori bo‘ling.',en:'Join BIR QADAM.'},
@@ -16,6 +17,10 @@ const dictionary={
  kind:{ru:'Тип деятельности',uz:'Faoliyat turi',en:'Business type'},
  category:{ru:'Направление',uz:'Yo‘nalish',en:'Category'},
  city:{ru:'Город или район',uz:'Shahar yoki tuman',en:'City or district'},
+ region:{ru:'Область / регион',uz:'Viloyat / hudud',en:'Region'},
+ district:{ru:'Район или город (необязательно)',uz:'Tuman yoki shahar (ixtiyoriy)',en:'District or city (optional)'},
+ chooseRegion:{ru:'Выберите область',uz:'Viloyatni tanlang',en:'Select region'},
+ chooseDistrict:{ru:'Выберите район или город',uz:'Tuman yoki shaharni tanlang',en:'Choose district or city'},
  address:{ru:'Адрес (необязательно)',uz:'Manzil (ixtiyoriy)',en:'Address (optional)'},
  description:{ru:'Расскажите о вашем бизнесе (необязательно)',uz:'Biznesingiz haqida yozing (ixtiyoriy)',en:'About your business (optional)'},
  consent:{ru:'Согласен на обработку указанных контактных данных для рассмотрения заявки и связи со мной. Данные не публикуются автоматически.',uz:'Arizamni ko‘rib chiqish va men bilan bog‘lanish uchun aloqa ma’lumotlarimni qayta ishlashga roziman. Ma’lumotlar avtomatik e’lon qilinmaydi.',en:'I agree to processing my contact details to review my application and contact me. My details will not be published automatically.'},
@@ -71,13 +76,13 @@ const dictionary={
 } as const;
 const types=['store','restaurant','hotel','service'] as const;
 const categories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services'] as const;
-type Draft={name:string;contactName:string;phone:string;kind:typeof types[number];category:typeof categories[number];city:string;address:string;description:string;consent:boolean;website:string};
+type Draft={name:string;contactName:string;phone:string;kind:typeof types[number];category:typeof categories[number];city:string;regionCode:string;districtCode:string;address:string;description:string;consent:boolean;website:string};
 const categoryChoices:Record<Draft['kind'],readonly Draft['category'][]>={
  store:['other'],restaurant:['cafe','other'],hotel:['other'],
  service:['other_services','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','other']
 };
 const defaultCategory:Record<Draft['kind'],Draft['category']>={store:'other',restaurant:'cafe',hotel:'other',service:'other_services'};
-const initial:Draft={name:'',contactName:'',phone:'',kind:'store',category:'other',city:'',address:'',description:'',consent:false,website:''};
+const initial:Draft={name:'',contactName:'',phone:'',kind:'store',category:'other',city:'',regionCode:'',districtCode:'',address:'',description:'',consent:false,website:''};
 export default function PartnerApplication(){
  const {locale}=useLanguage();
  const t=(key:keyof typeof dictionary)=>dictionary[key][locale];
@@ -105,6 +110,8 @@ export default function PartnerApplication(){
      contactName:typeof parsed.contactName==='string'?parsed.contactName.slice(0,120):'',
      phone:typeof parsed.phone==='string'?parsed.phone.slice(0,20):'',
      city:typeof parsed.city==='string'?parsed.city.slice(0,100):'',
+     regionCode:UZ_REGIONS.some(r=>r.id===parsed.regionCode)?parsed.regionCode as string:'',
+     districtCode:UZ_PLACES.some(p=>p.id===parsed.districtCode&&p.region===parsed.regionCode)?parsed.districtCode as string:'',
      address:typeof parsed.address==='string'?parsed.address.slice(0,250):'',
      description:typeof parsed.description==='string'?parsed.description.slice(0,1500):'',
      kind:validKind?parsed.kind as Draft['kind']:initial.kind,
@@ -116,7 +123,8 @@ export default function PartnerApplication(){
  },[]);
  useEffect(()=>{if(!ready||status==='success')return;try{localStorage.setItem('bq-partner-application-draft-v1',JSON.stringify({...form,website:''}))}catch{/* Private mode */}},[form,ready,status]);
  const checkDetails=()=>form.name.trim().length>=2&&form.contactName.trim().length>=2&&
-  /^\+998\d{9}$/.test(form.phone)&&form.city.trim().length>=2;
+  /^\+998\d{9}$/.test(form.phone)&&form.city.trim().length>=2&&UZ_REGIONS.some(r=>r.id===form.regionCode)&&
+  (!form.districtCode||UZ_PLACES.some(p=>p.id===form.districtCode&&p.region===form.regionCode));
  const next=()=>{
   setError('');
   if(step===1&&!checkDetails()){setError('required');return}
@@ -179,6 +187,12 @@ export default function PartnerApplication(){
       </label>)}</div>
      </fieldset>
      {categoryChoices[form.kind].length>1&&<label>{t('category')}<select value={form.category} onChange={e=>setForm({...form,category:e.target.value as Draft['category']})}>{categoryChoices[form.kind].map(k=><option value={k} key={k}>{t(k)}</option>)}</select></label>}
+     <label>{t('region')}<select required value={form.regionCode} onChange={e=>setForm({...form,regionCode:e.target.value,districtCode:''})}>
+      <option value="">{t('chooseRegion')}</option>{UZ_REGIONS.map(r=><option key={r.id} value={r.id}>{r[locale]}</option>)}
+     </select></label>
+     {form.regionCode&&<label>{t('district')}<select value={form.districtCode} onChange={e=>setForm({...form,districtCode:e.target.value})}>
+      <option value="">{t('chooseDistrict')}</option>{UZ_PLACES.filter(p=>p.region===form.regionCode).map(p=><option key={p.id} value={p.id}>{locale==='uz'?p.uz:p.en}</option>)}
+     </select></label>}
      <label>{t('city')}<input required minLength={2} maxLength={100} value={form.city} onChange={e=>setForm({...form,city:e.target.value})}/></label>
      <label>{t('address')}<input maxLength={250} value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>
      <label>{t('description')}<textarea rows={3} maxLength={1500} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
@@ -198,6 +212,8 @@ export default function PartnerApplication(){
       <div><dt>{t('contact')}</dt><dd>{form.contactName}</dd></div>
       <div><dt>{t('phone')}</dt><dd>{form.phone}</dd></div>
       <div><dt>{t('kind')} · {t('category')}</dt><dd>{translate(form.kind)} · {translate(form.category)}</dd></div>
+      <div><dt>{t('region')}</dt><dd>{UZ_REGIONS.find(r=>r.id===form.regionCode)?.[locale]||'—'}</dd></div>
+      {form.districtCode&&<div><dt>{t('district')}</dt><dd>{UZ_PLACES.find(p=>p.id===form.districtCode)?.[locale==='uz'?'uz':'en']}</dd></div>}
       <div><dt>{t('city')}</dt><dd>{form.city}{form.address?' · '+form.address:''}</dd></div>
       {form.description&&<div><dt>{t('description')}</dt><dd>{form.description}</dd></div>}
       <div><dt>{t('mediaSummary')}</dt><dd>{photoCount}</dd></div>
