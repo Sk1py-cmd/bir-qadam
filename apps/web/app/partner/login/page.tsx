@@ -8,7 +8,6 @@ import './partner-entry.css';
 
 type Locale='uz'|'ru'|'en';
 const copy={
- home:{uz:'Bosh sahifa',ru:'На главную',en:'Home'},
  access:{uz:'Hamkorlar uchun',ru:'Для партнёров',en:'For partners'},
  welcome:{uz:'Xush kelibsiz.',ru:'С возвращением.',en:'Welcome back.'},
  activate:{uz:'Hamkorlikni boshlang.',ru:'Начните работу.',en:'Get started.'},
@@ -158,7 +157,6 @@ export default function PartnerLogin(){
     <Link href="/" aria-label="BIR QADAM" className="bq-entry-brand">
      <Image src="/brand/bir-qadam-horizontal-inverse.svg" alt="bir qadam" width={184} height={32} priority unoptimized/>
     </Link>
-    <Link href="/" className="bq-entry-home">{t('home')}</Link>
    </header>
    <div className="bq-entry-main">
     <section className="bq-entry-panel" aria-label={t('access')}>
