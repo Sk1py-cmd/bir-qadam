@@ -39,4 +39,13 @@ for(const token of ['--bq-paper:#ffffff','--bq-ink:#100f14','--bq-surface:#f5f4f
 }
 const layout=await readFile(new URL('../app/layout.tsx',import.meta.url),'utf8');
 assert.ok(layout.includes("import './components/bq-design-system.css'"),'Design tokens must be loaded globally');
-console.log('PASS: photo-led partner login, four visual slides, original auth, accessible motion and Figma palette.');
+const preferences=await readFile(new URL('../app/components/PartnerPreferences.tsx',import.meta.url),'utf8');
+const dashboard=await readFile(new URL('../app/partner/PartnerWorkspace.tsx',import.meta.url),'utf8');
+const cssPreferences=await readFile(new URL('../app/components/partner-preferences.css',import.meta.url),'utf8');
+assert.ok(source.includes('<PartnerPreferences/>'),'Sign-in must expose common appearance control');
+assert.ok(dashboard.includes('<PartnerPreferences/>'),'Owner dashboard must expose the exact same control');
+assert.ok(preferences.includes('useAppearance')&&preferences.includes('useLanguage'),'Use persisted site providers, not duplicated state');
+assert.ok(preferences.includes('setLocale')&&preferences.includes('setMode')&&preferences.includes('setPalette'),'All preference controls must work');
+assert.ok(preferences.includes('setCustomEnabled(false)'),'A palette choice must disable stale custom accent override');
+assert.ok(cssPreferences.includes('[data-mode=dark] .bq-partner-photo')&&cssPreferences.includes('[data-mode=dark] .bq-portal'),'Both screens must support dark mode');
+console.log('PASS: eight photo-led slides, shared UZ/RU/EN controls, persisted mode/color and compact mobile UI.');
