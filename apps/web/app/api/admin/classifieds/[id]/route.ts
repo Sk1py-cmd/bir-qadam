@@ -15,6 +15,8 @@ export async function PATCH(request:NextRequest,ctx:C){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
+  // Legacy records are not yet tagged to a verified district; owner-only until migrated.
+  if(admin.role!=='super_admin')return fail(403,'Not available to regional administrators');
   const db=await pool().connect();
   try{
    await db.query('BEGIN');
