@@ -54,7 +54,7 @@ const dictionary={
  medical:{ru:'Медицина',uz:'Tibbiyot',en:'Healthcare'},
  delivery:{ru:'Доставка',uz:'Yetkazib berish',en:'Delivery'},
  cafe:{ru:'Кафе',uz:'Kafe',en:'Café'},
- other_services:{ru:'Другие услуги',uz:'Boshqa xizmatlar',en:'Other services'}
+ other_services:{ru:'Другие услуги',uz:'Boshqa xizmatlar',en:'Other services'},
  stepOne:{ru:'О бизнесе',uz:'Biznes haqida',en:'Business details'},
  stepTwo:{ru:'Фотографии',uz:'Suratlar',en:'Photos'},
  stepThree:{ru:'Проверка',uz:'Tekshirish',en:'Review'},
