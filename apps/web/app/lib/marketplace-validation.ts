@@ -1,5 +1,6 @@
 import {z} from 'zod';
 import {UZ_REGIONS,UZ_PLACES} from './uzbekistan-locations';
+import {STORE_CATEGORY_IDS} from './store-categories';
 
 export const partnerKinds=['restaurant','store','hotel','service'] as const;
 export const partnerCategories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services'] as const;
@@ -16,6 +17,7 @@ export const partnerData=z.object({
  ownerPhone:z.string().trim().regex(/^\+998\d{9}$/),
  kind:z.enum(partnerKinds),
  category:z.enum(partnerCategories),
+ storeCategories:z.array(z.enum(STORE_CATEGORY_IDS)).max(10).default([]),
  city:z.string().trim().min(2).max(100),
  regionCode:z.string().refine(code=>validRegions.includes(code),'Invalid region'),
  districtCode:z.string().default(''),
@@ -23,7 +25,8 @@ export const partnerData=z.object({
  description:z.string().trim().max(1500).optional().default(''),
  photoUrl:optionalPhoto,
  publicPhone:z.union([z.literal(''),z.string().regex(/^\+998\d{9}$/)]).optional().default('')
-}).strict().refine(x=>!x.districtCode||placeRegions.get(x.districtCode)===x.regionCode,{message:'Invalid district for region',path:['districtCode']});
+}).strict().refine(x=>!x.districtCode||placeRegions.get(x.districtCode)===x.regionCode,{message:'Invalid district for region',path:['districtCode']})
+ .refine(x=>x.kind==='store'||x.storeCategories.length===0,{message:'Only stores can have departments',path:['storeCategories']});
 export const partnerStatus=z.object({active:z.boolean()}).strict();
 
 export const classifiedCategories=['items','services','jobs','property','vehicles','other'] as const;
