@@ -258,3 +258,41 @@
  .bq-partner-photo .bq-photo-slide{transform:none;animation:none!important}
  .bq-partner-photo .bq-photo-dots button span{transition:none}
 }
+
+/* Compact partner sign-in, matching desktop and mobile. Preferences are shared with the dashboard. */
+.bq-partner-photo{padding:clamp(10px,1.6vw,20px)}
+.bq-partner-photo .bq-photo-shell{min-height:min(690px,calc(100dvh - 24px));grid-template-columns:minmax(330px,.85fr) minmax(0,1.15fr);border-radius:20px}
+.bq-partner-photo .bq-photo-auth{padding:clamp(19px,2.7vw,35px)}
+.bq-partner-photo .bq-photo-header{justify-content:space-between;gap:12px}
+.bq-partner-photo .bq-photo-auth-inner{max-width:390px;padding:20px 0}
+.bq-partner-photo .bq-photo-auth h1{font-size:clamp(27px,2.7vw,42px);margin:15px 0 8px}
+.bq-partner-photo .bq-photo-auth-desc{font-size:12px;margin-bottom:15px;line-height:1.55}
+.bq-partner-photo .bq-photo-form{gap:6px}
+.bq-partner-photo .bq-photo-form>label{margin:7px 0 1px}
+.bq-partner-photo .bq-photo-form .bq-field{min-height:45px;border-radius:10px;font-size:13px}
+.bq-partner-photo .bq-photo-password button{top:3px;min-height:38px}
+.bq-partner-photo .bq-photo-submit{margin-top:14px;min-height:48px;border-radius:11px}
+.bq-partner-photo .bq-photo-switch{margin:11px 0 0;gap:5px}
+.bq-partner-photo .bq-photo-safe{font-size:10px;padding-top:9px}
+.bq-partner-photo .bq-photo-story{min-height:530px}
+.bq-partner-photo .bq-photo-content h2{font-size:clamp(29px,3.3vw,52px)}
+.bq-partner-photo .bq-photo-dots{max-width:calc(100% - 55px);flex-wrap:wrap;gap:4px}
+.bq-partner-photo .bq-photo-dots button{width:22px}
+@media(max-width:780px){
+ .bq-partner-photo{padding:0}
+ .bq-partner-photo .bq-photo-shell{min-height:100dvh;border-radius:0}
+ .bq-partner-photo .bq-photo-auth{padding:14px 18px 12px}
+ .bq-partner-photo .bq-photo-auth-inner{max-width:520px;padding:17px 0 12px}
+ .bq-partner-photo .bq-photo-brand img{width:145px}
+ .bq-partner-photo .bq-photo-auth h1{font-size:29px;margin:12px 0 6px}
+ .bq-partner-photo .bq-photo-auth-desc{font-size:12px;margin-bottom:13px}
+ .bq-partner-photo .bq-photo-story{min-height:275px;height:34vh;max-height:340px;margin:0 10px 10px;border-radius:17px}
+ .bq-partner-photo .bq-photo-content h2{font-size:clamp(25px,6vw,36px);margin:12px 0 9px}
+ .bq-partner-photo .bq-photo-content{margin-left:22px}
+ .bq-partner-photo .bq-photo-dots{left:22px;bottom:6px}
+}
+@media(max-width:380px){
+ .bq-partner-photo .bq-photo-auth{padding:11px 13px 9px}
+ .bq-partner-photo .bq-photo-story{height:250px;min-height:250px}
+ .bq-partner-photo .bq-photo-brand img{width:130px}
+}
