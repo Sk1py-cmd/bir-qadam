@@ -1,12 +1,13 @@
 'use client';
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
 import Link from 'next/link';
-import {ArrowLeft,ArrowRight,Check,ClipboardList,Handshake,LockKeyhole,Megaphone,Plus,Search,ShieldCheck,X} from 'lucide-react';
+import {ArrowLeft,ArrowRight,Check,ClipboardList,Handshake,KeyRound,LockKeyhole,Megaphone,Plus,Search,ShieldCheck,X} from 'lucide-react';
 import {useLanguage,translate} from '../components/Language';
 import {STORE_CATEGORY_IDS} from '../lib/store-categories';
 import './admin-market.css';
 import PartnerOffers from './PartnerOffers';
 import PartnerMedia from './PartnerMedia';
+import PartnerInvite from './PartnerInvite';
 import {UZ_REGIONS,UZ_PLACES} from '../lib/uzbekistan-locations';
 
 type Partner={id:string;name:string;kind:string;category:string;storeCategories:string[];city:string;regionCode:string|null;districtCode:string|null;address:string|null;active:boolean;ownerPhone:string;description:string;photoUrl:string|null;publicPhone:string|null;createdAt:string};
@@ -91,6 +92,7 @@ const words={
  photoUrl:{ru:'Ссылка на фото (HTTPS, необязательно)',uz:'Rasm havolasi (HTTPS, ixtiyoriy)',en:'Photo link (HTTPS, optional)'},
  publicPhone:{ru:'Публичный телефон (необязательно)',uz:'Ochiq telefon (ixtiyoriy)',en:'Public phone (optional)'},
  offers:{ru:'Предложения',uz:'Takliflar',en:'Offers'},
+ invite:{ru:'Пригласить владельца',uz:'Egani taklif qilish',en:'Invite owner'},
  viewProfile:{ru:'Карточка партнёра',uz:'Hamkor kartasi',en:'Business profile'},
  media:{ru:'Фотографии',uz:'Suratlar',en:'Photos'},
 }
@@ -116,6 +118,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
  const [busy,setBusy]=useState(false);
  const [selectedOffers,setSelectedOffers]=useState<Partner|null>(null);
  const [selectedMedia,setSelectedMedia]=useState<Partner|null>(null);
+ const [selectedInvite,setSelectedInvite]=useState<Partner|null>(null);
  const isPartner=kind==='partners';
  const base='/api/admin/'+kind;
  const load=useCallback(async()=>{
@@ -231,6 +234,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
         <span className={'bq-market-status is-'+status}>{label(status)}</span>
         {isPartner?<><button type="button" disabled={busy} onClick={()=>setSelectedMedia(row as Partner)}>{t('media')}</button>
          <button type="button" disabled={busy} onClick={()=>setSelectedOffers(row as Partner)}>{t('offers')}</button>
+         {(row as Partner).active&&<button type="button" disabled={busy} onClick={()=>setSelectedInvite(row as Partner)}><KeyRound size={14}/>{t('invite')}</button>}
          <button type="button" disabled={busy} onClick={()=>startEdit(row as Partner)}>{t('edit')}</button>
          <button type="button" disabled={busy} onClick={()=>change(row.id,!(row as Partner).active)}>{(row as Partner).active?t('suspend'):t('approve')}</button></>:
          <>{status!=='approved'&&<button type="button" disabled={busy} onClick={()=>change(row.id,'approved')}>{t('approve')}</button>}
@@ -243,6 +247,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
   </div>
   {selectedMedia&&!preview&&<PartnerMedia id={selectedMedia.id} name={selectedMedia.name} onClose={()=>setSelectedMedia(null)} onSaved={()=>{load().catch(()=>setError('network'))}}/>}
   {selectedOffers&&!preview&&<PartnerOffers partnerId={selectedOffers.id} partnerName={selectedOffers.name} onClose={()=>setSelectedOffers(null)}/>}
+  {selectedInvite&&!preview&&<PartnerInvite id={selectedInvite.id} name={selectedInvite.name} active={selectedInvite.active} onClose={()=>setSelectedInvite(null)}/>}
   {formOpen&&!preview&&<div className="bq-market-overlay" onPointerDown={e=>{if(e.target===e.currentTarget)close()}}>
    <section className="bq-market-sheet" role="dialog" aria-modal="true" aria-labelledby="bq-market-form-title">
     <div className="bq-market-sheet-head"><h2 id="bq-market-form-title">{t(isPartner?(editing?'edit':'addPartner'):'addAd')}</h2><button type="button" onClick={close} aria-label={t('cancel')} disabled={busy}><X size={19}/></button></div>
