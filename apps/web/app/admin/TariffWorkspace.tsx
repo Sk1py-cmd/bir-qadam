@@ -42,7 +42,7 @@ export default function TariffWorkspace({isOwner}:{isOwner:boolean}){
  const {locale}=useLanguage(),t=(key:keyof typeof w)=>w[key][locale];
  const [items,setItems]=useState<Tariff[]>([]);
  const [services,setServices]=useState<Service[]>([]);
- const [serviceCode,setServiceCode]=useState('partner_connection');
+ const [serviceCode,setServiceCode]=useState(isOwner?'partner_connection':'ad_placement');
  const [regionCode,setRegionCode]=useState('');
  const [districtCode,setDistrictCode]=useState('');
  const [amount,setAmount]=useState('0');
@@ -89,7 +89,7 @@ export default function TariffWorkspace({isOwner}:{isOwner:boolean}){
    <section className="bq-territories-panel">
     <h2><Save size={19}/>{t('save')}</h2>
     <label>{t('service')}<select value={serviceCode} onChange={e=>setServiceCode(e.target.value)}>
-     {['partner_connection','partner_monthly','ad_placement','classified_placement'].map(x=><option key={x} value={x}>{names[x][locale]}</option>)}
+     {(isOwner?['partner_connection','partner_monthly','ad_placement','classified_placement']:['ad_placement','classified_placement']).map(x=><option key={x} value={x}>{names[x][locale]}</option>)}
     </select></label>
     <label>{t('region')}<select value={regionCode} onChange={e=>{setRegionCode(e.target.value);setDistrictCode('')}}>
      {isOwner&&<option value="">{t('global')}</option>}
