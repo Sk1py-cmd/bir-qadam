@@ -1,19 +1,20 @@
 'use client';
 
 import {useEffect,useRef,useState,type FormEvent,type KeyboardEvent as ReactKeyboardEvent,type PointerEvent as ReactPointerEvent} from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
+import Link from 'next/link';
 import {useLanguage} from '../../components/Language';
-import './partner-entry.css';
+import './partner-photo.css';
 
 type Locale='uz'|'ru'|'en';
+
 const copy={
- access:{uz:'Hamkorlar uchun',ru:'Для партнёров',en:'For partners'},
- welcome:{uz:'Xush kelibsiz.',ru:'С возвращением.',en:'Welcome back.'},
- activate:{uz:'Hamkorlikni boshlang.',ru:'Начните работу.',en:'Get started.'},
- subtitle:{uz:'Kompaniyangizni bir joydan boshqaring.',ru:'Управляйте компанией из одного пространства.',en:'Manage your business in one place.'},
- activationSubtitle:{uz:'Administrator taklifini faollashtiring.',ru:'Активируйте приглашение администратора.',en:'Activate the invitation from your administrator.'},
- phone:{uz:'Telefon raqamingiz',ru:'Телефон владельца',en:'Owner phone number'},
+ access:{uz:'Hamkor kabineti',ru:'Кабинет партнёра',en:'Partner workspace'},
+ welcome:{uz:'Xush kelibsiz',ru:'С возвращением',en:'Welcome back'},
+ activate:{uz:'Kabinetni faollashtiring',ru:'Первый вход',en:'Set up your account'},
+ subtitle:{uz:'Mahsulot va xizmatlaringizni bir joydan boshqaring.',ru:'Управляйте товарами и услугами в одном кабинете.',en:'Manage your business products and services in one place.'},
+ activationSubtitle:{uz:'Administratordan kelgan taklifni faollashtiring.',ru:'Активируйте приглашение от администратора.',en:'Activate the invitation from your administrator.'},
+ phone:{uz:'Egasi telefoni',ru:'Телефон владельца',en:'Owner phone'},
  password:{uz:'Parol',ru:'Пароль',en:'Password'},
  newPassword:{uz:'Yangi parol (kamida 12 belgi)',ru:'Новый пароль (от 12 символов)',en:'New password (12+ characters)'},
  invite:{uz:'Bir martalik taklif kodi',ru:'Одноразовый код приглашения',en:'One-time invitation code'},
@@ -24,80 +25,75 @@ const copy={
  already:{uz:'Parolingiz bormi?',ru:'Уже есть пароль?',en:'Already have a password?'},
  activateLink:{uz:'Taklifni faollashtirish',ru:'Активировать приглашение',en:'Activate invitation'},
  signInLink:{uz:'Kirish',ru:'Войти',en:'Sign in'},
- secure:{uz:'Faqat tasdiqlangan hamkorlar uchun himoyalangan kirish.',ru:'Защищённый доступ для подтверждённых партнёров.',en:'Private access for approved partners.'},
+ secure:{uz:'Tasdiqlangan hamkorlar uchun himoyalangan kirish',ru:'Защищённый вход для подтверждённых партнёров',en:'Secure access for approved partners'},
  show:{uz:'Ko‘rsatish',ru:'Показать',en:'Show'},
  hide:{uz:'Yashirish',ru:'Скрыть',en:'Hide'},
  invalid:{uz:'Telefon, parol yoki taklif kodini tekshiring.',ru:'Проверьте телефон, пароль или код приглашения.',en:'Check your phone, password or invitation code.'},
  blocked:{uz:'Urinishlar ko‘p. Keyinroq urinib ko‘ring.',ru:'Слишком много попыток. Повторите позже.',en:'Too many attempts. Try again later.'},
  unavailable:{uz:'Xizmat vaqtincha ishlamayapti.',ru:'Сервис временно недоступен.',en:'Service temporarily unavailable.'},
- } as const;
+ slide:{uz:'Slayd',ru:'Слайд',en:'Slide'},
+} as const;
 
 const stories=[
  {
-  label:{uz:'BIZNESINGIZ UCHUN',ru:'ДЛЯ ВАШЕГО БИЗНЕСА',en:'BUILT FOR BUSINESS'},
-  first:{uz:'Biznesingiz.',ru:'Ваш бизнес.',en:'Your business.'},
-  second:{uz:'Sizning yo‘lingiz.',ru:'Ваш ритм.',en:'Your pace.'},
-  description:{
-   uz:'Kompaniyangiz, mahsulotlar va xizmatlar — hammasi bir joyda.',
-   ru:'Компания, товары и услуги — всё в одном удобном пространстве.',
-   en:'Your business, products and services in one considered workspace.'
-  }
+  tag:{uz:'BIZNESINGIZ UCHUN',ru:'ДЛЯ ВАШЕГО БИЗНЕСА',en:'FOR YOUR BUSINESS'},
+  heading:{uz:'Biznesingiz uchun yangi imkoniyatlar',ru:'Развивайте свой бизнес с BIR QADAM',en:'Grow your business with BIR QADAM'},
+  description:{uz:'Mahsulot va xizmatlaringizni kengroq auditoriyaga taniting.',ru:'Новые возможности для местных компаний и предпринимателей.',en:'New opportunities for local businesses and entrepreneurs.'},
+  image:'https://images.rawpixel.com/image_social_landscape/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDI1LTA0L3NyLWltYWdlLTA4MDQyMDI1LWp0YTA4LXMtMDY4XzEuanBn.jpg',
+  imagePos:'center center',
  },
  {
-  label:{uz:'HAR BIR TAKLIF MUHIM',ru:'КАЖДОЕ ПРЕДЛОЖЕНИЕ ВАЖНО',en:'EVERY OFFER MATTERS'},
-  first:{uz:'Oson qo‘shing.',ru:'Легко добавлять.',en:'Simple to add.'},
-  second:{uz:'Erkin boshqaring.',ru:'Удобно управлять.',en:'Easy to manage.'},
-  description:{
-   uz:'Narxlarni yangilang, tavsif va suratlarni o‘zingiz boshqaring.',
-   ru:'Обновляйте цены, описания и фотографии самостоятельно.',
-   en:'Update pricing, descriptions and photos whenever you need.'
-  }
+  tag:{uz:'RESTAURAN VA KAFELAR',ru:'РЕСТОРАНЫ И КАФЕ',en:'RESTAURANTS AND CAFÉS'},
+  heading:{uz:'Mazali taomlaringizni taniting',ru:'Ваше меню. Ваши гости.',en:'Your menu. Your guests.'},
+  description:{uz:'Taomlaringizni ko‘rsating va takliflarni boshqaring.',ru:'Рассказывайте о блюдах и управляйте предложениями.',en:'Showcase your food and manage your offers.'},
+  image:'/figma/osh.png',
+  imagePos:'center center',
  },
  {
-  label:{uz:'ODDIY VA TUSHUNARLI',ru:'ПРОСТО И ПОНЯТНО',en:'CLEAR BY DESIGN'},
-  first:{uz:'Bir qadam.',ru:'Один шаг.',en:'One step.'},
-  second:{uz:'Yangi imkoniyat.',ru:'Новые возможности.',en:'New possibilities.'},
-  description:{
-   uz:'Taklif yuboring. Hududiy administrator tekshirgach, u mijozlarga ko‘rinadi.',
-   ru:'Отправьте предложение: после проверки администратором его увидят клиенты.',
-   en:'Submit an offer. It goes live after your regional administrator approves it.'
-  }
+  tag:{uz:'SHAHAR VA SAYOHAT',ru:'ГОРОД И ПУТЕШЕСТВИЯ',en:'CITIES AND TRAVEL'},
+  heading:{uz:'Shahringiz bilan birga o‘sing',ru:'Откройте свой город для гостей',en:'Share your city with the world'},
+  description:{uz:'Mehmonlarga kerakli xizmatlarni topishga yordam bering.',ru:'Помогайте путешественникам находить местные услуги.',en:'Help visitors discover trusted local services.'},
+  image:'https://images.unsplash.com/photo-1569660824598-a3cd888b9bbe?auto=format&fit=crop&w=1400&q=82',
+  imagePos:'center center',
+ },
+ {
+  tag:{uz:'TAKSI VA XIZMATLAR',ru:'ТАКСИ И УСЛУГИ',en:'TRANSPORT AND SERVICES'},
+  heading:{uz:'Xizmatlaringiz bir joyda',ru:'Больше возможностей для сервиса',en:'More ways for your service to grow'},
+  description:{uz:'Takliflaringizni yangilang va mijozlarga ko‘rsating.',ru:'Обновляйте предложения и будьте ближе к клиентам.',en:'Keep your offers up to date and easy to discover.'},
+  image:'/figma/car.png',
+  imagePos:'center center',
  }
 ] as const;
 
-function EditorialStory({locale}:{locale:Locale}){
+function PartnerPhotoShowcase({locale}:{locale:Locale}){
  const [index,setIndex]=useState(0);
  const [paused,setPaused]=useState(false);
- const [reduced,setReduced]=useState(false);
+ const [reduceMotion,setReduceMotion]=useState(false);
  const [visible,setVisible]=useState(true);
  const startX=useRef<number|null>(null);
  const select=(next:number)=>setIndex((next+stories.length)%stories.length);
 
  useEffect(()=>{
   const media=window.matchMedia('(prefers-reduced-motion: reduce)');
-  const onMotion=()=>setReduced(media.matches);
-  const onVisibility=()=>setVisible(!document.hidden);
-  onMotion();onVisibility();
-  media.addEventListener('change',onMotion);
-  document.addEventListener('visibilitychange',onVisibility);
-  return()=>{media.removeEventListener('change',onMotion);document.removeEventListener('visibilitychange',onVisibility)};
+  const sync=()=>setReduceMotion(media.matches);
+  const visibility=()=>setVisible(!document.hidden);
+  sync();visibility();
+  media.addEventListener('change',sync);
+  document.addEventListener('visibilitychange',visibility);
+  return()=>{media.removeEventListener('change',sync);document.removeEventListener('visibilitychange',visibility)};
  },[]);
  useEffect(()=>{
-  if(paused||reduced||!visible)return;
-  const timeout=window.setTimeout(()=>setIndex(i=>(i+1)%stories.length),6500);
+  if(paused||reduceMotion||!visible)return;
+  const timeout=window.setTimeout(()=>setIndex(i=>(i+1)%stories.length),6200);
   return()=>window.clearTimeout(timeout);
- },[paused,reduced,visible,index]);
-
+ },[index,paused,reduceMotion,visible]);
  const onPointerDown=(event:ReactPointerEvent<HTMLElement>)=>{
-  if(event.pointerType==='touch'||event.pointerType==='pen'){
-   startX.current=event.clientX;
-   setPaused(true);
-  }
+  if(event.pointerType==='touch'||event.pointerType==='pen'){startX.current=event.clientX;setPaused(true)}
  };
  const onPointerUp=(event:ReactPointerEvent<HTMLElement>)=>{
   if(startX.current!==null){
-   const delta=event.clientX-startX.current;
-   if(Math.abs(delta)>46)select(index+(delta<0?1:-1));
+   const distance=event.clientX-startX.current;
+   if(Math.abs(distance)>45)select(index+(distance<0?1:-1));
   }
   startX.current=null;setPaused(false);
  };
@@ -106,19 +102,26 @@ function EditorialStory({locale}:{locale:Locale}){
   if(event.key==='ArrowRight'){event.preventDefault();select(index+1)}
   if(event.key==='ArrowLeft'){event.preventDefault();select(index-1)}
  };
- const story=stories[index];
- return <section className="bq-entry-story" aria-label="BIR QADAM" aria-roledescription="carousel" role="region" tabIndex={0}
+ const slide=stories[index];
+ return <section className="bq-photo-story" role="region" aria-label="BIR QADAM" aria-roledescription="carousel"
+  tabIndex={0} onPointerDown={onPointerDown} onPointerUp={onPointerUp}
+  onPointerCancel={()=>{startX.current=null;setPaused(false)}}
+  onKeyDown={onKeyDown}
   onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)}
   onFocusCapture={()=>setPaused(true)}
-  onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setPaused(false)}}
-  onPointerDown={onPointerDown} onPointerUp={onPointerUp}
-  onPointerCancel={()=>{startX.current=null;setPaused(false)}} onKeyDown={onKeyDown}>
-  <div className="bq-entry-story-guides" aria-hidden="true"><span/><span/><span/></div>
-  <div className="bq-entry-story-overline"><span>BIR QADAM</span></div>
-  <div key={index} className="bq-entry-story-slide" role="group" aria-roledescription="slide" aria-label={(index+1)+' / 3'}>
-   <p className="bq-entry-story-label"><span className="bq-entry-story-label-rule"/>{story.label[locale]}</p>
-   <h2><span>{story.first[locale]}</span><em>{story.second[locale]}</em></h2>
-   <p className="bq-entry-story-description">{story.description[locale]}</p>
+  onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setPaused(false)}}>
+  <div key={index} className="bq-photo-slide" role="group" aria-roledescription="slide" aria-label={(index+1)+' / '+stories.length}>
+   <div className="bq-photo-visual" style={{backgroundImage:'url("'+slide.image+'")',backgroundPosition:slide.imagePos}} aria-hidden="true"/>
+   <div className="bq-photo-fade" aria-hidden="true"/>
+   <div className="bq-photo-content">
+    <span className="bq-photo-kicker"><i aria-hidden="true"/>{slide.tag[locale]}</span>
+    <h2>{slide.heading[locale]}</h2>
+    <p>{slide.description[locale]}</p>
+   </div>
+  </div>
+  <div className="bq-photo-dots" role="group" aria-label="BIR QADAM slides">
+   {stories.map((story,i)=><button key={i} type="button" aria-label={copy.slide[locale]+' '+(i+1)+': '+story.tag[locale]}
+    aria-current={index===i?'step':undefined} onClick={()=>select(i)}><span/></button>)}
   </div>
  </section>;
 }
@@ -151,57 +154,52 @@ export default function PartnerLogin(){
   finally{setBusy(false)}
  };
 
- return <main className="bq-entry">
-  <div className="bq-entry-shell">
-   <header className="bq-entry-header">
-    <Link href="/" aria-label="BIR QADAM" className="bq-entry-brand">
-     <Image src="/brand/bir-qadam-horizontal-inverse.svg" alt="bir qadam" width={184} height={32} priority unoptimized/>
-    </Link>
-   </header>
-   <div className="bq-entry-main">
-    <section className="bq-entry-panel" aria-label={t('access')}>
-     <div className="bq-entry-panel-top"><span className="bq-entry-panel-rule"/><span>{t('access')}</span></div>
-     <div className="bq-entry-panel-center">
-      <h1>{t(activation?'activate':'welcome')}</h1>
-      <p className="bq-entry-panel-subtitle">{t(activation?'activationSubtitle':'subtitle')}</p>
-      <form onSubmit={submit} className="bq-entry-form">
-       <label htmlFor="bq-partner-phone">{t('phone')}</label>
-       <input id="bq-partner-phone" type="tel" inputMode="tel" autoComplete="tel"
-        pattern="[+]998[0-9]{9}" placeholder="+998901234567" minLength={13} maxLength={13}
-        value={phone} onChange={e=>setPhone(e.target.value)} required/>
-       {activation&&<>
-        <label htmlFor="bq-partner-invite">{t('invite')}</label>
-        <input id="bq-partner-invite" type="text" autoComplete="off" autoCapitalize="none"
-         spellCheck={false} pattern="[a-fA-F0-9]{48}" minLength={48} maxLength={48}
-         value={code} onChange={e=>setCode(e.target.value)} required/>
-       </>}
-       <label htmlFor="bq-partner-password">{t(activation?'newPassword':'password')}</label>
-       <div className="bq-entry-password">
-        <input id="bq-partner-password" type={passwordVisible?'text':'password'}
-         autoComplete={activation?'new-password':'current-password'}
-         minLength={activation?12:1} maxLength={256} value={password}
-         onChange={e=>setPassword(e.target.value)} required/>
-        <button type="button" onClick={()=>setPasswordVisible(v=>!v)}
-         aria-label={t(passwordVisible?'hide':'show')}>{t(passwordVisible?'hide':'show')}</button>
-       </div>
-       {error&&<p className="bq-entry-error" role="alert">{t(error)}</p>}
-       <button className="bq-entry-submit" type="submit" disabled={busy}>
-        <span>{busy?t('pending'):t(activation?'activateButton':'signIn')}</span>
-        <span className="bq-entry-submit-mark" aria-hidden="true"/>
-       </button>
-      </form>
-      <div className="bq-entry-switch">
-       <span>{t(activation?'already':'noPassword')}</span>
-       <button type="button" onClick={()=>{setActivation(v=>!v);setError(null)}}>
-        {t(activation?'signInLink':'activateLink')}
-       </button>
+ return <main className="bq-visual bq-partner-photo">
+  <div className="bq-photo-shell">
+   <section className="bq-photo-auth" aria-label={t('access')}>
+    <header className="bq-photo-header">
+     <Link href="/" aria-label="BIR QADAM" className="bq-photo-brand">
+      <Image src="/brand/bir-qadam-horizontal.svg" alt="bir qadam" width={184} height={32} priority unoptimized/>
+     </Link>
+    </header>
+    <div className="bq-photo-auth-inner">
+     <span className="bq-photo-eyebrow">{t('access')}</span>
+     <h1>{t(activation?'activate':'welcome')}</h1>
+     <p className="bq-photo-auth-desc">{t(activation?'activationSubtitle':'subtitle')}</p>
+     <form onSubmit={submit} className="bq-photo-form">
+      <label htmlFor="bq-partner-phone">{t('phone')}</label>
+      <input className="bq-field" id="bq-partner-phone" type="tel" inputMode="tel" autoComplete="tel"
+       pattern="[+]998[0-9]{9}" placeholder="+998901234567" minLength={13} maxLength={13}
+       value={phone} onChange={e=>setPhone(e.target.value)} required/>
+      {activation&&<>
+       <label htmlFor="bq-partner-invite">{t('invite')}</label>
+       <input className="bq-field" id="bq-partner-invite" type="text" autoComplete="off" autoCapitalize="none"
+        spellCheck={false} pattern="[a-fA-F0-9]{48}" minLength={48} maxLength={48}
+        value={code} onChange={e=>setCode(e.target.value)} required/>
+      </>}
+      <label htmlFor="bq-partner-password">{t(activation?'newPassword':'password')}</label>
+      <div className="bq-photo-password">
+       <input className="bq-field" id="bq-partner-password" type={passwordVisible?'text':'password'}
+        autoComplete={activation?'new-password':'current-password'}
+        minLength={activation?12:1} maxLength={256}
+        value={password} onChange={e=>setPassword(e.target.value)} required/>
+       <button type="button" onClick={()=>setPasswordVisible(v=>!v)}
+        aria-label={t(passwordVisible?'hide':'show')}>{t(passwordVisible?'hide':'show')}</button>
       </div>
-     </div>
-     <div className="bq-entry-panel-foot"><span className="bq-entry-foot-dot"/>{t('secure')}</div>
-    </section>
-    <EditorialStory locale={locale}/>
-   </div>
-   <footer className="bq-entry-footer"><span>© BIR QADAM</span><span>UZ · RU · EN</span></footer>
+      {error&&<p className="bq-photo-error" role="alert">{t(error)}</p>}
+      <button className="bq-primary bq-photo-submit" type="submit" disabled={busy}>
+       {busy?t('pending'):t(activation?'activateButton':'signIn')}
+       <span aria-hidden="true">↗</span>
+      </button>
+     </form>
+     <p className="bq-photo-switch">
+      <span>{t(activation?'already':'noPassword')}</span>
+      <button type="button" onClick={()=>{setActivation(v=>!v);setError(null)}}>{t(activation?'signInLink':'activateLink')}</button>
+     </p>
+    </div>
+    <footer className="bq-photo-safe">{t('secure')}</footer>
+   </section>
+   <PartnerPhotoShowcase locale={locale}/>
   </div>
  </main>;
 }
