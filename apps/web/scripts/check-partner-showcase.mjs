@@ -19,8 +19,8 @@ assert.ok(source.includes('window.setTimeout'),'Photo slider auto-advance must e
 assert.ok(source.includes('onPointerDown')&&source.includes('onKeyDown'),'Swipe and keyboard support required');
 assert.ok(source.includes('prefers-reduced-motion'),'Respect reduced-motion preference');
 assert.ok(source.includes('images.unsplash.com'),'Use real photographic images');
-const photoStories=source.match(/image:'https:\/\/images\\.unsplash\\.com\/photo-/g)||[];
-assert.ok(photoStories.length>=8,'Keep at least eight Uzbek documentary photo stories');
+const photoStories=source.split("image:'https://images.unsplash.com/photo-").length-1;
+assert.ok(photoStories>=8,'Keep at least eight Uzbek documentary photo stories');
 assert.ok(source.includes('photo-1743416981942-7c44376179ee')&&source.includes('photo-1638310533874-6c124c012e1d'),'Use real Uzbekistan market and artisan photography');
 assert.ok(source.includes('slide.credit')&&source.includes('slide.source'),'Credit documentary photographers');
 assert.ok(!source.includes('photo-1580489944761-15a19d654956'),'Remove generic stock portraits');
