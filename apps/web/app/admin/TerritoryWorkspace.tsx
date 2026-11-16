@@ -27,13 +27,23 @@ const wording={
  noAccounts:{ru:'Сначала создайте обычного администратора с паролем. Аккаунты без доступа не отображаются.',uz:'Avval parolli administrator yarating. Ruxsatsiz hisoblar ko‘rinmaydi.',en:'Create an administrator with credentials first.'},
  failed:{ru:'Не удалось выполнить операцию. Проверьте данные и соединение.',uz:'Amal bajarilmadi. Ma’lumot va ulanishni tekshiring.',en:'Operation failed. Check data and connectivity.'},
  select:{ru:'Выберите…',uz:'Tanlang…',en:'Select…'},
- confirmation:{ru:'Отозвать доступ администратора к этой территории?',uz:'Bu hududga ruxsat bekor qilinsinmi?',en:'Revoke the administrator’s access to this territory?'}
+ confirmation:{ru:'Отозвать доступ администратора к этой территории?',uz:'Bu hududga ruxsat bekor qilinsinmi?',en:'Revoke the administrator’s access to this territory?'},
+ createAccount:{ru:'Создать администратора',uz:'Administrator yaratish',en:'Create administrator'},
+ accountName:{ru:'Имя сотрудника',uz:'Xodim ismi',en:'Staff name'},
+ accountPhone:{ru:'Телефон (+998)',uz:'Telefon (+998)',en:'Phone (+998)'},
+ accountPassword:{ru:'Пароль (не менее 14 символов)',uz:'Parol (kamida 14 belgi)',en:'Password (at least 14 characters)'},
+ accountHint:{ru:'После создания назначьте область и права. Пароль передайте сотруднику по защищённому каналу.',uz:'Keyin hudud va ruxsatlarni belgilang. Parolni xavfsiz yuboring.',en:'Assign territory after creation. Share the password securely.'},
+ accountDone:{ru:'Администратор создан. Теперь назначьте ему регион.',uz:'Administrator yaratildi. Endi hudud belgilang.',en:'Administrator created. Assign a territory.'}
 } as const;
 
 export default function TerritoryWorkspace(){
  const {locale}=useLanguage();
  const t=(key:keyof typeof wording)=>wording[key][locale];
  const [accounts,setAccounts]=useState<Account[]>([]);
+ const [staffName,setStaffName]=useState('');
+ const [staffPhone,setStaffPhone]=useState('');
+ const [staffPassword,setStaffPassword]=useState('');
+ const [accountMessage,setAccountMessage]=useState('');
  const [grants,setGrants]=useState<Grant[]>([]);
  const [adminId,setAdminId]=useState('');
  const [regionCode,setRegionCode]=useState('');
@@ -55,6 +65,19 @@ export default function TerritoryWorkspace(){
   setAccounts(a.data);setGrants(g.data);
  },[]);
  useEffect(()=>{load().catch(()=>setError('failed')).finally(()=>setLoading(false))},[load]);
+ const createStaff=async()=>{
+  if(busy||staffName.trim().length<2||!/^\+998\d{9}$/.test(staffPhone)||staffPassword.length<14)return;
+  setBusy(true);setError('');setAccountMessage('');
+  try{
+   const response=await fetch('/api/admin/admin-accounts',{method:'POST',credentials:'same-origin',
+    headers:{'Content-Type':'application/json','X-BQ-Admin':'1'},
+    body:JSON.stringify({name:staffName.trim(),phone:staffPhone,password:staffPassword})});
+   if(!response.ok)throw Error('create');
+   const data=await response.json() as {id:string};
+   setStaffPassword('');setStaffName('');setStaffPhone('');
+   await load();setAdminId(data.id);setAccountMessage('accountDone');
+  }catch{setError('failed')}finally{setBusy(false)}
+ };
  const assign=async()=>{
   if(!adminId||!regionCode||(!review&&!manage&&!pricing)||busy)return;
   setBusy(true);setError('');
@@ -84,6 +107,16 @@ export default function TerritoryWorkspace(){
   <header><div className="bq-territories-eyebrow"><MapPinned size={17}/> BIR QADAM / ADMIN</div>
    <h1>{t('title')}</h1><p>{t('subtitle')}</p></header>
   <div className="bq-territories-grid">
+   <section className="bq-territories-panel">
+    <h2><Plus size={18}/>{t('createAccount')}</h2>
+    <label>{t('accountName')}<input type="text" autoComplete="name" maxLength={100} value={staffName} onChange={e=>setStaffName(e.target.value)}/></label>
+    <label>{t('accountPhone')}<input type="tel" autoComplete="tel" placeholder="+998901234567" maxLength={13} value={staffPhone} onChange={e=>setStaffPhone(e.target.value)}/></label>
+    <label>{t('accountPassword')}<input type="password" autoComplete="new-password" minLength={14} maxLength={256} value={staffPassword} onChange={e=>setStaffPassword(e.target.value)}/></label>
+    <p className="bq-territories-muted">{t('accountHint')}</p>
+    <button type="button" disabled={busy||staffName.trim().length<2||!/^\+998\d{9}$/.test(staffPhone)||staffPassword.length<14} onClick={createStaff}>{t('createAccount')}</button>
+    {accountMessage&&<p role="status" className="bq-territories-muted">{t('accountDone')}</p>}
+    {error&&<p role="alert" className="bq-territories-error">{t('failed')}</p>}
+   </section>
    <section className="bq-territories-panel">
     <h2><Plus size={18}/>{t('save')}</h2>
     <label>{t('administrator')}<select value={adminId} onChange={e=>setAdminId(e.target.value)}>
