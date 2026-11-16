@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'services/api/**'
+      - 'apps/web/app/partner/**'
+      - 'apps/web/app/layout.tsx'
       - 'package*.json'
       - '.github/workflows/database-contract.yml'
   push:
@@ -11,6 +13,8 @@ on:
       - 'feat/regional-admin-billing-foundation'
     paths:
       - 'services/api/**'
+      - 'apps/web/app/partner/**'
+      - 'apps/web/app/layout.tsx'
       - 'package*.json'
       - '.github/workflows/database-contract.yml'
 
@@ -58,6 +62,8 @@ jobs:
         run: node --import tsx --test services/api/src/marketplace-flow.integration.test.ts
       - name: Typecheck API
         run: npm run typecheck -w @birqadam/api
+      - name: Build Next.js web app
+        run: npm run build -w @birqadam/web
       - name: Start Next.js on disposable PostgreSQL
         run: |
           npm run dev:web > /tmp/bq-next.log 2>&1 &
