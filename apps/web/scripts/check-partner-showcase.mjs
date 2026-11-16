@@ -18,12 +18,12 @@ assert.ok(source.includes("'/api/partner/'"),'Authentication and activation APIs
 assert.ok(source.includes('window.setTimeout'),'Photo slider auto-advance must exist');
 assert.ok(source.includes('onPointerDown')&&source.includes('onKeyDown'),'Swipe and keyboard support required');
 assert.ok(source.includes('prefers-reduced-motion'),'Respect reduced-motion preference');
-assert.ok(source.includes("'/figma/osh.png'")&&source.includes("'/figma/car.png'"),'Include restaurant and transport imagery');
-assert.ok(source.includes('images.unsplash.com')&&source.includes('/figma/osh.png'),'Show photos rather than flat graphic cards');
-const photoStories=source.match(/image:(?:'[^']+'|\\"[^\\"]+\\")/g)||[];
-assert.ok(photoStories.length>=8,'Show at least eight photo slider stories');
-assert.ok(source.includes('photo-1580489944761-15a19d654956'),'Young entrepreneur portrait should replace the prior woman photo');
-assert.ok(source.includes('go\u2018')||source.includes('Xizmatlaringizni chiroyli'),'New multilingual business slides should remain present');
+assert.ok(source.includes('images.unsplash.com'),'Use real photographic images');
+const photoStories=source.match(/image:'https:\/\/images\\.unsplash\\.com\/photo-/g)||[];
+assert.ok(photoStories.length>=8,'Keep at least eight Uzbek documentary photo stories');
+assert.ok(source.includes('photo-1743416981942-7c44376179ee')&&source.includes('photo-1638310533874-6c124c012e1d'),'Use real Uzbekistan market and artisan photography');
+assert.ok(source.includes('slide.credit')&&source.includes('slide.source'),'Credit documentary photographers');
+assert.ok(!source.includes('photo-1580489944761-15a19d654956'),'Remove generic stock portraits');
 assert.ok(!source.includes('bq-entry-story-pagination'),'Old numbered progress bars must not return');
 assert.ok(!source.includes('PARTNER / 2026'),'Unwanted year tag must not return');
 
