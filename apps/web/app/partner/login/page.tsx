@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {useLanguage} from '../../components/Language';
 import './partner-photo.css';
+import PartnerPreferences from '../../components/PartnerPreferences';
 
 type Locale='uz'|'ru'|'en';
 
@@ -189,6 +190,7 @@ export default function PartnerLogin(){
      <Link href="/" aria-label="BIR QADAM" className="bq-photo-brand">
       <Image src="/brand/bir-qadam-horizontal.svg" alt="bir qadam" width={184} height={32} priority unoptimized/>
      </Link>
+     <PartnerPreferences/>
     </header>
     <div className="bq-photo-auth-inner">
      <span className="bq-photo-eyebrow">{t('access')}</span>
