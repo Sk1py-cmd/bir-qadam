@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import {Bell,CarFront,Utensils,Scissors,Pill,Wrench,Megaphone,ArrowRight,Map,Heart,ChevronRight,Newspaper} from 'lucide-react';
+import {Bell,CarFront,Utensils,Scissors,Pill,Wrench,Megaphone,ArrowRight,ChevronRight,Newspaper} from 'lucide-react';
 import MarketplaceChrome from './components/MarketplaceChrome';
 import FigmaDistrictPicker from './components/FigmaDistrictPicker';
 import ServiceSearch from './components/ServiceSearch';
+import HomeMarketplaceHighlights from './components/HomeMarketplaceHighlights';
 import {T} from './components/Language';
 
 const categories=[
@@ -36,26 +37,7 @@ export default function Home(){
      <Link href={href} key={href} className="bq-figma-category"><Icon size={24} strokeWidth={1.8}/><span><T k={label}/></span></Link>
     )}</div>
    </section>
-   <section className="bq-figma-section" aria-labelledby="figma-nearby-title">
-    <div className="bq-figma-section-heading"><h2 id="figma-nearby-title"><T k="figma.nearby"/></h2><Link href="/services" title="Explore services"><Map size={17}/><T k="figma.mapLater"/></Link></div>
-    <p className="bq-figma-preview-note"><T k="figma.previewListings"/></p>
-    <div className="bq-figma-horizontal">
-     <article className="bq-figma-place">
-      <div className="bq-figma-place-image"><Image src="/figma/osh.png" alt="" width={240} height={140} unoptimized/><Heart size={20} aria-hidden="true" className="bq-figma-place-heart"/></div>
-      <strong>Choyxona “Navro‘z”</strong><span><T k="figma.sampleRestaurant"/></span><small><T k="figma.sample"/></small>
-     </article>
-     <article className="bq-figma-place"><div className="bq-figma-place-image bq-figma-image-placeholder"><Scissors size={36}/></div><strong>“Usta Bek”</strong><span><T k="figma.sampleBarber"/></span><small><T k="figma.sample"/></small></article>
-    </div>
-   </section>
-   <section className="bq-figma-section" aria-labelledby="figma-ads-title">
-    <div className="bq-figma-section-heading"><h2 id="figma-ads-title"><T k="figma.newAds"/></h2><Link href="/services/classifieds"><T k="figma.viewAll"/><ChevronRight size={16}/></Link></div>
-    <p className="bq-figma-preview-note"><T k="figma.previewListings"/></p>
-    <div className="bq-figma-horizontal bq-figma-ads">
-     <article><Image src="/figma/car.png" alt="" width={150} height={120} unoptimized/><strong><T k="figma.carPrice"/></strong><span>Nexia 3, 2019</span><small><T k="figma.sample"/></small></article>
-     <article><div className="bq-figma-ad-placeholder"><span><T k="figma.roomsShort"/></span></div><strong><T k="figma.flatPrice"/></strong><span><T k="figma.flatDetails"/></span><small><T k="figma.sample"/></small></article>
-     <article><div className="bq-figma-ad-placeholder"><span><T k="figma.phone"/></span></div><strong><T k="figma.phonePrice"/></strong><span><T k="figma.phone"/></span><small><T k="figma.sample"/></small></article>
-    </div>
-   </section>
+   <HomeMarketplaceHighlights/>
    <section className="bq-figma-section bq-figma-news" aria-labelledby="figma-news-title">
     <div className="bq-figma-section-heading"><h2 id="figma-news-title"><T k="figma.latestNews"/></h2><Link href="/news"><T k="figma.viewAll"/><ChevronRight size={16}/></Link></div>
     <Link href="/news" className="bq-figma-news-empty"><Newspaper size={25}/><div><strong><T k="figma.newsSoon"/></strong><span><T k="figma.newsSoonText"/></span></div><ArrowRight size={18}/></Link>
