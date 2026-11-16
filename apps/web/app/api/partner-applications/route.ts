@@ -64,9 +64,9 @@ export async function POST(request:NextRequest){
     WHERE contact_phone=$1 AND status='pending' AND created_at > now()-interval '30 days' LIMIT 1`,[x.phone]);
    if(existing.rowCount){await db.query('ROLLBACK');return fail(409,'Application already pending');}
    const submission=await db.query(`INSERT INTO partner_applications
-    (name,contact_name,contact_phone,kind,service_category,city,address,description)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
-    [x.name,x.contactName,x.phone,x.kind,x.category,x.city,x.address,x.description]);
+    (name,contact_name,contact_phone,kind,service_category,city,region_code,district_code,address,description)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
+    [x.name,x.contactName,x.phone,x.kind,x.category,x.city,x.regionCode,x.districtCode||null,x.address,x.description]);
    for(const item of media){await db.query('INSERT INTO partner_application_media(application_id,role,position,content_type,body) VALUES($1,$2,$3,$4,$5)',[submission.rows[0].id,item.role,item.position,item.image.mime,item.image.body]);}
    if(picture&&pictureMime)await db.query(
     'INSERT INTO partner_application_photos(application_id,content_type,body) VALUES($1,$2,$3)',
