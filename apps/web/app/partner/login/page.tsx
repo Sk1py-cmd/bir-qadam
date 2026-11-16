@@ -37,72 +37,72 @@ const copy={
 
 const stories=[
  {
-  tag:{uz:"BUGUNGI O‘ZBEKISTON",ru:"УЗБЕКИСТАН СЕГОДНЯ",en:"UZBEKISTAN TODAY"},
-  heading:{uz:"Katta imkoniyatlar — yonimizda.",ru:"Возможности ближе, чем кажется.",en:"Opportunity is closer than you think."},
-  description:{uz:"Haqiqiy odamlar, haqiqiy ishlar.",ru:"Реальные люди и их дело.",en:"Real people and their work."},
+  tag:{uz:"ISH VA ODAMLAR",ru:"ЛЮДИ И ДЕЛО",en:"PEOPLE & WORK"},
+  heading:{uz:"O‘z ishingiz. O‘z mijozlaringiz.",ru:"Ваше дело. Ваши клиенты.",en:"Your business. Your customers."},
+  description:{uz:"Mahalliy biznes uchun sodda kabinet.",ru:"Один удобный кабинет для вашего бизнеса.",en:"A simple workspace for local businesses."},
   image:'https://images.pexels.com/photos/36771059/pexels-photo-36771059.jpeg?auto=compress&cs=tinysrgb&w=1400',
   imagePos:"center center",
   credit:"Talha Kılıç",
   source:"https://www.pexels.com/photo/street-scene-in-uzbekistan-with-local-vendor-36771059/",
  },
  {
-  tag:{uz:"TOSHKENT",ru:"ТАШКЕНТ",en:"TASHKENT"},
-  heading:{uz:"Shahar bir joyda turmaydi.",ru:"Город не стоит на месте.",en:"A city that keeps moving."},
-  description:{uz:"Har kuni yangi manzil va imkoniyat.",ru:"Новые маршруты и места каждый день.",en:"New places and routes every day."},
+  tag:{uz:"SHAHAR",ru:"ГОРОД",en:"THE CITY"},
+  heading:{uz:"Shahar o‘zgaradi. Ish davom etadi.",ru:"Город меняется. Дело растёт.",en:"The city moves. Business grows."},
+  description:{uz:"Yaqinroq bo‘lishning yana bir yo‘li.",ru:"Ещё один способ быть ближе.",en:"A better way to be found nearby."},
   image:'https://images.pexels.com/photos/38891841/pexels-photo-38891841.jpeg?auto=compress&cs=tinysrgb&w=1400',
   imagePos:"center 45%",
   credit:"Zokir",
   source:"https://www.pexels.com/photo/tashkent-city-skyline-at-sunset-38891841/",
  },
  {
-  tag:{uz:"YANGI BIZNES",ru:"НОВЫЙ БИЗНЕС",en:"MODERN BUSINESS"},
-  heading:{uz:"Ishingizga yangi maydon.",ru:"Больше пространства для вашего дела.",en:"More room for your business."},
-  description:{uz:"Kichik biznesdan katta g‘oyalargacha.",ru:"От небольшого дела до больших идей.",en:"From local ventures to bigger ideas."},
+  tag:{uz:"BIZNES",ru:"БИЗНЕС",en:"BUSINESS"},
+  heading:{uz:"Kichik ish — katta e’tibor.",ru:"Маленькое дело. Большое внимание.",en:"Small business. Real visibility."},
+  description:{uz:"Do‘kon, kafe yoki xizmat — barchasiga joy bor.",ru:"Магазин, кафе или услуга — всё на одной платформе.",en:"A place for shops, cafés and services."},
   image:'https://images.pexels.com/photos/34725478/pexels-photo-34725478.jpeg?auto=compress&cs=tinysrgb&w=1400',
   imagePos:"center center",
   credit:"Toooza Tv",
   source:"https://www.pexels.com/photo/modern-business-building-entrance-in-tashkent-34725478/",
  },
  {
-  tag:{uz:"CHORSU",ru:"ЧОРСУ",en:"CHORSU"},
-  heading:{uz:"Har bir savdoning o‘z odami bor.",ru:"За каждой покупкой стоят люди.",en:"Every purchase has a human story."},
-  description:{uz:"Do‘konlar, xaridlar va kundalik hayot.",ru:"Магазины, покупки и повседневная жизнь.",en:"Local shops and everyday life."},
+  tag:{uz:"SAVDO",ru:"ТОРГОВЛЯ",en:"RETAIL"},
+  heading:{uz:"Tovarlaringizni ko‘rsating.",ru:"Показывайте товары.",en:"Show what you sell."},
+  description:{uz:"Rasmlar, tavsiflar va narxlar bitta joyda.",ru:"Фотографии, описания и цены в одном месте.",en:"Photos, descriptions and prices in one place."},
   image:'https://images.pexels.com/photos/39733148/pexels-photo-39733148.jpeg?auto=compress&cs=tinysrgb&w=1400',
   imagePos:"center center",
   credit:"Anton Lukin",
   source:"https://www.pexels.com/photo/vibrant-chorsu-bazaar-interior-in-tashkent-uzbekistan-39733148/",
  },
  {
-  tag:{uz:"ZAMONAVIY SHAHAR",ru:"СОВРЕМЕННЫЙ ГОРОД",en:"MODERN CITY"},
-  heading:{uz:"O‘zgarayotgan shahar. O‘zimizniki.",ru:"Знакомый город. Новая жизнь.",en:"A familiar city, a new chapter."},
-  description:{uz:"Shahar bilan birga o‘sing.",ru:"Развивайтесь вместе с городом.",en:"Grow with your city."},
+  tag:{uz:"IMKONIYAT",ru:"ВОЗМОЖНОСТИ",en:"OPPORTUNITY"},
+  heading:{uz:"Har bir ishning o‘z qadri bor.",ru:"Каждое дело важно.",en:"Every business matters."},
+  description:{uz:"Mahalliy xizmatlarni topish osonroq.",ru:"Местные услуги проще найти.",en:"Make local services easier to discover."},
   image:'https://images.pexels.com/photos/39576783/pexels-photo-39576783.jpeg?auto=compress&cs=tinysrgb&w=1400',
   imagePos:"center center",
   credit:"Igor Kipelkin",
   source:"https://www.pexels.com/photo/39576783/",
  },
  {
-  tag:{uz:"KECHKI TOSHKENT",ru:"ВЕЧЕРНИЙ ТАШКЕНТ",en:"TASHKENT AFTER DARK"},
-  heading:{uz:"Kun tugasa ham, hayot davom etadi.",ru:"Город живёт и после заката.",en:"The city doesn't stop at sunset."},
-  description:{uz:"Yangi joylar, yangi uchrashuvlar.",ru:"Новые места и встречи.",en:"New places, new encounters."},
+  tag:{uz:"KUNLIK HAYOT",ru:"ПОВСЕДНЕВНОСТЬ",en:"EVERYDAY LIFE"},
+  heading:{uz:"Oddiy kun. Yangi tanishuv.",ru:"Обычный день. Новые знакомства.",en:"A new connection every day."},
+  description:{uz:"Mahalliy mijozlarga yaqin bo‘ling.",ru:"Будьте ближе к местным клиентам.",en:"Stay closer to local customers."},
   image:'https://images.pexels.com/photos/40495447/pexels-photo-40495447.jpeg?auto=compress&cs=tinysrgb&w=1400',
   imagePos:"center center",
   credit:"Mirjalol Suvonov",
   source:"https://www.pexels.com/photo/modern-architectural-entrance-at-night-in-tashkent-40495447/",
  },
  {
-  tag:{uz:"BUXORO",ru:"БУХАРА",en:"BUKHARA"},
-  heading:{uz:"An’analar hamon hayotimizda.",ru:"Традиции — часть сегодняшнего дня.",en:"Tradition belongs to today."},
-  description:{uz:"Zamonaviy hayot va tarix yonma-yon.",ru:"Современная жизнь рядом с историей.",en:"Modern life alongside history."},
+  tag:{uz:"AN’ANA VA BUGUN",ru:"ТРАДИЦИИ И СЕГОДНЯ",en:"ROOTS & TODAY"},
+  heading:{uz:"O‘zligimiz bilan oldinga.",ru:"Развиваемся, сохраняя своё.",en:"Moving forward, staying ourselves."},
+  description:{uz:"Bugungi O‘zbekiston biznesi uchun.",ru:"Для бизнеса современного Узбекистана.",en:"For businesses in Uzbekistan today."},
   image:'https://images.pexels.com/photos/39579281/pexels-photo-39579281.jpeg?auto=compress&cs=tinysrgb&w=1400',
   imagePos:"center center",
   credit:"Adit Syahfiar",
   source:"https://www.pexels.com/photo/39579281/",
  },
  {
-  tag:{uz:"HAMKORLIK",ru:"ПАРТНЁРСТВО",en:"PARTNERSHIP"},
-  heading:{uz:"O‘z ishingizni biz bilan rivojlantiring.",ru:"Развивайте своё дело вместе с нами.",en:"Build your business with us."},
-  description:{uz:"Takliflaringiz bir qulay kabinetda.",ru:"Все предложения в одном кабинете.",en:"Your offers in one simple workspace."},
+  tag:{uz:"HAMKOR KABINETI",ru:"КАБИНЕТ ПАРТНЁРА",en:"PARTNER WORKSPACE"},
+  heading:{uz:"Biznesingiz bir joyda.",ru:"Ваш бизнес в одном кабинете.",en:"Your business, one workspace."},
+  description:{uz:"Takliflarni qo‘shing, yangilang, boshqaring.",ru:"Добавляйте и обновляйте свои предложения.",en:"Add, update and manage your offers."},
   image:'https://images.pexels.com/photos/39785386/pexels-photo-39785386.jpeg?auto=compress&cs=tinysrgb&w=1400',
   imagePos:"center center",
   credit:"Mustafa El-Taie",
@@ -158,13 +158,14 @@ function PartnerPhotoShowcase({locale}:{locale:Locale}){
   <div key={index} className="bq-photo-slide" role="group" aria-roledescription="slide" aria-label={(index+1)+' / '+stories.length}>
    <div className="bq-photo-visual" style={{backgroundImage:'url("'+slide.image+'")',backgroundPosition:slide.imagePos}} aria-hidden="true"/>
    <div className="bq-photo-fade" aria-hidden="true"/>
-   <a className="bq-photo-credit" href={slide.source} target="_blank" rel="noopener noreferrer" onPointerDown={e=>e.stopPropagation()}>{slide.credit} · Unsplash</a>
+   <a className="bq-photo-credit" href={slide.source} target="_blank" rel="noopener noreferrer" onPointerDown={e=>e.stopPropagation()}>{slide.credit} · Pexels</a>
    <div className="bq-photo-content">
     <span className="bq-photo-kicker"><i aria-hidden="true"/>{slide.tag[locale]}</span>
     <h2>{slide.heading[locale]}</h2>
     <p>{slide.description[locale]}</p>
    </div>
   </div>
+  <div className="bq-photo-index" aria-hidden="true"><span>{String(index+1).padStart(2,'0')}</span><i/><span>{String(stories.length).padStart(2,'0')}</span></div>
   <div className="bq-photo-dots" role="group" aria-label="BIR QADAM slides">
    {stories.map((story,i)=><button key={i} type="button" aria-label={copy.slide[locale]+' '+(i+1)+': '+story.tag[locale]}
     aria-current={index===i?'step':undefined} onClick={()=>select(i)}><span/></button>)}
