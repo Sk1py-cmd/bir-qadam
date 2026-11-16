@@ -8,7 +8,9 @@
     "start": "tsx src/server.ts",
     "typecheck": "tsc --noEmit",
     "db:migrate": "tsx src/migrate.ts",
-    "test": "node --import tsx --test src/*.test.ts"
+    "test": "node --import tsx --test src/*.test.ts",
+    "db:check": "tsx src/check-schema.ts",
+    "test:migrations": "node --import tsx --test src/migration-list.test.ts"
   },
   "dependencies": {
     "fastify": "^5.2.0",
