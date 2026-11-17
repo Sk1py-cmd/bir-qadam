@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {usePathname} from 'next/navigation';
 import {
- ClipboardList,Home,Handshake,CarFront,ShieldCheck,MoreHorizontal,
+ ClipboardList,Home,Handshake,CarFront,ShieldCheck,LockKeyhole,MoreHorizontal,
  LogOut,X,Smartphone,Check,Monitor,Sun,Moon,Palette as PaletteIcon, Megaphone
 } from 'lucide-react';
 import {useLanguage} from '../components/Language';
@@ -33,7 +33,7 @@ const words={
   logout:'Chiqish',logoutError:'Chiqish imkonsiz. Qayta urinib ko‘ring.',
   install:'Telefonga o‘rnatish',installHelp:'Brauzerning ulashish yoki menyu tugmasini bosing va «Bosh ekranga qo‘shish»ni tanlang.',
   installUnavailable:'Brauzerdan «Bosh ekranga qo‘shish»ni tanlang.',installed:'Ilova o‘rnatilgan.',
-  protected:'Xavfsiz sessiya, server tekshiruvi',goToSite:'Mijozlar saytiga',
+  protected:'Xavfsiz sessiya, server tekshiruvi',goToSite:'Mijozlar saytiga',security:'Hisob xavfsizligi',
  },
  ru:{
   orders:'Заказы',home:'Главная',partners:'Партнёры',applications:'Заявки',drivers:'Водители',
@@ -43,7 +43,7 @@ const words={
   logout:'Выйти',logoutError:'Не удалось выйти. Повторите попытку.',
   install:'Установить на телефон',installHelp:'Откройте меню браузера (или «Поделиться» на iPhone) и выберите «Добавить на экран Домой».',
   installUnavailable:'В меню браузера выберите «Добавить на главный экран».',installed:'Приложение уже установлено.',
-  protected:'Защищённая сессия, проверка прав на сервере',goToSite:'Сайт для клиентов',
+  protected:'Защищённая сессия, проверка прав на сервере',goToSite:'Сайт для клиентов',security:'Безопасность аккаунта',
  },
  en:{
   orders:'Orders',home:'Home',partners:'Partners',applications:'Requests',drivers:'Drivers',
@@ -53,7 +53,7 @@ const words={
   logout:'Sign out',logoutError:'Could not sign out. Please try again.',
   install:'Install on your phone',installHelp:'Open the browser menu (or Share on iPhone) and choose Add to Home Screen.',
   installUnavailable:'Choose Add to Home Screen from the browser menu.',installed:'This app is already installed.',
-  protected:'Secure session, server-enforced access',goToSite:'Customer website',
+  protected:'Secure session, server-enforced access',goToSite:'Customer website',security:'Account security',
  }
 } as const;
 
@@ -203,6 +203,7 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
       <div><strong>{t.install}</strong><small>{t.installHelp}</small></div>
       {installPrompt&&<button type="button" onClick={()=>void install()}>{t.install}</button>}
      </div>}
+     <Link className="bq-admin-mobile-extra" href="/admin/security" onClick={closeMenu}><LockKeyhole size={17}/>{t.security}</Link>
      <Link className="bq-admin-mobile-extra" href="/" onClick={closeMenu}><Home size={17}/>{t.goToSite}</Link>
      {error&&<p className="bq-admin-mobile-error" role="alert">{t.logoutError}</p>}
      <button type="button" className="bq-admin-mobile-logout" onClick={()=>void logout()} disabled={busy}>

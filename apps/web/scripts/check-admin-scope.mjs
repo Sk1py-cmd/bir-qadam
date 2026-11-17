@@ -51,3 +51,19 @@ for(const text of ['Linking.openURL(staffPortalUrl)',"configuredWebBase + '/admi
  if(!clientApp.includes(text))throw Error('Secure administrator browser bridge missing: '+text);
 }
 console.log('PASS: admin mobile app manifest, role-aware navigation and Expo secure-browser bridge present.');
+
+// All authenticated staff must be able to rotate their own password, but never another user's.
+const passwordRoute=readFileSync(fileURLToPath(new URL('../app/api/admin/password/route.ts',import.meta.url)),'utf8');
+for(const token of ["csrfSafe(request)","adminFromToken(token)","admin.role!=='super_admin'&&admin.role!=='admin'","verifyPassword(","UPDATE admin_credentials SET password_hash", "UPDATE admin_sessions SET revoked_at=now()"]){
+ if(!passwordRoute.includes(token))throw Error('Admin password security guard missing: '+token);
+}
+const securityPage=readFileSync(fileURLToPath(new URL('../app/admin/security/page.tsx',import.meta.url)),'utf8');
+if(!securityPage.includes("admin.role!=='super_admin'&&admin.role!=='admin'")||!securityPage.includes('role={admin.role}'))throw Error('Region admin blocked from own account security');
+const securityComponent=readFileSync(fileURLToPath(new URL('../app/admin/AdminSecurity.tsx',import.meta.url)),'utf8');
+for(const token of ["role:'super_admin'|'admin'","Kamida 12 belgi", "role==='super_admin'?'superRole':'regionalRole'"]){
+ if(!securityComponent.includes(token))throw Error('Account security role/locale mismatch: '+token);
+}
+const dashboard=readFileSync(fileURLToPath(new URL('../app/admin/AdminDashboard.tsx',import.meta.url)),'utf8');
+if(!dashboard.includes('!preview&&<Link href="/admin/security"'))throw Error('Account security missing from desktop staff menu');
+if(!adminMobile.includes('href="/admin/security"')||!adminMobile.includes('t.security'))throw Error('Account security missing from mobile staff menu');
+console.log('PASS: regional and central administrators have own-password security entry points.');

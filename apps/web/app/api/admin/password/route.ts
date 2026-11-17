@@ -24,7 +24,7 @@ export async function POST(request:NextRequest){
  try{
   const admin=await adminFromToken(token);
   if(!admin)return fail(401,'Unauthorized');
-  if(admin.role!=='super_admin')return fail(403,'Super Admin only');
+  if(admin.role!=='super_admin'&&admin.role!=='admin')return fail(403,'Administrators only');
   if(parsed.data.newPassword.trim().length<12||
      parsed.data.newPassword.toLowerCase()===admin.username?.toLowerCase())return fail(400,'Choose a stronger password');
   const db=await pool().connect();

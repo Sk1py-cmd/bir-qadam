@@ -302,7 +302,7 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
      <ShieldCheck size={19} strokeWidth={1.65} aria-hidden="true"/>
      <span>{preview?t('previewLabel'):t('liveLabel')}</span>
     </div>
-    {!preview&&isSuper&&<Link href="/admin/security" className="bq-console-nav-link bq-console-security-link" onClick={()=>setDrawerOpen(false)}>
+    {!preview&&<Link href="/admin/security" className="bq-console-nav-link bq-console-security-link" onClick={()=>setDrawerOpen(false)}>
      <LockKeyhole size={18} strokeWidth={1.75}/><span>{t('accountSecurity')}</span>
     </Link>}
     <div className="bq-console-profile">
