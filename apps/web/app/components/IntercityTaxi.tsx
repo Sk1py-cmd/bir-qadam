@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {ArrowDownUp,ArrowRight,Info,MapPin,Search,Users} from 'lucide-react';
+import {ArrowDownUp,Info,MapPin,Users} from 'lucide-react';
 import TripDatePicker from './TripDatePicker';
 import {placeFor,placeLabel} from '../lib/uzbekistan-locations';
 import {useLanguage,translate,T} from './Language';
@@ -17,7 +17,6 @@ export default function IntercityTaxi(){
  const [to,setTo]=useState('');
  const [date,setDate]=useState('');
  const [passengers,setPassengers]=useState(1);
- const [searched,setSearched]=useState(false);
  const [swapped,setSwapped]=useState(false);
  const today=tashkentDay();
  useEffect(()=>{
@@ -35,12 +34,11 @@ export default function IntercityTaxi(){
    if(next===from)setFrom(to);
    setTo(next);
   }
-  setSearched(false);
  };
- const changeDate=(next:string)=>{setDate(next);setSearched(false)};
+ const changeDate=(next:string)=>{setDate(next)};
  const valid=!!from&&!!to&&from!==to&&!!date&&date>=today;
  const swap=()=>{
-  setFrom(to);setTo(from);setSearched(false);setSwapped(v=>!v);
+  setFrom(to);setTo(from);setSwapped(v=>!v);
  };
  const routeLabel=(id:string)=>{const p=placeFor(id);return p?placeLabel(p,locale):''};
  return <div className="bq-intercity bq-v3-intercity">
@@ -69,18 +67,15 @@ export default function IntercityTaxi(){
     <div className="bq-v3-seats-field">
      <span className="bq-v3-meta-label"><Users size={14}/><T k="intercity.passengers"/></span>
      <div className="bq-v3-seat-stepper" role="group" aria-label={translate('intercity.passengers',locale)}>
-      <button type="button" disabled={passengers===1} aria-label={translate('intercity.minusPassenger',locale)} onClick={()=>{setPassengers(p=>Math.max(1,p-1));setSearched(false)}}>−</button>
+      <button type="button" disabled={passengers===1} aria-label={translate('intercity.minusPassenger',locale)} onClick={()=>{setPassengers(p=>Math.max(1,p-1))}}>−</button>
       <strong key={passengers} className="bq-taxi-number-pop">{passengers}</strong>
-      <button type="button" disabled={passengers===8} aria-label={translate('intercity.plusPassenger',locale)} onClick={()=>{setPassengers(p=>Math.min(8,p+1));setSearched(false)}}>+</button>
+      <button type="button" disabled={passengers===8} aria-label={translate('intercity.plusPassenger',locale)} onClick={()=>{setPassengers(p=>Math.min(8,p+1))}}>+</button>
      </div>
     </div>
    </div>
   </section>
-  <button type="button" className="bq-v3-submit bq-taxi-find" disabled={!valid} onClick={()=>setSearched(true)}>
-   <Search size={19}/><T k="intercity.findTrips"/><ArrowRight size={18} className="bq-v3-submit-arrow"/>
-  </button>
-  {!valid&&!searched&&<p className="bq-v3-form-hint"><T k="taxi.v3.fillRoute"/></p>}
-  {searched&&<section className="bq-v3-no-results" role="status">
+  {!valid&&<p className="bq-v3-form-hint"><T k="taxi.v3.fillRoute"/></p>}
+  {valid&&<section className="bq-v3-no-results" role="status">
    <div className="bq-v3-status-icon"><Info size={19}/></div>
    <div>
     <strong><T k="taxi.v3.notLiveTitle"/></strong>
