@@ -36,7 +36,8 @@ def find_label(label, *, tap=False, scroll=False):
 
 
 find_label("O‘tkazib yuborish", tap=True)
-find_label("Xizmatlar", tap=True)
+find_label("Boshqa", tap=True, scroll=True)
+find_label("Barcha xizmatlar")
 find_label("Ta’lim", tap=True, scroll=True)
 find_label("Repetitorlar", tap=True, scroll=True)
 # The empty-state message is rendered only after the HTTP request succeeds.
@@ -52,3 +53,8 @@ for _ in range(20):
     time.sleep(1)
 else:
     raise AssertionError("Catalog response did not appear")
+
+adb("input", "keyevent", "4")
+find_label("Repetitorlar", scroll=True)
+adb("input", "keyevent", "4")
+find_label("Barcha xizmatlar")
