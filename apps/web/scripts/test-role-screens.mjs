@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {randomBytes,scryptSync} from 'node:crypto';
+import {createHash,randomBytes,randomUUID,scryptSync} from 'node:crypto';
 import pg from 'pg';
 
 const {chromium}=createRequire(process.env.RUNNER_TEMP+'/bq-browser/package.json')('playwright');
@@ -26,15 +26,33 @@ async function staff(browser,user){
  await page.waitForURL(base+'/admin');
  return page;
 }
+// Model verified test identities only in the disposable CI database.
+async function verifiedSession(id,phone,role){
+ const token=randomBytes(32).toString('hex');
+ const hash=createHash('sha256').update(token).digest('hex');
+ const {rows:[identity]}=await db.query("INSERT INTO auth_identities(user_id,provider,provider_subject,verified_at) VALUES($1,'phone_otp',$2,date_trunc('second',now())) RETURNING verified_at",[id,phone]);
+ const sql=role==='customer'
+  ? "INSERT INTO customer_sessions(customer_id,phone_verified_at,token_hash,expires_at) VALUES($1,$2,$3,now()+interval '1 hour')"
+  : "INSERT INTO partner_sessions(owner_id,phone_verified_at,token_hash,expires_at) VALUES($1,$2,$3,now()+interval '1 hour')";
+ await db.query(sql,[id,identity.verified_at,hash]);
+ return 'bq_'+role+'_session='+token;
+}
+async function request(path,method,cookie,body,status){
+ const response=await fetch(base+path,{method,headers:{Cookie:cookie,Origin:base,'Content-Type':'application/json','X-BQ-Partner':'1'},body:JSON.stringify(body)});
+ const result=await response.json();
+ assert.equal(response.status,status,JSON.stringify(result));
+ return result;
+}
 await db.connect();
 const browser=await chromium.launch();
 try {
  const manager=await account('admin','+998000000046',null);
  const supervisor=await account('super_admin',null,'test_director');
  const {rows:[customer]}=await db.query("INSERT INTO users(role,phone) VALUES('customer','+998000000047') RETURNING id");
+ const {rows:[owner]}=await db.query("INSERT INTO users(role,phone) VALUES('partner','+998000000048') RETURNING id");
  for(const [region,name] of [['UZB006','QA Namangan shop'],['UZB002','QA Bukhara shop']]){
-   const {rows:[store]}=await db.query("INSERT INTO partners(owner_id,name,kind,city,region_code,is_active) VALUES($1,$2,'store',$3,$3,true) RETURNING id",[customer.id,name,region]);
-   await db.query("INSERT INTO orders(customer_id,partner_id,total_uzs,delivery_address,status) VALUES($1,$2,18000,'QA','pending')",[customer.id,store.id]);
+   const {rows:[store]}=await db.query("INSERT INTO partners(owner_id,name,kind,city,region_code,is_active) VALUES($1,$2,'store',$3,$3,true) RETURNING id",[owner.id,name,region]);
+   if(region==='UZB002')await db.query("INSERT INTO orders(customer_id,partner_id,total_uzs,delivery_address,status) VALUES($1,$2,18000,'QA','pending')",[customer.id,store.id]);
  }
  const client=await browser.newPage({viewport:{width:390,height:844}});
  await client.goto(base);
@@ -45,7 +63,17 @@ try {
    await client.goto(base);
  }
  const store=(await db.query("UPDATE partners SET store_categories=ARRAY['groceries'] WHERE name='QA Namangan shop' RETURNING id")).rows[0];
- await db.query("INSERT INTO partner_offers(partner_id,title,price_uzs,is_active) VALUES($1,'QA grocery product',21000,true)",[store.id]);
+ const {rows:[offer]}=await db.query("INSERT INTO partner_offers(partner_id,title,price_uzs,is_active) VALUES($1,'QA grocery product',21000,true) RETURNING id",[store.id]);
+ const buyer=await verifiedSession(customer.id,'+998000000047','customer');
+ const seller=await verifiedSession(owner.id,'+998000000048','partner');
+ const checkout={partnerId:store.id,items:[{offerId:offer.id,quantity:2}],idempotencyKey:randomUUID(),recipientName:'QA Customer',recipientPhone:'+998000000047',deliveryAddress:'QA Namangan street 10',deliveryNote:''};
+ const order=await request('/api/orders','POST',buyer,checkout,201);
+ assert.equal(order.status,'pending');
+ assert.equal(order.totalUzs,'42000');
+ const retry=await request('/api/orders','POST',buyer,checkout,200);
+ assert.equal(retry.id,order.id);
+ const accepted=await request('/api/partner/orders/'+order.id+'/status','PATCH',seller,{expectedStatus:'pending',status:'accepted'},200);
+ assert.equal(accepted.data.status,'accepted');
  await client.goto(base+'/shops/groceries');
  await client.getByText('QA Namangan shop',{exact:true}).click();
  await client.waitForURL(base+'/market/partners/'+store.id);
@@ -66,5 +94,10 @@ try {
  await head.goto(base+'/admin/orders');
  await head.getByText('QA Namangan shop',{exact:true}).waitFor();
  await head.getByText('QA Bukhara shop',{exact:true}).waitFor();
+ for(const page of [regional,head]){
+   const row=page.getByRole('listitem').filter({hasText:'#'+order.id.slice(0,8)});
+   await row.getByText(/Принят|Qabul qilindi|Accepted/i).waitFor();
+   assert.match(await row.innerText(),/42\D?000 UZS/);
+ }
  console.log('PASS: customer navigation, supervisor grants, regional and nationwide orders in Chromium.');
 } finally {await browser.close();await db.end();}
