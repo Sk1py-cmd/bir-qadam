@@ -3,16 +3,17 @@ import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,ArrowRight,Check,ClipboardList,Handshake,LockKeyhole,Megaphone,Plus,Search,ShieldCheck,X} from 'lucide-react';
 import {useLanguage} from '../components/Language';
+import {UZ_REGIONS} from '../lib/uzbekistan-locations';
 import './admin-market.css';
 import PartnerOffers from './PartnerOffers';
 import PartnerMedia from './PartnerMedia';
 
-type Partner={id:string;name:string;kind:string;category:string;city:string;address:string|null;active:boolean;ownerPhone:string;description:string;photoUrl:string|null;publicPhone:string|null;createdAt:string};
+type Partner={id:string;name:string;kind:string;category:string;city:string;regionCode:string|null;address:string|null;active:boolean;ownerPhone:string;description:string;photoUrl:string|null;publicPhone:string|null;createdAt:string};
 type Ad={id:string;title:string;description:string;category:string;city:string;phone:string;price:string|null;status:'pending'|'approved'|'rejected';createdAt:string};
 type Kind='partners'|'classifieds';
-type PForm={name:string;ownerPhone:string;kind:string;category:string;city:string;address:string;description:string;photoUrl:string;publicPhone:string};
+type PForm={name:string;ownerPhone:string;kind:string;category:string;city:string;regionCode:string;address:string;description:string;photoUrl:string;publicPhone:string};
 type AForm={title:string;description:string;category:string;city:string;phone:string;price:string};
-const initialPartner:PForm={name:'',ownerPhone:'',kind:'store',category:'other',city:'',address:'',description:'',photoUrl:'',publicPhone:''};
+const initialPartner:PForm={name:'',ownerPhone:'',kind:'store',category:'other',city:'',regionCode:'',address:'',description:'',photoUrl:'',publicPhone:''};
 const initialAd:AForm={title:'',description:'',category:'items',city:'',phone:'',price:''};
 const words={
  partners:{ru:'Партнёры',uz:'Hamkorlar',en:'Partners'},
@@ -53,6 +54,8 @@ const words={
  kind:{ru:'Тип партнёра',uz:'Hamkor turi',en:'Business type'},
  category:{ru:'Направление',uz:'Yo‘nalish',en:'Category'},
  city:{ru:'Город',uz:'Shahar',en:'City'},
+ region:{ru:'Область / регион',uz:'Viloyat / hudud',en:'Region'},
+ chooseRegion:{ru:'Выберите регион',uz:'Hududni tanlang',en:'Choose a region'},
  address:{ru:'Адрес (необязательно)',uz:'Manzil (ixtiyoriy)',en:'Address (optional)'},
  title:{ru:'Заголовок объявления',uz:'E’lon sarlavhasi',en:'Listing title'},
  description:{ru:'Описание',uz:'Tavsif',en:'Description'},
@@ -149,7 +152,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
   setEditing(null);setError('');setFormOpen(true);
  };
  const startEdit=(r:Partner)=>{
-  setPartner({name:r.name,ownerPhone:r.ownerPhone??'',kind:r.kind,category:r.category,city:r.city,address:r.address??'',description:r.description??'',photoUrl:r.photoUrl??'',publicPhone:r.publicPhone??''});
+  setPartner({name:r.name,ownerPhone:r.ownerPhone??'',kind:r.kind,category:r.category,city:r.city,regionCode:r.regionCode??'',address:r.address??'',description:r.description??'',photoUrl:r.photoUrl??'',publicPhone:r.publicPhone??''});
   setEditing(r.id);setError('');setFormOpen(true);
  };
  const send=async(url:string,method:'POST'|'PUT'|'PATCH',payload:unknown)=>{
@@ -162,7 +165,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
   e.preventDefault();if(preview)return;
   let payload:unknown;
   if(isPartner){
-   if(partner.name.trim().length<2||partner.city.trim().length<2||!validPhone(partner.ownerPhone)||partner.description.length>1500||(partner.publicPhone!==''&&!validPhone(partner.publicPhone))||!validPhoto(partner.photoUrl)){setError('invalid');return}
+   if(partner.name.trim().length<2||partner.city.trim().length<2||!UZ_REGIONS.some(region=>region.id===partner.regionCode)||!validPhone(partner.ownerPhone)||partner.description.length>1500||(partner.publicPhone!==''&&!validPhone(partner.publicPhone))||!validPhoto(partner.photoUrl)){setError('invalid');return}
    payload=partner;
   }else{
    const price=safeNumber(ad.price);
@@ -245,6 +248,10 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
       <label>{t('phone')}<input required type="tel" placeholder="+998901234567" pattern="[+]998[0-9]{9}" value={partner.ownerPhone} onChange={e=>setPartner({...partner,ownerPhone:e.target.value})}/></label>
       <label>{t('kind')}<select value={partner.kind} onChange={e=>setPartner({...partner,kind:e.target.value})}>{kinds.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>
       <label>{t('category')}<select value={partner.category} onChange={e=>setPartner({...partner,category:e.target.value})}>{categories.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>
+      <label>{t('region')}<select required value={partner.regionCode} onChange={e=>setPartner({...partner,regionCode:e.target.value})}>
+       <option value="" disabled>{t('chooseRegion')}</option>
+       {UZ_REGIONS.map(region=><option key={region.id} value={region.id}>{region[locale]}</option>)}
+      </select></label>
       <label>{t('city')}<input required minLength={2} maxLength={100} value={partner.city} onChange={e=>setPartner({...partner,city:e.target.value})}/></label>
       <label>{t('address')}<input maxLength={250} value={partner.address} onChange={e=>setPartner({...partner,address:e.target.value})}/></label>
       <label>{t('profileDesc')}<textarea rows={3} maxLength={1500} value={partner.description} onChange={e=>setPartner({...partner,description:e.target.value})}/></label>

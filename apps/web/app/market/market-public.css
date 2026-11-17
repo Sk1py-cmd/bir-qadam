@@ -260,3 +260,46 @@
  .bq-public-market-v2 .bq-public-visual-icon{animation:none!important}
  .bq-public-market-v2 :is(button,a,input){transition:none!important}
 }
+
+/* Clear, compact Uzbekistan region filter – no fake location detection. */
+.bq-public-market-v2 .bq-public-controls{
+ grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.85fr);
+}
+.bq-public-market-v2 .bq-public-controls .bq-public-region{
+ min-width:0;
+}
+.bq-public-market-v2 .bq-public-region select{
+ font:inherit;font-size:12px;font-weight:620;color:var(--pub-text);
+ background:transparent;border:0;outline:0;width:100%;min-width:0;
+ padding:0 4px 0 0;cursor:pointer;appearance:auto;
+}
+@media(max-width:760px){
+ .bq-public-market-v2 .bq-public-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bq-public-market-v2 .bq-public-controls .bq-public-query{grid-column:1/-1}
+}
+@media(max-width:560px){
+ .bq-public-market-v2 .bq-public-controls{grid-template-columns:minmax(0,1fr)}
+ .bq-public-market-v2 .bq-public-controls .bq-public-query{grid-column:auto}
+}
+
+/* Regional discovery – understated light/dark-aware presentation, no ornamental bubbles. */
+.bq-public-market-v2 .bq-public-market-hero{
+ min-height:0;background:var(--pub-paper);border:1px solid var(--pub-line);
+ box-shadow:none;padding:30px 32px;border-radius:21px;
+}
+.bq-public-market-v2 .bq-public-market-hero:before,
+.bq-public-market-v2 .bq-public-market-hero:after{display:none}
+.bq-public-market-v2 .bq-public-market-kicker{color:var(--pub-muted)}
+.bq-public-market-v2 .bq-public-market-hero h1{color:var(--pub-text);margin:13px 0 11px}
+.bq-public-market-v2 .bq-public-market-hero-copy>p{color:var(--pub-muted);font-size:13px}
+.bq-public-market-v2 .bq-public-market-verified{
+ background:var(--pub-bg);border:1px solid var(--pub-line);color:var(--pub-text);
+ font-size:11px;padding:9px 12px;margin-top:18px;
+}
+.bq-public-market-v2 .bq-public-market-verified svg{color:var(--pub-text)}
+.bq-public-market-v2 .bq-public-market-hero-visual{display:none}
+@media(max-width:560px){
+ .bq-public-market-v2 .bq-public-market-hero{padding:24px 21px}
+ .bq-public-market-v2 .bq-public-market-hero-copy>p{font-size:12px}
+ .bq-public-market-v2 .bq-public-market-verified{font-size:10px}
+}

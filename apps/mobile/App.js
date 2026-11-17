@@ -6,6 +6,8 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LinearGradient} from 'expo-linear-gradient';
+import {Ionicons} from '@expo/vector-icons';
+import MobilePartnerDirectory, {isPartnerCategory} from './MobilePartnerDirectory';
 import {REGIONS, getRegionName, isValidRegion} from './regions';
 
 // Local photo crops come directly from the user's approved slider mockup.
@@ -42,7 +44,9 @@ const WORDS = {
     selectRegion: 'Hududni tanlang', allRegions: 'Butun O‘zbekiston', regionHint: 'Xizmatlar hali sinov rejimida. Tanlangan hudud bo‘yicha takliflar keyin ulanadi.',
     color: 'Rang', mode: 'Rejim', system: 'Tizim', light: 'Yorug‘', dark: 'Tungi',
     close: 'Tayyor', preview: 'Kirish slaydlarini ko‘rish',
-    homeTag: 'BIR QADAM', homeTitle: 'Kerakli hamma narsa.\nBir qadam narida.',
+    homeTag: 'BIR QADAM / O‘ZBEKISTON', homeTitle: 'Hammasi bir qadamda.',
+    homeSubtitle: 'Do‘konlar, kafelar va kundalik xizmatlar — barchasi bir joyda.', allPartners: 'Barcha hamkorlar',
+    viewPartners: 'Hamkorlarni ko‘rish', exploreServices: 'Nimadan boshlaymiz?', browseHint: 'Kerakli yo‘nalishni tanlang', introHint: 'Butun O‘zbekiston uchun yagona platforma.',
     location: 'O‘zbekiston bo‘ylab', find: 'Xizmatni tanlang', services: 'Xizmatlar',
     coming: 'Tez orada', comingText: 'Bu xizmat hozircha mobil prototipda. Buyurtma berish keyingi bosqichda qo‘shiladi.',
     back: 'Bosh sahifa', status: 'Mobil ilova prototipi',
@@ -64,7 +68,9 @@ const WORDS = {
     selectRegion: 'Выберите регион', allRegions: 'Весь Узбекистан', regionHint: 'Сервисы пока в разработке. Подбор предложений по регионам подключим позже.',
     color: 'Цвет', mode: 'Режим', system: 'Система', light: 'Светлая', dark: 'Тёмная',
     close: 'Готово', preview: 'Посмотреть слайды входа',
-    homeTag: 'BIR QADAM', homeTitle: 'Всё нужное.\nВ одном шаге.',
+    homeTag: 'BIR QADAM / УЗБЕКИСТАН', homeTitle: 'Всё рядом.\nВ одном шаге.',
+    homeSubtitle: 'Магазины, кафе и повседневные услуги — в одном месте.', allPartners: 'Все партнёры',
+    viewPartners: 'Найти партнёров', exploreServices: 'Что ищете сегодня?', browseHint: 'Выберите нужный раздел', introHint: 'Единая платформа для всего Узбекистана.',
     location: 'По Узбекистану', find: 'Выберите услугу', services: 'Услуги',
     coming: 'Скоро', comingText: 'В мобильном прототипе этот сервис пока недоступен. Оформление заказов добавим позже.',
     back: 'На главную', status: 'Прототип мобильного приложения',
@@ -86,7 +92,9 @@ const WORDS = {
     selectRegion: 'Choose a region', allRegions: 'All Uzbekistan', regionHint: 'Services are still in development. Local listings will be added later.',
     color: 'Colour', mode: 'Mode', system: 'System', light: 'Light', dark: 'Dark',
     close: 'Done', preview: 'View welcome slides',
-    homeTag: 'BIR QADAM', homeTitle: 'Everything you need.\nOne step away.',
+    homeTag: 'BIR QADAM / UZBEKISTAN', homeTitle: 'One step.\nEverything nearby.',
+    homeSubtitle: 'Local shops, cafés and everyday services, all in one place.', allPartners: 'All partners',
+    viewPartners: 'Find partners', exploreServices: 'What are you looking for?', browseHint: 'Choose a category below', introHint: 'One platform for all Uzbekistan.',
     location: 'Across Uzbekistan', find: 'Choose a service', services: 'Services',
     coming: 'Coming soon', comingText: 'This service is not yet available in the mobile prototype. Ordering will be added later.',
     back: 'Home', status: 'Mobile app prototype',
@@ -94,7 +102,7 @@ const WORDS = {
     descriptions: ['Around town', 'Food and cafés', 'Shopping', 'Parcels', 'Places to stay', 'Between cities', 'Nearby care', 'More services'],
   },
 };
-const ICONS = ['🚕', '🍽️', '🛍️', '📦', '🛏️', '🚌', '✚', '•••'];
+const ICONS = ['car-outline', 'restaurant-outline', 'bag-handle-outline', 'cube-outline', 'bed-outline', 'bus-outline', 'medkit-outline', 'grid-outline'];
 const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v2', 'bq.mobile.region'];
 
 function Label({children, style, ...props}) {
@@ -322,54 +330,77 @@ export default function App() {
             <View>
               <Label style={[s.homeBrand, {color: foreground}]}>BIR QADAM</Label>
               <Pressable onPress={() => setRegionPickerOpen(true)} accessibilityRole="button" accessibilityLabel={copy.selectRegion} style={s.homeLocationButton}>
-                <Label style={[s.homeLocation, {color: secondary}]} numberOfLines={2}>⌖  {selectedRegionName}  ⌄</Label>
+                <Ionicons name="location-outline" size={15} color={secondary}/>
+              <Label style={[s.homeLocation, {color: secondary}]} numberOfLines={2}>{selectedRegionName}</Label>
+              <Ionicons name="chevron-down" size={14} color={secondary}/>
               </Pressable>
             </View>
             <Pressable onPress={() => setSettingsOpen(true)} accessibilityRole="button" accessibilityLabel={copy.settings} style={[s.homeSettings, {backgroundColor: surface}]}>
-              <Label style={[s.homeSettingsGlyph, {color: foreground}]}>⚙</Label>
+              <Ionicons name="options-outline" size={22} color={foreground}/>
             </Pressable>
           </View>
-          {screen ? (
+          {screen !== null ? (
             <>
               <Pressable onPress={() => setScreen(null)} accessibilityRole="button" style={s.backButton}>
-                <Label style={[s.backText, {color: secondary}]}>←  {copy.back}</Label>
+                <Ionicons name="arrow-back" size={19} color={secondary}/>
+                <Label style={[s.backText, {color: secondary}]}>{copy.back}</Label>
               </Pressable>
-              <Label style={s.detailIcon}>{ICONS[screen]}</Label>
-              <Label style={[s.homeHeading, {color: foreground}]}>{copy.categories[screen]}</Label>
-              <Label style={[s.detailSubtitle, {color: secondary}]}>{copy.descriptions[screen]}</Label>
-              <View style={[s.noticeCard, {backgroundColor: surface}]}>
-                <Label style={[s.noticeHeading, {color: foreground}]}>{copy.coming}</Label>
-                <Label style={[s.noticeText, {color: secondary}]}>{copy.comingText}</Label>
+              <View style={s.categoryHeader}>
+                <View style={[s.categoryHeaderSymbol, {backgroundColor: brand.accent}]}>
+                  <Ionicons name={ICONS[screen] || 'grid-outline'} size={24} color={brand.ink}/>
+                </View>
+                <View style={{flex: 1}}>
+                  <Label style={[s.categoryPageTitle, {color: foreground}]}>{screen === 8 ? copy.allPartners : copy.categories[screen]}</Label>
+                  <Label style={[s.categoryPageSubtitle, {color: secondary}]}>{screen === 8 ? copy.browseHint : copy.descriptions[screen]}</Label>
+                </View>
               </View>
+              {isPartnerCategory(screen) ?
+                <MobilePartnerDirectory key={screen + '-' + regionId} categoryIndex={screen} locale={lang}
+                  regionId={regionId} theme={{text: foreground, muted: secondary, card: surface, soft: bg, accent: brand.accent, ink: brand.ink}} /> :
+                <View style={[s.noticeCard, {backgroundColor: surface}]}>
+                  <Ionicons name="time-outline" size={27} color={secondary}/>
+                  <Label style={[s.noticeHeading, {color: foreground}]}>{copy.coming}</Label>
+                  <Label style={[s.noticeText, {color: secondary}]}>{copy.comingText}</Label>
+                </View>}
             </>
           ) : (
             <>
               <View style={s.heroSection}>
+                <View style={[s.heroAccent, {backgroundColor: brand.accent}]} />
                 <Label style={[s.homeEyebrow, {color: secondary}]}>{copy.homeTag}</Label>
-                <Label style={[s.homeHeading, {color: foreground, fontSize: compact ? 31 : 35}]}>{copy.homeTitle}</Label>
-              </View>
-              <View style={[s.searchCard, {backgroundColor: surface}]}>
-                <Label style={[s.searchGlyph, {color: secondary}]}>⌕</Label>
-                <Label style={[s.searchText, {color: secondary}]}>{copy.find}</Label>
+                <Label style={[s.homeHeading, {color: foreground, fontSize: compact ? 33 : 39}]}>{copy.homeTitle}</Label>
+                <Label style={[s.homeSubtitle, {color: secondary}]}>{copy.homeSubtitle}</Label>
+                <Pressable onPress={() => setScreen(8)} accessibilityRole="button"
+                  style={[s.heroButton, {backgroundColor: brand.accent}]}>
+                  <Label style={[s.heroButtonLabel, {color: brand.ink}]}>{copy.viewPartners}</Label>
+                  <Ionicons name="arrow-forward" size={20} color={brand.ink} />
+                </Pressable>
               </View>
               <View style={s.sectionHead}>
-                <Label style={[s.sectionTitle, {color: foreground}]}>{copy.services}</Label>
-                <View style={[s.sectionMark, {backgroundColor: brand.accent}]} />
+                <View>
+                  <Label style={[s.sectionTitle, {color: foreground}]}>{copy.exploreServices}</Label>
+                  <Label style={[s.sectionSubtitle, {color: secondary}]}>{copy.browseHint}</Label>
+                </View>
               </View>
               <View style={s.categories}>
                 {copy.categories.map((name, index) => (
-                  <Pressable accessibilityRole="button" key={index} onPress={() => setScreen(index)} style={[s.category, {backgroundColor: surface, width: compact ? '48.3%' : '48.6%'}]}>
-                    <View style={[s.categoryIconWrap, {backgroundColor: bg}]}>
-                      <Label style={s.categoryIcon}>{ICONS[index]}</Label>
+                  <Pressable accessibilityRole="button" key={index} onPress={() => setScreen(index)}
+                    style={[s.category, {backgroundColor: surface, width: compact ? '48.3%' : '48.6%'}]}>
+                    <View style={[s.categoryIconWrap, {backgroundColor: isDark ? '#344038' : '#F0F3EB'}]}>
+                      <Ionicons name={ICONS[index]} size={23} color={foreground} />
                     </View>
-                    <Label style={[s.categoryName, {color: foreground}]}>{name}</Label>
-                    <Label style={[s.categoryDesc, {color: secondary}]}>{copy.descriptions[index]}</Label>
+                    <View style={s.categoryFooter}>
+                      <Label numberOfLines={2} style={[s.categoryName, {color: foreground}]}>{name}</Label>
+                      <Ionicons name="arrow-up-forward" size={15} color={secondary} />
+                    </View>
+                    <Label numberOfLines={2} style={[s.categoryDesc, {color: secondary}]}>{copy.descriptions[index]}</Label>
                   </Pressable>
                 ))}
               </View>
-              <View style={[s.homeBanner, {backgroundColor: brand.accent}]}>
-                <Label style={[s.bannerBrand, {color: brand.ink}]}>BIR QADAM</Label>
-                <Label style={[s.bannerBody, {color: brand.ink}]}>{copy.slides[5][0]}</Label>
+              <View style={[s.homeBanner, {backgroundColor: surface}]}>
+                <View style={[s.bannerMarker, {backgroundColor: brand.accent}]} />
+                <Label style={[s.bannerBrand, {color: secondary}]}>BIR QADAM</Label>
+                <Label style={[s.bannerBody, {color: foreground}]}>{copy.introHint}</Label>
               </View>
               <Label style={[s.homeFootnote, {color: secondary}]}>{copy.status}</Label>
             </>
@@ -425,7 +456,7 @@ const s = StyleSheet.create({
   homeTop: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
   homeBrand: {fontSize: 17, fontWeight: '900', letterSpacing: 1.6},
   homeLocation: {fontSize: 12, fontWeight: '600'},
-  homeLocationButton: {marginTop: 7, minHeight: 28, justifyContent: 'center', maxWidth: 280, paddingVertical: 3},
+  homeLocationButton: {marginTop: 9, minHeight: 30, maxWidth: 260, paddingVertical: 3, flexDirection: 'row', alignItems: 'center', gap: 5},
   homeSettings: {height: 42, width: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center'},
   homeSettingsGlyph: {fontSize: 22},
   regionSheet: {paddingBottom: 22},
@@ -435,26 +466,37 @@ const s = StyleSheet.create({
   regionRow: {borderRadius: 12, paddingHorizontal: 15, minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, gap: 10},
   regionRowText: {fontSize: 14, fontWeight: '600', flexShrink: 1},
   regionCheck: {fontWeight: '800', fontSize: 17},
-  heroSection: {marginTop: 46, marginBottom: 22},
+  heroSection: {marginTop: 34, marginBottom: 12},
+  heroAccent: {height: 7, width: 43, borderRadius: 6, marginBottom: 19},
+  homeSubtitle: {fontSize: 15, lineHeight: 23, maxWidth: 380, marginTop: 16},
+  heroButton: {height: 54, borderRadius: 16, paddingHorizontal: 19, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 24},
+  heroButtonLabel: {fontSize: 15, fontWeight: '800'},
+  categoryHeader: {flexDirection: 'row', gap: 13, alignItems: 'center', marginBottom: 20},
+  categoryHeaderSymbol: {height: 54, width: 54, borderRadius: 17, justifyContent: 'center', alignItems: 'center'},
+  categoryPageTitle: {fontSize: 23, fontWeight: '800', letterSpacing: -0.5},
+  categoryPageSubtitle: {fontSize: 12, marginTop: 5},
   homeEyebrow: {fontSize: 10, fontWeight: '800', letterSpacing: 1.6, marginBottom: 12},
-  homeHeading: {fontSize: 35, fontWeight: '800', lineHeight: 41, letterSpacing: -1.2},
+  homeHeading: {fontSize: 39, fontWeight: '800', lineHeight: 45, letterSpacing: -1.5},
   searchCard: {height: 56, borderRadius: 16, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18},
   searchGlyph: {fontSize: 28, marginRight: 13},
   searchText: {fontSize: 14, fontWeight: '500'},
-  sectionHead: {marginTop: 34, marginBottom: 16, flexDirection: 'row', alignItems: 'center', gap: 9},
+  sectionHead: {marginTop: 34, marginBottom: 19, flexDirection: 'row', alignItems: 'center', gap: 9},
+  sectionSubtitle: {fontSize: 12, marginTop: 5},
   sectionTitle: {fontSize: 21, fontWeight: '800'},
   sectionMark: {height: 8, width: 8, borderRadius: 4},
   categories: {flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12},
-  category: {borderRadius: 19, padding: 15, minHeight: 136},
-  categoryIconWrap: {height: 39, width: 39, borderRadius: 13, alignItems: 'center', justifyContent: 'center'},
+  category: {borderRadius: 20, padding: 15, minHeight: 145, justifyContent: 'space-between'},
+  categoryFooter: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, gap: 4},
+  categoryIconWrap: {height: 42, width: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center'},
   categoryIcon: {fontSize: 21},
-  categoryName: {fontSize: 16, fontWeight: '800', marginTop: 11},
-  categoryDesc: {fontSize: 11, marginTop: 4},
-  homeBanner: {borderRadius: 21, padding: 23, marginTop: 25},
+  categoryName: {fontSize: 15, fontWeight: '800', flexShrink: 1, letterSpacing: -0.3},
+  categoryDesc: {fontSize: 11, marginTop: 5, lineHeight: 16},
+  homeBanner: {borderRadius: 19, padding: 23, marginTop: 24},
+  bannerMarker: {height: 5, width: 29, borderRadius: 4, marginBottom: 15},
   bannerBrand: {fontSize: 11, letterSpacing: 1.5, fontWeight: '800'},
-  bannerBody: {fontSize: 23, fontWeight: '800', marginTop: 12},
+  bannerBody: {fontSize: 19, fontWeight: '800', lineHeight: 27, marginTop: 12},
   homeFootnote: {fontSize: 11, marginTop: 22, textAlign: 'center'},
-  backButton: {marginTop: 35, marginBottom: 20},
+  backButton: {marginTop: 28, marginBottom: 20, flexDirection: 'row', alignItems: 'center', gap: 8},
   backText: {fontSize: 14, fontWeight: '700'},
   detailIcon: {fontSize: 54, marginTop: 15, marginBottom: 20},
   detailSubtitle: {marginTop: 11, fontSize: 16},

@@ -27,10 +27,11 @@ async function change(request:NextRequest,ctx:C,statusOnly:boolean){
     action=data.active?'approved':'suspended';
    }else{
     const x=partnerData.parse(parsed.data);
+    if(!x.regionCode){await db.query('ROLLBACK');return fail(400,'A verified region is required');}
     let owner=await db.query('SELECT id FROM users WHERE phone=$1 FOR UPDATE',[x.ownerPhone]);
     if(!owner.rowCount)owner=await db.query("INSERT INTO users(phone,role) VALUES($1,'partner') RETURNING id",[x.ownerPhone]);
-    await db.query('UPDATE partners SET owner_id=$2,name=$3,kind=$4,service_category=$5,city=$6,address=$7,description=$8,photo_url=$9,public_phone=$10 WHERE id=$1',
-      [id,owner.rows[0].id,x.name,x.kind,x.category,x.city,x.address||null,x.description,x.photoUrl||null,x.publicPhone||null]);
+    await db.query('UPDATE partners SET owner_id=$2,name=$3,kind=$4,service_category=$5,city=$6,address=$7,description=$8,photo_url=$9,public_phone=$10,region_code=$11 WHERE id=$1',
+      [id,owner.rows[0].id,x.name,x.kind,x.category,x.city,x.address||null,x.description,x.photoUrl||null,x.publicPhone||null,x.regionCode]);
    }
    await db.query('INSERT INTO partner_admin_events(partner_id,actor_id,action) VALUES($1,$2,$3)',[id,admin.id,action]);
    await db.query('COMMIT');

@@ -13,6 +13,7 @@ export const partnerData=z.object({
  ownerPhone:z.string().trim().regex(/^\+998\d{9}$/),
  kind:z.enum(partnerKinds),
  category:z.enum(partnerCategories),
+ regionCode:z.union([z.literal(''),z.string().regex(/^UZB(?:00[1-9]|01[0-4])$/)]).optional().default(''),
  city:z.string().trim().min(2).max(100),
  address:z.string().trim().max(250).optional().default(''),
  description:z.string().trim().max(1500).optional().default(''),
