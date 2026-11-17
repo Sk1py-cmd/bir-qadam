@@ -1,0 +1,35 @@
+/* BIR QADAM — swipe-ready service stories, intentionally simple. */
+.bq-featured-carousel{margin:25px 0 22px;min-width:0}
+.bq-featured-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 1px 11px}
+.bq-featured-kicker{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--figma-muted)}
+.bq-featured-kicker>span{display:block;background:var(--accent);height:7px;width:7px;border-radius:50%;flex:none}
+.bq-featured-actions{display:flex;gap:6px;align-items:center}
+.bq-featured-actions button{border:1px solid var(--figma-line);background:var(--figma-surface);color:var(--figma-ink);width:31px;height:31px;border-radius:11px;display:grid;place-items:center;cursor:pointer}
+.bq-featured-track{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding:0;outline-offset:3px;-webkit-overflow-scrolling:touch}
+.bq-featured-track::-webkit-scrollbar{display:none}
+.bq-featured-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:flex;align-items:center;gap:14px;min-height:202px;padding:23px 20px;border-radius:22px;border:1px solid var(--figma-line);background:var(--figma-surface);color:var(--figma-ink)}
+.bq-featured-slide:first-child{background:#17221f;border-color:#17221f;color:#fff}
+.bq-featured-copy{flex:1;min-width:0;display:flex;align-items:flex-start;flex-direction:column}
+.bq-featured-index{font-size:10px;font-weight:750;letter-spacing:.07em;opacity:.65}
+.bq-featured-slide h2{font-size:clamp(20px,5.9vw,27px);line-height:1.17;letter-spacing:-.035em;font-weight:800;margin:12px 0 7px;color:inherit}
+.bq-featured-slide p{font-size:12px;line-height:1.5;margin:0;color:inherit;opacity:.76}
+.bq-featured-link{margin-top:16px;padding:10px 13px;min-height:37px;border-radius:12px;display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:12px;background:var(--accent);color:var(--accent-on)}
+.bq-featured-slide:not(:first-child) .bq-featured-link{background:var(--figma-page);border:1px solid var(--figma-line);color:var(--figma-ink)}
+.bq-featured-symbol{flex:none;width:77px;height:77px;border:1px solid currentColor;border-radius:24px;opacity:.6;display:grid;place-items:center}
+.bq-featured-dots{display:flex;justify-content:center;align-items:center;gap:7px;padding-top:13px}
+.bq-featured-dots button{background:var(--figma-line);border:none;border-radius:99px;width:7px;height:7px;cursor:pointer;padding:0;transition:width .18s ease,background .18s ease}
+.bq-featured-dots button.is-active{width:24px;background:var(--accent-strong)}
+.bq-featured-carousel button:focus-visible,.bq-featured-carousel a:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
+:root[data-mode="dark"] .bq-featured-slide:first-child{border-color:#384b42;background:#1d2c27}
+:root[data-mode="dark"] .bq-featured-slide:not(:first-child) .bq-featured-link{background:#20252b}
+@media(min-width:768px){
+ .bq-featured-carousel{margin-top:32px;margin-bottom:28px}
+ .bq-featured-slide{min-height:239px;padding:30px 34px}
+ .bq-featured-slide h2{font-size:32px}
+ .bq-featured-slide p{font-size:14px}
+ .bq-featured-symbol{width:126px;height:126px;border-radius:30px}
+ .bq-featured-symbol svg{width:68px;height:68px}
+ .bq-featured-dots{justify-content:flex-start;padding-left:10px}
+}
+@media(max-width:365px){.bq-featured-symbol{width:56px;height:56px;border-radius:16px}.bq-featured-symbol svg{width:30px}.bq-featured-slide{padding:18px 16px}.bq-featured-slide h2{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.bq-featured-dots button{transition:none}}

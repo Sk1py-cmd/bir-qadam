@@ -5,7 +5,7 @@ import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
- ArrowRight,ArrowUpRight,CarFront,ChevronRight,Compass,Handshake,
+ ArrowRight,ArrowUpRight,CarFront,ChevronLeft,ChevronRight,Compass,Handshake,
  LayoutDashboard,LockKeyhole,LogOut,MapPinned,Menu,PackageCheck,
  RefreshCw,ShieldCheck,UsersRound,Wallet,X,ClipboardList,Megaphone,ShoppingBag,UtensilsCrossed,Scissors,Wrench,Truck,Hotel,Stethoscope,BusFront,CarFront as TaxiIcon
 } from 'lucide-react';
@@ -100,6 +100,8 @@ const textByLocale={
  showcaseView:{ru:'Открыть водителей',uz:'Haydovchilarni ochish',en:'View drivers'},
  showcasePreview:{ru:'Только просмотр интерфейса',uz:'Faqat interfeys namoyishi',en:'Design preview only'},
  showcaseSlide:{ru:'Направление',uz:'Yo‘nalish',en:'Service'},
+ showcasePrevious:{ru:'Предыдущий слайд',uz:'Oldingi slayd',en:'Previous slide'},
+ showcaseNext:{ru:'Следующий слайд',uz:'Keyingi slayd',en:'Next slide'},
  superAdmin:{ru:'Главный администратор',uz:'Bosh administrator',en:'Super administrator'},
  administrator:{ru:'Администратор',uz:'Administrator',en:'Administrator'},
  statsTitle:{ru:'Платформа в цифрах',uz:'Platforma raqamlarda',en:'Platform at a glance'},
@@ -185,6 +187,7 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
  const [error,setError]=useState('');
  const [refreshing,startRefresh]=useTransition();
  const [heroSlide,setHeroSlide]=useState(0);
+ const showcaseTouch=useRef<number|null>(null);
  const [heroPause,setHeroPause]=useState(false);
  const [heroVisible,setHeroVisible]=useState(true);
  const [heroReducedMotion,setHeroReducedMotion]=useState(false);
@@ -232,6 +235,7 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
   return()=>window.clearTimeout(timer);
  },[heroSlide,heroPause,heroVisible,heroReducedMotion]);
 
+ const changeShowcase=(direction:number)=>setHeroSlide(current=>(current+direction+heroShowcase.length)%heroShowcase.length);
  const doLogout=async()=>{
   if(signingOut)return;
   setSigningOut(true);setError('');
@@ -337,7 +341,26 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
       onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setHeroPause(false)}}>
       <span className="bq-console-visual-orbit bq-console-visual-orbit-one" aria-hidden="true"/>
       <span className="bq-console-visual-orbit bq-console-visual-orbit-two" aria-hidden="true"/>
-      <div className="bq-console-showcase">
+      <div className="bq-console-showcase" role="region" aria-roledescription="carousel" aria-label={t('showcaseLabel')}
+        tabIndex={0}
+        onKeyDown={event=>{
+         if(event.target!==event.currentTarget)return;
+         if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+          event.preventDefault();
+          changeShowcase(event.key==='ArrowRight'?1:-1);
+         }
+        }}
+        onTouchStart={event=>{showcaseTouch.current=event.touches[0]?.clientX??null;setHeroPause(true)}}
+        onTouchEnd={event=>{
+         const x=event.changedTouches[0]?.clientX;
+         if(showcaseTouch.current!==null&&x!==undefined){
+          const delta=x-showcaseTouch.current;
+          if(Math.abs(delta)>45)changeShowcase(delta<0?1:-1);
+         }
+         showcaseTouch.current=null;
+         setHeroPause(false);
+        }}
+        onTouchCancel={()=>{showcaseTouch.current=null;setHeroPause(false)}}>
        <div className="bq-console-showcase-top">
         <div className="bq-console-showcase-brand"><span className="bq-console-showcase-brand-dot"/>BIR QADAM <span className="bq-console-showcase-slash">/</span> {t('showcaseLabel')}</div>
         <div className="bq-console-showcase-minimark" aria-hidden="true"><span/><span/><span/></div>
@@ -353,12 +376,16 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
        </div>
        <div className="bq-console-showcase-footer">
         <span>{preview?t('showcasePreview'):t('categoriesCaption')}</span>
-        <div className="bq-console-showcase-tabs" role="group" aria-label={t('categoriesCaption')}>
-         {heroShowcase.map((slide,i)=><button type="button" key={slide.id}
-          onClick={()=>setHeroSlide(i)}
-          className={'bq-console-showcase-tab'+(heroSlide===i?' is-current':'')}
-          aria-label={t('showcaseChange')+': '+t(slide.title)}
-          aria-pressed={heroSlide===i}><span/></button>)}
+        <div className="bq-console-showcase-controls">
+         <button type="button" className="bq-console-showcase-arrow" aria-label={t('showcasePrevious')} onClick={()=>changeShowcase(-1)}><ChevronLeft size={16}/></button>
+         <div className="bq-console-showcase-tabs" role="group" aria-label={t('categoriesCaption')}>
+          {heroShowcase.map((slide,i)=><button type="button" key={slide.id}
+           onClick={()=>setHeroSlide(i)}
+           className={'bq-console-showcase-tab'+(heroSlide===i?' is-current':'')}
+           aria-label={t('showcaseChange')+': '+t(slide.title)}
+           aria-pressed={heroSlide===i}><span/></button>)}
+         </div>
+         <button type="button" className="bq-console-showcase-arrow" aria-label={t('showcaseNext')} onClick={()=>changeShowcase(1)}><ChevronRight size={16}/></button>
         </div>
        </div>
       </div>

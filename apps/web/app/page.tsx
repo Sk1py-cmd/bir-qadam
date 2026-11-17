@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {Bell,CarFront,Utensils,Scissors,Pill,Wrench,Megaphone,ArrowRight,Map,Heart,ChevronRight,Newspaper} from 'lucide-react';
 import MarketplaceChrome from './components/MarketplaceChrome';
+import FeaturedServiceSlider from './components/FeaturedServiceSlider';
 import FigmaDistrictPicker from './components/FigmaDistrictPicker';
 import ServiceSearch from './components/ServiceSearch';
 import {T} from './components/Language';
@@ -22,14 +23,7 @@ export default function Home(){
     <h1 id="figma-hero-title"><T k="figma.today"/></h1>
     <ServiceSearch placeholderKey="figma.searchPlaceholder"/>
    </section>
-   <Link href="/services/transport?mode=intercity" className="bq-figma-taxi">
-    <div className="bq-figma-taxi-copy">
-     <h2><T k="figma.intercity"/></h2>
-     <p><T k="figma.taxiDescription"/></p>
-     <span className="bq-figma-taxi-button"><T k="figma.viewTrips"/><ArrowRight size={16}/></span>
-    </div>
-    <Image src="/figma/car.png" width={92} height={104} alt="" unoptimized/>
-   </Link>
+   <FeaturedServiceSlider/>
    <section className="bq-figma-services" aria-labelledby="figma-services-title">
     <h2 id="figma-services-title"><T k="figma.services"/></h2>
     <div className="bq-figma-category-grid">{categories.map(({href,label,Icon})=>

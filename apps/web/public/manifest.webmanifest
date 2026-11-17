@@ -1,0 +1,23 @@
+{
+  "name": "BIR QADAM — Uzbekistan",
+  "short_name": "BIR QADAM",
+  "description": "BIR QADAM connects people with services and independent partners across Uzbekistan.",
+  "lang": "uz",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#F6F7F3",
+  "theme_color": "#F6F7F3",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
