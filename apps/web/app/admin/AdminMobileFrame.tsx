@@ -2,6 +2,7 @@
 
 import {useCallback,useEffect,useRef,useState,type ReactNode} from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {usePathname} from 'next/navigation';
 import {
  ClipboardList,Home,Handshake,CarFront,ShieldCheck,MoreHorizontal,
@@ -166,7 +167,7 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
     <section className="bq-admin-mobile-sheet" role="dialog" aria-modal="true" aria-label={t.menu}>
      <div className="bq-admin-mobile-sheet-top">
       <div className="bq-admin-mobile-sheet-title">
-       <span className="bq-admin-mobile-sheet-mark">BQ</span>
+       <span className="bq-admin-mobile-sheet-mark" aria-hidden="true"><Image src="/brand/bir-qadam-mark.svg" alt="" width={29} height={23} unoptimized/></span>
        <div><strong>{t.menu}</strong><small>{capabilities.role==='super_admin'?t.super:t.admin}</small></div>
       </div>
       <button type="button" className="bq-admin-mobile-close" aria-label={t.close} onClick={closeMenu} ref={closeRef}><X size={21}/></button>

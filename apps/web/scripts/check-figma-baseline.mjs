@@ -40,3 +40,11 @@ const mobile=readFileSync(fileURLToPath(new URL('../../mobile/App.js',import.met
 if(mobile.includes("sage: {name: 'Sage', accent: '#BAE622'")){
  console.log('NOTE: Expo sage (#BAE622) and web lime (#C8F31D) differ. Await exact Figma verification before changing them.');
 }
+
+// Admin surfaces must use the existing real SVG brand mark, not an invented 'BQ' monogram.
+for(const relative of ['app/admin/AdminMobileFrame.tsx','app/admin/AdminDashboard.tsx']){
+ const code=readFileSync(fileURLToPath(new URL('../'+relative,import.meta.url)),'utf8');
+ if(!code.includes('src="/brand/bir-qadam-mark.svg"'))throw Error('Existing BIR QADAM brand mark missing in '+relative);
+ if(/className="bq-(?:admin-mobile-sheet-mark|console-avatar)"[^>]*>BQ</.test(code))throw Error('Unapproved initials badge found in '+relative);
+}
+console.log('PASS: Admin navigation and dashboard reuse existing protected brand mark.');

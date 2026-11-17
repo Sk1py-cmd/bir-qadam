@@ -299,7 +299,7 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
      <LockKeyhole size={18} strokeWidth={1.75}/><span>{t('accountSecurity')}</span>
     </Link>}
     <div className="bq-console-profile">
-     <span className="bq-console-avatar" aria-hidden="true">BQ</span>
+     <span className="bq-console-avatar" aria-hidden="true"><Image src="/brand/bir-qadam-mark.svg" alt="" width={25} height={19} unoptimized/></span>
      <span className="bq-console-profile-detail"><strong>{roleLabel}</strong><small>{preview?t('previewLabel'):(adminName||'BIR QADAM / HQ')}</small></span>
     </div>
    </div>

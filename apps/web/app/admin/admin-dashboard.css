@@ -80,7 +80,7 @@
 .bq-console-avatar{
  flex:0 0 37px;height:37px;border-radius:12px;
  display:grid;place-items:center;
- background:#25292b;color:var(--cq-lime);font-size:12px;letter-spacing:.04em;font-weight:820;
+ background:var(--accent);color:var(--accent-on);
 }
 .bq-console-profile-detail{min-width:0;display:flex;flex-direction:column;gap:5px}
 .bq-console-profile-detail strong{
@@ -812,3 +812,5 @@
 .bq-console-region-pills span{border-radius:11px;padding:8px 12px;font-size:12px;font-weight:710;background:var(--cq-chip,#f2f5ef);border:1px solid var(--cq-line,#e4e8e5)}
 .bq-console-region-empty{font-size:13px;line-height:1.6;margin:13px 0 2px;color:var(--cq-muted,#68766e)}
 @media(max-width:450px){.bq-console-region-assignments{padding:16px;margin-bottom:13px}.bq-console-region-pills span{font-size:11px}}
+
+.bq-console-avatar img{display:block;max-width:25px;height:auto}
