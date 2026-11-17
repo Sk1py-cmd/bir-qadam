@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {
  ClipboardList,Home,Handshake,CarFront,ShieldCheck,MoreHorizontal,
- LogOut,X,Smartphone,Check,Monitor,Sun,Moon,Palette, Megaphone
+ LogOut,X,Smartphone,Check,Monitor,Sun,Moon,Palette as PaletteIcon, Megaphone
 } from 'lucide-react';
 import {useLanguage} from '../components/Language';
 import {useAppearance,PALETTES,type Palette,type AppearanceMode} from '../components/AppearanceProvider';
@@ -186,7 +186,7 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
         </button>)}
       </div>
      </div>
-     <div className="bq-admin-mobile-section"><strong><Palette size={16}/>{t.colors}</strong>
+     <div className="bq-admin-mobile-section"><strong><PaletteIcon size={16}/>{t.colors}</strong>
       <div className="bq-admin-mobile-colors" role="group" aria-label={t.colors}>
        {(Object.keys(PALETTES) as Palette[]).map(key=><button type="button" key={key}
         style={{backgroundColor:PALETTES[key]}} aria-label={key}
