@@ -27,7 +27,7 @@ const words={
  hotel:{ru:'Гостиница',uz:'Mehmonxona',en:'Hotel'},
  service:{ru:'Услуги',uz:'Xizmatlar',en:'Services'}
 } as const;
-export default function PublicPartnerDetail({id}:{id:string}){
+export default function PublicPartnerDetail({id,orderingEnabled=false}:{id:string;orderingEnabled?:boolean}){
  const {locale}=useLanguage();
  const t=(key:keyof typeof words)=>words[key][locale];
  const [record,setRecord]=useState<Partner|null>(null);
@@ -78,7 +78,7 @@ export default function PublicPartnerDetail({id}:{id:string}){
        </article>)}</div>}
      </section>
      {['store','restaurant'].includes(record.kind)&&offers.some(o=>o.price!==null&&/^(0|[1-9]\d*)$/.test(o.price))&&
-      <ProductEstimate source="offer" partnerId={id} products={offers.filter(o=>o.price!==null&&/^(0|[1-9]\d*)$/.test(o.price)).map(o=>({id:o.id,name:o.title,description:o.description||null,price_uzs:o.price!}))}/>}
+      <ProductEstimate orderingEnabled={orderingEnabled} source="offer" partnerId={id} products={offers.filter(o=>o.price!==null&&/^(0|[1-9]\d*)$/.test(o.price)).map(o=>({id:o.id,name:o.title,description:o.description||null,price_uzs:o.price!}))}/>}
     </>}
   </main>
  </MarketplaceChrome>;

@@ -71,7 +71,7 @@ const validQuote=(data:unknown,partnerId:string,items:{id:string;quantity:number
    &&typeof row.name==='string'&&typeof row.unitPriceUzs==='string'&&typeof row.lineSubtotalUzs==='string'
    &&validMoney(row.unitPriceUzs)&&validMoney(row.lineSubtotalUzs));
 };
-export default function ProductEstimate({partnerId,products,source='product'}:{partnerId:string;products:Product[];source?:'product'|'offer'}){
+export default function ProductEstimate({partnerId,products,source='product',orderingEnabled=false}:{orderingEnabled?:boolean;partnerId:string;products:Product[];source?:'product'|'offer'}){
  const {locale}=useLanguage(),t=translations[locale];
  const [quantities,setQuantities]=useState<Record<string,number>>({});
  const [quote,setQuote]=useState<Quote|null>(null);
@@ -148,7 +148,7 @@ export default function ProductEstimate({partnerId,products,source='product'}:{p
    </button>
    {error&&<p role="alert" className="bq-estimate-error"><AlertCircle size={17}/>{t[error]}</p>}
    {!selected.length&&!error&&<p className="bq-estimate-hint">{t.empty}</p>}
-   {quote&&<><p className="bq-estimate-checked"><CheckCircle2 size={17}/>{t.estimate}</p><button type="button" className="bq-estimate-draft-toggle" aria-expanded={checkoutVisible} onClick={()=>setCheckoutVisible(v=>!v)}>{checkoutVisible?t.hideDraft:t.draft}</button>{checkoutVisible&&<CheckoutDraft quote={quote}/>}</>}
+   {quote&&<><p className="bq-estimate-checked"><CheckCircle2 size={17}/>{t.estimate}</p><button type="button" className="bq-estimate-draft-toggle" aria-expanded={checkoutVisible} onClick={()=>setCheckoutVisible(v=>!v)}>{checkoutVisible?t.hideDraft:t.draft}</button>{checkoutVisible&&<CheckoutDraft partnerId={orderingEnabled&&source==='offer'?partnerId:undefined} quote={quote}/>}</>}
    {!quote&&selected.length>0&&!busy&&!error&&<p className="bq-estimate-hint">{t.changed}</p>}
    <p className="bq-estimate-disclaimer">{t.estimate} {t.note}</p>
   </div>

@@ -1,9 +1,9 @@
 'use client';
-import {useState} from 'react';
+import {useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,CheckCircle2,Info,MapPin,Phone,UserRound} from 'lucide-react';
 import {useLanguage} from '../../components/Language';
 
-type Quote={subtotalUzs:string;items:{name:string;quantity:number;lineSubtotalUzs:string}[]};
+type Quote={subtotalUzs:string;items:{offerId?:string;name:string;quantity:number;lineSubtotalUzs:string}[]};
 const translations={
  uz:{
   title:'Buyurtma ma’lumotlari',description:'Kelajakdagi buyurtma uchun ma’lumotlarni tekshiring. Hozircha yuborilmaydi.',
@@ -51,22 +51,45 @@ const translations={
 const validName=(s:string)=>s.trim().length>=2&&s.trim().length<=80;
 const validPhone=(s:string)=>/^\+998\d{9}$/.test(s.replace(/[\s()\-]/g,''));
 const validAddress=(s:string)=>s.trim().length>=10&&s.trim().length<=240;
-export default function CheckoutDraft({quote}:{quote:Quote}){
+export default function CheckoutDraft({quote,partnerId}:{quote:Quote;partnerId?:string}){
  const {locale}=useLanguage(),t=translations[locale];
  const [step,setStep]=useState<'details'|'review'>('details');
  const [name,setName]=useState(''),[phone,setPhone]=useState(''),[address,setAddress]=useState(''),[note,setNote]=useState('');
  const [invalid,setInvalid]=useState(false);
+ const messages={
+  ru:{submit:'Оформить заказ',success:'Заказ создан',verify:'Для заказа нужен вход с подтверждённым телефоном.',error:'Не удалось подтвердить заказ. Попробуйте ещё раз.',stale:'Обновите расчёт: выбранные позиции изменились.'},
+  uz:{submit:'Buyurtma berish',success:'Buyurtma yaratildi',verify:'Buyurtma berish uchun tasdiqlangan telefon bilan kiring.',error:'Buyurtma tasdiqlanmadi. Qayta urinib ko‘ring.',stale:'Tanlangan mahsulotlar o‘zgardi. Summani qayta hisoblang.'},
+  en:{submit:'Place order',success:'Order placed',verify:'Sign in with a verified phone to order.',error:'Could not confirm the order. Try again.',stale:'Recalculate your total. The selected items have changed.'}
+ }[locale];
+ const [busy,setBusy]=useState(false),[receipt,setReceipt]=useState<{id:string;totalUzs:string}|null>(null);
+ const [problem,setProblem]=useState<'verify'|'error'|'stale'|null>(null);
+ const attempt=useRef({payload:'',key:''});
+ const submitting=useRef(false);
+ async function submit(){
+  if(!partnerId||submitting.current||receipt)return;
+  submitting.current=true;setBusy(true);setProblem(null);
+  try{
+   const payload={partnerId,items:quote.items.map(({offerId,quantity})=>({offerId,quantity})),recipientName:name.trim(),recipientPhone:phone.replace(/[\s()-]/g,''),deliveryAddress:address.trim(),deliveryNote:note.trim()};
+   const serialized=JSON.stringify(payload);
+   if(attempt.current.payload!==serialized)attempt.current={payload:serialized,key:crypto.randomUUID()};
+   const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,idempotencyKey:attempt.current.key})});
+   if(!response.ok){setProblem(response.status===401?'verify':response.status===409?'stale':'error');return;}
+   const result=await response.json();
+   setReceipt({id:result.id,totalUzs:result.totalUzs});
+  }catch{setProblem('error');}finally{submitting.current=false;setBusy(false);}
+ }
  const format=(value:string)=>new Intl.NumberFormat(locale==='ru'?'ru-RU':locale==='en'?'en-US':'uz-UZ').format(BigInt(value));
  const review=()=>{
   if(!validName(name)||!validPhone(phone)||!validAddress(address)){setInvalid(true);return;}
   setInvalid(false);setStep('review');
  };
+ if(receipt)return <section className="bq-checkout-draft" role="status"><strong>{messages.success} #{receipt.id.slice(0,8)}</strong><p>{t.total}: {format(receipt.totalUzs)} {t.currency}</p></section>;
  return <section className="bq-checkout-draft" aria-labelledby="bq-checkout-title">
   <div className="bq-checkout-heading">
    <span className="bq-checkout-icon"><MapPin size={20}/></span>
-   <div><h4 id="bq-checkout-title">{t.title}</h4><p>{t.description}</p></div>
+   <div><h4 id="bq-checkout-title">{t.title}</h4>{!partnerId&&<p>{t.description}</p>}</div>
   </div>
-  <div className="bq-checkout-preview"><Info size={17}/><span>{t.preview}</span></div>
+  {!partnerId&&<div className="bq-checkout-preview"><Info size={17}/><span>{t.preview}</span></div>}
   {step==='details'?<div className="bq-checkout-fields">
    <label><span><UserRound size={15}/>{t.customer}</span><input value={name} onChange={e=>{setName(e.target.value);setInvalid(false)}} maxLength={80} autoComplete="name" placeholder={t.customerHint}/></label>
    <label><span><Phone size={15}/>{t.phone}</span><input value={phone} onChange={e=>{setPhone(e.target.value);setInvalid(false)}} maxLength={24} type="tel" inputMode="tel" autoComplete="tel" placeholder={t.phoneHint}/></label>
@@ -75,7 +98,7 @@ export default function CheckoutDraft({quote}:{quote:Quote}){
    {invalid&&<p className="bq-checkout-invalid" role="alert">{t.invalid}</p>}
    <button type="button" className="bq-estimate-action" onClick={review}>{t.next}<ArrowRight size={17}/></button>
   </div>:<div className="bq-checkout-review">
-    <div className="bq-checkout-review-head"><strong>{t.summary}</strong><button type="button" onClick={()=>setStep('details')}><ArrowLeft size={15}/>{t.back}</button></div>
+    <div className="bq-checkout-review-head"><strong>{partnerId?t.title:t.summary}</strong><button type="button" disabled={busy} onClick={()=>setStep('details')}><ArrowLeft size={15}/>{t.back}</button></div>
     <div className="bq-checkout-contact">
      <span><UserRound size={15}/>{name.trim()}</span>
      <span><Phone size={15}/>{phone.trim()}</span>
@@ -85,9 +108,9 @@ export default function CheckoutDraft({quote}:{quote:Quote}){
     <div className="bq-checkout-lines">{quote.items.map((item,i)=><div key={i}><span>{item.name} × {item.quantity}</span><strong>{format(item.lineSubtotalUzs)} {t.currency}</strong></div>)}</div>
     <div className="bq-checkout-total"><span>{t.total}</span><strong>{format(quote.subtotalUzs)} {t.currency}</strong></div>
     <p className="bq-checkout-muted">{t.delivery}</p>
-    <div className="bq-checkout-stages"><strong>{t.stages}</strong><div>{[t.pending,t.accepted,t.preparing,t.onTheWay,t.delivered].map((label,index)=><span key={label}><span className="bq-checkout-stage-dot">{index+1}</span>{label}</span>)}</div></div>
-    <p className="bq-checkout-not-submitted"><Info size={18}/>{t.notSubmitted}</p>
+    {partnerId?<><button type="button" className="bq-estimate-action" disabled={busy} onClick={submit}>{messages.submit}</button>{problem&&<p role="alert">{messages[problem]}</p>}</>:<><div className="bq-checkout-stages"><strong>{t.stages}</strong><div>{[t.pending,t.accepted,t.preparing,t.onTheWay,t.delivered].map((label,index)=><span key={label}><span className="bq-checkout-stage-dot">{index+1}</span>{label}</span>)}</div></div>
+    <p className="bq-checkout-not-submitted"><Info size={18}/>{t.notSubmitted}</p></>}
   </div>}
-  <p className="bq-checkout-private"><CheckCircle2 size={15}/>{t.local}</p>
+  {!partnerId&&<p className="bq-checkout-private"><CheckCircle2 size={15}/>{t.local}</p>}
  </section>;
 }
