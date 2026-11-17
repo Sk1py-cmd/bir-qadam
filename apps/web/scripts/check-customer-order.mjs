@@ -67,6 +67,12 @@ const read=(relative)=>readFileSync(fileURLToPath(new URL(relative,import.meta.u
 const route=read('../app/api/orders/route.ts');
 const detail=read('../app/api/orders/[id]/route.ts');
 const auth=read('../app/lib/customer-auth.ts');
+assert.ok(auth.includes("authorization=request.headers.get('authorization')"));
+assert.ok(auth.includes("transport:'bearer'"));
+assert.ok(auth.includes("transport:'cookie'"));
+assert.ok(auth.includes("Bearer ([a-f0-9]{64})"),'Native must require an unpredictable OTP-issued token');
+assert.ok(route.includes("customerCredential(request)")&&route.includes("credential.transport==='cookie'"),'Cookie orders need CSRF; verified native bearer does not');
+assert.ok(detail.includes("customerCredential(request)"),'Order tracking must support native verified bearer');
 const migration=read('../../../services/api/sql/018_customer_checkout_foundation.sql');
 const migrate=read('../../../services/api/src/migrate.ts');
 for(const [name,s,required] of [

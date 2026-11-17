@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {pool} from '../../lib/admin-server';
-import {CUSTOMER_COOKIE,customerFromToken} from '../../lib/customer-auth';
+import {customerCredential,customerFromToken} from '../../lib/customer-auth';
 import {CheckoutError,parseCustomerOrderRequest,payloadDigest,priceValidatedOffers} from '../../lib/customer-order.mjs';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -11,7 +11,10 @@ const enabled=()=>process.env.BQ_CUSTOMER_ORDERING_ENABLED==='true';
 export async function POST(request:NextRequest){
  // Explicit rollout gate. Never enable until OTP, partner login and courier confirmation exist.
  if(!enabled())return fail(503,'ordering_not_launched');
- if(request.headers.get('origin')!==request.nextUrl.origin)return fail(403,'invalid_origin');
+ const credential=customerCredential(request);
+ if(!credential)return fail(401,'customer_verification_required');
+ if(credential.transport==='cookie'&&request.headers.get('origin')!==request.nextUrl.origin)
+  return fail(403,'invalid_origin');
  if((request.headers.get('content-type')||'').split(';',1)[0].trim().toLowerCase()!=='application/json')return fail(415,'json_required');
  const length=Number(request.headers.get('content-length')||0);
  if(!Number.isFinite(length)||length>4096)return fail(413,'request_too_large');
@@ -24,13 +27,11 @@ export async function POST(request:NextRequest){
   if(error instanceof CheckoutError)return fail(error.status,error.code);
   return fail(400,'invalid_json');
  }
- const token=request.cookies.get(CUSTOMER_COOKIE)?.value;
- if(!token)return fail(401,'customer_verification_required');
  let db;
  try{db=await pool().connect();}catch{return fail(503,'database_unavailable');}
  try{
   await db.query('BEGIN');
-  const customerId=await customerFromToken(db,token);
+  const customerId=await customerFromToken(db,credential.token);
   if(!customerId){await db.query('ROLLBACK');return fail(401,'customer_verification_required');}
   // Serialize retry attempts for the same customer+request key, even across concurrent devices.
   await db.query('SELECT pg_advisory_xact_lock(hashtext($1),hashtext($2))',[customerId,cart.idempotencyKey]);

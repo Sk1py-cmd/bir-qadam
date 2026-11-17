@@ -1,7 +1,22 @@
 import {createHash} from 'node:crypto';
 import type {PoolClient,Pool} from 'pg';
+import type {NextRequest} from 'next/server';
 
 export const CUSTOMER_COOKIE='bq_customer_session';
+export type CustomerCredential={token:string;transport:'bearer'|'cookie'};
+// Native Expo uses an OTP-issued bearer session stored in SecureStore; the web uses
+// an HttpOnly SameSite cookie. Never trust an unverified user ID or phone header.
+// If Authorization is supplied but malformed, reject it; never silently fall back to cookies.
+export function customerCredential(request:NextRequest):CustomerCredential|null{
+ const authorization=request.headers.get('authorization');
+ if(authorization!==null){
+  const match=/^Bearer ([a-f0-9]{64})$/i.exec(authorization);
+  return match?{token:match[1].toLowerCase(),transport:'bearer'}:null;
+ }
+ const token=request.cookies.get(CUSTOMER_COOKIE)?.value;
+ return token&&/^[a-f0-9]{64}$/.test(token)?{token,transport:'cookie'}:null;
+}
+
 type Queryable=Pick<PoolClient,'query'> | Pick<Pool,'query'>;
 
 // Fail closed: no public password or OTP endpoint creates this session.

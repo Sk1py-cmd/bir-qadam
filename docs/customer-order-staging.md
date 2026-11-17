@@ -25,3 +25,9 @@
 - No database mutation was performed by this code change; `018` is a source migration file only.
 - Do not enable the order feature flag until OTP and partner/courier flows are implemented and tested. Current onboarding/checkout remains a preview, not working commerce.
 - No live charges or production changes.
+
+## Native mobile session compatibility
+
+Client order POST and GET now accept **verified, random, short-lived bearer sessions** from Expo `Authorization: Bearer <64 hex>`, in addition to SameSite HttpOnly browser cookies. Neither flow accepts a user ID or phone as a substitute for a verified session. Browser-cookie POST requests remain same-origin protected; malformed Authorization cannot silently fall back to a browser cookie.
+
+**No bearer token is issued yet.** Once an SMS OTP provider is connected, create sessions only after provider-side verification. Native sessions must be stored in `expo-secure-store` (never AsyncStorage, hard-coded environment variables or screenshots), rotated/revoked on logout, and transmitted only over HTTPS. Build against an isolated staging database, not production.

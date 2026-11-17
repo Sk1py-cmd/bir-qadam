@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {pool} from '../../../lib/admin-server';
-import {CUSTOMER_COOKIE,customerFromToken} from '../../../lib/customer-auth';
+import {customerCredential,customerFromToken} from '../../../lib/customer-auth';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -11,10 +11,10 @@ export async function GET(request:NextRequest,ctx:C){
  if(process.env.BQ_CUSTOMER_ORDERING_ENABLED!=='true')return fail(503,'ordering_not_launched');
  const {id}=await ctx.params;
  if(!UUID.test(id))return fail(400,'invalid_order_id');
- const token=request.cookies.get(CUSTOMER_COOKIE)?.value;
- if(!token)return fail(401,'customer_verification_required');
+ const credential=customerCredential(request);
+ if(!credential)return fail(401,'customer_verification_required');
  try{
-  const db=pool(),customerId=await customerFromToken(db,token);
+  const db=pool(),customerId=await customerFromToken(db,credential.token);
   if(!customerId)return fail(401,'customer_verification_required');
   const result=await db.query(`SELECT id::text AS id,status,total_uzs::text AS "totalUzs",
    partner_id::text AS "partnerId",created_at AS "createdAt",updated_at AS "updatedAt"
