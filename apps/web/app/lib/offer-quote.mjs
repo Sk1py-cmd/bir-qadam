@@ -1,5 +1,5 @@
 // Read-only estimates for approved marketplace offers. Never create an order or take payment.
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_SUBTOTAL=1000000000000n;
 export class OfferQuoteError extends Error{
  constructor(code,status=400){super(code);this.name='OfferQuoteError';this.code=code;this.status=status;}
