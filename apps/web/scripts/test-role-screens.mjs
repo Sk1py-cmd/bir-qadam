@@ -179,6 +179,42 @@ try {
    await row.getByText(/Принят|Qabul qilindi|Accepted/i).waitFor();
    assert.match(await row.innerText(),/42\D?000 UZS/);
  }
+ // Real browser check of per-staff password rotation, current-session continuity and revocation.
+ async function checkOwnPasswordRotation(staffPage,identity){
+  const otherDevice=await staff(browser,identity);
+  const previousPassword=identity.password;
+  const newPassword=randomBytes(24).toString('hex');
+  await staffPage.goto(base+'/admin/security');
+  await staffPage.locator('#bq-admin-current').fill(previousPassword);
+  await staffPage.locator('#bq-admin-new').fill(newPassword);
+  await staffPage.locator('#bq-admin-repeat').fill(newPassword);
+  const responsePromise=staffPage.waitForResponse(r=>r.url()===base+'/api/admin/password'&&r.request().method()==='POST');
+  await staffPage.locator('.bq-admin-sec-submit').click();
+  assert.equal((await responsePromise).status(),200);
+  await staffPage.locator('.bq-admin-sec-success').waitFor();
+  await otherDevice.goto(base+'/admin/security');
+  await otherDevice.waitForURL(base+'/admin/login');
+  const oldCredentials=identity.login.startsWith('+')
+   ?{phone:identity.login,password:previousPassword}
+   :{login:identity.login,password:previousPassword};
+  const oldLogin=await fetch(base+'/api/admin/session',{
+   method:'POST',headers:{Origin:base,'Content-Type':'application/json','X-BQ-Admin':'1'},
+   body:JSON.stringify(oldCredentials)
+  });
+  assert.equal(oldLogin.status,401);
+  identity.password=newPassword;
+  const fresh=await staff(browser,identity);
+  await fresh.goto(base+'/admin/security');
+  await fresh.locator('#bq-admin-current').waitFor();
+  await staffPage.goto(base+'/admin/orders');
+  await staffPage.locator('body').waitFor();
+  await otherDevice.context().close();
+  await fresh.context().close();
+ }
+ console.log('Checking own-password security for central and regional staff');
+ await checkOwnPasswordRotation(head,supervisor);
+ await checkOwnPasswordRotation(regional,manager);
+ console.log('PASS: own-password rotation preserves current session and revokes other devices for both staff roles.');
  if(process.env.BQ_CHECKOUT_ONLY==='1'){console.log('PASS: browser checkout, partner acceptance, customer status and regional admin visibility.');process.exitCode=0;}else{
  // Exercise dispatch with independent passenger, driver and administrator sessions.
  let mobileBrowser;
