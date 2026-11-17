@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
-  AccessibilityInfo, Alert, Animated, Linking, Modal, Pressable,
+  AccessibilityInfo, Alert, BackHandler, Animated, Linking, Modal, Pressable,
   ScrollView, StatusBar, StyleSheet, Text, useColorScheme,
   useWindowDimensions, View,
 } from 'react-native';
@@ -123,7 +123,7 @@ const WORDS = {
 const ICONS=['car-outline','restaurant-outline','bag-handle-outline','cube-outline','bed-outline','bus-outline','medkit-outline','grid-outline',
  'storefront-outline','cut-outline','sparkles-outline','construct-outline','hammer-outline','school-outline','book-outline','people-outline','school-outline'];
 const HOME_CATEGORIES=[0,1,2,3,9,6,12,4,11,5,13,7];
-const ALL_CATEGORIES=[0,1,2,3,9,10,6,11,12,4,5,13,7];
+const ALL_CATEGORIES=[0,1,2,3,9,10,6,11,12,4,5,13,8];
 const EDUCATION_CHILDREN=[14,15,16];
 const NAV_TABS=[['home','home-outline'],['services','grid-outline'],['ads','megaphone-outline'],['news','newspaper-outline'],['profile','person-outline']];
 const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v2', 'bq.mobile.region'];
@@ -223,7 +223,7 @@ function CustomerApp() {
     setIntroDone(false);
   };
 
-  const showCategory=index=>{setScreen(index);setTab('services');};
+  const showCategory=index=>{setScreen(index===7?null:index);setTab('services');};
   const switchTab=next=>{setScreen(null);setTab(next);};
   const categoryGrid=indices=><View style={s.categories}>{indices.map(index=>
     <Pressable key={index} accessibilityRole="button" onPress={()=>showCategory(index)}
@@ -330,6 +330,16 @@ function CustomerApp() {
       </View>
     </Modal>
   );
+
+  useEffect(()=>{
+    const sub=BackHandler.addEventListener('hardwareBackPress',()=>{
+      if (!introDone) return false;
+      if (screen!==null) {setScreen(screen>=14&&screen<=16?13:null);return true;}
+      if (tab!=='home') {setTab('home');return true;}
+      return false;
+    });
+    return ()=>sub.remove();
+  },[screen,tab,introDone]);
 
   if (!ready) return <View style={[s.root, {backgroundColor: bg}]} />;
 
