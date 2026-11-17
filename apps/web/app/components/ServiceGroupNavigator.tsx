@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
 import Link from 'next/link';
-import {CarFront,ChevronDown,ChevronRight,HeartPulse,UtensilsCrossed,Wrench} from 'lucide-react';
+import {CarFront,ChevronDown,ChevronRight,HeartPulse,UtensilsCrossed,Wrench,GraduationCap} from 'lucide-react';
 import {T} from './Language';
 import {ServiceIcon} from './ServiceIcons';
 import {SERVICE_LINKS} from '../lib/service-catalog';
@@ -10,7 +10,8 @@ const groups=[
  {id:'food',icon:UtensilsCrossed,slugs:['food','shops']},
  {id:'transport',icon:CarFront,slugs:['taxi','delivery','transport','hotels']},
  {id:'professionals',icon:Wrench,slugs:['auto-services','builders','daily-workers','classifieds']},
- {id:'care',icon:HeartPulse,slugs:['barbers','beauty-salons','clinics','dentistry','pharmacies']}
+ {id:'care',icon:HeartPulse,slugs:['barbers','beauty-salons','clinics','dentistry','pharmacies']},
+ {id:'education',icon:GraduationCap,slugs:['education']}
 ] as const;
 
 export default function ServiceGroupNavigator(){

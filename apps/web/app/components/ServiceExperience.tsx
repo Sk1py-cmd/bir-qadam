@@ -1,22 +1,24 @@
 import Link from 'next/link';
-import {ArrowLeft,ArrowUpRight,ChevronRight,Info,MapPin,Route,CalendarDays,HandHeart,Search,Building2,CarFront,Disc,Truck,Wrench,Gauge,HardHat,BrickWall,PaintRoller,PanelsTopLeft,House,Plug,Home as HomeIcon,Smartphone,Sofa,Shapes,Scissors,Stethoscope,BriefcaseBusiness,Package,Hotel,HeartPulse,BusFront,ShoppingBag,UtensilsCrossed} from 'lucide-react';
+import {ArrowLeft,ArrowUpRight,ChevronRight,Info,MapPin,Route,CalendarDays,HandHeart,Search,Building2,CarFront,Disc,Truck,Wrench,Gauge,HardHat,BrickWall,PaintRoller,PanelsTopLeft,House,Plug,Home as HomeIcon,Smartphone,Sofa,Shapes,Scissors,Stethoscope,BriefcaseBusiness,Package,Hotel,HeartPulse,BusFront,ShoppingBag,UtensilsCrossed,GraduationCap,BookOpenText,UsersRound,School} from 'lucide-react';
 import type {LucideIcon} from 'lucide-react';
 import {T} from './Language';
 import {ServiceIcon} from './ServiceIcons';
 import {SERVICE_SUBCATEGORIES,isSubcategoryService,type ServiceSlug} from '../lib/service-catalog';
+import EducationPartnerListings from './EducationPartnerListings';
 
 const specialtyIcons:Record<string,LucideIcon>={
  'auto-electrician':Gauge,'oil-change':Wrench,tires:Disc,towing:Truck,
  concrete:HardHat,brickwork:BrickWall,renovation:PaintRoller,ceilings:PanelsTopLeft,roofing:House,electrician:Plug,
- 'real-estate':HomeIcon,cars:CarFront,furniture:Sofa,phones:Smartphone,other:Shapes
+ 'real-estate':HomeIcon,cars:CarFront,furniture:Sofa,phones:Smartphone,other:Shapes,
+ courses:BookOpenText,tutors:UsersRound,'private-schools':School
 };
 const designGroups:Record<ServiceSlug,'mobility'|'wellness'|'craft'|'discover'>={
  taxi:'mobility',delivery:'mobility',transport:'mobility',hotels:'discover',
  food:'discover',shops:'discover',barbers:'wellness','beauty-salons':'wellness',clinics:'wellness',dentistry:'wellness',pharmacies:'wellness',
- 'auto-services':'craft',builders:'craft','daily-workers':'craft',classifieds:'discover'
+ 'auto-services':'craft',builders:'craft','daily-workers':'craft',classifieds:'discover',education:'discover'
 };
 const supportingIcons:Record<string,LucideIcon>={mobility:Route,wellness:HandHeart,craft:Wrench,discover:Search};
-const miniIcons:Record<string,LucideIcon>={taxi:MapPin,delivery:Package,transport:BusFront,hotels:Hotel,barbers:Scissors,'beauty-salons':HandHeart,clinics:Stethoscope,dentistry:HeartPulse,pharmacies:Building2,builders:HardHat,'daily-workers':BriefcaseBusiness,classifieds:ShoppingBag,food:UtensilsCrossed,shops:ShoppingBag,'auto-services':Wrench};
+const miniIcons:Record<string,LucideIcon>={taxi:MapPin,delivery:Package,transport:BusFront,hotels:Hotel,barbers:Scissors,'beauty-salons':HandHeart,clinics:Stethoscope,dentistry:HeartPulse,pharmacies:Building2,builders:HardHat,'daily-workers':BriefcaseBusiness,classifieds:ShoppingBag,food:UtensilsCrossed,shops:ShoppingBag,'auto-services':Wrench,education:GraduationCap};
 
 export default function ServiceExperience({slug,subservice}:{slug:ServiceSlug;subservice?:string}){
  const group=designGroups[slug];
@@ -34,7 +36,7 @@ export default function ServiceExperience({slug,subservice}:{slug:ServiceSlug;su
    <div className="bq-xp-hero-copy">
     <span className="bq-xp-kicker"><span className="bq-xp-kicker-dot"/><T k={('serviceExperience.group.'+group) as any}/></span>
     <h1><T k={(isDetail?'subservice.'+slug+'.'+subservice:'service.'+slug) as any}/></h1>
-    <p><T k={isDetail?('service.'+slug+'.subtitle') as any:('service.'+slug+'.subtitle') as any}/></p>
+    <p><T k={(isDetail&&slug==='education'?'subservice.education.'+subservice+'.desc':'service.'+slug+'.subtitle') as any}/></p>
    </div>
    <div className="bq-xp-scene" aria-hidden="true">
     <span className="bq-xp-scene-ring"/>
@@ -65,6 +67,7 @@ export default function ServiceExperience({slug,subservice}:{slug:ServiceSlug;su
    </section>
   }
 
+  {slug==='education'&&isDetail&&subservice&&<EducationPartnerListings subservice={subservice}/>}
   <aside className="bq-xp-note"><Info size={18} aria-hidden="true"/><span><T k="serviceExperience.soonNote"/></span></aside>
   {isDetail&&<Link className="bq-xp-return" href={'/services/'+slug}><T k="serviceExperience.backToCategory"/><ChevronRight size={17} aria-hidden="true"/></Link>}
  </div>;

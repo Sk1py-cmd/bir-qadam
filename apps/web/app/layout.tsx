@@ -22,6 +22,7 @@ import './components/taxi-next.css';
 import './components/admin-drivers.css';
 import './components/responsive-all-devices.css';
 import './components/home-categories-first.css';
+import './components/home-education.css';
 import { LanguageProvider } from './components/Language';
 import { AppearanceProvider } from './components/AppearanceProvider';
 import { CityProvider } from './components/CityProvider';

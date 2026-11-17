@@ -76,6 +76,9 @@ const words={
  delivery:{ru:'Доставка',uz:'Yetkazib berish',en:'Delivery'},
  cafe:{ru:'Кафе',uz:'Kafe',en:'Café'},
  other_services:{ru:'Другие услуги',uz:'Boshqa xizmatlar',en:'Other services'},
+ education_courses:{ru:'Учебные курсы',uz:'O‘quv kurslari',en:'Courses'},
+ education_tutors:{ru:'Репетиторы',uz:'Repetitorlar',en:'Tutors'},
+ education_schools:{ru:'Частные школы',uz:'Xususiy maktablar',en:'Private schools'},
  items:{ru:'Товары',uz:'Tovarlar',en:'Goods'},
  services:{ru:'Услуги',uz:'Xizmatlar',en:'Services'},
  jobs:{ru:'Работа',uz:'Ish',en:'Jobs'},
@@ -92,7 +95,7 @@ const words={
  media:{ru:'Фотографии',uz:'Suratlar',en:'Photos'},
 }
 const kinds=['store','restaurant','hotel','service'] as const;
-const categories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services'] as const;
+const categories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services','education_courses','education_tutors','education_schools'] as const;
 const adCats=['items','services','jobs','property','vehicles','other'] as const;
 const validPhone=(v:string)=>/^\+998\d{9}$/.test(v);
 const safeNumber=(n:string)=>n.trim()===''?null:Number(n);

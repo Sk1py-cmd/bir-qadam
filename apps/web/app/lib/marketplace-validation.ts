@@ -1,7 +1,7 @@
 import {z} from 'zod';
 
 export const partnerKinds=['restaurant','store','hotel','service'] as const;
-export const partnerCategories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services'] as const;
+export const partnerCategories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services','education_courses','education_tutors','education_schools'] as const;
 export const optionalPhoto=z.union([
  z.literal(''),
  z.string().url().max(2048).refine(value=>{

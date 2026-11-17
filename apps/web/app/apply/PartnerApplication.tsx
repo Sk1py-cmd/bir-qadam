@@ -55,6 +55,9 @@ const dictionary={
  delivery:{ru:'Доставка',uz:'Yetkazib berish',en:'Delivery'},
  cafe:{ru:'Кафе',uz:'Kafe',en:'Café'},
  other_services:{ru:'Другие услуги',uz:'Boshqa xizmatlar',en:'Other services'},
+ education_courses:{ru:'Учебные курсы',uz:'O‘quv kurslari',en:'Courses'},
+ education_tutors:{ru:'Репетиторы',uz:'Repetitorlar',en:'Tutors'},
+ education_schools:{ru:'Частные школы',uz:'Xususiy maktablar',en:'Private schools'},
  stepOne:{ru:'О бизнесе',uz:'Biznes haqida',en:'Business details'},
  stepTwo:{ru:'Фотографии',uz:'Suratlar',en:'Photos'},
  stepThree:{ru:'Проверка',uz:'Tekshirish',en:'Review'},
@@ -70,11 +73,11 @@ const dictionary={
  saved:{ru:'Текст анкеты сохраняется в этом браузере. Фотографии после обновления нужно выбрать снова.',uz:'Matn brauzerda saqlanadi. Sahifa yangilangach suratlarni qayta tanlang.',en:'Your text is saved in this browser. Re-select photos after refreshing.'},
 } as const;
 const types=['store','restaurant','hotel','service'] as const;
-const categories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services'] as const;
+const categories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services','education_courses','education_tutors','education_schools'] as const;
 type Draft={name:string;contactName:string;phone:string;kind:typeof types[number];category:typeof categories[number];city:string;address:string;description:string;consent:boolean;website:string};
 const categoryChoices:Record<Draft['kind'],readonly Draft['category'][]>={
  store:['other'],restaurant:['cafe','other'],hotel:['other'],
- service:['other_services','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','other']
+ service:['other_services','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','education_courses','education_tutors','education_schools','other']
 };
 const defaultCategory:Record<Draft['kind'],Draft['category']>={store:'other',restaurant:'cafe',hotel:'other',service:'other_services'};
 const initial:Draft={name:'',contactName:'',phone:'',kind:'store',category:'other',city:'',address:'',description:'',consent:false,website:''};

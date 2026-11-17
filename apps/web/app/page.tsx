@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import {Bell,CarFront,UtensilsCrossed,ShoppingBag,Truck,Scissors,HeartPulse,Wrench,Megaphone,ArrowRight,Map,Heart,ChevronRight,Newspaper,Hotel,BusFront,Grid3X3,Settings2} from 'lucide-react';
+import {Bell,CarFront,UtensilsCrossed,ShoppingBag,Truck,Scissors,HeartPulse,Wrench,Megaphone,ArrowRight,Map,Heart,ChevronRight,Newspaper,Hotel,BusFront,Grid3X3,Settings2,GraduationCap,BookOpenText,UsersRound,School} from 'lucide-react';
 import MarketplaceChrome from './components/MarketplaceChrome';
 import FeaturedServiceSlider from './components/FeaturedServiceSlider';
 import FigmaDistrictPicker from './components/FigmaDistrictPicker';
@@ -38,6 +38,18 @@ export default function Home(){
     <div className="bq-figma-category-grid">{categories.map(({href,label,Icon})=>
      <Link href={href} key={href} className="bq-figma-category"><Icon size={24} strokeWidth={1.8}/><span><T k={label}/></span></Link>
     )}</div>
+   </section>
+   <section className="bq-home-education-strip" aria-labelledby="bq-home-education-title">
+    <Link href="/services/education" className="bq-home-education-intro">
+     <span className="bq-home-education-icon"><GraduationCap size={25} strokeWidth={1.8}/></span>
+     <span className="bq-home-education-title"><strong id="bq-home-education-title"><T k="service.education"/></strong><small><T k="education.homeHint"/></small></span>
+     <ChevronRight size={18} className="bq-home-education-arrow" aria-hidden="true"/>
+    </Link>
+    <div className="bq-home-education-links">
+     <Link href="/services/education/courses"><BookOpenText size={16}/><T k="subservice.education.courses"/></Link>
+     <Link href="/services/education/tutors"><UsersRound size={16}/><T k="subservice.education.tutors"/></Link>
+     <Link href="/services/education/private-schools"><School size={16}/><T k="subservice.education.private-schools"/></Link>
+    </div>
    </section>
    <FeaturedServiceSlider/>
    <section className="bq-figma-section" aria-labelledby="figma-nearby-title">
