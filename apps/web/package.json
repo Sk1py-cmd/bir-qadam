@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:contrast && npm run test:admin-scope && next build",
+    "build": "npm run test:figma-baseline && npm run test:contrast && npm run test:admin-scope && next build",
     "start": "next start",
     "test:contrast": "node scripts/check-theme-contrast.mjs",
-    "test:admin-scope": "node scripts/check-admin-scope.mjs"
+    "test:admin-scope": "node scripts/check-admin-scope.mjs",
+    "test:figma-baseline": "node scripts/check-figma-baseline.mjs"
   },
   "dependencies": {
     "next": "^15.5.0",

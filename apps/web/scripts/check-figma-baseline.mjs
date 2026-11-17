@@ -1,0 +1,42 @@
+// The existing BIR QADAM Figma design is the source of truth.
+// Prevent accidental replacements of the current branded SVG artwork and
+// six approved onboarding photos while exact Figma tokens are revalidated.
+// Any intentional artwork update needs a reviewed change to this baseline.
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+
+const lockedFiles={
+ 'public/brand/bir-qadam-mark.svg':'a0bf007057e83aad4d502ce24dd12d76383815d2',
+ 'public/brand/bir-qadam-horizontal.svg':'676c37cf09a6bf362c448379a353efe61b070637',
+ 'public/brand/bir-qadam-horizontal-inverse.svg':'54539d5144ed509345e8321028765ebfaf96ec75',
+ 'app/icon.svg':'e97c04efa7ce1c471e0010cdd0245fcaf67a026d',
+ '../mobile/assets/onboarding/slide-1.webp':'26b884fc717ab1f5121cf59389da18a26faba719',
+ '../mobile/assets/onboarding/slide-2.webp':'3893156816797f37f0b72a462d571565888caaeb',
+ '../mobile/assets/onboarding/slide-3.webp':'6ab3d6c0c31571574031c35fba14e9a866d0b2d3',
+ '../mobile/assets/onboarding/slide-4.webp':'a118c87b6ce2a7fa4d7249017a34a6eadb66f28c',
+ '../mobile/assets/onboarding/slide-5.webp':'ae2bab3b5bd469a6c20acb4400a302216621027c',
+ '../mobile/assets/onboarding/slide-6.webp':'371690222d217388679d86b5511e27d9fcce7f46',
+};
+
+const uriFor=(relative)=>
+ new URL(relative.startsWith('../mobile/')?'../../mobile/'+relative.slice('../mobile/'.length):'../'+relative,import.meta.url);
+for(const [relative,expected] of Object.entries(lockedFiles)){
+ const bytes=readFileSync(fileURLToPath(uriFor(relative)));
+ const sha=createHash('sha1').update('blob '+bytes.length+String.fromCharCode(0)).update(bytes).digest('hex');
+ if(sha!==expected)throw Error('BIR QADAM visual baseline changed: '+relative+
+  '. Check approved Figma reference and update the baseline only with design approval.');
+}
+const theme=readFileSync(fileURLToPath(new URL('../app/lib/theme-colors.mjs',import.meta.url)),'utf8');
+if(!theme.includes("lime:'#C8F31D'"))throw Error('Web primary accent changed without Figma design approval');
+const layout=readFileSync(fileURLToPath(new URL('../app/layout.tsx',import.meta.url)),'utf8');
+if(!layout.includes("import { Onest } from 'next/font/google'"))throw Error('Figma-derived web Onest font is missing');
+const grid=readFileSync(fileURLToPath(new URL('../app/components/figma-mobile.css',import.meta.url)),'utf8');
+if(!grid.includes('Exact Figma-derived 390px mobile grid'))throw Error('Figma-based layout foundation is missing');
+console.log('PASS: 4 branded vector assets, 6 approved slider images and Figma-derived web foundations retained.');
+// The Expo default accent is still different from the web accent. Document the mismatch,
+// but do not silently repaint the existing native app without re-reading Figma.
+const mobile=readFileSync(fileURLToPath(new URL('../../mobile/App.js',import.meta.url)),'utf8');
+if(mobile.includes("sage: {name: 'Sage', accent: '#BAE622'")){
+ console.log('NOTE: Expo sage (#BAE622) and web lime (#C8F31D) differ. Await exact Figma verification before changing them.');
+}
