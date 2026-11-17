@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'apps/web/app/apply/**'
+      - 'apps/web/app/partner/**'
+      - 'apps/web/app/api/partner/**'
+      - 'apps/web/scripts/test-owner-products.mjs'
       - 'apps/web/app/api/partner-applications/**'
       - 'apps/web/app/api/admin/**'
       - 'apps/web/app/lib/application-validation.ts'
@@ -25,6 +28,7 @@ jobs:
         ports: ['5432:5432']
         options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 12
     env:
+      BQ_PARTNER_PORTAL_ENABLED: 'true'
       DATABASE_URL: postgres://postgres:local_ci_test@localhost:5432/onboarding_test
     steps:
       - uses: actions/checkout@v4
@@ -51,3 +55,4 @@ jobs:
             sleep 2
           done
           node scripts/test-regional-onboarding.mjs
+          node scripts/test-owner-products.mjs
