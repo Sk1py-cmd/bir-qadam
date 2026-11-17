@@ -16,7 +16,7 @@
 3. Decide how a person who was originally a customer becomes a verified partner *without losing customer access*. Currently `users.role` has one role; existing admin import deliberately does not upgrade an existing customer's role automatically. Model memberships/roles before allowing them into partner orders.
 4. Staging Vercel Preview now uses an **empty** `birqadam_preview` database in the non-primary Neon staging branch, with a database-scoped role and 18 applied migrations. Public listing smoke checks respond 200. Do not copy production users, credentials, or personal data into preview.
 5. Test owner isolation at DB level with two partner accounts, concurrent status updates, repeated requests, expired tokens, browser CSRF, checkout with approved offers and courier delivery.
-6. Extend owner controls for independently managed offers only after actual login and permission tests. Authenticate courier separately before shipping/delivered transitions.
+6. The web workspace now supports owner-scoped product drafts with an uploaded image, price changes and withdrawal. Admin approval publishes a draft or relists a withdrawn item. The disposable PostgreSQL integration test covers two owners, image bytes, approval and changes through the shared catalog API. It uses test-only verified identity/session fixtures; real phone login and physical-device tests with a populated catalog are outstanding. Authenticate courier separately before shipping/delivered transitions.
 7. Native app currently uses Expo and needs a trusted native token flow; browser session cookies alone do not constitute Android/iOS sign-in.
 
 ## Safety
