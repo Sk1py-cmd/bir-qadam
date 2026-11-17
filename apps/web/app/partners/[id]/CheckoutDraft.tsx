@@ -73,8 +73,8 @@ export default function CheckoutDraft({quote,partnerId}:{quote:Quote;partnerId?:
    const serialized=JSON.stringify(payload);
    if(attempt.current.payload!==serialized)attempt.current={payload:serialized,key:crypto.randomUUID()};
    const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,idempotencyKey:attempt.current.key})});
-   if(!response.ok){setProblem(response.status===401?'verify':response.status===409?'stale':'error');return;}
    const result=await response.json();
+   if(!response.ok){setProblem(response.status===401?'verify':response.status===409?'stale':'error');return;}
    setStatus(result.status);
    setReceipt({id:result.id,totalUzs:result.totalUzs});
   }catch{setProblem('error');}finally{submitting.current=false;setBusy(false);}
