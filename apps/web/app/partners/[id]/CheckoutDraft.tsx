@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,CheckCircle2,Info,MapPin,Phone,UserRound} from 'lucide-react';
 import {useLanguage} from '../../components/Language';
 
-type Quote={subtotalUzs:string;items:{offerId?:string;name:string;quantity:number;lineSubtotalUzs:string}[]};
+type Quote={subtotalUzs:string;items:{offerId?:string;name:string;quantity:number;unitPriceUzs:string;lineSubtotalUzs:string}[]};
 const translations={
  uz:{
   title:'Buyurtma ma’lumotlari',description:'Kelajakdagi buyurtma uchun ma’lumotlarni tekshiring. Hozircha yuborilmaydi.',
@@ -57,9 +57,9 @@ export default function CheckoutDraft({quote,partnerId}:{quote:Quote;partnerId?:
  const [name,setName]=useState(''),[phone,setPhone]=useState(''),[address,setAddress]=useState(''),[note,setNote]=useState('');
  const [invalid,setInvalid]=useState(false);
  const messages={
-  ru:{submit:'Оформить заказ',success:'Заказ создан',verify:'Для заказа нужен вход с подтверждённым телефоном.',error:'Не удалось подтвердить заказ. Попробуйте ещё раз.',stale:'Обновите расчёт: выбранные позиции изменились.'},
-  uz:{submit:'Buyurtma berish',success:'Buyurtma yaratildi',verify:'Buyurtma berish uchun tasdiqlangan telefon bilan kiring.',error:'Buyurtma tasdiqlanmadi. Qayta urinib ko‘ring.',stale:'Tanlangan mahsulotlar o‘zgardi. Summani qayta hisoblang.'},
-  en:{submit:'Place order',success:'Order placed',verify:'Sign in with a verified phone to order.',error:'Could not confirm the order. Try again.',stale:'Recalculate your total. The selected items have changed.'}
+  ru:{cancel:'Отменить заказ',cancelling:'Отменяем…',cancelError:'Не удалось отменить. Обновите статус и повторите.',tooLate:'Партнёр уже принял заказ. Отмена здесь недоступна.',refresh:'Обновить статус',trackingError:'Не удалось обновить статус. Проверьте соединение или вход.',submit:'Оформить заказ',success:'Заказ создан',verify:'Для заказа нужен вход с подтверждённым телефоном.',error:'Не удалось подтвердить заказ. Попробуйте ещё раз.',stale:'Обновите расчёт: выбранные позиции изменились.'},
+  uz:{cancel:'Buyurtmani bekor qilish',cancelling:'Bekor qilinmoqda…',cancelError:'Bekor qilib bo‘lmadi. Holatni yangilab qayta urinib ko‘ring.',tooLate:'Hamkor buyurtmani qabul qilgan. Bu yerda bekor qilib bo‘lmaydi.',refresh:'Holatni yangilash',trackingError:'Holat yangilanmadi. Internet yoki hisobga kirishni tekshiring.',submit:'Buyurtma berish',success:'Buyurtma yaratildi',verify:'Buyurtma berish uchun tasdiqlangan telefon bilan kiring.',error:'Buyurtma tasdiqlanmadi. Qayta urinib ko‘ring.',stale:'Tanlangan mahsulotlar o‘zgardi. Summani qayta hisoblang.'},
+  en:{cancel:'Cancel order',cancelling:'Cancelling…',cancelError:'Could not cancel. Refresh the status and retry.',tooLate:'The partner has accepted this order. Cancellation is no longer available here.',refresh:'Refresh status',trackingError:'Could not refresh status. Check your connection or sign-in.',submit:'Place order',success:'Order placed',verify:'Sign in with a verified phone to order.',error:'Could not confirm the order. Try again.',stale:'Recalculate your total. The selected items have changed.'}
  }[locale];
  const [busy,setBusy]=useState(false),[receipt,setReceipt]=useState<{id:string;totalUzs:string}|null>(null);
  const [problem,setProblem]=useState<'verify'|'error'|'stale'|null>(null);
@@ -69,16 +69,31 @@ export default function CheckoutDraft({quote,partnerId}:{quote:Quote;partnerId?:
   if(!partnerId||submitting.current||receipt)return;
   submitting.current=true;setBusy(true);setProblem(null);
   try{
-   const payload={partnerId,items:quote.items.map(({offerId,quantity})=>({offerId,quantity})),recipientName:name.trim(),recipientPhone:phone.replace(/[\s()-]/g,''),deliveryAddress:address.trim(),deliveryNote:note.trim()};
+   const payload={partnerId,items:quote.items.map(({offerId,quantity,unitPriceUzs})=>({offerId,quantity,expectedUnitPriceUzs:unitPriceUzs})),recipientName:name.trim(),recipientPhone:phone.replace(/[\s()-]/g,''),deliveryAddress:address.trim(),deliveryNote:note.trim()};
    const serialized=JSON.stringify(payload);
    if(attempt.current.payload!==serialized)attempt.current={payload:serialized,key:crypto.randomUUID()};
    const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,idempotencyKey:attempt.current.key})});
    if(!response.ok){setProblem(response.status===401?'verify':response.status===409?'stale':'error');return;}
    const result=await response.json();
+   setStatus(result.status);
    setReceipt({id:result.id,totalUzs:result.totalUzs});
   }catch{setProblem('error');}finally{submitting.current=false;setBusy(false);}
  }
  const [status,setStatus]=useState('pending');
+ const [trackingError,setTrackingError]=useState(false),[refresh,setRefresh]=useState(0);
+ const [cancelProblem,setCancelProblem]=useState<'cancelError'|'tooLate'|'verify'|null>(null);
+ const cancelling=useRef(false);
+ async function cancel(){
+  if(!receipt||cancelling.current||status!=='pending')return;
+  cancelling.current=true;setBusy(true);setCancelProblem(null);
+  try{
+   const response=await fetch('/api/orders/'+receipt.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'cancelled'})});
+   if(!response.ok){setCancelProblem(response.status===409?'tooLate':response.status===401?'verify':'cancelError');return;}
+   setStatus('cancelled');
+  }catch{setCancelProblem('cancelError');}
+  finally{cancelling.current=false;setBusy(false);setRefresh(v=>v+1);}
+ }
+
  useEffect(()=>{
   if(!receipt)return;
   const controller=new AbortController();
@@ -91,17 +106,17 @@ export default function CheckoutDraft({quote,partnerId}:{quote:Quote;partnerId?:
      if(response.ok){
       const {data}=await response.json();
       if(!controller.signal.aborted&&data.id===id){
-       setStatus(data.status);
+       setStatus(data.status);setTrackingError(false);
        repeat=!['cancelled','delivered'].includes(data.status);
       }
-     }else if(response.status===401||response.status===404){repeat=false;}
+     }else {setTrackingError(true);if(response.status===401||response.status===404)repeat=false;}
     }
-   }catch{/* Retry interrupted connections while the receipt is open. */}
+   }catch{if(!controller.signal.aborted)setTrackingError(true);}
    if(repeat&&!controller.signal.aborted)timer=setTimeout(()=>void sync(id),5000);
   }
   void sync(receipt.id);
   return()=>{controller.abort();clearTimeout(timer);};
- },[receipt]);
+ },[receipt,refresh]);
  const labels:Record<string,string>={pending:t.pending,accepted:t.accepted,preparing:t.preparing,on_the_way:t.onTheWay,delivered:t.delivered,
   ready:{uz:'Topshirishga tayyor',ru:'Готов к выдаче',en:'Ready for pickup'}[locale],
   cancelled:{uz:'Bekor qilindi',ru:'Отменён',en:'Cancelled'}[locale]};
@@ -110,7 +125,12 @@ export default function CheckoutDraft({quote,partnerId}:{quote:Quote;partnerId?:
   if(!validName(name)||!validPhone(phone)||!validAddress(address)){setInvalid(true);return;}
   setInvalid(false);setStep('review');
  };
- if(receipt)return <section className="bq-checkout-draft" role="status"><strong>{messages.success} #{receipt.id.slice(0,8)}</strong><p>{labels[status]??status}</p><p>{t.total}: {format(receipt.totalUzs)} {t.currency}</p></section>;
+ if(receipt)return <section className="bq-checkout-draft" role="status"><strong>{messages.success} #{receipt.id.slice(0,8)}</strong><p>{labels[status]??status}</p><p>{t.total}: {format(receipt.totalUzs)} {t.currency}</p>
+  {trackingError&&<p role="alert">{messages.trackingError}</p>}
+  {cancelProblem&&<p role="alert">{messages[cancelProblem]}</p>}
+  {status==='pending'&&<button type="button" className="bq-estimate-action" disabled={busy} onClick={cancel}>{busy?messages.cancelling:messages.cancel}</button>}
+  <button type="button" className="bq-estimate-draft-toggle" disabled={busy} onClick={()=>setRefresh(v=>v+1)}>{messages.refresh}</button>
+ </section>;
  return <section className="bq-checkout-draft" aria-labelledby="bq-checkout-title">
   <div className="bq-checkout-heading">
    <span className="bq-checkout-icon"><MapPin size={20}/></span>
@@ -141,3 +161,4 @@ export default function CheckoutDraft({quote,partnerId}:{quote:Quote;partnerId?:
   {!partnerId&&<p className="bq-checkout-private"><CheckCircle2 size={15}/>{t.local}</p>}
  </section>;
 }
+

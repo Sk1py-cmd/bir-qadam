@@ -21,13 +21,14 @@ export function parseCustomerOrderRequest(data){
  if(!Array.isArray(data.items)||data.items.length<1||data.items.length>20)fail('invalid_items');
  const seen=new Set();
  const items=data.items.map(row=>{
-  if(!row||Array.isArray(row)||typeof row!=='object'||Object.keys(row).sort().join(',')!=='offerId,quantity')fail('invalid_items');
+  if(!row||Array.isArray(row)||typeof row!=='object'||Object.keys(row).sort().join(',')!=='expectedUnitPriceUzs,offerId,quantity')fail('invalid_items');
   if(typeof row.offerId!=='string'||!UUID.test(row.offerId))fail('invalid_offer_id');
   if(!Number.isInteger(row.quantity)||row.quantity<1||row.quantity>20)fail('invalid_quantity');
+  if(!numeric(row.expectedUnitPriceUzs)||row.expectedUnitPriceUzs.length>13||BigInt(row.expectedUnitPriceUzs)>MAX_SUBTOTAL)fail('invalid_expected_price');
   const offerId=row.offerId.toLowerCase();
   if(seen.has(offerId))fail('duplicate_offer');
   seen.add(offerId);
-  return {offerId,quantity:row.quantity};
+  return {offerId,quantity:row.quantity,expectedUnitPriceUzs:row.expectedUnitPriceUzs};
  });
  return {partnerId:data.partnerId.toLowerCase(),idempotencyKey:data.idempotencyKey.toLowerCase(),
   recipientName,recipientPhone:data.recipientPhone,deliveryAddress,deliveryNote,items};
@@ -39,11 +40,13 @@ export function priceValidatedOffers(cart,rows){
  if(!Array.isArray(rows))fail('unavailable_offers',409);
  const byId=new Map(rows.filter(r=>typeof r?.id==='string').map(r=>[r.id.toLowerCase(),r]));
  let total=0n;
- const items=cart.items.map(({offerId,quantity})=>{
+ const items=cart.items.map(({offerId,quantity,expectedUnitPriceUzs})=>{
   const row=byId.get(offerId);
   if(!row||!numeric(row.price_uzs)||typeof row.title!=='string')fail('unavailable_offers',409);
   const cost=BigInt(row.price_uzs),line=cost*BigInt(quantity);
   if(cost>MAX_SUBTOTAL||total+line>MAX_SUBTOTAL)fail('amount_limit',409);
+  // The expected price is consent, never a source for billing. Charge only the locked DB price.
+  if(row.price_uzs!==expectedUnitPriceUzs)fail('price_changed',409);
   total+=line;
   return {offerId,name:row.title,quantity,unitPriceUzs:cost.toString(),lineTotalUzs:line.toString()};
  });
@@ -76,3 +79,4 @@ export function assertOrderTransition({from,to,actorRole,isPartnerOwner=false,is
 export function isEarnedCommission(status,hasVerifiedDelivery){
  return status==='delivered'&&hasVerifiedDelivery===true;
 }
+

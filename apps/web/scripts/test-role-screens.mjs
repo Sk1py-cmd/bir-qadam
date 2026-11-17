@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {createHash,randomBytes,scryptSync} from 'node:crypto';
+import {createHash,randomBytes,randomUUID,scryptSync} from 'node:crypto';
 import pg from 'pg';
 
 const {chromium}=createRequire(process.env.RUNNER_TEMP+'/bq-browser/package.json')('playwright');
@@ -86,6 +86,16 @@ try {
  await partner.context().addCookies([{name:'bq_partner_session',value:seller.split('=')[1],url:base,httpOnly:true}]);
  await partner.goto(base+'/partner');
  await partner.locator('#bq-partner-orders').waitFor();
+ // Price changes after review must not create an order or silently alter consent.
+ await db.query('UPDATE partner_offers SET price_uzs=22000 WHERE id=$1',[offer.id]);
+ const staleReply=client.waitForResponse(r=>r.url()===base+'/api/orders'&&r.request().method()==='POST');
+ await client.locator('.bq-checkout-review .bq-estimate-action').click();
+ const stale=await staleReply;
+ assert.equal(stale.status(),409);
+ assert.equal((await stale.json()).error,'price_changed');
+ await client.getByRole('alert').waitFor();
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM orders WHERE partner_id=$1',[store.id])).rows[0].n,0);
+ await db.query('UPDATE partner_offers SET price_uzs=21000 WHERE id=$1',[offer.id]);
  const [submitted]=await Promise.all([client.waitForResponse(r=>r.url()===base+'/api/orders'),client.locator('.bq-checkout-review .bq-estimate-action').click()]);
  assert.equal(submitted.status(),201);
  const checkout=submitted.request().postDataJSON();
@@ -100,6 +110,49 @@ try {
  await incoming.getByText(/QA grocery product × 2/).waitFor();
  await incoming.getByRole('button',{name:/Принять заказ|Qabul qilish|Accept order/i}).click();
  await client.getByRole('status').filter({hasText:'#'+order.id.slice(0,8)}).getByText(/^(Принят|Accepted|Qabul qilindi)$/).waitFor();
+ // Ownership and state guards also apply to direct requests.
+ await request('/api/orders/'+order.id,'PATCH',buyer,{status:'cancelled'},409);
+ const {rows:[outsider]}=await db.query("INSERT INTO users(role,phone) VALUES('customer','+998000000054') RETURNING id");
+ const foreignBuyer=await verifiedSession(outsider.id,'+998000000054','customer');
+ await request('/api/orders/'+order.id,'PATCH',foreignBuyer,{status:'cancelled'},404);
+ await request('/api/orders/'+order.id,'PATCH','',{status:'cancelled'},401);
+ await request('/api/orders/'+order.id,'PATCH',buyer,{status:'delivered'},400);
+ const csrf=await fetch(base+'/api/orders/'+order.id,{method:'PATCH',headers:{Cookie:buyer,Origin:'https://foreign.invalid','Content-Type':'application/json'},body:JSON.stringify({status:'cancelled'})});
+ assert.equal(csrf.status,403);
+ await db.query('UPDATE partner_offers SET is_active=false WHERE id=$1',[offer.id]);
+ await request('/api/orders','POST',buyer,{...checkout,idempotencyKey:randomUUID()},409);
+ await db.query('UPDATE partner_offers SET is_active=true WHERE id=$1',[offer.id]);
+ const cancellable=await request('/api/orders','POST',buyer,{...checkout,idempotencyKey:randomUUID()},201);
+ // Reopen the receipt through the ordinary form with a retried, existing request.
+ const cancellationPage=await browser.newPage({viewport:{width:390,height:844}});
+ await cancellationPage.context().addCookies([{name:cookieName,value:cookieValue,url:base,httpOnly:true}]);
+ await cancellationPage.goto(base+'/market/partners/'+store.id);
+ await cancellationPage.locator('.bq-estimate-stepper button').last().click();
+ await cancellationPage.locator('.bq-estimate-summary > button.bq-estimate-action').click();
+ await cancellationPage.locator('.bq-estimate-draft-toggle').click();
+ const cancelFields=cancellationPage.locator('.bq-checkout-fields');
+ await cancelFields.locator('input').first().fill('QA Customer');
+ await cancelFields.locator('input[type=tel]').fill('+998000000047');
+ await cancelFields.locator('textarea').first().fill('QA Namangan street 10');
+ await cancelFields.getByRole('button').click();
+ const cancellationCreated=cancellationPage.waitForResponse(r=>r.url()===base+'/api/orders'&&r.request().method()==='POST');
+ await cancellationPage.locator('.bq-checkout-review .bq-estimate-action').click();
+ const cancelResponse=await cancellationCreated;
+ assert.equal(cancelResponse.status(),201);
+ const cancelOrder=await cancelResponse.json();
+ const receipt=cancellationPage.getByRole('status').filter({hasText:'#'+cancelOrder.id.slice(0,8)});
+ await receipt.getByRole('button',{name:/Отменить заказ|Buyurtmani bekor qilish|Cancel order/}).click();
+ await receipt.getByText(/^(Отменён|Bekor qilindi|Cancelled)$/).waitFor();
+ await request('/api/orders/'+cancelOrder.id,'PATCH',buyer,{status:'cancelled'},200);
+ assert.equal((await db.query("SELECT count(*)::int AS n FROM order_events WHERE order_id=$1 AND to_status='cancelled'",[cancelOrder.id])).rows[0].n,1);
+ // Concurrent partner acceptance and buyer cancellation serialize on the order row.
+ const race=await Promise.all([
+  fetch(base+'/api/orders/'+cancellable.id,{method:'PATCH',headers:{Cookie:buyer,Origin:base,'Content-Type':'application/json'},body:JSON.stringify({status:'cancelled'})}).then(r=>r.status),
+  fetch(base+'/api/partner/orders/'+cancellable.id+'/status',{method:'PATCH',headers:{Cookie:seller,Origin:base,'Content-Type':'application/json','X-BQ-Partner':'1'},body:JSON.stringify({status:'accepted',expectedStatus:'pending'})}).then(r=>r.status)
+ ]);
+ assert.deepEqual([...race].sort(),[200,409]);
+ assert.equal((await db.query("SELECT count(*)::int AS n FROM order_events WHERE order_id=$1 AND from_status='pending'",[cancellable.id])).rows[0].n,1);
+ console.log('PASS: price changes, missing offers, duplicate submits, buyer cancellation, ownership, CSRF and accept/cancel race.');
  await Promise.all([client.waitForResponse(r=>r.url().includes('/api/market/partners?')&&r.url().includes('electronics')&&r.ok()),client.goto(base+'/shops/electronics')]);
  assert.equal(await client.getByText('QA Namangan shop',{exact:true}).count(),0);
  const head=await staff(browser,supervisor);
@@ -111,16 +164,17 @@ try {
  await Promise.all([head.waitForResponse(r=>r.url().endsWith('/api/admin/access')&&r.request().method()==='POST'&&r.ok()),form.locator('button[type=submit]').click()]);
  const regional=await staff(browser,manager);
  await regional.goto(base+'/admin/orders');
- await regional.getByText('QA Namangan shop',{exact:true}).waitFor();
+ await regional.getByText('QA Namangan shop',{exact:true}).first().waitFor();
  assert.equal(await regional.getByText('QA Bukhara shop',{exact:true}).count(),0);
  await head.goto(base+'/admin/orders');
- await head.getByText('QA Namangan shop',{exact:true}).waitFor();
+ await head.getByText('QA Namangan shop',{exact:true}).first().waitFor();
  await head.getByText('QA Bukhara shop',{exact:true}).waitFor();
  for(const page of [regional,head]){
    const row=page.getByRole('listitem').filter({hasText:'#'+order.id.slice(0,8)});
    await row.getByText(/Принят|Qabul qilindi|Accepted/i).waitFor();
    assert.match(await row.innerText(),/42\D?000 UZS/);
  }
+ if(process.env.BQ_CHECKOUT_ONLY==='1'){console.log('PASS: browser checkout, partner acceptance, customer status and regional admin visibility.');process.exitCode=0;}else{
  // Exercise dispatch with independent passenger, driver and administrator sessions.
  let mobileBrowser;
  if(process.env.BQ_ANDROID_PASSENGER==='1'){
@@ -208,4 +262,5 @@ try {
  if(mobileBrowser)await mobileBrowser.close();
  console.log('PASS: city taxi online, region dispatch, single winner, passenger updates, completion and admin scope.');
  console.log('PASS: customer navigation, supervisor grants, regional and nationwide orders in Chromium.');
+ }
 } finally {await browser.close();await db.end();}

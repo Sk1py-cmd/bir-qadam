@@ -9,7 +9,7 @@ const offer1='33333333-3333-4333-8333-333333333333',offer2='44444444-4444-4444-8
 const request=()=>({
  partnerId:partner,idempotencyKey:customer,recipientName:'Anvar Karimov',
  recipientPhone:'+998901234567',deliveryAddress:'Namangan, Markaziy kocha, 12-uy',
- deliveryNote:'1-qavat',items:[{offerId:offer1,quantity:2},{offerId:offer2,quantity:1}]
+ deliveryNote:'1-qavat',items:[{offerId:offer1,expectedUnitPriceUzs:'17000',quantity:2},{offerId:offer2,expectedUnitPriceUzs:'28000',quantity:1}]
 });
 const error=(code,callback,status)=>{
  assert.throws(callback,e=>e instanceof CheckoutError&&e.code===code&&(status===undefined||e.status===status),code);
@@ -25,12 +25,12 @@ const invalid=[
  ['empty address',{...request(),deliveryAddress:'no'},'invalid_delivery_address'],
  ['blank customer',{...request(),recipientName:'x'},'invalid_recipient'],
  ['oversized note',{...request(),deliveryNote:'x'.repeat(401)},'invalid_delivery_note'],
- ['duplicate offers',{...request(),items:[{offerId:offer1,quantity:2},{offerId:offer1,quantity:3}]},'duplicate_offer'],
+ ['duplicate offers',{...request(),items:[{offerId:offer1,expectedUnitPriceUzs:'17000',quantity:2},{offerId:offer1,expectedUnitPriceUzs:'17000',quantity:3}]},'duplicate_offer'],
  ['empty cart',{...request(),items:[]},'invalid_items'],
- ['qty 0',{...request(),items:[{offerId:offer1,quantity:0}]},'invalid_quantity'],
- ['qty 21',{...request(),items:[{offerId:offer1,quantity:21}]},'invalid_quantity'],
- ['item with client price',{...request(),items:[{offerId:offer1,quantity:1,priceUzs:50}]},'invalid_items'],
- ['over 20 items',{...request(),items:Array.from({length:21},()=>({offerId:offer1,quantity:1}))},'invalid_items'],
+ ['qty 0',{...request(),items:[{offerId:offer1,expectedUnitPriceUzs:'17000',quantity:0}]},'invalid_quantity'],
+ ['qty 21',{...request(),items:[{offerId:offer1,expectedUnitPriceUzs:'17000',quantity:21}]},'invalid_quantity'],
+ ['item with client price',{...request(),items:[{offerId:offer1,expectedUnitPriceUzs:'17000',quantity:1,priceUzs:50}]},'invalid_items'],
+ ['over 20 items',{...request(),items:Array.from({length:21},()=>({offerId:offer1,expectedUnitPriceUzs:'17000',quantity:1}))},'invalid_items'],
  ];
 for(const [name,payload,code] of invalid)error(code,()=>parseCustomerOrderRequest(payload));
 const cart=parseCustomerOrderRequest(request());
@@ -41,8 +41,17 @@ assert.deepEqual(priced.items.map(x=>x.lineTotalUzs),['34000','28000']);
 error('unavailable_offers',()=>priceValidatedOffers(cart,rows.slice(0,1)),409);
 error('unavailable_offers',()=>priceValidatedOffers(cart,[{...rows[0],price_uzs:null},rows[1]]),409);
 error('amount_limit',()=>priceValidatedOffers(cart,[{...rows[0],price_uzs:'999999999999'},rows[1]]),409);
+for(const value of [undefined,null,1,'01','-1','1.2','1e3','1000000000001','9'.repeat(1000)]){
+ error('invalid_expected_price',()=>parseCustomerOrderRequest({...request(),items:[{offerId:offer1,quantity:1,expectedUnitPriceUzs:value}]}));
+}
+for(const changed of ['18000','16000'])error('price_changed',()=>priceValidatedOffers(cart,[{...rows[0],price_uzs:changed},rows[1]]),409);
+// Equal totals do not excuse changes to individual prices.
+error('price_changed',()=>priceValidatedOffers(cart,[{...rows[0],price_uzs:'18000'},{...rows[1],price_uzs:'26000'}]),409);
+const repriced=parseCustomerOrderRequest({...request(),items:[{offerId:offer1,quantity:2,expectedUnitPriceUzs:'18000'}]});
+assert.equal(priceValidatedOffers(repriced,[{...rows[0],price_uzs:'18000'}]).totalUzs,'36000');
+assert.notEqual(payloadDigest(cart),payloadDigest(repriced));
 assert.equal(payloadDigest(cart),payloadDigest(parseCustomerOrderRequest(request())));
-assert.notEqual(payloadDigest(cart),payloadDigest(parseCustomerOrderRequest({...request(),items:[{offerId:offer1,quantity:3},{offerId:offer2,quantity:1}]})));
+assert.notEqual(payloadDigest(cart),payloadDigest(parseCustomerOrderRequest({...request(),items:[{offerId:offer1,expectedUnitPriceUzs:'17000',quantity:3},{offerId:offer2,expectedUnitPriceUzs:'28000',quantity:1}]})));
 assertOrderTransition({from:'pending',to:'accepted',actorRole:'partner',isPartnerOwner:true});
 assertOrderTransition({from:'accepted',to:'preparing',actorRole:'partner',isPartnerOwner:true});
 assertOrderTransition({from:'preparing',to:'on_the_way',actorRole:'courier',isAssignedCourier:true});
@@ -86,3 +95,4 @@ for(const [name,s,required] of [
 }
 assert.ok(!/captur(e|ing).*payment|stripe\.charge|paymeCapture/i.test(route),'Payment must not execute in order creation');
 console.log('PASS: customer order validation, server-side price snapshots, idempotency, verified session, transitions, and delivery-only commission gates.');
+
