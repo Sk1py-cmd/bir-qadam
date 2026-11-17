@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {randomBytes,createHash,scryptSync} from 'node:crypto';
+import {randomBytes,createHash} from 'node:crypto';
 import pg from 'pg';
 
 const url=new URL(process.env.DATABASE_URL);
@@ -28,13 +28,6 @@ async function owner(phone,name){
   const {rows:[store]}=await db.query("INSERT INTO partners(owner_id,name,kind,city,region_code,is_active) VALUES($1,$2,'store','Namangan','UZB006',true) RETURNING id",[user.id,name]);
   return {id:store.id,cookie:'bq_partner_session='+token};
 }
-async function reviewer(){
-  const phone='+998000000090',password=randomBytes(22).toString('hex'),salt=randomBytes(16);
-  const {rows:[admin]}=await db.query("INSERT INTO users(phone,role) VALUES($1,'admin') RETURNING id",[phone]);
-  await db.query('INSERT INTO admin_credentials(user_id,password_hash) VALUES($1,$2)',[admin.id,'scrypt-v1:'+salt.toString('hex')+':'+scryptSync(password,salt,64).toString('hex')]);
-  await db.query("INSERT INTO admin_territory_assignments(admin_id,region_code,assigned_by,can_manage_partners) VALUES($1,'UZB006',$1,true)",[admin.id]);
-  return (await call('/api/admin/session',200,{method:'POST',body:{phone,password}})).cookie;
-}
 await db.connect();
 try{
   const a=await owner('+998000000088','TEST shop A'),b=await owner('+998000000089','TEST shop B');
@@ -48,9 +41,6 @@ try{
   const form=new FormData();
   form.set('title','TEST product');form.set('price','18000');form.set('photo',new Blob([png],{type:'image/png'}),'product.png');
   const {result:{id}}=await call(path,201,{cookie:a.cookie,method:'POST',body:form});
-  assert.equal((await call(pub,200)).result.offers.length,0);
-  const admin=await reviewer();
-  await call('/api/admin/partners/'+a.id+'/offers/'+id,200,{cookie:admin,method:'PATCH',body:{active:true}});
   const item=(await call(pub,200)).result.offers[0];
   assert.equal(item.price,'18000');assert.equal(item.id,id);
   const photo=await fetch(origin+item.photoUrl);
@@ -62,5 +52,5 @@ try{
   await call(path,200,{cookie:a.cookie,method:'PATCH',body:{id,action:'withdraw'}});
   assert.equal((await call(pub,200)).result.offers.length,0);
   assert.equal((await call(path,200,{cookie:a.cookie})).result.offers[0].active,false);
-  console.log('PASS: owner scope, photo, review, published price update and withdrawal.');
+  console.log('PASS: owner scope, photo, automatic publication, published price update and withdrawal.');
 }finally{await db.end();}

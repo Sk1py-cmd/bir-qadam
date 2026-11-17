@@ -46,7 +46,7 @@ async function handle(request: NextRequest, context: Context) {
       if (!title.success || !amount.success || !(photo instanceof File)) return reply({error:'invalid_product'},400);
       const image = await validateImage(photo).catch(()=>null);
       if (!image) return reply({error:'invalid_image'},400);
-      const result = await client.query('INSERT INTO partner_offers(partner_id,title,price_uzs,is_active) VALUES($1,$2,$3,false) RETURNING id',[id,title.data,amount.data]);
+      const result = await client.query('INSERT INTO partner_offers(partner_id,title,price_uzs,is_active) VALUES($1,$2,$3,true) RETURNING id',[id,title.data,amount.data]);
       offerId = result.rows[0].id;
       await client.query('INSERT INTO partner_offer_media(offer_id,position,content_type,body) VALUES($1,0,$2,$3)',[offerId,image.mime,image.body]);
       event = 'created';

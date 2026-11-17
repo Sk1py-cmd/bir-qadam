@@ -2,9 +2,9 @@
 import {useEffect,useState,type FormEvent} from 'react';
 
 const labels={
- ru:['Товары','Название товара','Цена, сум','Фото (JPG, PNG, WebP, до 1 МБ)','Отправить на проверку','Изменить цену','Нет в наличии','В каталоге','Скрыт','Не удалось выполнить действие','Товаров пока нет','Загрузка…','Сохранено'],
- uz:['Mahsulotlar','Mahsulot nomi','Narxi, so‘m','Rasm (JPG, PNG, WebP, 1 MB gacha)','Tekshiruvga yuborish','Narxni saqlash','Sotuvda yo‘q','Katalogda','Yashirilgan','Amal bajarilmadi','Hozircha mahsulot yo‘q','Yuklanmoqda…','Saqlandi'],
- en:['Products','Product name','Price, UZS','Photo (JPG, PNG, WebP, up to 1 MB)','Submit for review','Save price','Out of stock','Listed','Hidden','Could not complete the action','No products yet','Loading…','Saved']
+ ru:['Товары','Название товара','Цена, сум','Фото (JPG, PNG, WebP, до 1 МБ)','Опубликовать','Изменить цену','Нет в наличии','В каталоге','Скрыт','Не удалось выполнить действие','Товаров пока нет','Загрузка…','Сохранено'],
+ uz:['Mahsulotlar','Mahsulot nomi','Narxi, so‘m','Rasm (JPG, PNG, WebP, 1 MB gacha)','E’lon qilish','Narxni saqlash','Sotuvda yo‘q','Katalogda','Yashirilgan','Amal bajarilmadi','Hozircha mahsulot yo‘q','Yuklanmoqda…','Saqlandi'],
+ en:['Products','Product name','Price, UZS','Photo (JPG, PNG, WebP, up to 1 MB)','Publish','Save price','Out of stock','Listed','Hidden','Could not complete the action','No products yet','Loading…','Saved']
 };
 type Item={id:string;title:string;price:string|null;active:boolean};
 export default function StoreProducts({store,locale}:{store:string;locale:keyof typeof labels}){
