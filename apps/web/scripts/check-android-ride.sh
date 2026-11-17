@@ -17,4 +17,15 @@ for attempt in {1..45}; do
   if curl -fsS http://localhost:3100/apply -o /dev/null; then break; fi
   sleep 2
 done
-node scripts/test-role-screens.mjs
+adb shell am force-stop com.android.chrome
+adb shell am set-debug-app --persistent com.android.chrome
+echo 'chrome --no-first-run --disable-fre --disable-default-browser-promo --disable-gpu' > "$RUNNER_TEMP/chrome-command-line"
+adb push "$RUNNER_TEMP/chrome-command-line" /data/local/tmp/chrome-command-line
+adb shell am start -W -a android.intent.action.VIEW -d http://localhost:3100 -p com.android.chrome
+adb forward tcp:9222 localabstract:chrome_devtools_remote
+for attempt in {1..30}; do
+  if curl -fsS --max-time 2 http://localhost:9222/json/version; then break; fi
+  sleep 1
+done
+curl -fsS --max-time 3 http://localhost:9222/json/version
+timeout 300 node scripts/test-role-screens.mjs
