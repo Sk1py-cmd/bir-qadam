@@ -1,5 +1,5 @@
 'use client';
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,CheckCircle2,Info,MapPin,Phone,UserRound} from 'lucide-react';
 import {useLanguage} from '../../components/Language';
 
@@ -12,7 +12,7 @@ const translations={
   customerHint:'Kamida 2 ta belgi',phoneHint:'+998 90 123 45 67',addressHint:'Viloyat, shahar, ko‘cha va uy',
   next:'Ma’lumotlarni ko‘rish',back:'Tahrirlash',summary:'Buyurtma loyihasi',
   total:'Mahsulotlar jami',delivery:'Yetkazib berish narxi hali hisoblanmagan.',
-  pending:'Qabul qilindi',accepted:'Tasdiqlandi',preparing:'Tayyorlanmoqda',onTheWay:'Yo‘lda',delivered:'Yetkazildi',
+  pending:'Yaratildi',accepted:'Qabul qilindi',preparing:'Tayyorlanmoqda',onTheWay:'Yo‘lda',delivered:'Yetkazildi',
   stages:'Kelajakdagi buyurtma bosqichlari',
   notSubmitted:'Bu loyihaning o‘zi buyurtma emas. Telefon tasdiqlash, hamkor kabineti va to‘lov jarayoni ulanmaguncha buyurtma qabul qilinmaydi.',
   local:'Kiritilgan kontakt ma’lumotlari serverga yuborilmaydi va saqlanmaydi.',
@@ -78,12 +78,39 @@ export default function CheckoutDraft({quote,partnerId}:{quote:Quote;partnerId?:
    setReceipt({id:result.id,totalUzs:result.totalUzs});
   }catch{setProblem('error');}finally{submitting.current=false;setBusy(false);}
  }
+ const [status,setStatus]=useState('pending');
+ useEffect(()=>{
+  if(!receipt)return;
+  const controller=new AbortController();
+  let timer:ReturnType<typeof setTimeout>;
+  async function sync(id:string){
+   let repeat=true;
+   try{
+    if(document.visibilityState==='visible'){
+     const response=await fetch('/api/orders/'+id,{signal:controller.signal,cache:'no-store'});
+     if(response.ok){
+      const {data}=await response.json();
+      if(!controller.signal.aborted&&data.id===id){
+       setStatus(data.status);
+       repeat=!['cancelled','delivered'].includes(data.status);
+      }
+     }else if(response.status===401||response.status===404){repeat=false;}
+    }
+   }catch{/* Retry interrupted connections while the receipt is open. */}
+   if(repeat&&!controller.signal.aborted)timer=setTimeout(()=>void sync(id),5000);
+  }
+  void sync(receipt.id);
+  return()=>{controller.abort();clearTimeout(timer);};
+ },[receipt]);
+ const labels:Record<string,string>={pending:t.pending,accepted:t.accepted,preparing:t.preparing,on_the_way:t.onTheWay,delivered:t.delivered,
+  ready:{uz:'Topshirishga tayyor',ru:'Готов к выдаче',en:'Ready for pickup'}[locale],
+  cancelled:{uz:'Bekor qilindi',ru:'Отменён',en:'Cancelled'}[locale]};
  const format=(value:string)=>new Intl.NumberFormat(locale==='ru'?'ru-RU':locale==='en'?'en-US':'uz-UZ').format(BigInt(value));
  const review=()=>{
   if(!validName(name)||!validPhone(phone)||!validAddress(address)){setInvalid(true);return;}
   setInvalid(false);setStep('review');
  };
- if(receipt)return <section className="bq-checkout-draft" role="status"><strong>{messages.success} #{receipt.id.slice(0,8)}</strong><p>{t.total}: {format(receipt.totalUzs)} {t.currency}</p></section>;
+ if(receipt)return <section className="bq-checkout-draft" role="status"><strong>{messages.success} #{receipt.id.slice(0,8)}</strong><p>{labels[status]??status}</p><p>{t.total}: {format(receipt.totalUzs)} {t.currency}</p></section>;
  return <section className="bq-checkout-draft" aria-labelledby="bq-checkout-title">
   <div className="bq-checkout-heading">
    <span className="bq-checkout-icon"><MapPin size={20}/></span>

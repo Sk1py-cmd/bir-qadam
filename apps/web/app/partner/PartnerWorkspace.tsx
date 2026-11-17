@@ -75,11 +75,15 @@ export default function PartnerWorkspace(){
  const reload=useCallback(()=>setRefresh(v=>v+1),[]);
  useEffect(()=>{
   const ac=new AbortController();
-  setState('loading');setActionError(null);
-  fetch('/api/partner/workspace',{credentials:'same-origin',cache:'no-store',signal:ac.signal})
+  let timer:ReturnType<typeof setTimeout>;
+  async function sync(){
+   if(document.visibilityState==='hidden'){timer=setTimeout(sync,5000);return;}
+   let repeat=true;
+   await fetch('/api/partner/workspace',{credentials:'same-origin',cache:'no-store',signal:ac.signal})
    .then(async r=>{
+    if(ac.signal.aborted)return null;
     if(r.status===503){setState('disabled');return null;}
-    if(r.status===401||r.status===403){setState('denied');return null;}
+    if(r.status===401||r.status===403){repeat=false;setData(null);setState('denied');return null;}
     if(!r.ok)throw new Error('unavailable');
     return r.json() as Promise<{data:Result}>;
    })
@@ -89,7 +93,10 @@ export default function PartnerWorkspace(){
     setData(value.data);setState('ready');
    })
    .catch(()=>{if(!ac.signal.aborted)setState('error');});
-  return()=>ac.abort();
+   if(repeat&&!ac.signal.aborted)timer=setTimeout(sync,5000);
+  }
+  void sync();
+  return()=>{ac.abort();clearTimeout(timer);};
  },[refresh]);
  const money=(v:string)=>new Intl.NumberFormat(locale==='ru'?'ru-RU':locale==='uz'?'uz-UZ':'en-US').format(BigInt(v));
  const date=(v:string)=>new Intl.DateTimeFormat(locale==='ru'?'ru-RU':locale==='uz'?'uz-UZ':'en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tashkent'}).format(new Date(v));

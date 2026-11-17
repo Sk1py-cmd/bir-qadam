@@ -81,6 +81,10 @@ try {
  await fields.locator('input[type=tel]').fill('+998000000047');
  await fields.locator('textarea').first().fill('QA Namangan street 10');
  await fields.getByRole('button').click();
+ const partner=await browser.newPage();
+ await partner.context().addCookies([{name:'bq_partner_session',value:seller.split('=')[1],url:base,httpOnly:true}]);
+ await partner.goto(base+'/partner');
+ await partner.locator('#bq-partner-orders').waitFor();
  const [submitted]=await Promise.all([client.waitForResponse(r=>r.url()===base+'/api/orders'),client.locator('.bq-checkout-review .bq-estimate-action').click()]);
  assert.equal(submitted.status(),201);
  const checkout=submitted.request().postDataJSON();
@@ -90,8 +94,11 @@ try {
  assert.equal(order.totalUzs,'42000');
  const retry=await request('/api/orders','POST',buyer,checkout,200);
  assert.equal(retry.id,order.id);
- const accepted=await request('/api/partner/orders/'+order.id+'/status','PATCH',seller,{expectedStatus:'pending',status:'accepted'},200);
- assert.equal(accepted.data.status,'accepted');
+ const incoming=partner.locator('.bq-partner-order').filter({hasText:order.id.slice(0,8)});
+ await incoming.getByText('QA Namangan street 10',{exact:false}).waitFor();
+ await incoming.getByText(/QA grocery product × 2/).waitFor();
+ await incoming.getByRole('button',{name:/Принять заказ|Qabul qilish|Accept order/i}).click();
+ await client.getByRole('status').filter({hasText:'#'+order.id.slice(0,8)}).getByText(/^(Принят|Accepted|Qabul qilindi)$/).waitFor();
  await Promise.all([client.waitForResponse(r=>r.url().includes('/api/market/partners?')&&r.url().includes('electronics')&&r.ok()),client.goto(base+'/shops/electronics')]);
  assert.equal(await client.getByText('QA Namangan shop',{exact:true}).count(),0);
  const head=await staff(browser,supervisor);
