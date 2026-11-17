@@ -4,6 +4,7 @@ on:
     paths:
       - 'apps/mobile/**'
       - '.github/workflows/android-preview.yml'
+      - '.github/scripts/android_catalog_check.py'
   workflow_dispatch:
 
 permissions:
@@ -36,6 +37,8 @@ jobs:
         working-directory: apps/mobile/android
         env:
           NODE_ENV: production
+          EXPO_PUBLIC_BIR_QADAM_WEB_URL: https://bir-qadam-catalog-staging.vercel.app
+          EXPO_PUBLIC_BIR_QADAM_STAFF_URL: https://bir-qadam-ero1hvfn3-sk1py-cmds-projects.vercel.app
         run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
       - uses: actions/upload-artifact@v4
         with:
@@ -48,6 +51,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
       - uses: actions/download-artifact@v4
         with:
           name: bir-qadam-android-preview
@@ -66,3 +73,4 @@ jobs:
             adb install app-release.apk
             adb shell am start -W -n uz.birqadam.app/.MainActivity
             timeout 90 bash -c 'until adb shell uiautomator dump /sdcard/window.xml >/dev/null && adb shell cat /sdcard/window.xml | grep -q "Davom etish"; do sleep 3; done' || { adb shell cat /sdcard/window.xml; adb logcat -d -s AndroidRuntime:E ReactNativeJS:E; exit 1; }
+            python3 .github/scripts/android_catalog_check.py
