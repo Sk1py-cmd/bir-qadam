@@ -24,7 +24,7 @@ const PHOTOS = [
 
 // Administrator sign-in uses the system browser, never a WebView or local token storage.
 // The server owns the session in a secure HttpOnly cookie.
-const configuredWebBase = (process.env.EXPO_PUBLIC_BIR_QADAM_WEB_URL || '').trim().replace(/\/+$/, '');
+const configuredWebBase = (process.env.EXPO_PUBLIC_BIR_QADAM_STAFF_URL ?? process.env.EXPO_PUBLIC_BIR_QADAM_WEB_URL ?? '').trim().replace(/\/+$/, '');
 const staffPortalUrl = /^https:\/\/[^/]+$/i.test(configuredWebBase) &&
   !/\.example$/i.test(configuredWebBase.split('/')[2] || '')
   ? configuredWebBase + '/admin/login' : null;
