@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
+import CityDispatch from './CityDispatch';
 import {Info,Users} from 'lucide-react';
 import {placeFor,placeLabel} from '../lib/uzbekistan-locations';
 import RegionLocationPicker from './RegionLocationPicker';
@@ -59,7 +60,7 @@ export default function CityTaxi(){
    </div>
   </section>
   {!valid&&<p className="bq-v3-form-hint"><T k="taxi.v3.fillRoute"/></p>}
-  {valid&&<section className="bq-v3-no-results" role="status">
+  {process.env.NEXT_PUBLIC_BQ_TAXI_ENABLED==='true'?<CityDispatch draft={valid?{area,pickup,destination:dropoff,seats:passengers}:undefined}/>:valid&&<section className="bq-v3-no-results" role="status">
    <div className="bq-v3-status-icon"><Info size={19}/></div>
    <div>
     <strong><T k="taxi.v3.notLiveTitle"/></strong>
@@ -67,6 +68,6 @@ export default function CityTaxi(){
     <small>{placeFor(area)?placeLabel(placeFor(area)!,locale):''} · {pickup.trim()} → {dropoff.trim()}</small>
    </div>
   </section>}
-  <div className="bq-v3-quiet-note"><Info size={14}/><T k="taxi.city.disclaimer"/></div>
+  {process.env.NEXT_PUBLIC_BQ_TAXI_ENABLED!=='true'&&<div className="bq-v3-quiet-note"><Info size={14}/><T k="taxi.city.disclaimer"/></div>}
  </div>;
 }

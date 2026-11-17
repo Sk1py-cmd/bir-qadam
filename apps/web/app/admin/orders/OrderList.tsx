@@ -13,7 +13,7 @@ export default function OrderList({rows,page,more}:{rows:OrderRow[]|null;page:nu
  const number=new Intl.NumberFormat(locale);
  const date=new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Tashkent'});
  return <main style={{maxWidth:820,margin:'0 auto',padding:'32px 20px 96px'}}>
-  <Link href="/admin">← {t[1]}</Link><h1>{t[0]}</h1>
+  <Link href="/admin">← {t[1]}</Link><h1>{t[0]}</h1>{process.env.NEXT_PUBLIC_BQ_TAXI_ENABLED==='true'&&<Link href="/admin/rides">{{uz:'Safarlar',ru:'Поездки',en:'Trips'}[locale]}</Link>}
   {rows===null?<p role="alert">{t[3]}</p>:rows.length===0?<p>{t[2]}</p>:
   <ul style={{padding:0,listStyle:'none'}}>{rows.map(row=>{
    const status=statuses.indexOf(row.status);

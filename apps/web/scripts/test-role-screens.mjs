@@ -120,5 +120,55 @@ try {
    await row.getByText(/Принят|Qabul qilindi|Accepted/i).waitFor();
    assert.match(await row.innerText(),/42\D?000 UZS/);
  }
+ // Exercise dispatch with independent passenger, driver and administrator sessions.
+ const taxi='/api/taxi/';
+ async function driverPage(phone,region,plate){
+  const user=await db.query("INSERT INTO users(role,phone) VALUES('customer',$1) RETURNING id",[phone]);
+  const session=await verifiedSession(user.rows[0].id,phone,'customer');
+  await db.query(`INSERT INTO drivers(first_name,last_name,phone_e164,region_code,vehicle_make,vehicle_model,license_plate,city_rides,intercity_rides,created_by,status)
+    VALUES('QA','Driver',$1,$2,'Chevrolet','Cobalt',$3,true,false,$4,'active')`,[phone,region,plate,supervisor.id]);
+  const page=await browser.newPage();
+  await page.context().addCookies([{name:'bq_customer_session',value:session.split('=')[1],url:base,httpOnly:true}]);
+  await page.goto(base+'/taxi/driver');
+  await page.locator('[data-action=online]').click();
+  await page.locator('[data-action=offline]').waitFor();
+  return {page,session,plate};
+ }
+ const drivers=[];
+ for(const [phone,region,plate] of [['+998000000051','UZB006','50A111AA'],['+998000000052','UZB006','50A112AA'],['+998000000053','UZB002','80A113AA']]){
+  drivers.push(await driverPage(phone,region,plate));
+ }
+ await client.evaluate(()=>localStorage.setItem('birqadam-taxi-city','UZB006D001'));
+ await client.goto(base+'/services/transport');
+ await client.locator('#bq-city-pickup').fill('QA Namangan station');
+ await client.locator('#bq-city-dropoff').fill('QA Namangan market');
+ const created=client.waitForResponse(r=>r.url()===base+taxi+'passenger'&&r.request().method()==='POST');
+ await client.locator('[data-action=book]').click();
+ const creation=await created;
+ assert.equal(creation.status(),200);
+ const trip=(await creation.json()).id;
+ const card='[data-trip="'+trip+'"]';
+ await Promise.all(drivers.slice(0,2).map(d=>d.page.locator(card).waitFor()));
+ const outside=await request(taxi+'driver','GET',drivers[2].session,undefined,200);
+ assert.equal(outside.rides.some(r=>r.id===trip),false);
+ const attempts=await Promise.all(drivers.slice(0,2).map(async d=>{
+  const reply=d.page.waitForResponse(r=>r.url()===base+taxi+'driver'&&r.request().method()==='POST');
+  await d.page.locator(card+' [data-action=accept]').click();
+  return (await reply).status();
+ }));
+ assert.deepEqual([...attempts].sort(),[200,409]);
+ const winner=drivers[attempts.indexOf(200)];
+ await client.locator(card).getByText(new RegExp(winner.plate)).waitFor();
+ await winner.page.locator(card+' [data-action=start]').click();
+ await client.locator(card).getByText(/^(В пути|Yo‘lda|On the way)$/).waitFor();
+ await winner.page.locator(card+' [data-action=finish]').click();
+ await client.locator(card).getByText(/^(Поездка завершена|Safar yakunlandi|Trip completed)$/).waitFor();
+ const foreign=await db.query("INSERT INTO city_rides(customer_id,request_key,region_code,area,pickup,destination,seats,status) VALUES($1,gen_random_uuid(),'UZB002','QA','QA Bukhara station','QA Bukhara market',1,'completed') RETURNING id",[customer.id]);
+ for(const staffPage of [head,regional]){
+  await staffPage.goto(base+'/admin/rides');
+  await staffPage.locator(card).waitFor();
+  assert.equal(await staffPage.locator('[data-trip="'+foreign.rows[0].id+'"]').count(),staffPage===head?1:0);
+ }
+ console.log('PASS: city taxi online, region dispatch, single winner, passenger updates, completion and admin scope.');
  console.log('PASS: customer navigation, supervisor grants, regional and nationwide orders in Chromium.');
 } finally {await browser.close();await db.end();}

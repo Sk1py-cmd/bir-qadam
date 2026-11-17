@@ -427,7 +427,7 @@ function CustomerApp() {
                   <Label style={[s.categoryPageSubtitle, {color: secondary}]}>{screen === 8 ? copy.browseHint : copy.descriptions[screen]}</Label>
                 </View>
               </View>
-              {screen===13 ? <View style={s.educationChildren}>
+              {screen===0&&staffPortalUrl ? <Pressable accessibilityRole="button" onPress={()=>Linking.openURL(configuredWebBase+'/services/transport').catch(()=>Alert.alert(copy.staffPortalError))} style={[s.educationRow,{backgroundColor:surface}]}><Ionicons name="car-outline" size={24} color={foreground}/><Label style={[s.categoryName,{color:foreground}]}>{{uz:'Taksi xizmatini ochish',ru:'Открыть сервис такси',en:'Open taxi service'}[lang]}</Label></Pressable> : screen===13 ? <View style={s.educationChildren}>
                 <Label style={[s.sectionSubtitle,{color:secondary}]}>{copy.educationHint}</Label>
                 {EDUCATION_CHILDREN.map(index=><Pressable key={index} accessibilityRole="button"
                   onPress={()=>showCategory(index)} style={[s.educationRow,{backgroundColor:surface}]}>
