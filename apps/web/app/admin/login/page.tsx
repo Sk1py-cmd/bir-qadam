@@ -13,8 +13,8 @@ const copy={
  role:{uz:'Administratorlar uchun kirish',ru:'Вход для администраторов',en:'Administrator sign-in'},
  title:{uz:'Xush kelibsiz',ru:'С возвращением',en:'Welcome back'},
  subtitle:{uz:'BIR QADAM boshqaruviga kiring',ru:'Вход в пространство BIR QADAM',en:'Sign in to your BIR QADAM workspace'},
- username:{uz:'Login',ru:'Логин',en:'Username'},
- usernamePlaceholder:{uz:'Loginingiz',ru:'Ваш логин',en:'Your username'},
+ username:{uz:'Login yoki telefon',ru:'Логин или телефон',en:'Username or phone'},
+ usernamePlaceholder:{uz:'Login yoki +998…',ru:'Логин или +998…',en:'Username or +998…'},
  password:{uz:'Parol',ru:'Пароль',en:'Password'},
  passwordPlaceholder:{uz:'Parolingiz',ru:'Ваш пароль',en:'Your password'},
  show:{uz:'Parolni ko‘rsatish',ru:'Показать пароль',en:'Show password'},
@@ -156,7 +156,7 @@ export default function AdminLogin(){
    const response=await fetch('/api/admin/session',{
     method:'POST',credentials:'same-origin',
     headers:{'Content-Type':'application/json','X-BQ-Admin':'1'},
-    body:JSON.stringify({login:login.trim().toLowerCase(),password})
+    body:JSON.stringify(login.trim().startsWith('+') ? {phone:login.trim(),password} : {login:login.trim().toLowerCase(),password})
    });
    if(!response.ok){setError(response.status===429?'blocked':response.status>=500?'unavailable':'error');return}
    window.location.assign('/admin');
@@ -170,7 +170,7 @@ export default function AdminLogin(){
    </div>
    <div className="bq-flow-portal">
     <header className="bq-flow-portal-header">
-     <span className="bq-flow-private">SUPER ADMIN · PRIVATE ACCESS</span>
+     <span className="bq-flow-private">BIR QADAM</span>
      
     </header>
     <div className="bq-flow-form-shell">
@@ -184,7 +184,7 @@ export default function AdminLogin(){
         <UserRound size={18} strokeWidth={1.7} aria-hidden="true" className="bq-flow-input-icon"/>
         <input id="bq-super-login" type="text" autoCapitalize="none" autoComplete="username"
          spellCheck={false} value={login} onChange={e=>setLogin(e.target.value)}
-         placeholder={t('usernamePlaceholder')} pattern="[A-Za-z][A-Za-z0-9_.-]{3,31}"
+         placeholder={t('usernamePlaceholder')} 
          minLength={4} maxLength={32} required/>
        </div>
        <label htmlFor="bq-super-pass">{t('password')}</label>
