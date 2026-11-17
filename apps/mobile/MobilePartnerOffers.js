@@ -1,7 +1,7 @@
 // Native public partner offers and local-only order preview.
 // Reads only approved offers from staging/public API. No real orders, payments or credential storage.
 import React,{useEffect,useMemo,useState} from 'react';
-import {ActivityIndicator,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
+import {ActivityIndicator,Image,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 
 const baseUrl=(process.env.EXPO_PUBLIC_BIR_QADAM_WEB_URL||'').trim().replace(/\/+$/,'');
@@ -109,6 +109,7 @@ export default function MobilePartnerOffers({partnerId,locale='uz',theme}){
   {offers.length===0?<Text style={[styles.muted,{color:theme.muted}]}>{t.empty}</Text>:
   step==='offers'?<View>
     {offers.map(o=><View key={o.id} style={[styles.offer,{backgroundColor:theme.card}]}>
+      {o.photoUrl && <Image resizeMode="cover" accessibilityLabel={o.title} style={{width:54,height:54,borderRadius:10}} source={{uri:o.photoUrl.startsWith('/api/market/')?baseUrl+o.photoUrl:o.photoUrl}}/>}
       <View style={{flex:1,gap:5}}>
        <Text style={[styles.itemName,{color:theme.text}]}>{o.title}</Text>
        {!!o.description&&<Text numberOfLines={2} style={[styles.muted,{color:theme.muted}]}>{o.description}</Text>}
