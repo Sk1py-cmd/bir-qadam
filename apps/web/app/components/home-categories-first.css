@@ -1,0 +1,35 @@
+/* The user-approved home information hierarchy: categories BEFORE the existing slider.
+   All brand assets, theme variables, Onest font and navigation remain unchanged. */
+.bq-figma-app .bq-home-services-first{margin-top:26px}
+.bq-figma-app .bq-home-services-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bq-figma-app .bq-home-services-heading h2{margin:0;font-size:20px;font-weight:795;letter-spacing:-.035em;color:var(--figma-ink)}
+.bq-figma-app .bq-home-services-all{display:inline-flex;align-items:center;gap:5px;color:var(--figma-muted);font-size:11px;font-weight:735;text-decoration:none;white-space:nowrap}
+.bq-figma-app .bq-home-services-all:hover{color:var(--figma-ink)}
+.bq-figma-app .bq-home-services-first .bq-figma-category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.bq-figma-app .bq-home-services-first .bq-figma-category{min-width:0;min-height:94px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:10px 5px;border-radius:15px;text-align:center}
+.bq-figma-app .bq-home-services-first .bq-figma-category svg{width:36px;height:36px;padding:7px;border-radius:11px;flex:none}
+.bq-figma-app .bq-home-services-first .bq-figma-category span{font-size:11px;font-weight:735;line-height:1.25;letter-spacing:-.015em;overflow-wrap:anywhere}
+.bq-figma-app .bq-home-services-first .bq-figma-category:focus-visible,
+.bq-figma-app .bq-home-services-all:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
+.bq-figma-app .bq-home-services-first+.bq-featured-carousel{margin-top:26px}
+@media(max-width:360px){
+ .bq-figma-app .bq-home-services-first .bq-figma-category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .bq-figma-app .bq-home-services-first .bq-figma-category{min-height:87px}
+ .bq-figma-app .bq-home-services-first .bq-figma-category span{font-size:11px}
+ .bq-figma-app .bq-home-services-all{font-size:10px}
+}
+@media(min-width:768px){
+ .bq-figma-app .bq-home-services-first{margin-top:32px}
+ .bq-figma-app .bq-home-services-first .bq-figma-category-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+ .bq-figma-app .bq-home-services-first .bq-figma-category{min-height:112px;gap:10px;padding:13px 8px}
+ .bq-figma-app .bq-home-services-first .bq-figma-category svg{width:39px;height:39px;padding:8px}
+ .bq-figma-app .bq-home-services-first .bq-figma-category span{font-size:13px}
+ .bq-figma-app .bq-home-services-all{font-size:13px}
+ .bq-figma-app .bq-home-services-first+.bq-featured-carousel{margin-top:32px}
+}
+@media(hover:hover) and (pointer:fine){
+ .bq-figma-app .bq-home-services-first .bq-figma-category:hover{transform:translateY(-2px);border-color:var(--accent-strong);box-shadow:var(--figma-soft-shadow)}
+}
+@media(prefers-reduced-motion:reduce){
+ .bq-figma-app .bq-home-services-first .bq-figma-category:hover{transform:none}
+}
