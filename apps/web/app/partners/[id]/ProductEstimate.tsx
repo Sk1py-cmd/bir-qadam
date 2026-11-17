@@ -55,7 +55,7 @@ const translations={
  minus:'Decrease quantity',add:'Increase quantity',
  }
 } as const;
-const validMoney=(value:string)=>/^(0|[1-9]\d*)$/.test(value)&&BigInt(value)<=1_000_000_000_000n;
+const validMoney=(value:string)=>/^(0|[1-9]\d*)$/.test(value)&&BigInt(value)<=BigInt('1000000000000');
 const validQuote=(data:unknown,partnerId:string,items:{productId:string;quantity:number}[]):data is Quote=>{
  if(!data||typeof data!=='object')return false;
  const q=data as Partial<Quote>;
