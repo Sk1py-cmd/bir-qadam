@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LinearGradient} from 'expo-linear-gradient';
 import {Ionicons} from '@expo/vector-icons';
 import MobilePartnerDirectory, {isPartnerCategory} from './MobilePartnerDirectory';
+import MobileClassifiedDirectory from './MobileClassifiedDirectory';
 import {REGIONS, getRegionName, isValidRegion} from './regions';
 
 // Local photo crops come directly from the user's approved slider mockup.
@@ -57,8 +58,11 @@ const WORDS = {
     location: 'O‘zbekiston bo‘ylab', find: 'Xizmatni tanlang', services: 'Xizmatlar',
     coming: 'Tez orada', comingText: 'Bu xizmat hozircha mobil prototipda. Buyurtma berish keyingi bosqichda qo‘shiladi.',
     back: 'Bosh sahifa', status: 'Mobil ilova prototipi',
-    categories: ['Taksi', 'Restoranlar', 'Do‘konlar', 'Yetkazish', 'Mehmonxonalar', 'Transport', 'Tibbiyot', 'Boshqa'],
-    descriptions: ['Shahar bo‘ylab', 'Taom va kafe', 'Xaridlar', 'Jo‘natmalar', 'Dam olish', 'Shaharlararo', 'Yaqin yordam', 'Ko‘proq xizmat'],
+    categories: ['Taksi', 'Restoranlar', 'Do‘konlar', 'Yetkazish', 'Mehmonxonalar', 'Transport', 'Tibbiyot', 'Boshqa', "Barcha hamkorlar", "Sartaroshlar", "Go‘zallik", "Avtoservis", "Ustalar va xizmatlar", "Ta’lim", "Kurslar", "Repetitorlar", "Xususiy maktablar"],
+    descriptions: ['Shahar bo‘ylab', 'Taom va kafe', 'Xaridlar', 'Jo‘natmalar', 'Dam olish', 'Shaharlararo', 'Yaqin yordam', 'Ko‘proq xizmat', "Tasdiqlangan hamkorlar", "Soch turmaklash", "Salonlar va parvarish", "Avtomobil xizmatlari", "Mutaxassislar", "O‘qish va rivojlanish", "Til, IT va kasb", "Fan va imtihonlar", "Maktab ta’limi"],
+    tabs: ["Asosiy","Xizmatlar","E’lonlar","Yangiliklar","Profil"], educationHint: "O‘quv yo‘nalishini tanlang",
+    noNews: "Yangiliklar bo‘limi hali ishga tushmagan.", profileHint: "Til, hudud va ko‘rinishni sozlang. Mijoz akkaunti hali ulanmagan.",
+    openSettings: "Sozlamalarni ochish", allCategories: "Barcha xizmatlar",
   },
   ru: {
     tag: 'BIR QADAM — ПО ВСЕМУ УЗБЕКИСТАНУ',
@@ -81,8 +85,11 @@ const WORDS = {
     location: 'По Узбекистану', find: 'Выберите услугу', services: 'Услуги',
     coming: 'Скоро', comingText: 'В мобильном прототипе этот сервис пока недоступен. Оформление заказов добавим позже.',
     back: 'На главную', status: 'Прототип мобильного приложения',
-    categories: ['Такси', 'Рестораны', 'Магазины', 'Доставка', 'Отели', 'Транспорт', 'Медицина', 'Другое'],
-    descriptions: ['По городу', 'Еда и кафе', 'Покупки', 'Посылки', 'Отдых', 'Межгород', 'Помощь рядом', 'Все услуги'],
+    categories: ['Такси', 'Рестораны', 'Магазины', 'Доставка', 'Отели', 'Транспорт', 'Медицина', 'Другое', "Все партнёры", "Парикмахерские", "Красота", "Автосервисы", "Мастера и услуги", "Образование", "Курсы", "Репетиторы", "Частные школы"],
+    descriptions: ['По городу', 'Еда и кафе', 'Покупки', 'Посылки', 'Отдых', 'Межгород', 'Помощь рядом', 'Все услуги', "Подтверждённые партнёры", "Стрижки и укладки", "Салоны и уход", "Автомобильные услуги", "Специалисты", "Учёба и развитие", "Языки, IT и профессии", "Школьные предметы", "Школьное образование"],
+    tabs: ["Главная","Услуги","Объявления","Новости","Профиль"], educationHint: "Выберите направление обучения",
+    noNews: "Новости пока не запущены. Мы не показываем выдуманные публикации.", profileHint: "Настройте язык, регион и оформление. Вход клиента пока не подключён.",
+    openSettings: "Открыть настройки", allCategories: "Все услуги",
   },
   en: {
     tag: 'BIR QADAM — ACROSS UZBEKISTAN',
@@ -105,11 +112,19 @@ const WORDS = {
     location: 'Across Uzbekistan', find: 'Choose a service', services: 'Services',
     coming: 'Coming soon', comingText: 'This service is not yet available in the mobile prototype. Ordering will be added later.',
     back: 'Home', status: 'Mobile app prototype',
-    categories: ['Taxi', 'Restaurants', 'Shops', 'Delivery', 'Hotels', 'Transport', 'Medical', 'More'],
-    descriptions: ['Around town', 'Food and cafés', 'Shopping', 'Parcels', 'Places to stay', 'Between cities', 'Nearby care', 'More services'],
+    categories: ['Taxi', 'Restaurants', 'Shops', 'Delivery', 'Hotels', 'Transport', 'Medical', 'More', "All partners", "Hairdressers", "Beauty", "Auto services", "Professionals", "Education", "Courses", "Tutors", "Private schools"],
+    descriptions: ['Around town', 'Food and cafés', 'Shopping', 'Parcels', 'Places to stay', 'Between cities', 'Nearby care', 'More services', "Approved partners", "Haircuts", "Salons and care", "Car services", "Local specialists", "Learn and grow", "Languages, IT, skills", "School subjects", "School education"],
+    tabs: ["Home","Services","Classifieds","News","Profile"], educationHint: "Choose an education category",
+    noNews: "News has not launched yet. No fabricated stories are shown.", profileHint: "Set your language, region and appearance. Customer sign-in is not available yet.",
+    openSettings: "Open settings", allCategories: "All services",
   },
 };
-const ICONS = ['car-outline', 'restaurant-outline', 'bag-handle-outline', 'cube-outline', 'bed-outline', 'bus-outline', 'medkit-outline', 'grid-outline'];
+const ICONS=['car-outline','restaurant-outline','bag-handle-outline','cube-outline','bed-outline','bus-outline','medkit-outline','grid-outline',
+ 'storefront-outline','cut-outline','sparkles-outline','construct-outline','hammer-outline','school-outline','book-outline','people-outline','school-outline'];
+const HOME_CATEGORIES=[0,1,2,3,9,6,12,4,11,5,13,7];
+const ALL_CATEGORIES=[0,1,2,3,9,10,6,11,12,4,5,13,7];
+const EDUCATION_CHILDREN=[14,15,16];
+const NAV_TABS=[['home','home-outline'],['services','grid-outline'],['ads','megaphone-outline'],['news','newspaper-outline'],['profile','person-outline']];
 const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v2', 'bq.mobile.region'];
 
 function Label({children, style, ...props}) {
@@ -129,6 +144,7 @@ export default function App() {
   const [regionPickerOpen, setRegionPickerOpen] = useState(false);
   const [regionId, setRegionId] = useState('all');
   const [screen, setScreen] = useState(null);
+  const [tab,setTab]=useState('home');
   const [broken, setBroken] = useState({});
   const [reduceMotion, setReduceMotion] = useState(false);
   const swipeX = useRef(0);
@@ -197,10 +213,25 @@ export default function App() {
   const showIntro = () => {
     setSettingsOpen(false);
     setScreen(null);
+    setTab('home');
     setSlide(0);
     setIntroDone(false);
   };
 
+  const showCategory=index=>{setScreen(index);setTab('services');};
+  const switchTab=next=>{setScreen(null);setTab(next);};
+  const categoryGrid=indices=><View style={s.categories}>{indices.map(index=>
+    <Pressable key={index} accessibilityRole="button" onPress={()=>showCategory(index)}
+      style={[s.category,{backgroundColor:surface,width:tablet?'31.8%':compact?'48.3%':'48.6%'}]}>
+      <View style={[s.categoryIconWrap,{backgroundColor:isDark?'#344038':'#F0F3EB'}]}>
+        <Ionicons name={ICONS[index]||'grid-outline'} size={23} color={foreground}/>
+      </View>
+      <View style={s.categoryFooter}>
+        <Label numberOfLines={2} style={[s.categoryName,{color:foreground}]}>{copy.categories[index]}</Label>
+        <Ionicons name="arrow-up-forward" size={15} color={secondary}/>
+      </View>
+      <Label numberOfLines={2} style={[s.categoryDesc,{color:secondary}]}>{copy.descriptions[index]}</Label>
+    </Pressable>)}</View>;
   const openStaffPortal = () => {
     if (!staffPortalUrl) return;
     setSettingsOpen(false);
@@ -368,7 +399,7 @@ export default function App() {
           </View>
           {screen !== null ? (
             <>
-              <Pressable onPress={() => setScreen(null)} accessibilityRole="button" style={s.backButton}>
+              <Pressable onPress={() => setScreen(screen>=14&&screen<=16?13:null)} accessibilityRole="button" style={s.backButton}>
                 <Ionicons name="arrow-back" size={19} color={secondary}/>
                 <Label style={[s.backText, {color: secondary}]}>{copy.back}</Label>
               </Pressable>
@@ -381,7 +412,18 @@ export default function App() {
                   <Label style={[s.categoryPageSubtitle, {color: secondary}]}>{screen === 8 ? copy.browseHint : copy.descriptions[screen]}</Label>
                 </View>
               </View>
-              {isPartnerCategory(screen) ?
+              {screen===13 ? <View style={s.educationChildren}>
+                <Label style={[s.sectionSubtitle,{color:secondary}]}>{copy.educationHint}</Label>
+                {EDUCATION_CHILDREN.map(index=><Pressable key={index} accessibilityRole="button"
+                  onPress={()=>showCategory(index)} style={[s.educationRow,{backgroundColor:surface}]}>
+                  <View style={[s.educationIcon,{backgroundColor:bg}]}><Ionicons name={ICONS[index]} size={23} color={foreground}/></View>
+                  <View style={{flex:1}}>
+                    <Label style={[s.categoryName,{color:foreground}]}>{copy.categories[index]}</Label>
+                    <Label style={[s.categoryDesc,{color:secondary}]}>{copy.descriptions[index]}</Label>
+                  </View>
+                  <Ionicons name="chevron-forward" size={19} color={secondary}/>
+                </Pressable>)}
+              </View> : isPartnerCategory(screen) ?
                 <MobilePartnerDirectory key={screen + '-' + regionId} categoryIndex={screen} locale={lang}
                   regionId={regionId} theme={{text: foreground, muted: secondary, card: surface, soft: bg, accent: brand.accent, ink: brand.ink}} /> :
                 <View style={[s.noticeCard, {backgroundColor: surface}]}>
@@ -390,14 +432,40 @@ export default function App() {
                   <Label style={[s.noticeText, {color: secondary}]}>{copy.comingText}</Label>
                 </View>}
             </>
-          ) : (
+          ) : tab==='ads' ? <MobileClassifiedDirectory locale={lang}
+                theme={{text:foreground,muted:secondary,card:surface,soft:bg,accent:brand.accent,ink:brand.ink}}/> :
+          tab==='news' ? <View style={s.tabInfoWrap}>
+                <Ionicons name="newspaper-outline" size={34} color={secondary}/>
+                <Label style={[s.sectionTitle,{color:foreground}]}>{copy.tabs[3]}</Label>
+                <Label style={[s.noticeText,{color:secondary}]}>{copy.noNews}</Label>
+          </View> :
+          tab==='profile' ? <View style={s.tabInfoWrap}>
+                <Ionicons name="person-circle-outline" size={34} color={secondary}/>
+                <Label style={[s.sectionTitle,{color:foreground}]}>{copy.tabs[4]}</Label>
+                <Label style={[s.noticeText,{color:secondary}]}>{copy.profileHint}</Label>
+                <Pressable accessibilityRole="button" onPress={()=>setRegionPickerOpen(true)} style={[s.profileRow,{backgroundColor:surface}]}>
+                  <Ionicons name="location-outline" size={20} color={foreground}/>
+                  <Label style={[s.backText,{color:foreground,flex:1}]}>{selectedRegionName}</Label>
+                  <Ionicons name="chevron-forward" size={17} color={secondary}/>
+                </Pressable>
+                <Pressable accessibilityRole="button" onPress={()=>setSettingsOpen(true)} style={[s.profileRow,{backgroundColor:surface}]}>
+                  <Ionicons name="options-outline" size={20} color={foreground}/>
+                  <Label style={[s.backText,{color:foreground,flex:1}]}>{copy.openSettings}</Label>
+                  <Ionicons name="chevron-forward" size={17} color={secondary}/>
+                </Pressable>
+          </View> :
+          tab==='services' ? <View style={s.tabInfoWrap}>
+                <Label style={[s.sectionTitle,{color:foreground}]}>{copy.allCategories}</Label>
+                <Label style={[s.sectionSubtitle,{color:secondary}]}>{copy.browseHint}</Label>
+                <View style={{marginTop:15}}>{categoryGrid(ALL_CATEGORIES)}</View>
+          </View> : (
             <>
               <View style={s.heroSection}>
                 <View style={[s.heroAccent, {backgroundColor: brand.accent}]} />
                 <Label style={[s.homeEyebrow, {color: secondary}]}>{copy.homeTag}</Label>
                 <Label style={[s.homeHeading, {color: foreground, fontSize: compact ? 33 : 39}]}>{copy.homeTitle}</Label>
                 <Label style={[s.homeSubtitle, {color: secondary}]}>{copy.homeSubtitle}</Label>
-                <Pressable onPress={() => setScreen(8)} accessibilityRole="button"
+                <Pressable onPress={() => showCategory(8)} accessibilityRole="button"
                   style={[s.heroButton, {backgroundColor: brand.accent}]}>
                   <Label style={[s.heroButtonLabel, {color: brand.ink}]}>{copy.viewPartners}</Label>
                   <Ionicons name="arrow-forward" size={20} color={brand.ink} />
@@ -409,21 +477,7 @@ export default function App() {
                   <Label style={[s.sectionSubtitle, {color: secondary}]}>{copy.browseHint}</Label>
                 </View>
               </View>
-              <View style={s.categories}>
-                {copy.categories.map((name, index) => (
-                  <Pressable accessibilityRole="button" key={index} onPress={() => setScreen(index)}
-                    style={[s.category, {backgroundColor: surface, width: tablet ? '31.8%' : compact ? '48.3%' : '48.6%'}]}>
-                    <View style={[s.categoryIconWrap, {backgroundColor: isDark ? '#344038' : '#F0F3EB'}]}>
-                      <Ionicons name={ICONS[index]} size={23} color={foreground} />
-                    </View>
-                    <View style={s.categoryFooter}>
-                      <Label numberOfLines={2} style={[s.categoryName, {color: foreground}]}>{name}</Label>
-                      <Ionicons name="arrow-up-forward" size={15} color={secondary} />
-                    </View>
-                    <Label numberOfLines={2} style={[s.categoryDesc, {color: secondary}]}>{copy.descriptions[index]}</Label>
-                  </Pressable>
-                ))}
-              </View>
+              {categoryGrid(HOME_CATEGORIES)}
               <View style={[s.homeBanner, {backgroundColor: surface}]}>
                 <View style={[s.bannerMarker, {backgroundColor: brand.accent}]} />
                 <Label style={[s.bannerBrand, {color: secondary}]}>BIR QADAM</Label>
@@ -434,6 +488,18 @@ export default function App() {
           )}
         </View>
       </ScrollView>
+      <View style={[s.tabbar,{backgroundColor:surface,borderTopColor:isDark?'#3A4540':'#E6EAE4'}]}>
+        {NAV_TABS.map(([id,icon],index)=>{
+          const active=(screen!==null?'services':tab)===id;
+          return <Pressable key={id} accessibilityRole="button" accessibilityLabel={copy.tabs[index]}
+            accessibilityState={{selected:active}} onPress={()=>switchTab(id)} style={s.tabbarButton}>
+            <View style={[s.tabbarIcon,{backgroundColor:active?brand.accent:'transparent'}]}>
+              <Ionicons name={icon} size={21} color={active?brand.ink:secondary}/>
+            </View>
+            <Label numberOfLines={1} style={[s.tabbarLabel,{color:active?foreground:secondary}]}>{copy.tabs[index]}</Label>
+          </Pressable>;
+        })}
+      </View>
       {settingsSheet}
       {regionSheet}
     </SafeAreaView>
@@ -528,6 +594,15 @@ const s = StyleSheet.create({
   bannerBrand: {fontSize: 11, letterSpacing: 1.5, fontWeight: '800'},
   bannerBody: {fontSize: 19, fontWeight: '800', lineHeight: 27, marginTop: 12},
   homeFootnote: {fontSize: 11, marginTop: 22, textAlign: 'center'},
+  tabbar:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderTopWidth:1,paddingHorizontal:5,paddingVertical:5,paddingBottom:10},
+  tabbarButton:{minHeight:57,flex:1,alignItems:'center',justifyContent:'center',gap:4},
+  tabbarIcon:{width:44,height:31,alignItems:'center',justifyContent:'center',borderRadius:12},
+  tabbarLabel:{fontSize:10,fontWeight:'700',letterSpacing:-.1},
+  tabInfoWrap:{paddingTop:32,paddingBottom:18,gap:12},
+  profileRow:{minHeight:55,borderRadius:15,flexDirection:'row',alignItems:'center',paddingHorizontal:15,gap:12},
+  educationChildren:{gap:10,marginTop:4},
+  educationRow:{minHeight:79,borderRadius:17,paddingHorizontal:15,paddingVertical:11,flexDirection:'row',alignItems:'center',gap:12},
+  educationIcon:{height:46,width:46,borderRadius:13,alignItems:'center',justifyContent:'center'},
   backButton: {marginTop: 28, marginBottom: 20, flexDirection: 'row', alignItems: 'center', gap: 8},
   backText: {fontSize: 14, fontWeight: '700'},
   detailIcon: {fontSize: 54, marginTop: 15, marginBottom: 20},

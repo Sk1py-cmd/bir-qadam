@@ -4,14 +4,15 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:figma-baseline && npm run test:order-quote && npm run test:offer-quote && npm run test:education && npm run test:contrast && npm run test:admin-scope && next build",
+    "build": "npm run test:figma-baseline && npm run test:order-quote && npm run test:offer-quote && npm run test:education && npm run test:mobile-parity && npm run test:contrast && npm run test:admin-scope && next build",
     "start": "next start",
     "test:contrast": "node scripts/check-theme-contrast.mjs",
     "test:admin-scope": "node scripts/check-admin-scope.mjs",
     "test:figma-baseline": "node scripts/check-figma-baseline.mjs",
     "test:order-quote": "node scripts/check-order-quote.mjs",
     "test:offer-quote": "node scripts/check-offer-quote.mjs",
-    "test:education": "node scripts/check-education.mjs"
+    "test:education": "node scripts/check-education.mjs",
+    "test:mobile-parity": "node scripts/check-mobile-parity.mjs"
   },
   "dependencies": {
     "next": "^15.5.0",

@@ -54,6 +54,13 @@ const FILTERS = {
   6: {kind: 'service', category: 'medical'},
   7: {kind: 'service'},
   8: {}, // all verified partner categories
+  9: {kind: 'service', category: 'barber'},
+  10: {kind: 'service', category: 'beauty'},
+  11: {kind: 'service', category: 'automotive'},
+  12: {kind: 'service'}, // professionals (all approved service partners)
+  14: {kind: 'service', category: 'education_courses'},
+  15: {kind: 'service', category: 'education_tutors'},
+  16: {kind: 'service', category: 'education_schools'}
 };
 
 export const isPartnerCategory = index => Object.prototype.hasOwnProperty.call(FILTERS, index);
