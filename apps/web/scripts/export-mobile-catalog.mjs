@@ -17,6 +17,7 @@ const handlers = [
   "app/api/checkout/offer-quote/route.ts",
   "app/lib/offer-quote.mjs",
   "app/lib/offer-quote.d.mts",
+  "app/lib/store-categories.ts",
   "app/lib/marketplace-validation.ts"
 ];
 for (const file of handlers) {
