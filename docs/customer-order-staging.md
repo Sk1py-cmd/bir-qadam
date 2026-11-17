@@ -1,0 +1,27 @@
+# Customer orders — staged server implementation (17 November 2026)
+
+## Done in source (not yet live)
+
+- Compatible order items referencing either existing legacy `products` or newer `partner_offers` (exactly one reference).
+- Customer order request validation: strict shape, Uzbekistan phone, bounded address and note, partner UUID, per-request idempotency UUID and up to 20 offers with quantities 1–20.
+- Transactional order creation with server-side offer prices and locks, snapshot of price and recipient, event `pending`, duplicate request detection and PostgreSQL advisory serialization.
+- Customer-owned order lookup includes status and line items, but not other customers' orders.
+- Sensitive customer endpoints are **off by default** unless `BQ_CUSTOMER_ORDERING_ENABLED=true` is explicitly set. This flag is not currently set.
+- Revocable customer-session schema and lookup. There is **no** public OTP issuance endpoint yet. Backend accepts a session only when a server-created, unexpired token maps to an `auth_identities` `phone_otp` record that exactly matches the verified customer's account phone and verification timestamp.
+- Shared transition policy: a partner owner can accept/prepare, assigned couriers can pick up/deliver with verification, buyer can cancel before acceptance. A sale/commission only accrues after verified delivery. **No partner/courier status mutation endpoint is live.**
+
+## Critical blockers before live orders
+
+1. Connect an SMS OTP provider and implement secure issuance/revocation of `customer_sessions`. Require rate limits, anti-enumeration, session rotation and persistent abuse controls. NEVER create a trusted session from a client-supplied user ID or phone without OTP proof.
+2. Create partner-owned sessions with backend identity proof, and courier assignment with delivery confirmation evidence. Each actor needs server-enforced object authorization.
+3. Finish reliable cancellation/refund and delivery-fee calculations. Define how courier proof is verified, do not accept an arbitrary `hasDeliveryProof` value from a client.
+4. Integrate payment with provider callbacks, secure accounting and idempotent settlements. `pending` is not a completed sale.
+5. Prepare a **separate staging database**; preview Vercel currently has no Preview DB environment. Do not use a copied production database containing real customer data for test runs without anonymization and explicit authorization.
+6. Apply migration `018_customer_checkout_foundation.sql` to staging via the migration runner *after backup and schema review*. Never apply a migration just by opening a preview or running Next.js build.
+7. Perform device tests on Android and iOS; review against the existing original Figma brand file before production release.
+
+### Security
+
+- No database mutation was performed by this code change; `018` is a source migration file only.
+- Do not enable the order feature flag until OTP and partner/courier flows are implemented and tested. Current onboarding/checkout remains a preview, not working commerce.
+- No live charges or production changes.
