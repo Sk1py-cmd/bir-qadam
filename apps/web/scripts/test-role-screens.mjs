@@ -96,7 +96,7 @@ try {
  assert.equal(stale.status(),409);
  // The visible rejection and unchanged database are the user-facing contract.
  console.log('Changed price rejected with 409');
- await client.getByRole('alert').waitFor();
+ await client.locator('.bq-checkout-review').getByRole('alert').waitFor();
  assert.equal((await db.query('SELECT count(*)::int AS n FROM orders WHERE partner_id=$1',[store.id])).rows[0].n,0);
  await db.query('UPDATE partner_offers SET price_uzs=21000 WHERE id=$1',[offer.id]);
  const [submitted]=await Promise.all([client.waitForResponse(r=>r.url()===base+'/api/orders'),client.locator('.bq-checkout-review .bq-estimate-action').click()]);
