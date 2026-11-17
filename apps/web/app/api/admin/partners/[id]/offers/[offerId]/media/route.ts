@@ -1,5 +1,6 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../../../../../lib/admin-server';
+import {canManagePartner} from '../../../../../../../lib/admin-access';
 import {MAX_UPLOAD_BYTES,readMedia} from '../../../../../../../lib/market-media';
 import {recordId} from '../../../../../../../lib/marketplace-validation';
 export const runtime='nodejs';export const dynamic='force-dynamic';
@@ -22,6 +23,7 @@ export async function PUT(req:NextRequest,ctx:C){
  if(requestedNew.length!==media.length||requestedNew.some(i=>!Number.isInteger(i)||i<0||i>=media.length)||new Set(requestedNew).size!==media.length)return fail(400,'invalid_order');
  try{
   const admin=await adminFromToken(req.cookies.get(ADMIN_COOKIE)?.value);if(!admin)return fail(401,'unauthorized');
+  if(!await canManagePartner(admin,id))return fail(403,'Region not assigned');
   const db=await pool().connect();
   try{
    await db.query('BEGIN');

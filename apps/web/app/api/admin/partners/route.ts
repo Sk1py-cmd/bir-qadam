@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../lib/admin-server';
 import {partnerData} from '../../../lib/marketplace-validation';
+import {allowedAdminRegions} from '../../../lib/admin-access';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -10,9 +11,13 @@ export async function GET(request:NextRequest){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
+  const regions=await allowedAdminRegions(admin,'partners');
   const data=await pool().query(`SELECT p.id,p.name,p.kind,p.service_category AS category,p.city,p.region_code AS "regionCode",p.address,p.description,p.photo_url AS "photoUrl",p.public_phone AS "publicPhone",p.is_active AS active,
     u.phone AS "ownerPhone",p.created_at AS "createdAt"
-    FROM partners p JOIN users u ON u.id=p.owner_id ORDER BY p.created_at DESC LIMIT 300`);
+    FROM partners p JOIN users u ON u.id=p.owner_id
+    WHERE ($1::boolean OR p.region_code=ANY($2::text[]))
+    ORDER BY p.created_at DESC LIMIT 300`,
+    [regions===null,regions??[]]);
   return NextResponse.json({data:data.rows},{headers:{'Cache-Control':'no-store'}});
  }catch{return fail(503,'Database unavailable');}
 }
@@ -26,6 +31,8 @@ export async function POST(request:NextRequest){
   if(!admin)return fail(401,'Unauthorized');
   const x=parsed.data;
   if(!x.regionCode)return fail(400,'A verified region is required');
+  const regions=await allowedAdminRegions(admin,'partners');
+  if(regions!==null&&!regions.includes(x.regionCode))return fail(403,'Region not assigned');
   const db=await pool().connect();
   try{
    await db.query('BEGIN');

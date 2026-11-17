@@ -15,6 +15,7 @@ export async function GET(request:NextRequest){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
+  if(admin.role!=='super_admin')return fail(403,'Super Admin only');
   const result=await pool().query(select+' ORDER BY created_at DESC LIMIT 200');
   return NextResponse.json({data:result.rows},{headers:{'Cache-Control':'no-store'}});
  }catch{return fail(503,'Database unavailable');}
@@ -26,6 +27,7 @@ export async function POST(request:NextRequest){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
+  if(admin.role!=='super_admin')return fail(403,'Super Admin only');
   const input=parsed.data;
   const values=[input.first,input.last,input.phone,input.region,input.make,input.model,input.plate.toUpperCase(),input.city,input.intercity,admin.id];
   const db=await pool().connect();

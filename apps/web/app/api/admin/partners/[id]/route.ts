@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../../lib/admin-server';
 import {partnerData,partnerStatus,recordId} from '../../../../lib/marketplace-validation';
+import {allowedAdminRegions,canManagePartner} from '../../../../lib/admin-access';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -15,6 +16,12 @@ async function change(request:NextRequest,ctx:C,statusOnly:boolean){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
+  if(!await canManagePartner(admin,id))return fail(403,'Region not assigned');
+  if(!statusOnly){
+   const nextRegion=partnerData.parse(parsed.data).regionCode;
+   const regions=await allowedAdminRegions(admin,'partners');
+   if(regions!==null&&(!nextRegion||!regions.includes(nextRegion)))return fail(403,'Target region not assigned');
+  }
   const db=await pool().connect();
   try{
    await db.query('BEGIN');

@@ -15,6 +15,7 @@ async function edit(request:NextRequest,context:Context,action:'update'|'status'
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
+  if(admin.role!=='super_admin')return fail(403,'Super Admin only');
   const conn=await pool().connect();
   try {
    await conn.query('BEGIN');

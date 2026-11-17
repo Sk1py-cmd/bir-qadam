@@ -1,5 +1,6 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../../../../lib/admin-server';
+import {canManagePartner} from '../../../../../../lib/admin-access';
 import {offerStatus,partnerOfferData,recordId} from '../../../../../../lib/marketplace-validation';
 
 export const runtime='nodejs';
@@ -15,6 +16,7 @@ async function edit(request:NextRequest,ctx:C,statusOnly:boolean){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
+  if(!await canManagePartner(admin,id))return fail(403,'Region not assigned');
   const db=await pool().connect();
   try{
    await db.query('BEGIN');

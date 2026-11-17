@@ -2,6 +2,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../../lib/admin-server';
 import {applicationReview} from '../../../../lib/application-validation';
 import {recordId} from '../../../../lib/marketplace-validation';
+import {canReviewApplication} from '../../../../lib/admin-access';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -16,6 +17,7 @@ export async function PATCH(request:NextRequest,ctx:Context){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
+  if(!await canReviewApplication(admin,id))return fail(403,'Region not assigned');
   const db=await pool().connect();
   try{
    await db.query('BEGIN');
@@ -31,9 +33,9 @@ export async function PATCH(request:NextRequest,ctx:Context){
     if(!owners.rowCount)throw Error('Owner not found');
     const ownerId=owners.rows[0].id;
     const partner=await db.query(`INSERT INTO partners
-     (owner_id,name,kind,service_category,city,address,description,public_phone,is_active)
-     VALUES($1,$2,$3,$4,$5,$6,$7,NULL,false) RETURNING id`,
-     [ownerId,row.name,row.kind,row.service_category,row.city,row.address||null,row.description]);
+     (owner_id,name,kind,service_category,city,address,description,public_phone,is_active,region_code)
+     VALUES($1,$2,$3,$4,$5,$6,$7,NULL,false,$8) RETURNING id`,
+     [ownerId,row.name,row.kind,row.service_category,row.city,row.address||null,row.description,row.region_code||null]);
     await db.query(`INSERT INTO partner_profile_photos(partner_id,content_type,body)
      SELECT $2,content_type,body FROM partner_application_photos WHERE application_id=$1
      ON CONFLICT(partner_id) DO NOTHING`,[id,partner.rows[0].id]);

@@ -9,6 +9,7 @@ export async function GET(request:NextRequest){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
+  if(admin.role!=='super_admin')return fail(403,'Super Admin only');
   const data=await pool().query(`SELECT id,title,description,category,city,contact_phone AS phone,
     price_uzs::text AS price,status,created_at AS "createdAt"
     FROM classified_ads ORDER BY created_at DESC LIMIT 300`);
@@ -22,6 +23,7 @@ export async function POST(request:NextRequest){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
+  if(admin.role!=='super_admin')return fail(403,'Super Admin only');
   const x=parsed.data,db=await pool().connect();
   try{
    await db.query('BEGIN');

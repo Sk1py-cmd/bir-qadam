@@ -1,5 +1,6 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../../../lib/admin-server';
+import {canManagePartner} from '../../../../../lib/admin-access';
 import {MAX_UPLOAD_BYTES,readMedia} from '../../../../../lib/market-media';
 import {recordId} from '../../../../../lib/marketplace-validation';
 export const runtime='nodejs';export const dynamic='force-dynamic';
@@ -10,6 +11,7 @@ export async function GET(req:NextRequest,ctx:C){
  if(!recordId.safeParse(id).success)return fail(400,'invalid_id');
  try{
   const admin=await adminFromToken(req.cookies.get(ADMIN_COOKIE)?.value);if(!admin)return fail(401,'unauthorized');
+  if(!await canManagePartner(admin,id))return fail(403,'Region not assigned');
   const result=await pool().query(`SELECT id,role,position,
    '/api/admin/partners/'||partner_id::text||'/media/'||id::text AS url FROM partner_media
    WHERE partner_id=$1 ORDER BY role,position`,[id]);
@@ -37,6 +39,7 @@ export async function PUT(req:NextRequest,ctx:C){
  }catch{return fail(400,'invalid_order')}
  try{
   const admin=await adminFromToken(req.cookies.get(ADMIN_COOKIE)?.value);if(!admin)return fail(401,'unauthorized');
+  if(!await canManagePartner(admin,id))return fail(403,'Region not assigned');
   const db=await pool().connect();
   try{
    await db.query('BEGIN');
