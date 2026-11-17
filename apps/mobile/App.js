@@ -397,7 +397,7 @@ function CustomerApp() {
   return (
     <SafeAreaView style={[s.root, {backgroundColor: bg}]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={bg} />
-      <ScrollView contentContainerStyle={[s.homeScroll, {minHeight: height * 0.86, paddingHorizontal: tablet ? 40 : 20}]} showsVerticalScrollIndicator={false}>
+      <ScrollView key={tab+'-'+(screen??'list')} contentContainerStyle={[s.homeScroll, {minHeight: height * 0.86, paddingHorizontal: tablet ? 40 : 20}]} showsVerticalScrollIndicator={false}>
         <View style={[s.homeWrap, {maxWidth: tablet ? 880 : 600}]}>
           <View style={s.homeTop}>
             <View>
