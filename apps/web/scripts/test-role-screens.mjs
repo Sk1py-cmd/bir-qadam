@@ -162,11 +162,15 @@ try {
  const creation=await created;
  assert.equal(creation.status(),200);
  console.log('Trip created');
- const trip=(await creation.json()).id;
+ const trip=await client.locator('[data-trip]').first().getAttribute('data-trip',{timeout:15000});
+ assert.ok(trip);
+ console.log('Passenger receipt visible');
  const card='[data-trip="'+trip+'"]';
  await Promise.all(drivers.slice(0,2).map(d=>d.page.locator(card).waitFor()));
- const outside=await request(taxi+'driver','GET',drivers[2].session,undefined,200);
- assert.equal(outside.rides.some(r=>r.id===trip),false);
+ console.log('Both eligible drivers received the trip');
+ const elsewhere=drivers[2].page;
+ await elsewhere.waitForResponse(r=>r.url()===base+taxi+'driver'&&r.ok(),{timeout:15000});
+ assert.equal(await elsewhere.locator(card).count(),0);
  console.log('Both drivers can see the trip');
  const attempts=await Promise.all(drivers.slice(0,2).map(async d=>{
   const reply=d.page.waitForResponse(r=>r.url()===base+taxi+'driver'&&r.request().method()==='POST');
