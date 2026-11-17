@@ -423,7 +423,7 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
        {id==='active'&&ratio!==null&&!preview&&<div className="bq-console-ratio" role="img" aria-label={ratio+'% '+t('activeRatio')}><span style={{width:ratio+'%'}}/></div>}
       </article>)}
      </div>
-     {!preview&&Object.values(stats).some(value=>value===null)&&<p className="bq-console-unavailable">{t('noStatsHint')}</p>}
+     {!preview&&statCards.some(card=>card.count===null)&&<p className="bq-console-unavailable">{t('noStatsHint')}</p>}
     </section>
 
     {!isSuper&&<section className="bq-console-region-assignments" aria-label={t('assignedRegions')}>
