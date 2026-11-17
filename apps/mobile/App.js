@@ -1,9 +1,10 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
-  AccessibilityInfo, Alert, Animated, Linking, Modal, Pressable, SafeAreaView,
+  AccessibilityInfo, Alert, Animated, Linking, Modal, Pressable,
   ScrollView, StatusBar, StyleSheet, Text, useColorScheme,
   useWindowDimensions, View,
 } from 'react-native';
+import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LinearGradient} from 'expo-linear-gradient';
 import {Ionicons} from '@expo/vector-icons';
@@ -132,6 +133,10 @@ function Label({children, style, ...props}) {
 }
 
 export default function App() {
+  return <SafeAreaProvider><CustomerApp /></SafeAreaProvider>;
+}
+
+function CustomerApp() {
   const scheme = useColorScheme();
   const {width, height} = useWindowDimensions();
   const [ready, setReady] = useState(false);
