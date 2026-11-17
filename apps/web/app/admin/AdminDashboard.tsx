@@ -161,13 +161,14 @@ const primary=[
  {id:'partners',icon:Handshake,key:'partners',href:'/admin/partners'},
  {id:'applications',icon:ClipboardList,key:'applications',href:'/admin/applications'},
  {id:'classifieds',icon:Megaphone,key:'classifieds',href:'/admin/classifieds'},
+ {id:'access',icon:UsersRound,key:'team',href:'/admin/access'},
  {id:'categories',icon:ShoppingBag,key:'categories',href:'#bq-console-services'}
 ] as const;
 const upcoming=[
  {id:'regions',icon:MapPinned,key:'regions'},
  {id:'orders',icon:PackageCheck,key:'orders'},
  {id:'finances',icon:Wallet,key:'finances'},
- {id:'team',icon:UsersRound,key:'team'}
+
 ] as const;
 const heroShowcase=[
  {id:'taxi',icon:CarFront,title:'showcaseTaxi',desc:'showcaseTaxiDesc',status:'showcaseDriverStatus',icons:[CarFront,MapPinned,UsersRound]},
@@ -207,7 +208,7 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
  const hasPartnerRights=managedRegions.length>0;
  const hasReviewRights=reviewRegions.length>0;
  const accessibleNav=primary.filter(item=>isSuper||
-  !(['drivers','classifieds'].includes(item.id)) &&
+  !(['drivers','classifieds','access'].includes(item.id)) &&
   (item.id!=='partners'||hasPartnerRights) &&
   (item.id!=='applications'||hasReviewRights));
  const assignedRegions=Array.from(new Set([...managedRegions,...reviewRegions])).sort();
@@ -277,7 +278,7 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
    <div className="bq-console-sidebar-subbrand"><span className="bq-console-tiny-dot"/>{t('controlCenter')}</div>
    <nav className="bq-console-nav" aria-label={t('manage')}>
     <p className="bq-console-nav-caption">{t('workspace')}</p>
-    {accessibleNav.map(({id,icon:Icon,key,href})=><Link key={id} href={preview?(id==='drivers'?'/admin/demo/drivers':id==='partners'?'/admin/demo/partners':id==='applications'?'/admin/demo/applications':id==='classifieds'?'/admin/demo/classifieds':id==='categories'?'#bq-console-services':'/admin/demo'):href}
+    {accessibleNav.map(({id,icon:Icon,key,href})=><Link key={id} href={preview?(id==='drivers'?'/admin/demo/drivers':id==='partners'?'/admin/demo/partners':id==='applications'?'/admin/demo/applications':id==='classifieds'?'/admin/demo/classifieds':id==='access'?'/admin/login':id==='categories'?'#bq-console-services':'/admin/demo'):href}
       className={'bq-console-nav-link'+(id==='overview'?' is-active':'')}
       onClick={()=>setDrawerOpen(false)} aria-current={id==='overview'?'page':undefined}>
       <Icon size={19} strokeWidth={1.75} aria-hidden="true"/><span>{t(key)}</span>

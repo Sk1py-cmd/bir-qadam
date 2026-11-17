@@ -35,8 +35,12 @@ An administrator may not move a partner to a region they do not manage. All phot
 
 ## Current limitations
 
-There is not yet a secure Super Admin UI for **granting/revoking** territory assignments; only the database model exists. We will build audited permission administration before enabling autonomous regional offices.
+Super Admin has a protected, responsive **`/admin/access`** page to grant and revoke whole-region permissions. Its `/api/admin/access` endpoints check the live Super Admin session and CSRF on mutations. Grant history stays in the assignment table using `revoked_at`; new grants do not promote roles or create new administrator accounts. This page and its API must be tested against staging sessions before production deployment.
 
 Drivers and classifieds are Super Admin-only as a fail-closed temporary policy. District-scoped CRUD, region-scoped classifieds, native administrator login, GPS, real paid bookings and payments are *not* implemented.
 
 No live data, credentials, permissions or production migrations were modified while preparing these changes.
+
+## Super Admin region access workflow
+
+After staging migration and administrator provisioning, sign into `/admin` as Super Admin, open **Access & roles**, select an existing admin and region, choose partner management and/or application-review permission, and save. This replaces the previous active whole-region assignment and preserves it as revoked history. The **Revoke** button requires an inline second confirmation. Ordinary admins cannot open this page or call its API. The system never automatically grants any permissions.
