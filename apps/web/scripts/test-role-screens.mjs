@@ -207,7 +207,7 @@ try {
   await fresh.goto(base+'/admin/security');
   await fresh.locator('#bq-admin-current').waitFor();
   await staffPage.goto(base+'/admin/orders');
-  await staffPage.locator('body').waitFor();
+  await staffPage.waitForURL(base+'/admin/orders');
   await otherDevice.context().close();
   await fresh.context().close();
  }
