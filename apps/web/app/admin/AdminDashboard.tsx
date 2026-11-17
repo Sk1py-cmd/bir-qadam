@@ -157,6 +157,7 @@ const textByLocale={
 
 const primary=[
  {id:'overview',icon:LayoutDashboard,key:'overview',href:'/admin'},
+ {id:'orders',icon:PackageCheck,key:'orders',href:'/admin/orders'},
  {id:'drivers',icon:CarFront,key:'drivers',href:'/admin/drivers'},
  {id:'partners',icon:Handshake,key:'partners',href:'/admin/partners'},
  {id:'applications',icon:ClipboardList,key:'applications',href:'/admin/applications'},
@@ -166,7 +167,6 @@ const primary=[
 ] as const;
 const upcoming=[
  {id:'regions',icon:MapPinned,key:'regions'},
- {id:'orders',icon:PackageCheck,key:'orders'},
  {id:'finances',icon:Wallet,key:'finances'},
 
 ] as const;
@@ -214,10 +214,10 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
    :hasReviewRights
     ?{href:'/admin/applications',label:t('regionApplications')}
     :null;
- const accessibleNav=primary.filter(item=>isSuper||
+ const accessibleNav=primary.filter(item=>(!preview||item.id!=='orders')&&(isSuper||
   !(['drivers','classifieds','access'].includes(item.id)) &&
-  (item.id!=='partners'||hasPartnerRights) &&
-  (item.id!=='applications'||hasReviewRights));
+  (!['orders','partners'].includes(item.id)||hasPartnerRights) &&
+  (item.id!=='applications'||hasReviewRights)));
  const assignedRegions=Array.from(new Set([...managedRegions,...reviewRegions])).sort();
  const fmt=(n:number|null)=>n===null?'—':new Intl.NumberFormat(locale==='en'?'en-US':locale==='ru'?'ru-RU':'uz-UZ').format(n);
  const loginHref='/admin/login';
@@ -292,7 +292,7 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
       {id==='drivers'&&<ChevronRight size={15} className="bq-console-nav-chevron" aria-hidden="true"/>}
     </Link>)}
     <p className="bq-console-nav-caption bq-console-nav-caption-second">{t('manage')}</p>
-    {upcoming.filter(item=>isSuper||item.id==='orders').map(({id,icon:Icon,key})=><div className="bq-console-nav-link is-disabled" key={id}>
+    {upcoming.filter(()=>isSuper).map(({id,icon:Icon,key})=><div className="bq-console-nav-link is-disabled" key={id}>
       <Icon size={19} strokeWidth={1.6} aria-hidden="true"/><span>{t(key)}</span>
       <small>{t('soon')}</small>
     </div>)}
@@ -505,7 +505,6 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
      <div className="bq-console-roadmap-grid">
       {[
        {id:'regions',icon:MapPinned,title:'regions',desc:'regionText'},
-       {id:'orders',icon:PackageCheck,title:'orders',desc:'orderText'},
        {id:'finances',icon:Wallet,title:'finances',desc:'financeText'}
       ].map(({id,icon:Icon,title,desc})=><article className="bq-console-roadmap-item" key={id}>
        <span className="bq-console-roadmap-icon"><Icon size={21} strokeWidth={1.65}/></span>
