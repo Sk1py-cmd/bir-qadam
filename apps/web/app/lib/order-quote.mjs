@@ -1,5 +1,5 @@
 // A price estimate is not an order. Prices must come from trusted DB rows.
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_SUBTOTAL_UZS=1_000_000_000_000n;
 
 export class QuoteError extends Error {
