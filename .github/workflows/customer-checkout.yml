@@ -19,6 +19,9 @@ on:
       - 'services/api/sql/**'
       - '.github/workflows/customer-checkout.yml'
   workflow_dispatch:
+concurrency:
+  group: checkout-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -66,4 +69,4 @@ jobs:
             if curl -fsS http://localhost:3000/apply -o /dev/null; then break; fi
             sleep 2
           done
-          node scripts/test-role-screens.mjs
+          timeout 240s node scripts/test-role-screens.mjs

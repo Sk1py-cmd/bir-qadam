@@ -18,7 +18,7 @@ async function account(role,phone,username){
 }
 async function staff(browser,user){
  const context=await browser.newContext();
- const page=await context.newPage();
+ const page=await context.newPage();page.setDefaultTimeout(20000);page.setDefaultNavigationTimeout(30000);
  await page.goto(base+'/admin/login');
  await page.locator('#bq-super-login').fill(user.login);
  await page.locator('#bq-super-pass').fill(user.password);
@@ -55,7 +55,8 @@ try {
    const {rows:[store]}=await db.query("INSERT INTO partners(owner_id,name,kind,city,region_code,is_active) VALUES($1,$2,'store',$3,$3,true) RETURNING id",[owner.id,name,region]);
    if(region==='UZB002')await db.query("INSERT INTO orders(customer_id,partner_id,total_uzs,delivery_address,status) VALUES($1,$2,18000,'QA','pending')",[customer.id,store.id]);
  }
- let client=await browser.newPage({viewport:{width:390,height:844}});
+ let client=await browser.newPage({viewport:{width:390,height:844}});client.setDefaultTimeout(20000);client.setDefaultNavigationTimeout(30000);
+ console.log('Checking customer navigation');
  await client.goto(base);
  for(const path of ['/shops','/restaurants','/services/education/tutors','/market/partners','/market/classifieds','/apply']){
    const link=client.locator('a[href="'+path+'"]').first();
@@ -82,7 +83,8 @@ try {
  await fields.locator('input[type=tel]').fill('+998000000047');
  await fields.locator('textarea').first().fill('QA Namangan street 10');
  await fields.getByRole('button').click();
- const partner=await browser.newPage();
+ const partner=await browser.newPage();partner.setDefaultTimeout(20000);
+ console.log('Checking quote price consent and partner workspace');
  await partner.context().addCookies([{name:'bq_partner_session',value:seller.split('=')[1],url:base,httpOnly:true}]);
  await partner.goto(base+'/partner');
  await partner.locator('#bq-partner-orders').waitFor();
@@ -124,7 +126,8 @@ try {
  await db.query('UPDATE partner_offers SET is_active=true WHERE id=$1',[offer.id]);
  const cancellable=await request('/api/orders','POST',buyer,{...checkout,idempotencyKey:randomUUID()},201);
  // Reopen the receipt through the ordinary form with a retried, existing request.
- const cancellationPage=await browser.newPage({viewport:{width:390,height:844}});
+ const cancellationPage=await browser.newPage({viewport:{width:390,height:844}});cancellationPage.setDefaultTimeout(20000);
+ console.log('Checking buyer cancellation in browser');
  await cancellationPage.context().addCookies([{name:cookieName,value:cookieValue,url:base,httpOnly:true}]);
  await cancellationPage.goto(base+'/market/partners/'+store.id);
  await cancellationPage.locator('.bq-estimate-stepper button').last().click();
@@ -155,6 +158,7 @@ try {
  console.log('PASS: price changes, missing offers, duplicate submits, buyer cancellation, ownership, CSRF and accept/cancel race.');
  await Promise.all([client.waitForResponse(r=>r.url().includes('/api/market/partners?')&&r.url().includes('electronics')&&r.ok()),client.goto(base+'/shops/electronics')]);
  assert.equal(await client.getByText('QA Namangan shop',{exact:true}).count(),0);
+ console.log('Checking regional order journals');
  const head=await staff(browser,supervisor);
  await head.goto(base+'/admin/access');
  const form=head.locator('form');
@@ -263,4 +267,7 @@ try {
  console.log('PASS: city taxi online, region dispatch, single winner, passenger updates, completion and admin scope.');
  console.log('PASS: customer navigation, supervisor grants, regional and nationwide orders in Chromium.');
  }
+} catch(error){
+ for(const context of browser.contexts())for(const page of context.pages())console.error('CHECK FAILED AT',page.url(),await page.locator('body').innerText({timeout:3000}).then(t=>t.slice(0,2500)).catch(()=>''));
+ throw error;
 } finally {await browser.close();await db.end();}
