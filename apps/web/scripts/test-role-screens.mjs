@@ -124,6 +124,12 @@ try {
  // Exercise dispatch with independent passenger, driver and administrator sessions.
  client.setDefaultTimeout(25000);
  client.on('response',r=>{if(r.url().includes('/api/taxi/')&&r.status()>=400)console.log('Passenger API:',r.status());});
+ const watchdog=setTimeout(async()=>{
+   console.error('Dispatch check exceeded two minutes');
+   for(const ctx of browser.contexts())for(const page of ctx.pages())console.error('Open page:',page.url());
+   process.exit(1);
+ },120000);
+ watchdog.unref();
  console.log('Starting city taxi flow');
  const taxi='/api/taxi/';
  async function driverPage(phone,region,plate){
@@ -131,6 +137,7 @@ try {
   const session=await verifiedSession(user.rows[0].id,phone,'customer');
   await db.query(`INSERT INTO drivers(first_name,last_name,phone_e164,region_code,vehicle_make,vehicle_model,license_plate,city_rides,intercity_rides,created_by,status)
     VALUES('QA','Driver',$1,$2,'Chevrolet','Cobalt',$3,true,false,$4,'active')`,[phone,region,plate,supervisor.id]);
+  console.log('Opening driver session',plate);
   const page=await browser.newPage();
   await page.context().addCookies([{name:'bq_customer_session',value:session.split('=')[1],url:base,httpOnly:true}]);
   page.setDefaultTimeout(25000);
@@ -138,6 +145,7 @@ try {
   await page.goto(base+'/taxi/driver');
   await page.locator('[data-action=online]').click();
   await page.locator('[data-action=offline]').waitFor();
+  console.log('Driver is online',plate);
   return {page,session,plate};
  }
  const drivers=[];
@@ -182,6 +190,7 @@ try {
   await staffPage.locator(card).waitFor();
   assert.equal(await staffPage.locator('[data-trip="'+foreign.rows[0].id+'"]').count(),staffPage===head?1:0);
  }
+ clearTimeout(watchdog);
  console.log('PASS: city taxi online, region dispatch, single winner, passenger updates, completion and admin scope.');
  console.log('PASS: customer navigation, supervisor grants, regional and nationwide orders in Chromium.');
 } finally {await browser.close();await db.end();}
