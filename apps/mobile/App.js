@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
-  AccessibilityInfo, Animated, Modal, Pressable, SafeAreaView,
+  AccessibilityInfo, Alert, Animated, Linking, Modal, Pressable, SafeAreaView,
   ScrollView, StatusBar, StyleSheet, Text, useColorScheme,
   useWindowDimensions, View,
 } from 'react-native';
@@ -20,6 +20,13 @@ const PHOTOS = [
   {id: 'delivery', source: require('./assets/onboarding/slide-5.webp')},
   {id: 'business', source: require('./assets/onboarding/slide-6.webp')},
 ];
+
+// Administrator sign-in uses the system browser, never a WebView or local token storage.
+// The server owns the session in a secure HttpOnly cookie.
+const configuredWebBase = (process.env.EXPO_PUBLIC_BIR_QADAM_WEB_URL || '').trim().replace(/\/+$/, '');
+const staffPortalUrl = /^https:\/\/[^/]+$/i.test(configuredWebBase) &&
+  !/\.example$/i.test(configuredWebBase.split('/')[2] || '')
+  ? configuredWebBase + '/admin/login' : null;
 
 const PALETTES = {
   sage: {name: 'Sage', accent: '#BAE622', ink: '#1F3325'},
@@ -43,7 +50,7 @@ const WORDS = {
     settings: 'Sozlamalar', language: 'Til', appearance: 'Ko‘rinish',
     selectRegion: 'Hududni tanlang', allRegions: 'Butun O‘zbekiston', regionHint: 'Xizmatlar hali sinov rejimida. Tanlangan hudud bo‘yicha takliflar keyin ulanadi.',
     color: 'Rang', mode: 'Rejim', system: 'Tizim', light: 'Yorug‘', dark: 'Tungi',
-    close: 'Tayyor', preview: 'Kirish slaydlarini ko‘rish',
+    close: 'Tayyor', preview: 'Kirish slaydlarini ko‘rish', staffPortal: 'Administrator sifatida kirish', staffPortalHint: 'Avval sayt manzilini ulang.', staffPortalError: 'Administrator sahifasini ochib bo‘lmadi.',
     homeTag: 'BIR QADAM / O‘ZBEKISTON', homeTitle: 'Hammasi bir qadamda.',
     homeSubtitle: 'Do‘konlar, kafelar va kundalik xizmatlar — barchasi bir joyda.', allPartners: 'Barcha hamkorlar',
     viewPartners: 'Hamkorlarni ko‘rish', exploreServices: 'Nimadan boshlaymiz?', browseHint: 'Kerakli yo‘nalishni tanlang', introHint: 'Butun O‘zbekiston uchun yagona platforma.',
@@ -67,7 +74,7 @@ const WORDS = {
     settings: 'Настройки', language: 'Язык', appearance: 'Оформление',
     selectRegion: 'Выберите регион', allRegions: 'Весь Узбекистан', regionHint: 'Сервисы пока в разработке. Подбор предложений по регионам подключим позже.',
     color: 'Цвет', mode: 'Режим', system: 'Система', light: 'Светлая', dark: 'Тёмная',
-    close: 'Готово', preview: 'Посмотреть слайды входа',
+    close: 'Готово', preview: 'Посмотреть слайды входа', staffPortal: 'Войти как администратор', staffPortalHint: 'Сначала настройте адрес сайта.', staffPortalError: 'Не удалось открыть страницу администратора.',
     homeTag: 'BIR QADAM / УЗБЕКИСТАН', homeTitle: 'Всё рядом.\nВ одном шаге.',
     homeSubtitle: 'Магазины, кафе и повседневные услуги — в одном месте.', allPartners: 'Все партнёры',
     viewPartners: 'Найти партнёров', exploreServices: 'Что ищете сегодня?', browseHint: 'Выберите нужный раздел', introHint: 'Единая платформа для всего Узбекистана.',
@@ -91,7 +98,7 @@ const WORDS = {
     settings: 'Settings', language: 'Language', appearance: 'Appearance',
     selectRegion: 'Choose a region', allRegions: 'All Uzbekistan', regionHint: 'Services are still in development. Local listings will be added later.',
     color: 'Colour', mode: 'Mode', system: 'System', light: 'Light', dark: 'Dark',
-    close: 'Done', preview: 'View welcome slides',
+    close: 'Done', preview: 'View welcome slides', staffPortal: 'Administrator sign-in', staffPortalHint: 'Configure the website address first.', staffPortalError: 'Could not open the admin website.',
     homeTag: 'BIR QADAM / UZBEKISTAN', homeTitle: 'One step.\nEverything nearby.',
     homeSubtitle: 'Local shops, cafés and everyday services, all in one place.', allPartners: 'All partners',
     viewPartners: 'Find partners', exploreServices: 'What are you looking for?', browseHint: 'Choose a category below', introHint: 'One platform for all Uzbekistan.',
@@ -194,17 +201,24 @@ export default function App() {
     setIntroDone(false);
   };
 
+  const openStaffPortal = () => {
+    if (!staffPortalUrl) return;
+    setSettingsOpen(false);
+    Linking.openURL(staffPortalUrl).catch(() => Alert.alert(copy.staffPortalError));
+  };
+
   const settingsSheet = (
     <Modal visible={settingsOpen} transparent animationType="fade" onRequestClose={() => setSettingsOpen(false)}>
       <View style={s.modalBackdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={() => setSettingsOpen(false)} accessibilityLabel={copy.close} />
-        <View style={[s.modalSheet, {backgroundColor: surface, maxWidth: 500, width: '100%'}]}>
+        <View style={[s.modalSheet, {backgroundColor: surface, maxWidth: 500, width: '100%', maxHeight: Math.round(height * 0.88)}]}>
           <View style={s.modalHeader}>
             <Label style={[s.modalTitle, {color: foreground}]}>{copy.settings}</Label>
             <Pressable onPress={() => setSettingsOpen(false)} style={[s.xButton, {backgroundColor: bg}]} accessibilityRole="button" accessibilityLabel={copy.close}>
               <Label style={[s.xText, {color: foreground}]}>×</Label>
             </Pressable>
           </View>
+          <ScrollView showsVerticalScrollIndicator={false} style={s.settingsScroll} contentContainerStyle={s.settingsScrollInner}>
           <Label style={[s.prefTitle, {color: secondary}]}>{copy.language}</Label>
           <View style={s.options}>
             {['uz', 'ru', 'en'].map(code =>
@@ -235,6 +249,17 @@ export default function App() {
               <Label style={[s.replayText, {color: foreground}]}>↺  {copy.preview}</Label>
             </Pressable>
           )}
+          <Pressable onPress={openStaffPortal} accessibilityRole="button" disabled={!staffPortalUrl}
+            accessibilityState={{disabled: !staffPortalUrl}}
+            style={[s.staffPortal, {backgroundColor: bg, opacity: staffPortalUrl ? 1 : 0.6}]}>
+            <Ionicons name="shield-checkmark-outline" size={21} color={foreground}/>
+            <View style={{flex: 1}}>
+              <Label style={[s.staffPortalTitle, {color: foreground}]}>{copy.staffPortal}</Label>
+              {!staffPortalUrl && <Label style={[s.staffPortalHint, {color: secondary}]}>{copy.staffPortalHint}</Label>}
+            </View>
+            <Ionicons name="open-outline" size={18} color={secondary}/>
+          </Pressable>
+          </ScrollView>
           <Pressable onPress={() => setSettingsOpen(false)} accessibilityRole="button" style={[s.doneButton, {backgroundColor: brand.accent}]}>
             <Label style={[s.doneText, {color: brand.ink}]}>{copy.close}</Label>
           </Pressable>
@@ -449,6 +474,11 @@ const s = StyleSheet.create({
   colorChip: {minHeight: 43, borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 7},
   colorDot: {height: 15, width: 15, borderRadius: 8},
   colorName: {fontSize: 12, fontWeight: '600'},
+  settingsScroll: {flexGrow: 0},
+  settingsScrollInner: {paddingBottom: 6},
+  staffPortal: {borderRadius: 14, paddingHorizontal: 14, paddingVertical: 14, marginTop: 19, flexDirection: 'row', alignItems: 'center', gap: 12},
+  staffPortalTitle: {fontSize: 13, fontWeight: '700'},
+  staffPortalHint: {fontSize: 11, marginTop: 4},
   replay: {marginTop: 24, paddingVertical: 8},
   replayText: {fontSize: 13, fontWeight: '600'},
   doneButton: {height: 50, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginTop: 22},

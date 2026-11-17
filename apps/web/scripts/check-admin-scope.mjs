@@ -22,6 +22,7 @@ const cases={
  'api/admin/classifieds/route.ts':["admin.role!=='super_admin'"],
  'api/admin/classifieds/[id]/route.ts':["admin.role!=='super_admin'"],
  'api/admin/access/route.ts':["session?.role==='super_admin'","csrfSafe(request)"],
+ 'api/admin/capabilities/route.ts':["adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value)","allowedAdminRegions(admin,'partners')","allowedAdminRegions(admin,'applications')"],
 };
 let checked=0;
 for(const [path,required] of Object.entries(cases)){
@@ -36,3 +37,17 @@ for(const token of ['revoked_at IS NULL','district_code IS NULL','can_manage_par
  if(!regionScope.includes(token))throw Error('Missing permission predicate: '+token);
 }
 console.log('PASS: '+checked+' admin routes have explicit role/territory guards (structural check).');
+
+const adminLayout=readFileSync(fileURLToPath(new URL('../app/admin/layout.tsx',import.meta.url)),'utf8');
+if(!adminLayout.includes("manifest:'/admin/manifest.webmanifest'")||!adminLayout.includes('AdminMobileFrame'))throw Error('Mobile admin layout is not connected');
+const adminMobile=readFileSync(fileURLToPath(new URL('../app/admin/AdminMobileFrame.tsx',import.meta.url)),'utf8');
+for(const text of ['canManageAccess','canManagePartners','canReviewApplications',"'/api/admin/capabilities'","'/api/admin/session'",'aria-current']){
+ if(!adminMobile.includes(text))throw Error('Missing mobile admin UI access/UX check: '+text);
+}
+const manifest=JSON.parse(readFileSync(fileURLToPath(new URL('../public/admin/manifest.webmanifest',import.meta.url)),'utf8'));
+if(manifest.start_url!=='/admin'||manifest.scope!=='/admin'||manifest.display!=='standalone')throw Error('Invalid admin installable app scope');
+const clientApp=readFileSync(fileURLToPath(new URL('../../mobile/App.js',import.meta.url)),'utf8');
+for(const text of ['Linking.openURL(staffPortalUrl)',"configuredWebBase + '/admin/login'",'shield-checkmark-outline']){
+ if(!clientApp.includes(text))throw Error('Secure administrator browser bridge missing: '+text);
+}
+console.log('PASS: admin mobile app manifest, role-aware navigation and Expo secure-browser bridge present.');
