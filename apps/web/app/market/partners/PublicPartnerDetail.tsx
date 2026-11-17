@@ -5,6 +5,7 @@ import {ArrowLeft,ArrowUpRight,Building2,MapPin,Phone,ShieldCheck,Image as Image
 import MarketplaceChrome from '../../components/MarketplaceChrome';
 import {useLanguage} from '../../components/Language';
 import {SafePhoto} from '../PublicMarketplace';
+import ProductEstimate from '../../partners/[id]/ProductEstimate';
 import '../market-public.css';
 
 type Partner={id:string;name:string;kind:string;category:string;city:string;address:string|null;description:string;photoUrl:string|null;logoUrl:string|null;publicPhone:string|null};
@@ -75,7 +76,10 @@ export default function PublicPartnerDetail({id}:{id:string}){
          {o.price!==null&&<strong className="bq-public-price">{fmt(o.price)}</strong>}
         </div>
        </article>)}</div>}
-     </section></>}
+     </section>
+     {['store','restaurant'].includes(record.kind)&&offers.some(o=>o.price!==null&&/^(0|[1-9]\d*)$/.test(o.price))&&
+      <ProductEstimate source="offer" partnerId={id} products={offers.filter(o=>o.price!==null&&/^(0|[1-9]\d*)$/.test(o.price)).map(o=>({id:o.id,name:o.title,description:o.description||null,price_uzs:o.price!}))}/>}
+    </>}
   </main>
  </MarketplaceChrome>;
 }

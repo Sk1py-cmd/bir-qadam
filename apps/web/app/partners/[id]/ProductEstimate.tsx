@@ -4,13 +4,15 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {AlertCircle,Calculator,CheckCircle2,Minus,Plus,RefreshCw,ShoppingBasket} from 'lucide-react';
 import {useLanguage} from '../../components/Language';
 import type {Product} from '../../lib/catalog-types';
+import CheckoutDraft from './CheckoutDraft';
+import './CheckoutDraft.css';
 import './ProductEstimate.css';
 
 type Quote={
  partnerId:string;
  currency:'UZS';
  subtotalUzs:string;
- items:{productId:string;name:string;quantity:number;unitPriceUzs:string;lineSubtotalUzs:string}[];
+ items:{productId?:string;offerId?:string;name:string;quantity:number;unitPriceUzs:string;lineSubtotalUzs:string}[];
  orderCreated:false;
  status:'estimate_only';
 };
@@ -25,6 +27,7 @@ const translations={
  stale:'Ba’zi mahsulotlar mavjud emas yoki ularning narxi o‘zgargan. Ro‘yxatni yangilang.',
  estimate:'Bu faqat narx hisob-kitobi. Buyurtma yaratilmaydi va to‘lov olinmaydi.',
  note:'Yetkazib berish narxi hisobga olinmagan.',
+ draft:'Buyurtma loyihasini tayyorlash',hideDraft:'Loyihani yopish',
  limit:'Bir vaqtning o‘zida 20 xil mahsulotni tanlash mumkin.',
  minus:'Miqdorni kamaytirish',add:'Miqdorni oshirish',
  },
@@ -38,6 +41,7 @@ const translations={
  stale:'Некоторые товары недоступны или их цены изменились. Обновите список.',
  estimate:'Это только расчёт стоимости. Заказ не создаётся, деньги не списываются.',
  note:'Стоимость доставки не включена.',
+ draft:'Подготовить оформление',hideDraft:'Скрыть оформление',
  limit:'Можно выбрать не более 20 разных товаров одновременно.',
  minus:'Уменьшить количество',add:'Увеличить количество',
  },
@@ -51,36 +55,38 @@ const translations={
  stale:'Some items are unavailable or prices changed. Reload this catalog.',
  estimate:'This is a price estimate only. No order is placed and no payment is made.',
  note:'Delivery fees are not included.',
+ draft:'Prepare checkout',hideDraft:'Hide checkout',
  limit:'You can choose up to 20 distinct items at once.',
  minus:'Decrease quantity',add:'Increase quantity',
  }
 } as const;
 const validMoney=(value:string)=>/^(0|[1-9]\d*)$/.test(value)&&BigInt(value)<=BigInt('1000000000000');
-const validQuote=(data:unknown,partnerId:string,items:{productId:string;quantity:number}[]):data is Quote=>{
+const validQuote=(data:unknown,partnerId:string,items:{id:string;quantity:number}[],source:'product'|'offer'):data is Quote=>{
  if(!data||typeof data!=='object')return false;
  const q=data as Partial<Quote>;
  if(q.partnerId!==partnerId||q.currency!=='UZS'||q.orderCreated!==false||q.status!=='estimate_only'
    ||typeof q.subtotalUzs!=='string'||!validMoney(q.subtotalUzs)||!Array.isArray(q.items)
    ||q.items.length!==items.length)return false;
- return q.items.every((row,i)=>row?.productId===items[i].productId&&row.quantity===items[i].quantity
+ return q.items.every((row,i)=>(source==='offer'?row?.offerId:row?.productId)===items[i].id&&row.quantity===items[i].quantity
    &&typeof row.name==='string'&&typeof row.unitPriceUzs==='string'&&typeof row.lineSubtotalUzs==='string'
    &&validMoney(row.unitPriceUzs)&&validMoney(row.lineSubtotalUzs));
 };
-export default function ProductEstimate({partnerId,products}:{partnerId:string;products:Product[]}){
+export default function ProductEstimate({partnerId,products,source='product'}:{partnerId:string;products:Product[];source?:'product'|'offer'}){
  const {locale}=useLanguage(),t=translations[locale];
  const [quantities,setQuantities]=useState<Record<string,number>>({});
  const [quote,setQuote]=useState<Quote|null>(null);
  const [error,setError]=useState<'unavailable'|'stale'|'limit'|null>(null);
  const [busy,setBusy]=useState(false);
+ const [checkoutVisible,setCheckoutVisible]=useState(false);
  const abort=useRef<AbortController|null>(null);
  const version=useRef(0);
- const selected=useMemo(()=>products.filter(p=>(quantities[p.id]||0)>0).map(p=>({productId:p.id,quantity:quantities[p.id]})),[products,quantities]);
+ const selected=useMemo(()=>products.filter(p=>(quantities[p.id]||0)>0).map(p=>({id:p.id,quantity:quantities[p.id]})),[products,quantities]);
  const count=selected.reduce((sum,item)=>sum+item.quantity,0);
  useEffect(()=>()=>abort.current?.abort(),[]);
- useEffect(()=>{abort.current?.abort();version.current++;setQuantities({});setQuote(null);setError(null);setBusy(false);},[partnerId]);
+ useEffect(()=>{abort.current?.abort();version.current++;setQuantities({});setQuote(null);setError(null);setBusy(false);setCheckoutVisible(false);},[partnerId,source]);
  const changeQuantity=(id:string,delta:number)=>{
   if(busy)abort.current?.abort();
-  version.current++;setBusy(false);setQuote(null);setError(null);
+  version.current++;setBusy(false);setQuote(null);setError(null);setCheckoutVisible(false);
   setQuantities(old=>{
    const current=old[id]||0;
    if(delta>0&&current===0&&Object.values(old).filter(value=>value>0).length>=20){
@@ -97,16 +103,16 @@ export default function ProductEstimate({partnerId,products}:{partnerId:string;p
   const callVersion=++version.current;
   setQuote(null);setError(null);setBusy(true);
   try{
-   const response=await fetch('/api/checkout/quote',{
+   const response=await fetch(source==='offer'?'/api/checkout/offer-quote':'/api/checkout/quote',{
     method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
-    body:JSON.stringify({partnerId,items:selected}),signal:controller.signal
+    body:JSON.stringify({partnerId,items:selected.map(({id,quantity})=>source==='offer'?{offerId:id,quantity}:{productId:id,quantity})}),signal:controller.signal
    });
    const data:unknown=await response.json();
    if(controller.signal.aborted||version.current!==callVersion)return;
    if(!response.ok){
     setError(response.status===409?'stale':'unavailable');return;
    }
-   if(!validQuote(data,partnerId,selected)){setError('unavailable');return;}
+   if(!validQuote(data,partnerId,selected,source)){setError('unavailable');return;}
    setQuote(data);
   }catch{
    if(!controller.signal.aborted&&version.current===callVersion)setError('unavailable');
@@ -142,7 +148,7 @@ export default function ProductEstimate({partnerId,products}:{partnerId:string;p
    </button>
    {error&&<p role="alert" className="bq-estimate-error"><AlertCircle size={17}/>{t[error]}</p>}
    {!selected.length&&!error&&<p className="bq-estimate-hint">{t.empty}</p>}
-   {quote&&<p className="bq-estimate-checked"><CheckCircle2 size={17}/>{t.estimate}</p>}
+   {quote&&<><p className="bq-estimate-checked"><CheckCircle2 size={17}/>{t.estimate}</p><button type="button" className="bq-estimate-draft-toggle" aria-expanded={checkoutVisible} onClick={()=>setCheckoutVisible(v=>!v)}>{checkoutVisible?t.hideDraft:t.draft}</button>{checkoutVisible&&<CheckoutDraft quote={quote}/>}</>}
    {!quote&&selected.length>0&&!busy&&!error&&<p className="bq-estimate-hint">{t.changed}</p>}
    <p className="bq-estimate-disclaimer">{t.estimate} {t.note}</p>
   </div>

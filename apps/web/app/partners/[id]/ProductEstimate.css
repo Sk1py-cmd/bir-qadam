@@ -28,3 +28,6 @@
 @keyframes bq-estimate-rotate{to{transform:rotate(360deg)}}.bq-estimate-spin{animation:bq-estimate-rotate 1s linear infinite}
 @media(prefers-reduced-motion:reduce){.bq-estimate-spin{animation:none}}
 @media(max-width:370px){.bq-estimate{padding:14px}.bq-estimate-stepper button{width:32px;height:32px}.bq-estimate-row{gap:7px}}
+
+.bq-estimate-draft-toggle{min-height:42px;border-radius:12px;border:1px solid var(--border,#e6e6e1);background:var(--tint,#f5f4f0);color:var(--ink,#101014);font-size:12px;font-weight:760;cursor:pointer}
+.bq-estimate-draft-toggle:focus-visible{outline:2px solid var(--accent-text,#386d3f);outline-offset:2px}
