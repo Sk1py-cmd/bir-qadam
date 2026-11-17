@@ -207,6 +207,13 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
  const isSuper=preview||adminRole==='super_admin';
  const hasPartnerRights=managedRegions.length>0;
  const hasReviewRights=reviewRegions.length>0;
+ const heroPrimary=isSuper
+  ?{href:preview?'/admin/demo/drivers':'/admin/drivers',label:t('openDrivers')}
+  :hasPartnerRights
+   ?{href:'/admin/partners',label:t('regionPartners')}
+   :hasReviewRights
+    ?{href:'/admin/applications',label:t('regionApplications')}
+    :null;
  const accessibleNav=primary.filter(item=>isSuper||
   !(['drivers','classifieds','access'].includes(item.id)) &&
   (item.id!=='partners'||hasPartnerRights) &&
@@ -344,9 +351,9 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
        ].map(({icon:Icon,key})=><span className="bq-console-hero-chip" key={key}><Icon size={14} strokeWidth={1.8}/>{t(key as keyof typeof textByLocale)}</span>)}
       </div>
       <div className="bq-console-hero-actions">
-       <Link href={preview?'/admin/demo/drivers':'/admin/drivers'} className="bq-console-hero-action">
-        {t('openDrivers')}<ArrowUpRight size={17} strokeWidth={1.8}/>
-       </Link>
+       {heroPrimary&&<Link href={heroPrimary.href} className="bq-console-hero-action">
+        {heroPrimary.label}<ArrowUpRight size={17} strokeWidth={1.8}/>
+       </Link>}
        <a href="#bq-console-services" className="bq-console-hero-secondary">
         {t('heroServices')}<ArrowRight size={16} strokeWidth={1.8}/>
        </a>
