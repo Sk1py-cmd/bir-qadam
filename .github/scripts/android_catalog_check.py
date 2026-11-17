@@ -58,3 +58,15 @@ adb("input", "keyevent", "4")
 find_label("Repetitorlar", scroll=True)
 adb("input", "keyevent", "4")
 find_label("Barcha xizmatlar")
+
+find_label("Asosiy", tap=True)
+find_label("Taksi", tap=True, scroll=True)
+find_label("Taksi xizmatini ochish", tap=True)
+for _ in range(12):
+    activity = adb("dumpsys", "activity", "activities")
+    if "bir-qadam-git-feature-mobile-regiona-400628-sk1py-cmds-projects.vercel.app/services/transport" in activity:
+        print("Android opened the configured city taxi service")
+        break
+    time.sleep(1)
+else:
+    raise AssertionError("Taxi service browser intent was not observed")
