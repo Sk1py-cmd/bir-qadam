@@ -28,6 +28,10 @@ def find_label(label, *, tap=False, scroll=False):
             adb("input", "swipe", str(w // 2), str(h * 3 // 4),
                 str(w // 2), str(h // 3), "350")
         time.sleep(0.6)
+    print([(n.get("text"), n.get("content-desc")) for n in root.iter("node")
+           if n.get("text") or n.get("content-desc")], flush=True)
+    print(subprocess.run(["adb", "logcat", "-d", "-s", "AndroidRuntime:E", "ReactNativeJS:E"],
+                         capture_output=True, text=True).stdout[-5000:], flush=True)
     raise AssertionError("Android screen did not show " + label)
 
 
