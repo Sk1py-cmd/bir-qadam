@@ -23,4 +23,4 @@ The project is a marketplace for independent shops, restaurants and other partne
 
 `npm run test:offer-quote -w @birqadam/web` checks input validation, duplicate IDs, tampered prices, unavailable offers, subtotal limit, server filtering and no order mutations. Existing product quote, theme contrast, Figma branding baseline and admin scope checks must continue passing.
 
-**Never advertise this UI as a working checkout or let its draft-form data create a live order.** Nothing in these changes modifies production, OTP accounts, payments or database schema.
+**Never advertise this UI as a working checkout or let its draft-form data create a live order.** The production database, SMS accounts and payment systems remain unchanged. Staging schema and empty preview database were configured separately.

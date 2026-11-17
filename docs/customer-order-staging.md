@@ -16,13 +16,13 @@
 2. Create partner-owned sessions with backend identity proof, and courier assignment with delivery confirmation evidence. Each actor needs server-enforced object authorization.
 3. Finish reliable cancellation/refund and delivery-fee calculations. Define how courier proof is verified, do not accept an arbitrary `hasDeliveryProof` value from a client.
 4. Integrate payment with provider callbacks, secure accounting and idempotent settlements. `pending` is not a completed sale.
-5. Prepare a **separate staging database**; preview Vercel currently has no Preview DB environment. Do not use a copied production database containing real customer data for test runs without anonymization and explicit authorization.
-6. Apply migration `018_customer_checkout_foundation.sql` to staging via the migration runner *after backup and schema review*. Never apply a migration just by opening a preview or running Next.js build.
+5. **Staging is configured (17 Nov 2026):** Vercel feature-branch Preview has a DATABASE_URL pointing to the new empty `birqadam_preview` database in the existing non-primary Neon staging branch. All 18 migrations are applied; public partner and classifieds endpoints return 200/empty. Do not use the source branch's other databases, which may contain historical records.
+6. Migration `018_customer_checkout_foundation.sql` and `019_partner_portal_sessions.sql` were applied to **the empty `birqadam_preview` database only**. New schema migrations should still be reviewed and applied intentionally; never automatically migrate production when opening Preview.
 7. Perform device tests on Android and iOS; review against the existing original Figma brand file before production release.
 
 ### Security
 
-- No database mutation was performed by this code change; `018` is a source migration file only.
+- The code commit did not mutate a database. A separate follow-up provisioned and migrated the new empty staging database. Production tables were not changed.
 - Do not enable the order feature flag until OTP and partner/courier flows are implemented and tested. Current onboarding/checkout remains a preview, not working commerce.
 - No live charges or production changes.
 
