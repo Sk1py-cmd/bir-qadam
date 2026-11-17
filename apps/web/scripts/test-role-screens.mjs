@@ -44,6 +44,14 @@ try {
    await client.waitForURL(base+path);
    await client.goto(base);
  }
+ const store=(await db.query("UPDATE partners SET store_categories=ARRAY['groceries'] WHERE name='QA Namangan shop' RETURNING id")).rows[0];
+ await db.query("INSERT INTO partner_offers(partner_id,title,price_uzs,is_active) VALUES($1,'QA grocery product',21000,true)",[store.id]);
+ await client.goto(base+'/shops/groceries');
+ await client.getByText('QA Namangan shop',{exact:true}).click();
+ await client.waitForURL(base+'/market/partners/'+store.id);
+ await client.getByText('QA grocery product',{exact:true}).first().waitFor();
+ await Promise.all([client.waitForResponse(r=>r.url().includes('/api/market/partners?')&&r.url().includes('electronics')&&r.ok()),client.goto(base+'/shops/electronics')]);
+ assert.equal(await client.getByText('QA Namangan shop',{exact:true}).count(),0);
  const head=await staff(browser,supervisor);
  await head.goto(base+'/admin/access');
  const form=head.locator('form');
