@@ -52,11 +52,11 @@ export default function OrdersWorkspace(){
  const [confirm,setConfirm]=useState(false);
  const [cancelling,setCancelling]=useState(false);
  const [cancelError,setCancelError]=useState(false);
- const format=value=>{
+ const format=(value:string)=>{
   try{return new Intl.NumberFormat(locale==='ru'?'ru-RU':locale==='en'?'en-US':'uz-UZ').format(BigInt(value));}
   catch{return '—';}
  };
- const date=value=>{
+ const date=(value:string)=>{
   const parsed=new Date(value);
   return Number.isNaN(parsed.getTime())?'—':new Intl.DateTimeFormat(locale==='ru'?'ru-RU':locale==='en'?'en-GB':'uz-UZ',
    {timeZone:'Asia/Tashkent',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(parsed);
@@ -124,7 +124,7 @@ export default function OrdersWorkspace(){
   </header>
   {mode==='loading'?<div className="bq-order-history-state" role="status">{t.title}…</div>:
    mode!=='ready'?<div className="bq-order-history-state" role="status">
-    <ClipboardList size={25}/><p>{t[mode]}</p>
+    <ClipboardList size={25}/><p>{t[mode==='signIn'?'signIn':mode==='disabled'?'disabled':'error']}</p>
     {mode==='error'&&<button onClick={()=>void load()} type="button">{t.retry}</button>}
    </div>:
    rows.length===0?<div className="bq-order-history-state"><ClipboardList size={25}/><p>{t.empty}</p></div>:
