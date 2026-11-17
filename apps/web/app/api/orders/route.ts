@@ -78,3 +78,51 @@ export async function POST(request:NextRequest){
   return fail(503,'order_unavailable');
  }finally{db.release();}
 }
+
+
+// Authenticated, paginated order history. Never return buyer contact or delivery address
+// in the overview. Order details are separately guarded by GET /api/orders/[id].
+export async function GET(request:NextRequest){
+ if(!enabled())return fail(503,'ordering_not_launched');
+ const credential=customerCredential(request);
+ if(!credential)return fail(401,'customer_verification_required');
+ const params=request.nextUrl.searchParams;
+ if([...params.keys()].some(key=>key!=='cursor')||params.getAll('cursor').length>1)
+  return fail(400,'invalid_query');
+ const rawCursor=params.get('cursor');
+ let beforeDate:string|null=null,beforeId:string|null=null;
+ if(rawCursor!==null){
+  if(!/^[A-Za-z0-9_-]{1,200}$/.test(rawCursor))return fail(400,'invalid_cursor');
+  try{
+   const decoded=JSON.parse(Buffer.from(rawCursor,'base64url').toString('utf8'));
+   if(!decoded||Array.isArray(decoded)||Object.keys(decoded).sort().join(',')!=='createdAt,id'
+    ||typeof decoded.createdAt!=='string'||typeof decoded.id!=='string'
+    ||!/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$/.test(decoded.createdAt)
+    ||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(decoded.id)
+    ||new Date(decoded.createdAt).toISOString()!==decoded.createdAt) return fail(400,'invalid_cursor');
+   beforeDate=decoded.createdAt;beforeId=decoded.id;
+  }catch{return fail(400,'invalid_cursor');}
+ }
+ try{
+  const db=pool();
+  const buyer=await customerFromToken(db,credential.token);
+  if(!buyer)return fail(401,'customer_verification_required');
+  const rows=await db.query(
+   'SELECT o.id::text AS id,o.status,o.total_uzs::text AS "totalUzs",'+
+   'o.created_at AS "createdAt",o.updated_at AS "updatedAt",'+
+   'p.name AS "partnerName",p.kind AS "partnerKind",'+
+   '(SELECT count(*)::int FROM order_items oi WHERE oi.order_id=o.id) AS "itemCount" '+
+   'FROM orders o JOIN partners p ON p.id=o.partner_id '+
+   'WHERE o.customer_id=$1 AND ($2::timestamptz IS NULL '+
+   'OR (o.created_at,o.id)<($2::timestamptz,$3::uuid)) '+
+   'ORDER BY o.created_at DESC,o.id DESC LIMIT 11',
+   [buyer,beforeDate,beforeId]
+  );
+  const data=rows.rows.slice(0,10);
+  const last=data[data.length-1];
+  const nextCursor=rows.rows.length>10&&last
+   ?Buffer.from(JSON.stringify({createdAt:new Date(last.createdAt).toISOString(),id:last.id})).toString('base64url')
+   :null;
+  return NextResponse.json({data,nextCursor},{headers});
+ }catch{return fail(503,'order_history_unavailable');}
+}

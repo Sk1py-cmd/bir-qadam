@@ -1,0 +1,29 @@
+.bq-order-history{max-width:790px;margin:auto;padding:28px 20px 95px;color:var(--ink)}
+.bq-order-history-back{display:inline-flex;gap:9px;align-items:center;color:var(--ui-muted);font-size:13px;font-weight:650;margin-bottom:29px}
+.bq-order-history-head{display:flex;gap:20px;align-items:end;justify-content:space-between;margin-bottom:25px}
+.bq-order-history-kicker{font-size:10px;letter-spacing:.15em;font-weight:800;color:var(--accent-strong)}
+.bq-order-history-head h1{font-size:clamp(26px,5vw,35px);letter-spacing:-.035em;margin:7px 0 8px;line-height:1.15}
+.bq-order-history-head p{color:var(--ui-muted);line-height:1.5;font-size:13px;margin:0;max-width:460px}
+.bq-order-history-refresh{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:11px;padding:11px 13px;font-size:12px;font-weight:700;cursor:pointer}
+.bq-order-history-state{min-height:170px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:11px;text-align:center;padding:24px;background:var(--card);border:1px solid var(--border);border-radius:18px;color:var(--ui-muted);font-size:14px}
+.bq-order-history-state p{margin:0;max-width:440px;line-height:1.55}
+.bq-order-history-state button,.bq-order-history-more{background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:12px 22px;cursor:pointer;font-weight:700}
+.bq-order-history-list{display:grid;gap:12px}.bq-order-history-card{padding:19px;background:var(--card);border:1px solid var(--border);border-radius:16px}
+.bq-order-history-card-top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.bq-order-history-card-top>div{min-width:0}.bq-order-history-card-top strong{display:block;font-size:15px;overflow-wrap:anywhere}
+.bq-order-history-card-top small{display:block;font-size:11px;color:var(--ui-muted);margin-top:6px}
+.bq-order-history-badge{font-size:11px;font-weight:700;border:1px solid var(--border);padding:6px 9px;border-radius:100px;max-width:150px;text-align:center;flex-shrink:0}
+.bq-order-history-badge-delivered{background:var(--accent-soft);color:var(--accent-on);border-color:var(--accent-soft)}
+.bq-order-history-totals{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:20px;padding-top:14px;border-top:1px solid var(--border);font-size:12px}
+.bq-order-history-totals span{color:var(--ui-muted)}.bq-order-history-totals strong{font-size:15px}
+.bq-order-history-details{border:0;background:transparent;color:var(--accent-strong);font-size:12px;font-weight:800;padding:14px 0 0;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.bq-order-history-details[aria-expanded="true"] svg{transform:rotate(180deg)}
+.bq-order-history-detail{margin-top:12px;padding-top:13px;border-top:1px solid var(--border);font-size:13px}
+.bq-order-history-lines{display:grid;gap:12px}.bq-order-history-lines>div{display:flex;justify-content:space-between;gap:16px;line-height:1.5}
+.bq-order-history-lines strong{white-space:nowrap}.bq-order-history-cancel{margin-top:20px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;font-weight:700}
+.bq-order-history-confirm{margin-top:15px}.bq-order-history-confirm>div{display:flex;gap:10px;flex-wrap:wrap}
+.bq-order-history-confirm button{padding:10px 14px;border-radius:10px;border:1px solid var(--border);color:var(--ink);background:var(--card);font-weight:700;cursor:pointer}
+.bq-order-history-confirm button:first-child{background:var(--accent);color:var(--accent-on);border-color:var(--accent)}
+.bq-order-history-more{justify-self:center;margin:14px 0 0}.bq-order-history button:disabled{cursor:wait;opacity:.6}
+@media(max-width:560px){.bq-order-history{padding:20px 16px 90px}.bq-order-history-head{align-items:start;flex-direction:column;gap:15px}.bq-order-history-refresh{padding:9px 12px}.bq-order-history-card{padding:15px}}
+@media(prefers-reduced-motion:reduce){.bq-order-history-details svg{transition:none}}

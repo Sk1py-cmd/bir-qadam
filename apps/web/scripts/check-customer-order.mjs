@@ -96,3 +96,17 @@ for(const [name,s,required] of [
 assert.ok(!/captur(e|ing).*payment|stripe\.charge|paymeCapture/i.test(route),'Payment must not execute in order creation');
 console.log('PASS: customer order validation, server-side price snapshots, idempotency, verified session, transitions, and delivery-only commission gates.');
 
+
+
+// Customer history must use only the verified session and never expose recipient details.
+const historyPage=read('../app/orders/page.tsx');
+const historyView=read('../app/orders/OrdersWorkspace.tsx');
+const profile=read('../app/profile/page.tsx');
+for(const text of ['export async function GET(request:NextRequest)','customerCredential(request)','customerFromToken(db,credential.token)','WHERE o.customer_id=$1','ORDER BY o.created_at DESC,o.id DESC LIMIT 11','order_history_unavailable','nextCursor']){
+ assert.ok(route.includes(text),'Order history safety missing: '+text);
+}
+assert.ok(!route.slice(route.indexOf('export async function GET(request:NextRequest)')).includes('recipient_phone'),'History must not return buyer contact data');
+assert.ok(historyPage.includes('OrdersWorkspace')&&profile.includes('href="/orders"'),'Customer order-history navigation missing');
+assert.ok(historyView.includes("fetch('/api/orders'")&&historyView.includes("fetch('/api/orders/'+id"),'History must fetch scoped overview and detail');
+assert.ok(historyView.includes('disabled')&&historyView.includes('signIn'),'History must handle disabled and unauthenticated states');
+console.log('PASS: verified customer order-history API and profile navigation source checks.');

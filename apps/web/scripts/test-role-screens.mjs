@@ -118,6 +118,23 @@ try {
  const {rows:[outsider]}=await db.query("INSERT INTO users(role,phone) VALUES('customer','+998000000054') RETURNING id");
  const foreignBuyer=await verifiedSession(outsider.id,'+998000000054','customer');
  await request('/api/orders/'+order.id,'PATCH',foreignBuyer,{status:'cancelled'},404);
+
+ console.log('Checking customer order history and persisted receipt');
+ await client.goto(base+'/orders');
+ const historyRow=client.locator('.bq-order-history-card').filter({hasText:order.id.slice(0,8)});
+ await historyRow.waitFor();
+ await historyRow.locator('button.bq-order-history-details').click();
+ await historyRow.getByText('QA grocery product',{exact:false}).waitFor();
+ await client.reload();
+ await client.locator('.bq-order-history-card').filter({hasText:order.id.slice(0,8)}).waitFor();
+ const absentHistory=await fetch(base+'/api/orders',{headers:{Cookie:foreignBuyer}});
+ assert.equal(absentHistory.status,200);
+ const otherOrders=await absentHistory.json();
+ assert.equal(otherOrders.data.some(row=>row.id===order.id),false);
+ const badCursor=await fetch(base+'/api/orders?cursor=invalid!',{headers:{Cookie:buyer}});
+ assert.equal(badCursor.status,400);
+ console.log('PASS: customer history survives reload and never reveals another buyer orders.');
+
  await request('/api/orders/'+order.id,'PATCH','',{status:'cancelled'},401);
  await request('/api/orders/'+order.id,'PATCH',buyer,{status:'delivered'},400);
  const csrf=await fetch(base+'/api/orders/'+order.id,{method:'PATCH',headers:{Cookie:buyer,Origin:'https://foreign.invalid','Content-Type':'application/json'},body:JSON.stringify({status:'cancelled'})});
