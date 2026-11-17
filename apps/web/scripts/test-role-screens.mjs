@@ -145,6 +145,7 @@ try {
   drivers.push(await driverPage(phone,region,plate));
  }
  await client.evaluate(()=>localStorage.setItem('birqadam-taxi-city','UZB006D001'));
+ console.log('Entering taxi page');
  await client.goto(base+'/services/transport');
  await client.locator('#bq-city-pickup').fill('QA Namangan station');
  await client.locator('#bq-city-dropoff').fill('QA Namangan market');
@@ -152,26 +153,32 @@ try {
  await client.locator('[data-action=book]').click();
  const creation=await created;
  assert.equal(creation.status(),200);
+ console.log('Trip created');
  const trip=(await creation.json()).id;
  const card='[data-trip="'+trip+'"]';
  await Promise.all(drivers.slice(0,2).map(d=>d.page.locator(card).waitFor()));
  const outside=await request(taxi+'driver','GET',drivers[2].session,undefined,200);
  assert.equal(outside.rides.some(r=>r.id===trip),false);
+ console.log('Both drivers can see the trip');
  const attempts=await Promise.all(drivers.slice(0,2).map(async d=>{
   const reply=d.page.waitForResponse(r=>r.url()===base+taxi+'driver'&&r.request().method()==='POST');
   await d.page.locator(card+' [data-action=accept]').click();
   return (await reply).status();
  }));
  assert.deepEqual([...attempts].sort(),[200,409]);
+ console.log('Race finished');
  const winner=drivers[attempts.indexOf(200)];
  await client.locator(card).getByText(new RegExp(winner.plate)).waitFor();
  await winner.page.locator(card+' [data-action=start]').click();
  await client.locator(card).getByText(/^(В пути|Yo‘lda|On the way)$/).waitFor();
  await winner.page.locator(card+' [data-action=finish]').click();
  await client.locator(card).getByText(/^(Поездка завершена|Safar yakunlandi|Trip completed)$/).waitFor();
+ console.log('Passenger saw completion');
  const foreign=await db.query("INSERT INTO city_rides(customer_id,request_key,region_code,area,pickup,destination,seats,status) VALUES($1,gen_random_uuid(),'UZB002','QA','QA Bukhara station','QA Bukhara market',1,'completed') RETURNING id",[customer.id]);
  for(const staffPage of [head,regional]){
+  staffPage.setDefaultTimeout(20000);
   await staffPage.goto(base+'/admin/rides');
+  console.log('Ride journal',staffPage.url(),await staffPage.locator('body').innerText().then(x=>x.slice(0,220)));
   await staffPage.locator(card).waitFor();
   assert.equal(await staffPage.locator('[data-trip="'+foreign.rows[0].id+'"]').count(),staffPage===head?1:0);
  }

@@ -19,11 +19,12 @@ async function handle(req:NextRequest,ctx:Context){
  if(write&&credential.transport==='cookie'&&req.headers.get('origin')!==req.nextUrl.origin)return respond({},403);
  const data=write?await req.json().catch(()=>null):null;
  const db=await pool().connect();
+ let transactionOpen=false;
  try{
-  await db.query('BEGIN');
+  await db.query('BEGIN');transactionOpen=true;
   const uid=await customerFromToken(db,credential.token);
   if(!uid)return respond({},401);
-  const commit=async(value:unknown)=>{await db.query('COMMIT');return respond(value);};
+  const commit=async(value:unknown)=>{await db.query('COMMIT');transactionOpen=false;return respond(value);};
   if(view==='passenger'){
    if(!write){
     const result=await db.query(`SELECT r.id,r.status,r.pickup,r.destination,r.seats,d.first_name AS driver,d.vehicle_make AS make,d.vehicle_model AS model,d.license_plate AS plate
@@ -67,6 +68,6 @@ async function handle(req:NextRequest,ctx:Context){
    : await db.query('UPDATE city_rides SET status=$3 WHERE id=$2 AND driver_id=$1 AND status=$4 RETURNING id',[driver.id,id,action==='start'?'started':'completed',action==='start'?'accepted':'started']);
   return result.rowCount?await commit(result.rows[0]):respond({},409);
  }catch(error){return respond({},(error as {code?:string}).code==='23505'?409:503);}
- finally{try{await db.query('ROLLBACK');}finally{db.release();}}
+ finally{try{if(transactionOpen)await db.query('ROLLBACK');}finally{db.release();}}
 }
 export {handle as GET,handle as POST};
