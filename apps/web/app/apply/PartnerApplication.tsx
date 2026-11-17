@@ -7,6 +7,7 @@ import {useLanguage} from '../components/Language';
 import './apply.css';
 import MediaPicker from '../components/MediaPicker';
 const dictionary={
+ partnerPortal:{ru:'Уже подключены? Кабинет партнёра',uz:'Hamkormisiz? Hamkor kabinetiga o‘ting',en:'Already a partner? Open your workspace'},
  eyebrow:{ru:'ПАРТНЁРСТВО / BIR QADAM',uz:'HAMKORLIK / BIR QADAM',en:'PARTNERSHIP / BIR QADAM'},
  title:{ru:'Присоединяйтесь к BIR QADAM.',uz:'BIR QADAM hamkori bo‘ling.',en:'Join BIR QADAM.'},
  subtitle:{ru:'Для магазинов, кафе, салонов, мастеров и других независимых компаний по всему Узбекистану.',uz:'Butun O‘zbekiston bo‘ylab do‘kon, kafe, salon, usta va mustaqil bizneslar uchun.',en:'For independent shops, cafés, salons, skilled professionals and businesses across Uzbekistan.'},
@@ -218,5 +219,6 @@ export default function PartnerApplication(){
     <p className="bq-apply-draft"><ShieldCheck size={14}/>{t('saved')}</p>
    </form>}
   </div>
+  <div className="bq-apply-portal-link"><Link href="/partner">{t('partnerPortal')}<ArrowRight size={16}/></Link></div>
  </main></MarketplaceChrome>;
 }
