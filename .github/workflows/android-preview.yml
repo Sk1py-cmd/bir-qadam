@@ -65,4 +65,4 @@ jobs:
           script: |
             adb install app-release.apk
             adb shell am start -W -n uz.birqadam.app/.MainActivity
-            timeout 90 bash -c 'until adb shell uiautomator dump >/dev/null && adb shell cat /sdcard/window.xml | grep -q "Davom etish"; do sleep 3; done'
+            timeout 90 bash -c 'until adb shell uiautomator dump /sdcard/window.xml >/dev/null && adb shell cat /sdcard/window.xml | grep -q "Davom etish"; do sleep 3; done' || { adb shell cat /sdcard/window.xml; adb logcat -d -s AndroidRuntime:E ReactNativeJS:E; exit 1; }
