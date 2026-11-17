@@ -1,4 +1,5 @@
 'use client';
+import StoreProducts from './StoreProducts';
 
 import {useCallback,useEffect,useState} from 'react';
 import Link from 'next/link';
@@ -132,6 +133,7 @@ export default function PartnerWorkspace(){
         <div className="bq-partner-business-icon"><Building2 size={24}/></div><strong>{partner.name}</strong>
         <span className="bq-partner-meta">{partner.city} · {partner.kind}</span>
         <div className="bq-partner-business-footer"><span className={partner.active?'bq-partner-active':'bq-partner-suspended'}>{partner.active?t.active:t.inactive}</span><span>{t.offers}: {partner.offerCount}</span></div>
+        {partner.active&&['store','restaurant'].includes(partner.kind)&&<StoreProducts store={partner.id} locale={locale}/>}
        </article>)}</div>}
       </section>
       <section aria-labelledby="bq-partner-orders">
