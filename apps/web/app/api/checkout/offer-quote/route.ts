@@ -6,10 +6,12 @@ export const dynamic='force-dynamic';
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 const fail=(status:number,error:string)=>NextResponse.json({error},{status,headers});
 
-// Same-origin, read-only estimate; server checks seller, active offer and current price.
-// No customer details, checkout submission or payment are accepted here.
+// Read-only quote: reject foreign browser origins, allow native clients with no Origin header.
+// The endpoint has no sessions, order writes, customer details or payment operations.
+// Server verifies the seller, active offer and current price from Postgres.
 export async function POST(request:NextRequest){
- if(request.headers.get('origin')!==request.nextUrl.origin)return fail(403,'origin_not_allowed');
+ const origin=request.headers.get('origin');
+ if(origin!==null&&origin!==request.nextUrl.origin)return fail(403,'origin_not_allowed');
  const contentType=(request.headers.get('content-type')||'').split(';',1)[0].trim().toLowerCase();
  if(contentType!=='application/json')return fail(415,'json_required');
  const size=Number(request.headers.get('content-length')||0);

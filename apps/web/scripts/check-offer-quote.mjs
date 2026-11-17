@@ -32,3 +32,6 @@ for(const required of ['origin_not_allowed','json_required','p.is_active=true','
 }
 assert.ok(!/INSERT\s+INTO|UPDATE\s+orders|capturePayment/i.test(api.replace(/\/\/.*$/gm,'')));
 console.log('PASS: offer estimate validates inputs, active partner/offer pricing and never creates orders.');
+
+// React Native does not send a browser Origin header. Foreign browser origins are rejected.
+assert.ok(api.includes("origin!==null&&origin!==request.nextUrl.origin"), 'Native quote allowed only when Origin is absent; explicit cross-site browser requests must be rejected');

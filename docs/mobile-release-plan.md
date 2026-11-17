@@ -16,7 +16,7 @@ Implemented in mobile source code:
 
 ## Build order
 
-1. Set `EXPO_PUBLIC_BIR_QADAM_WEB_URL` to a **staging HTTPS website with a staging database**. Do not connect mobile previews to production data. The current Vercel Preview deployment does not have a preview `DATABASE_URL`; listings will show a connection error until staging is configured.
+1. Set `EXPO_PUBLIC_BIR_QADAM_WEB_URL` to a **staging HTTPS website with a staging database**. Do not connect mobile previews to production data. On 17 Nov 2026 the feature-branch Vercel Preview was connected to an **empty** `birqadam_preview` database in the existing Neon staging branch, with a database-scoped `bq_preview_web_rw` role. Public website API listings now respond 200 and empty lists. **This does not imply the protected Vercel Preview URL is reachable by a standalone Expo app.** Use a public staging API origin or an approved, device-safe access solution without embedding protection tokens in binaries.
 2. Set up an Expo/EAS project. The `apps/mobile/app.json` `extra.eas.projectId` is currently null. Sign into Expo and run `npx eas-cli build:configure` from `apps/mobile` to connect the project and arrange signing.
 3. Android **internal test APK**: `npx eas-cli build --platform android --profile preview`. This is an internal testing profile, not Google Play release.
 4. iOS Simulator internal build: `npx eas-cli build --platform ios --profile ios-simulator`. Real iOS device internal distribution needs valid Apple signing/provisioning and enrolled devices.
@@ -29,3 +29,7 @@ Implemented in mobile source code:
 - Do not call the Expo app released or finished merely because static JSX syntax tests pass.
 - Do not merge draft PR #4 or deploy to production until user approval and device testing.
 - Never put secrets in `EXPO_PUBLIC_` variables: only the public HTTPS web API URL belongs there.
+
+## Native public storefront previews added
+
+Stores and restaurants now expose their published `partner_offers` inside Expo, with bounded quantities, a server-authoritative `/api/checkout/offer-quote` calculation, and a **local-only** delivery-details draft. The read-only quote allows React Native callers with no Origin header, while still rejecting explicit foreign browser origins. No order, payment or personal data is sent or persisted; checkout remains disabled until genuine OTP-based authentication.

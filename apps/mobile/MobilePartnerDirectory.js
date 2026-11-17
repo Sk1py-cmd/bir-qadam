@@ -4,6 +4,7 @@ import {
   Text, TextInput, View,
 } from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
+import MobilePartnerOffers from './MobilePartnerOffers';
 
 const copy = {
   uz: {
@@ -169,6 +170,8 @@ export default function MobilePartnerDirectory({categoryIndex, locale, regionId,
           </Pressable> :
           <Text style={[styles.note, {color: theme.muted}]}>{t.noPhone}</Text>}
       </View>
+      {['store','restaurant'].includes(selected.kind)&&
+        <MobilePartnerOffers partnerId={selected.id} locale={locale} theme={theme}/>}
       <Text style={[styles.notice, {color: theme.muted}]}>{t.noBooking}</Text>
     </View>;
   }

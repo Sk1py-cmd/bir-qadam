@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 function load(path){
  return readFileSync(fileURLToPath(new URL('../../mobile/'+path,import.meta.url)),'utf8');
 }
-for(const path of ['App.js','MobilePartnerDirectory.js','MobileClassifiedDirectory.js']){
+for(const path of ['App.js','MobilePartnerDirectory.js','MobileClassifiedDirectory.js','MobilePartnerOffers.js']){
  const source=load(path);
  const ast=ts.createSourceFile(path,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.JSX);
  assert.equal(ast.parseDiagnostics.length,0,'Native JSX syntax error in '+path+': '+ast.parseDiagnostics.map(x=>x.messageText).join(' | '));
@@ -25,3 +25,12 @@ assert.ok(ads.includes('/api/market/classifieds')&&ads.includes("'unconfigured'"
 assert.ok(app.includes("slide-1.webp")&&app.includes("slide-6.webp"),'Approved onboarding images were replaced');
 assert.ok(!/POST.*\/api\/market\/classifieds|payments\/capture/i.test(ads),'Unexpected payment/submission flow');
 console.log('PASS: native JSX parses, five tabs and education routes are wired, UZ/RU/EN and original images retained.');
+
+// Mobile store and restaurant details use the same read-only quote rules as web.
+const offers=load('MobilePartnerOffers.js');
+assert.ok(partners.includes("<MobilePartnerOffers partnerId={selected.id}"),'Partner details must expose offer previews');
+for(const marker of ['/api/market/partners/','/api/checkout/offer-quote','orderCreated!==false',"data.status!=='estimate_only'",'setQuantities','setStep(\'details\')',"t.private"]){
+ assert.ok(offers.includes(marker),'Missing native offer estimate validation: '+marker);
+}
+assert.ok(!offers.includes("'/api/orders'")&&!offers.includes('AsyncStorage')&&!offers.includes('SecureStore'), 'Public preview must not create orders or persist PII');
+console.log('PASS: mobile store/restaurant offers use server-authoritative read-only estimates and ephemeral draft review.');
