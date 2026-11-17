@@ -3,12 +3,12 @@ import {createRequire} from 'node:module';
 import {createHash,randomBytes,scryptSync} from 'node:crypto';
 import pg from 'pg';
 
-const {chromium}=createRequire(process.env.RUNNER_TEMP+'/bq-browser/package.json')('playwright');
+const {chromium,_android}=createRequire(process.env.RUNNER_TEMP+'/bq-browser/package.json')('playwright');
 const url=new URL(process.env.DATABASE_URL);
 assert.equal(url.hostname,'localhost');
-assert.equal(url.pathname,'/onboarding_test');
+assert.equal(url.pathname,process.env.BQ_ANDROID_PASSENGER==='1'?'/android_ride_test':'/onboarding_test');
 const db=new pg.Client({connectionString:url.href});
-const base='http://localhost:3000';
+const base=process.env.BQ_ANDROID_PASSENGER==='1'?'http://localhost:3100':'http://localhost:3000';
 async function account(role,phone,username){
  const {rows:[user]}=await db.query('INSERT INTO users(role,phone,username) VALUES($1,$2,$3) RETURNING id',[role,phone,username]);
  const password=randomBytes(24).toString('hex'),salt=randomBytes(16);
@@ -55,7 +55,7 @@ try {
    const {rows:[store]}=await db.query("INSERT INTO partners(owner_id,name,kind,city,region_code,is_active) VALUES($1,$2,'store',$3,$3,true) RETURNING id",[owner.id,name,region]);
    if(region==='UZB002')await db.query("INSERT INTO orders(customer_id,partner_id,total_uzs,delivery_address,status) VALUES($1,$2,18000,'QA','pending')",[customer.id,store.id]);
  }
- const client=await browser.newPage({viewport:{width:390,height:844}});
+ let client=await browser.newPage({viewport:{width:390,height:844}});
  await client.goto(base);
  for(const path of ['/shops','/restaurants','/services/education/tutors','/market/partners','/market/classifieds','/apply']){
    const link=client.locator('a[href="'+path+'"]').first();
@@ -122,6 +122,16 @@ try {
    assert.match(await row.innerText(),/42\D?000 UZS/);
  }
  // Exercise dispatch with independent passenger, driver and administrator sessions.
+ let device;
+ if(process.env.BQ_ANDROID_PASSENGER==='1'){
+  [device]=await _android.devices();
+  assert.ok(device,'Android emulator connected');
+  const context=await device.launchBrowser();
+  await context.addCookies([{name:cookieName,value:cookieValue,url:base,httpOnly:true}]);
+  client=await context.newPage();
+  await client.goto(base);
+  console.log('Passenger browser running on Android',device.model());
+ }
  client.setDefaultTimeout(25000);
  client.on('response',r=>{if(r.url().includes('/api/taxi/')&&r.status()>=400)console.log('Passenger API:',r.status());});
  const watchdog=setTimeout(async()=>{
@@ -195,6 +205,7 @@ try {
   assert.equal(await staffPage.locator('[data-trip="'+foreign.rows[0].id+'"]').count(),staffPage===head?1:0);
  }
  clearTimeout(watchdog);
+ if(device)await device.close();
  console.log('PASS: city taxi online, region dispatch, single winner, passenger updates, completion and admin scope.');
  console.log('PASS: customer navigation, supervisor grants, regional and nationwide orders in Chromium.');
 } finally {await browser.close();await db.end();}
