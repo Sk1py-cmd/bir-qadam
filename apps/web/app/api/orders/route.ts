@@ -97,7 +97,7 @@ export async function GET(request:NextRequest){
    const decoded=JSON.parse(Buffer.from(rawCursor,'base64url').toString('utf8'));
    if(!decoded||Array.isArray(decoded)||Object.keys(decoded).sort().join(',')!=='createdAt,id'
     ||typeof decoded.createdAt!=='string'||typeof decoded.id!=='string'
-    ||!/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$/.test(decoded.createdAt)
+    ||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(decoded.createdAt)
     ||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(decoded.id)
     ||new Date(decoded.createdAt).toISOString()!==decoded.createdAt) return fail(400,'invalid_cursor');
    beforeDate=decoded.createdAt;beforeId=decoded.id;
