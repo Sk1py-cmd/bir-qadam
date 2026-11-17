@@ -45,6 +45,7 @@ async function request(path,method,cookie,body,status){
 }
 await db.connect();
 const browser=await chromium.launch();
+
 try {
  const manager=await account('admin','+998000000046',null);
  const supervisor=await account('super_admin',null,'test_director');
@@ -121,6 +122,9 @@ try {
    assert.match(await row.innerText(),/42\D?000 UZS/);
  }
  // Exercise dispatch with independent passenger, driver and administrator sessions.
+ client.setDefaultTimeout(25000);
+ client.on('response',r=>{if(r.url().includes('/api/taxi/')&&r.status()>=400)console.log('Passenger API:',r.status());});
+ console.log('Starting city taxi flow');
  const taxi='/api/taxi/';
  async function driverPage(phone,region,plate){
   const user=await db.query("INSERT INTO users(role,phone) VALUES('customer',$1) RETURNING id",[phone]);
@@ -129,6 +133,8 @@ try {
     VALUES('QA','Driver',$1,$2,'Chevrolet','Cobalt',$3,true,false,$4,'active')`,[phone,region,plate,supervisor.id]);
   const page=await browser.newPage();
   await page.context().addCookies([{name:'bq_customer_session',value:session.split('=')[1],url:base,httpOnly:true}]);
+  page.setDefaultTimeout(25000);
+  page.on('response',r=>{if(r.url().includes('/api/taxi/')&&r.status()>=400)console.log('Driver API:',r.status());});
   await page.goto(base+'/taxi/driver');
   await page.locator('[data-action=online]').click();
   await page.locator('[data-action=offline]').waitFor();
