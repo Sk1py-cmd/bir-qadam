@@ -26,7 +26,7 @@ type InstallPrompt=Event & {
 };
 const words={
  uz:{
-  home:'Bosh sahifa',partners:'Hamkorlar',applications:'Arizalar',drivers:'Haydovchilar',
+  orders:'Buyurtmalar',home:'Bosh sahifa',partners:'Hamkorlar',applications:'Arizalar',drivers:'Haydovchilar',
   access:'Ruxsatlar',more:'Boshqa',classifieds:'E’lonlar',super:'Bosh administrator',
   admin:'Administrator',menu:'BIR QADAM boshqaruvi',close:'Yopish',
   languages:'Til',appearance:'Ko‘rinish',colors:'Rang',light:'Yorug‘',dark:'Tungi',system:'Avto',
@@ -36,7 +36,7 @@ const words={
   protected:'Xavfsiz sessiya, server tekshiruvi',goToSite:'Mijozlar saytiga',
  },
  ru:{
-  home:'Главная',partners:'Партнёры',applications:'Заявки',drivers:'Водители',
+  orders:'Заказы',home:'Главная',partners:'Партнёры',applications:'Заявки',drivers:'Водители',
   access:'Доступ',more:'Ещё',classifieds:'Объявления',super:'Super Admin',
   admin:'Администратор',menu:'Управление BIR QADAM',close:'Закрыть',
   languages:'Язык',appearance:'Оформление',colors:'Цвет',light:'Светлая',dark:'Тёмная',system:'Авто',
@@ -46,7 +46,7 @@ const words={
   protected:'Защищённая сессия, проверка прав на сервере',goToSite:'Сайт для клиентов',
  },
  en:{
-  home:'Home',partners:'Partners',applications:'Requests',drivers:'Drivers',
+  orders:'Orders',home:'Home',partners:'Partners',applications:'Requests',drivers:'Drivers',
   access:'Access',more:'More',classifieds:'Classifieds',super:'Super Admin',
   admin:'Administrator',menu:'BIR QADAM control',close:'Close',
   languages:'Language',appearance:'Appearance',colors:'Color',light:'Light',dark:'Dark',system:'Auto',
@@ -195,6 +195,7 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
         {palette===key&&<Check size={17}/>}</button>)}
       </div>
      </div>
+     {capabilities.canManagePartners&&<Link className="bq-admin-mobile-extra" href="/admin/orders" onClick={closeMenu}><ClipboardList size={17}/>{t.orders}</Link>}
      {capabilities.canManageClassifieds&&<Link className="bq-admin-mobile-extra" href="/admin/classifieds" onClick={closeMenu}>
        <Megaphone size={18}/>{t.classifieds}</Link>}
      {!standalone&&<div className="bq-admin-mobile-install">
