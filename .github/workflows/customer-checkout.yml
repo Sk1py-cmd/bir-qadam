@@ -21,7 +21,7 @@ on:
   workflow_dispatch:
 concurrency:
   group: checkout-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
