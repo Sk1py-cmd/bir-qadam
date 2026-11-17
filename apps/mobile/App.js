@@ -134,6 +134,8 @@ export default function App() {
   const foreground = isDark ? '#F5F7F1' : '#1F2925';
   const secondary = isDark ? '#BAC5BE' : '#69746E';
   const compact = width < 375;
+  const tablet = width >= 700;
+  const shortScreen = height < 650;
 
   useEffect(() => {
     let active = true;
@@ -283,7 +285,7 @@ export default function App() {
         )}
         <LinearGradient pointerEvents="none" colors={['rgba(8,18,14,0.07)', 'rgba(8,18,14,0.14)', 'rgba(6,12,10,0.90)']} locations={[0, 0.43, 1]} style={StyleSheet.absoluteFillObject} />
         <SafeAreaView style={s.introSafe}>
-          <View style={s.introTop}>
+          <View style={[s.introTop, {paddingTop: shortScreen ? 6 : 20, paddingHorizontal: tablet ? 40 : 25}]}>
             <View style={s.introLogo}>
               <Label style={s.logoWhite}>BIR QADAM</Label>
               <View style={[s.logoDot, {backgroundColor: brand.accent}]} />
@@ -293,21 +295,21 @@ export default function App() {
             </Pressable>
           </View>
           <View style={{flex: 1}} />
-          <View style={[s.introBottom, {paddingHorizontal: compact ? 22 : 30}]}>
+          <View style={[s.introBottom, {paddingHorizontal: tablet ? 48 : compact ? 22 : 30, paddingTop: shortScreen ? 6 : 63, paddingBottom: shortScreen ? 6 : 17}]}>
             <View style={{maxWidth: 540, width: '100%', alignSelf: 'center'}}>
-              <Label style={[s.introTag, {color: brand.accent}]}>{copy.tag}</Label>
-              <Label style={[s.introHeading, {fontSize: copy.slides[slide][0].length > 28 ? (compact ? 28 : 32) : (compact ? 35 : Math.min(42, width * 0.108))}]}>{copy.slides[slide][0]}</Label>
-              <Label style={s.introDescription}>{copy.slides[slide][1]}</Label>
-              <View style={s.progress} accessibilityLabel={(slide + 1) + ' / ' + PHOTOS.length}>
+              <Label style={[s.introTag, {color: brand.accent, marginBottom: shortScreen ? 6 : 15}]}>{copy.tag}</Label>
+              <Label style={[s.introHeading, {fontSize: shortScreen ? 24 : copy.slides[slide][0].length > 28 ? (compact ? 28 : 32) : (compact ? 35 : Math.min(42, width * 0.108)), lineHeight: shortScreen ? 29 : 47, marginBottom: shortScreen ? 5 : 13}]}>{copy.slides[slide][0]}</Label>
+              <Label style={[s.introDescription, {fontSize: shortScreen ? 12 : 15, lineHeight: shortScreen ? 16 : 23, minHeight: shortScreen ? 0 : 48}]}>{copy.slides[slide][1]}</Label>
+              <View style={[s.progress, {marginTop: shortScreen ? 11 : 26, marginBottom: shortScreen ? 10 : 22}]} accessibilityLabel={(slide + 1) + ' / ' + PHOTOS.length}>
                 {PHOTOS.map((item, index) => (
                   <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={(index + 1) + ' / ' + PHOTOS.length} onPress={() => setSlide(index)} style={[s.progressBar, {backgroundColor: index === slide ? brand.accent : 'rgba(255,255,255,0.42)'}]} />
                 ))}
               </View>
-              <Pressable accessibilityRole="button" onPress={() => slide === PHOTOS.length - 1 ? finishIntro() : goSlide(1)} style={[s.introButton, {backgroundColor: brand.accent}]}>
+              <Pressable accessibilityRole="button" onPress={() => slide === PHOTOS.length - 1 ? finishIntro() : goSlide(1)} style={[s.introButton, {backgroundColor: brand.accent, height: shortScreen ? 43 : 56}]}>
                 <Label style={[s.introButtonText, {color: brand.ink}]}>{slide === PHOTOS.length - 1 ? copy.start : copy.next}</Label>
                 <Label style={[s.introArrow, {color: brand.ink}]}>→</Label>
               </Pressable>
-              <View style={s.footRow}>
+              <View style={[s.footRow, {minHeight: shortScreen ? 31 : 45}]}>
                 <Pressable accessibilityRole="button" onPress={finishIntro} hitSlop={12}>
                   <Label style={s.skip}>{copy.skip}</Label>
                 </Pressable>
@@ -324,8 +326,8 @@ export default function App() {
   return (
     <SafeAreaView style={[s.root, {backgroundColor: bg}]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={bg} />
-      <ScrollView contentContainerStyle={[s.homeScroll, {minHeight: height * 0.86}]} showsVerticalScrollIndicator={false}>
-        <View style={[s.homeWrap, {maxWidth: 600}]}>
+      <ScrollView contentContainerStyle={[s.homeScroll, {minHeight: height * 0.86, paddingHorizontal: tablet ? 40 : 20}]} showsVerticalScrollIndicator={false}>
+        <View style={[s.homeWrap, {maxWidth: tablet ? 880 : 600}]}>
           <View style={s.homeTop}>
             <View>
               <Label style={[s.homeBrand, {color: foreground}]}>BIR QADAM</Label>
@@ -385,7 +387,7 @@ export default function App() {
               <View style={s.categories}>
                 {copy.categories.map((name, index) => (
                   <Pressable accessibilityRole="button" key={index} onPress={() => setScreen(index)}
-                    style={[s.category, {backgroundColor: surface, width: compact ? '48.3%' : '48.6%'}]}>
+                    style={[s.category, {backgroundColor: surface, width: tablet ? '31.8%' : compact ? '48.3%' : '48.6%'}]}>
                     <View style={[s.categoryIconWrap, {backgroundColor: isDark ? '#344038' : '#F0F3EB'}]}>
                       <Ionicons name={ICONS[index]} size={23} color={foreground} />
                     </View>

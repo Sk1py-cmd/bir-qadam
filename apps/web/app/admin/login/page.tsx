@@ -10,7 +10,7 @@ import '../../components/admin-login.css';
 type Locale='uz'|'ru'|'en';
 
 const copy={
- role:{uz:'Bosh administrator',ru:'Главный администратор',en:'Super Admin'},
+ role:{uz:'Administratorlar uchun kirish',ru:'Вход для администраторов',en:'Administrator sign-in'},
  title:{uz:'Xush kelibsiz',ru:'С возвращением',en:'Welcome back'},
  subtitle:{uz:'BIR QADAM boshqaruviga kiring',ru:'Вход в пространство BIR QADAM',en:'Sign in to your BIR QADAM workspace'},
  username:{uz:'Login',ru:'Логин',en:'Username'},

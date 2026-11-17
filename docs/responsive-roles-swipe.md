@@ -10,6 +10,8 @@ Status: **work-in-progress; visual approval and real-device testing still requir
 | Super Admin | Authenticated `/admin` dashboard, management and security screens | Protected admin website usable in a mobile browser; a dedicated authenticated native admin client is not yet implemented |
 | Admin | Authenticated `/admin` dashboard using real server-provided role | Protected admin website usable in a mobile browser; a dedicated authenticated native admin client is not yet implemented |
 
+The native Expo client now uses device orientation (portrait/landscape) and adapts onboarding spacing on short screens and the category grid on tablets. It still needs real-device verification.
+
 The web manifest is a **web-app shell** for compatible browsers. It does not implement native permissions, offline operation, notifications or app-store release. Never present a publicly accessible mock admin app as a secure authenticated admin app.
 
 ## Swipe behavior
