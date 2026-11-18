@@ -107,3 +107,8 @@
  .bq-account-quick-tile>.bq-account-soon{position:static;margin:0 0 0 auto}
 }
 @media(prefers-reduced-motion:reduce){.bq-account-quick-tile,.bq-account-future-chevron{transition:none}}
+
+/* The classified owner hub is now reachable while its verified-login rollout stays closed. */
+.bq-account-upcoming-link{color:var(--figma-ink);text-decoration:none;border-radius:10px}
+.bq-account-upcoming-link:hover{background:var(--figma-surface)}
+.bq-account-upcoming-link:focus-visible{outline:2px solid var(--accent-strong);outline-offset:-2px}
