@@ -7,8 +7,8 @@ import {T,useLanguage,translate} from '../components/Language';
 import type {Partner,MarketplaceKind,CatalogReply} from '../lib/catalog-types';
 import {isStoreCategory,type StoreCategory} from '../lib/store-categories';
 import StoreCategoryNav from './StoreCategoryNav';
-import {CITIES,regionForCity} from '../lib/cities';
-import {UZ_REGIONS,regionLabel} from '../lib/uzbekistan-locations';
+import {regionForCity} from '../lib/cities';
+import {UZ_REGIONS,UZ_PLACES,placeFor,placeLabel,regionLabel} from '../lib/uzbekistan-locations';
 import {useCity} from './CityProvider';
 
 type LoadStatus='loading'|'ready'|'unconfigured'|'error';
@@ -25,15 +25,22 @@ export default function PartnerDirectory({kind,storeCategory}:{kind:MarketplaceK
  const {locale}=useLanguage();
  const{city,setCity}=useCity();
  const[region,setRegion]=useState('');
- const visibleCities=CITIES.filter(entry=>!region||entry.region===region);
- // Keep a directory region when moving between store categories and restaurants.
- // A previously saved city always identifies its corresponding region.
+ const[placeId,setPlaceId]=useState('');
+ const visiblePlaces=UZ_PLACES.filter(item=>item.region===region).sort((a,b)=>
+  Number(b.kind==='city')-Number(a.kind==='city')||placeLabel(a,locale).localeCompare(placeLabel(b,locale)));
+ // Persist the user's explicit region/area preference between stores and restaurants.
+ // The legacy city preference is only a fallback when no directory region was chosen.
  useEffect(()=>{
-  if(city){setRegion(regionForCity(city));return;}
   try{
    const saved=localStorage.getItem('birqadam-directory-region')||'';
-   setRegion(UZ_REGIONS.some(item=>item.id===saved)?saved:'');
+   if(UZ_REGIONS.some(item=>item.id===saved)){
+    setRegion(saved);
+    const selected=localStorage.getItem('birqadam-directory-place')||'';
+    setPlaceId(placeFor(selected)?.region===saved?selected:'');
+    return;
+   }
   }catch{}
+  if(city)setRegion(regionForCity(city));
  },[city]);
  const[query,setQuery]=useState('');
  useEffect(()=>{const q=new URLSearchParams(window.location.search).get('q');if(q)setQuery(q.slice(0,100));},[]);
@@ -42,21 +49,30 @@ export default function PartnerDirectory({kind,storeCategory}:{kind:MarketplaceK
  const[items,setItems]=useState<Partner[]>([]);
  const[hasMore,setHasMore]=useState(false);
  const[status,setStatus]=useState<LoadStatus>('loading');
- const changeCity=(v:string)=>{
-  setCity(v);
-  if(v){const selected=regionForCity(v);setRegion(selected);try{localStorage.setItem('birqadam-directory-region',selected)}catch{}}
+ const changePlace=(v:string)=>{
+  const selected=placeFor(v);
+  if(!selected||selected.region!==region){setPlaceId('');try{localStorage.removeItem('birqadam-directory-place')}catch{}}
+  else{
+   setPlaceId(selected.id);
+   try{localStorage.setItem('birqadam-directory-place',selected.id)}catch{}
+  }
+  if(city)setCity('');
   setItems([]);setOffset(0);
  };
  const changeRegion=(v:string)=>{
   const selected=UZ_REGIONS.some(item=>item.id===v)?v:'';
   setRegion(selected);
-  if(city&&regionForCity(city)!==selected)setCity('');
-  try{if(selected)localStorage.setItem('birqadam-directory-region',selected);
-      else localStorage.removeItem('birqadam-directory-region')}catch{}
+  setPlaceId('');
+  if(city)setCity('');
+  try{
+   if(selected)localStorage.setItem('birqadam-directory-region',selected);
+   else localStorage.removeItem('birqadam-directory-region');
+   localStorage.removeItem('birqadam-directory-place');
+  }catch{}
   setItems([]);setOffset(0);
  };
  const changeQuery=(v:string)=>{setQuery(v);setItems([]);setOffset(0);};
- const clearFilters=()=>{setCity('');setRegion('');setQuery('');try{localStorage.removeItem('birqadam-directory-region')}catch{}setItems([]);setOffset(0);setReload(x=>x+1);};
+ const clearFilters=()=>{setCity('');setRegion('');setPlaceId('');setQuery('');try{localStorage.removeItem('birqadam-directory-region');localStorage.removeItem('birqadam-directory-place')}catch{}setItems([]);setOffset(0);setReload(x=>x+1);};
  useEffect(()=>{
   const controller=new AbortController();
   const timer=setTimeout(async ()=>{
@@ -66,7 +82,8 @@ export default function PartnerDirectory({kind,storeCategory}:{kind:MarketplaceK
     params.set('kind',kind);
     if(kind==='store'&&storeCategory)params.set('store_category',storeCategory);
     if(region)params.set('region',region);
-    if(city)params.set('city',city);
+    if(placeId)params.set('place',placeId);
+    else if(city&&!placeId)params.set('city',city);
     if(query.trim())params.set('q',query.trim());
     const response=await fetch('/api/market/partners?'+params,{signal:controller.signal,cache:'no-store'});
     if(!response.ok)throw Error('Request failed');
@@ -87,8 +104,8 @@ export default function PartnerDirectory({kind,storeCategory}:{kind:MarketplaceK
    }
   },query?250:0);
   return()=>{controller.abort();clearTimeout(timer)};
- },[kind,storeCategory,region,city,query,offset,reload]);
- const hasFilters=Boolean(region||city||query.trim());
+ },[kind,storeCategory,region,placeId,city,query,offset,reload]);
+ const hasFilters=Boolean(region||placeId||city||query.trim());
  const simpleShops=kind==='store'&&!storeCategory;
  const simpleRestaurant=kind==='restaurant';
  const simpleLanding=simpleShops||simpleRestaurant;
@@ -113,11 +130,11 @@ export default function PartnerDirectory({kind,storeCategory}:{kind:MarketplaceK
         {UZ_REGIONS.map(r=><option key={r.id} value={r.id}>{r[locale]}</option>)}
        </select>
       </label>
-      <label className="bq-cat-city" aria-label={translate('catalog.city',locale)}>
+      <label className="bq-cat-city" aria-label={translate('catalog.place',locale)}>
        <MapPin size={18} aria-hidden="true"/>
-       <select value={city&&visibleCities.some(c=>c.value===city)?city:''} aria-label={translate('catalog.city',locale)} onChange={e=>changeCity(e.target.value)}>
-        <option value="">{translate('catalog.allCities',locale)}</option>
-        {visibleCities.map(c=><option key={c.value} value={c.value}>{c[locale]}</option>)}
+       <select value={placeId} disabled={!region} aria-label={translate('catalog.place',locale)} onChange={e=>changePlace(e.target.value)}>
+        <option value="">{region?translate('catalog.allPlaces',locale):translate('catalog.chooseRegionFirst',locale)}</option>
+        {visiblePlaces.map(place=><option key={place.id} value={place.id}>{placeLabel(place,locale)}</option>)}
        </select>
       </label>
      </div>

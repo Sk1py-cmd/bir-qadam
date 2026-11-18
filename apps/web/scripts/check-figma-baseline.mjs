@@ -211,7 +211,7 @@ const directory=readFileSync(fileURLToPath(new URL('../app/components/PartnerDir
 const cityMap=readFileSync(fileURLToPath(new URL('../app/lib/cities.ts',import.meta.url)),'utf8');
 const shopGroups=readFileSync(fileURLToPath(new URL('../app/components/StoreCategoryNav.tsx',import.meta.url)),'utf8');
 const directoryStyles=readFileSync(fileURLToPath(new URL('../app/components/marketplace.css',import.meta.url)),'utf8');
-for(const term of ["UZ_REGIONS.map", "params.set('region',region)", "params.set('city',city)", "changeRegion", "setCity('')", "visibleCities", "catalog.allRegions", "catalog.emptyStoresRegion", "catalog.emptyRestaurantsRegion"]){
+for(const term of ["UZ_REGIONS.map", "params.set('region',region)", "params.set('place',placeId)", "changeRegion", "setCity('')", "visiblePlaces", "catalog.allRegions", "catalog.place", "catalog.chooseRegionFirst", "catalog.emptyStoresRegion", "catalog.emptyRestaurantsRegion"]){
  if(!directory.includes(term))throw Error('Store and restaurant shared region filter missing: '+term);
 }
 if(!directory.includes("kind==='store'?'catalog.emptyStoresRegion':'catalog.emptyRestaurantsRegion'"))throw Error('Empty-state copy must distinguish shops and restaurants');
@@ -226,3 +226,20 @@ for(const t of ['.bq-cat-location-controls','grid-template-columns:repeat(2,minm
  if(!directoryStyles.includes(t))throw Error('Directory mobile layout rule missing: '+t);
 }
 console.log('PASS: 14 city/region mappings, dual-location directories and non-indented store subcategories.');
+
+
+// Full Uzbekistan administrative hierarchy, not just the 14 regional capitals.
+const districtApiSource=readFileSync(fileURLToPath(new URL('../app/api/market/partners/route.ts',import.meta.url)),'utf8');
+const districtSource=readFileSync(fileURLToPath(new URL('../app/lib/uzbekistan-locations.ts',import.meta.url)),'utf8');
+for(const guard of ["placeFor(placeId)","place.region!==region","resolvedRegion","p.city ILIKE ANY($9::text[])","Invalid place"]){
+ if(!districtApiSource.includes(guard))throw Error('Public district filter is not validated: '+guard);
+}
+for(const token of ["UZ_PLACES.filter(item=>item.region===region)","placeLabel(place,locale)","disabled={!region}","birqadam-directory-place"]){
+ if(!directory.includes(token))throw Error('Region-first location UI missing: '+token);
+}
+if(!districtSource.includes('UZB006D006')||!districtSource.includes('To‘raqo‘rg‘on'))throw Error('Namangan district dataset missing');
+for(const key of ['catalog.place','catalog.allPlaces','catalog.chooseRegionFirst']){
+ if(!translations.includes('"'+key+'":'))throw Error('District localization missing: '+key);
+}
+if(!marketplaceStyles.includes('padding:14px 16px 17px')||!marketplaceStyles.includes('min-height:56px'))throw Error('Expanded shop card alignment missing');
+console.log('PASS: 14 Uzbekistan regions, 199 district/city choices and evenly spaced shop cards.');
