@@ -7,7 +7,7 @@ import {useLanguage} from '../components/Language';
 import '../components/account-subpage-header.css';
 import './my-classifieds.css';
 
-type Ad={id:string;title:string;description:string;category:string;city:string;phone:string;price:string|null;status:'pending'|'approved'|'rejected'|'closed';createdAt:string;updatedAt:string};
+type Ad={id:string;title:string;description:string;category:string;city:string;phone:string;price:string|null;status:'pending'|'approved'|'rejected'|'closed';createdAt:string;updatedAt:string;photos?:{id:string;url:string}[]};
 type FormData={title:string;description:string;category:string;city:string;phone:string;price:string};
 const blank:FormData={title:'',description:'',category:'items',city:'',phone:'',price:''};
 const categories=['items','services','jobs','property','vehicles','other'] as const;
@@ -21,6 +21,7 @@ const labels={
   save:'Tekshiruvga yuborish',cancel:'Bekor qilish',edit:'Tahrirlash',close:'Yopish',confirmClose:'E’lonni yopasizmi? Uni qayta ochib bo‘lmaydi.',
   yesClose:'Ha, yopish',busy:'Saqlanmoqda…',error:'Saqlab bo‘lmadi. Qayta urinib ko‘ring.',invalid:'Ma’lumotlarni tekshiring: telefon +998, sarlavha 5–120, tavsif 10–2500 belgi.',
   stale:'E’lon boshqa qurilmada o‘zgargan. Ro‘yxatni yangilang.',photos:'Rasm yuklash xavfsiz saqlash tizimi tayyorlangach qo‘shiladi.',
+  photoAdd:'Rasmlar qo‘shish',photoRemove:'Rasmlarni o‘chirish',photoHint:'3 tagacha JPEG, PNG yoki WebP rasm. Har biri 1 MB dan oshmasin.',photoInvalid:'3 tagacha JPEG, PNG yoki WebP rasm yuklang. Har biri 1 MB dan kichik bo‘lsin.',photoUploadError:'E’lon saqlandi, lekin rasmlar saqlanmadi. E’lonni tahrirlab, qayta urinib ko‘ring.',
   pending:'Tekshiruvda',approved:'Chop etilgan',rejected:'Rad etilgan',closed:'Yopilgan',refresh:'Yangilash',
   categories:['Tovarlar','Xizmatlar','Ish','Ko‘chmas mulk','Transport','Boshqa']},
  ru:{back:'Назад в профиль',title:'Мои объявления',subtitle:'Управляйте объявлениями и следите за проверкой.',
@@ -32,6 +33,7 @@ const labels={
   save:'Отправить на проверку',cancel:'Отмена',edit:'Редактировать',close:'Закрыть',confirmClose:'Закрыть объявление? После этого его нельзя открыть снова.',
   yesClose:'Да, закрыть',busy:'Сохранение…',error:'Не удалось сохранить. Повторите попытку.',invalid:'Проверьте данные: телефон +998, заголовок 5–120, описание 10–2500 символов.',
   stale:'Объявление изменилось на другом устройстве. Обновите список.',photos:'Загрузка фотографий появится после настройки безопасного хранилища.',
+  photoAdd:'Добавить фотографии',photoRemove:'Удалить все фотографии',photoHint:'До 3 фотографий JPEG, PNG или WebP, не более 1 МБ каждая.',photoInvalid:'Выберите до 3 фото JPEG, PNG или WebP, максимум 1 МБ каждое.',photoUploadError:'Объявление сохранено, но фото не загрузились. Откройте редактирование и повторите.',
   pending:'На проверке',approved:'Опубликовано',rejected:'Отклонено',closed:'Закрыто',refresh:'Обновить',
   categories:['Товары','Услуги','Работа','Недвижимость','Транспорт','Другое']},
  en:{back:'Back to profile',title:'My classifieds',subtitle:'Manage your listings and follow their review status.',
@@ -43,6 +45,7 @@ const labels={
   save:'Submit for review',cancel:'Cancel',edit:'Edit',close:'Close listing',confirmClose:'Close this listing permanently?',
   yesClose:'Yes, close',busy:'Saving…',error:'Could not save. Please try again.',invalid:'Check the details: +998 phone, 5–120 character title, 10–2500 character description.',
   stale:'This listing changed on another device. Reload the list.',photos:'Photo uploads will be available after safe storage is configured.',
+  photoAdd:'Add photos',photoRemove:'Remove all photos',photoHint:'Up to 3 JPEG, PNG or WebP photos, 1 MB each.',photoInvalid:'Choose up to 3 JPEG, PNG or WebP photos, 1 MB per file.',photoUploadError:'Listing saved, but photos were not uploaded. Edit the listing to retry.',
   pending:'Pending review',approved:'Published',rejected:'Rejected',closed:'Closed',refresh:'Refresh',
   categories:['Items','Services','Jobs','Property','Vehicles','Other']}
 } as const;
@@ -61,6 +64,14 @@ export default function MyClassifieds(){
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
  const [closing,setClosing]=useState<string|null>(null);
+ const [selectedPhotos,setSelectedPhotos]=useState<File[]|null>(null);
+ const [localPreview,setLocalPreview]=useState<string[]>([]);
+ useEffect(()=>{
+  if(selectedPhotos===null){setLocalPreview([]);return;}
+  const urls=selectedPhotos.map(file=>URL.createObjectURL(file));
+  setLocalPreview(urls);
+  return()=>{urls.forEach(url=>URL.revokeObjectURL(url))};
+ },[selectedPhotos]);
  const refresh=useCallback(async()=>{
   try{
    const res=await fetch('/api/my-classifieds',{cache:'no-store',credentials:'same-origin'});
@@ -75,8 +86,8 @@ export default function MyClassifieds(){
   }catch{setState('error')}
  },[]);
  useEffect(()=>{void refresh()},[refresh]);
- const openNew=()=>{setForm(blank);setError('');setEditing(null)};
- const openEdit=(ad:Ad)=>{setForm({title:ad.title,description:ad.description,category:ad.category,city:ad.city,phone:ad.phone,price:ad.price??''});setError('');setEditing(ad)};
+ const openNew=()=>{setForm(blank);setSelectedPhotos(null);setError('');setEditing(null)};
+ const openEdit=(ad:Ad)=>{setForm({title:ad.title,description:ad.description,category:ad.category,city:ad.city,phone:ad.phone,price:ad.price??''});setSelectedPhotos(null);setError('');setEditing(ad)};
  const submit=async(event:FormEvent<HTMLFormElement>)=>{
   event.preventDefault();if(busy||!valid(form)) {setError(t.invalid);return}
   setBusy(true);setError('');
@@ -90,7 +101,20 @@ export default function MyClassifieds(){
    });
    if(response.status===409){setError(t.stale);await refresh();return}
    if(!response.ok)throw Error('save_failed');
-   setEditing(undefined);await refresh();
+   const saved=await response.json() as {id:string;updatedAt:string};
+   if(selectedPhotos!==null){
+    const upload=new window.FormData();
+    upload.append('expectedUpdatedAt',saved.updatedAt);
+    for(const photo of selectedPhotos)upload.append('photos',photo);
+    const photoResponse=await fetch('/api/my-classifieds/'+saved.id+'/photos',{
+     method:'PUT',credentials:'same-origin',body:upload
+    });
+    if(!photoResponse.ok){
+     setEditing(undefined);setSelectedPhotos(null);setError(t.photoUploadError);
+     await refresh();return;
+    }
+   }
+   setEditing(undefined);setSelectedPhotos(null);await refresh();
   }catch{setError(t.error)}finally{setBusy(false)}
  };
  const closeAd=async(ad:Ad)=>{
@@ -130,9 +154,30 @@ export default function MyClassifieds(){
        <label>{t.phone}<input required inputMode="tel" placeholder="+998901234567" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label>
        <label>{t.price}<input type="number" min={0} max={9007199254740991} step={1} value={form.price} onChange={e=>setForm({...form,price:e.target.value})}/></label>
       </div>
-      <div className="bq-my-ads-photo-note"><ImageOff size={16}/>{t.photos}</div>
+      <div className="bq-my-ads-gallery">
+       <div className="bq-my-ads-gallery-head"><strong>{t.photoAdd}</strong><small>{t.photoHint}</small></div>
+       <div className="bq-my-ads-gallery-grid">
+        {(selectedPhotos===null?(editing?.photos??[]).map(photo=>photo.url):localPreview).map((url,index)=>
+         <img key={url+index} src={url} alt={String(index+1)} loading="lazy" />)}
+        {(selectedPhotos===null?(editing?.photos?.length??0):selectedPhotos.length)<3&&
+         <label className="bq-my-ads-photo-add"><ImageOff size={20}/><span>{t.photoAdd}</span>
+          <input type="file" accept="image/jpeg,image/png,image/webp" multiple
+           onChange={event=>{
+            const files=Array.from(event.target.files??[]);
+            event.target.value='';
+            if(files.length>3||files.some(file=>file.size>1048576||file.size<32||
+              !['image/jpeg','image/png','image/webp'].includes(file.type))){
+             setError(t.photoInvalid);return;
+            }
+            setSelectedPhotos(files);setError('');
+           }} />
+         </label>}
+       </div>
+       {(editing?.photos?.length||selectedPhotos!==null)&&
+        <button type="button" className="bq-my-ads-photo-clear" onClick={()=>setSelectedPhotos([])}>{t.photoRemove}</button>}
+      </div>
       <div className="bq-my-ads-form-actions"><button type="submit" disabled={busy}><Check size={17}/>{busy?t.busy:t.save}</button>
-       <button type="button" disabled={busy} onClick={()=>{setEditing(undefined);setError('')}}><X size={16}/>{t.cancel}</button></div>
+       <button type="button" disabled={busy} onClick={()=>{setEditing(undefined);setSelectedPhotos(null);setError('')}}><X size={16}/>{t.cancel}</button></div>
      </form>}
      {!items.length?<div className="bq-my-ads-empty"><ClipboardList size={31}/><h2>{t.empty}</h2><p>{t.emptyHint}</p></div>:
       <div className="bq-my-ads-list">{items.map(ad=><article key={ad.id} className="bq-my-ads-item">
