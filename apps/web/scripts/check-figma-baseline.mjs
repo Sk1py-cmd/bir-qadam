@@ -91,4 +91,8 @@ for(const marker of ['aria-expanded={expanded}','aria-controls="all-services"','
 }
 if(!homeMoreCSS.includes('.bq-home-more-region[hidden]{display:none!important}'))
  throw Error('Expanded category visibility must obey hidden state');
-console.log('PASS: services live on home, secondary page redirects, all extra categories remain accessible.');
+if(!bottomNav.includes("window.addEventListener('hashchange',sync)")||!bottomNav.includes("active==='home'&&homeServices"))
+ throw Error('Services tab must highlight the unified home catalog');
+if(!homeCategories.includes("window.history.replaceState(window.history.state")||!homeCategories.includes("window.dispatchEvent(new Event('hashchange'))"))
+ throw Error('Closing extra home services must allow the Services tab to reopen them');
+console.log('PASS: services live on home, selected bottom tab follows the section, back links and expansion remain accessible.');
