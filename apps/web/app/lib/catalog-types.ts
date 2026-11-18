@@ -5,6 +5,7 @@ export type Partner={
  name:string;
  kind:MarketplaceKind;
  city:string;
+ regionCode?:string|null;
  address:string|null;
  store_categories:StoreCategory[];
 };
