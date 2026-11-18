@@ -1,5 +1,5 @@
 /* Extra services belong to the home catalog, never a second page. */
-.bq-figma-app .bq-home-expand-all{font:inherit;cursor:pointer;border:0;background:transparent;padding:7px 0;min-height:36px}
+.bq-figma-app .bq-home-expand-all{font-family:inherit;cursor:pointer;border:0;background:transparent;padding:7px 0;min-height:36px}
 .bq-home-expand-all svg{transition:transform .18s ease}
 .bq-home-expand-all svg.is-open{transform:rotate(180deg)}
 .bq-figma-app .bq-home-more-trigger{font:inherit;cursor:pointer;border:1px solid var(--figma-line);text-align:center}
