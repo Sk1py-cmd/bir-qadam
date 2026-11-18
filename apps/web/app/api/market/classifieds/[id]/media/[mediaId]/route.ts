@@ -4,6 +4,7 @@ import {recordId} from '../../../../../../lib/marketplace-validation';
 export const runtime='nodejs';export const dynamic='force-dynamic';
 type C={params:Promise<{id:string;mediaId:string}>};
 export async function GET(_request:Request,ctx:C){
+ if(process.env.BQ_CUSTOMER_CLASSIFIEDS_ENABLED!=='true')return new NextResponse(null,{status:404});
  const {id,mediaId}=await ctx.params;
  if(!recordId.safeParse(id).success||!recordId.safeParse(mediaId).success)return new NextResponse(null,{status:404});
  try{
@@ -13,7 +14,7 @@ export async function GET(_request:Request,ctx:C){
   if(!photo.rowCount)return new NextResponse(null,{status:404});
   return new NextResponse(new Uint8Array(photo.rows[0].body),{headers:{
    'Content-Type':photo.rows[0].content_type,'Content-Disposition':'inline',
-   'Cache-Control':'public, max-age=60','X-Content-Type-Options':'nosniff',
+   'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',
    'Content-Security-Policy':"default-src 'none'; sandbox"
   }});
  }catch{return new NextResponse(null,{status:503});}
