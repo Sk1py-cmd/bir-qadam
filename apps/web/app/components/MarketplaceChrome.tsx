@@ -11,7 +11,7 @@ export default function MarketplaceChrome({children,active='services',figmaHome=
   {!figmaHome&&<header className="bq-market-header">
    <BrandLogo/>
    <div className="bq-market-header-actions">
-    <Link className="bq-market-catalog-link" href="/services"><T k="services.all"/></Link>
+    {active!=='services'&&<Link className="bq-market-catalog-link" href="/services"><T k="services.all"/></Link>}
 
    </div>
   </header>}
