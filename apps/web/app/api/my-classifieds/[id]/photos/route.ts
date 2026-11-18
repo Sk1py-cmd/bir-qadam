@@ -58,7 +58,7 @@ export async function PUT(request:NextRequest,ctx:C){
  try{client=await pool().connect()}catch{return fail(503,'database_unavailable')}
  try{
   await client.query('BEGIN');
-  const owner=await customerFromToken(client,credential.token!);
+  const owner=await customerFromToken(client,credential.token);
   if(!owner){await client.query('ROLLBACK');return fail(401,'customer_verification_required');}
   const rows=await client.query(
    'SELECT status,updated_at FROM classified_ads WHERE id=$1 AND created_by=$2 FOR UPDATE',[id,owner]);
@@ -114,7 +114,7 @@ export async function DELETE(request:NextRequest,ctx:C){
  try{client=await pool().connect()}catch{return fail(503,'database_unavailable')}
  try{
   await client.query('BEGIN');
-  const owner=await customerFromToken(client,credential.token!);
+  const owner=await customerFromToken(client,credential.token);
   if(!owner){await client.query('ROLLBACK');return fail(401,'customer_verification_required');}
   const found=await client.query(
    'SELECT status,updated_at FROM classified_ads WHERE id=$1 AND created_by=$2 FOR UPDATE',[id,owner]);
