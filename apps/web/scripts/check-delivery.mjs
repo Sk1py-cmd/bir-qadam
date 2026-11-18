@@ -32,4 +32,19 @@ for(const attempt of [
 ])assert.throws(()=>assertOrderTransition(attempt),e=>e instanceof CheckoutError);
 assert.equal(isEarnedCommission('on_the_way',true),false);
 assert.equal(isEarnedCommission('delivered',false),false);
+// The disposable-database browser suite must cover the real API actions, not
+// just a source-level assertion about the route names.
+const browserTest=read('./test-role-screens.mjs');
+for(const expected of [
+ "if(process.env.BQ_DELIVERY_ENABLED==='true')",
+ "'/api/partner/orders/'+deliveryOrder.id+'/courier'",
+ "'/api/courier/orders/'+deliveryOrder.id+'/pickup'",
+ "'/api/orders/'+deliveryOrder.id+'/receipt'",
+ "buyerReceipt(foreignBuyer)",
+ "courier_accounts SET suspended_at=now()",
+ "buyer_delivery_confirmations WHERE order_id=$1",
+ "order_financials WHERE order_id=$1"
+]){
+ assert.ok(browserTest.includes(expected),'Missing disposable delivery integration scenario: '+expected);
+}
 console.log('PASS: staged courier assignment/pickup and buyer-confirmed delivery use scoped identities and do not move money.');
