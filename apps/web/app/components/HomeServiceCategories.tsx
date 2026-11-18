@@ -42,11 +42,20 @@ export default function HomeServiceCategories(){
    window.requestAnimationFrame(()=>document.getElementById('services')?.scrollIntoView({block:'start'}));
   }
  },[expanded]);
+ const toggleExpanded=()=>{
+  if(expanded&&window.location.hash==='#all-services'){
+   // Clear a selected Services tab on collapse. Otherwise a second click on
+   // that same hash would not fire hashchange and could not reopen the section.
+   window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);
+   window.dispatchEvent(new Event('hashchange'));
+  }
+  setExpanded(previous=>!previous);
+ };
  return <section className="bq-figma-services bq-home-services-first" id="services" aria-labelledby="figma-services-title">
   <div className="bq-home-services-heading">
    <h2 id="figma-services-title"><T k="figma.services"/></h2>
    <button className="bq-home-services-all bq-home-expand-all" type="button"
-    onClick={()=>setExpanded(current=>!current)} aria-expanded={expanded} aria-controls="all-services">
+    onClick={toggleExpanded} aria-expanded={expanded} aria-controls="all-services">
     <T k="services.all"/><ChevronDown size={16} aria-hidden="true" className={expanded?'is-open':''}/>
    </button>
   </div>
@@ -56,7 +65,7 @@ export default function HomeServiceCategories(){
    </Link>)}
    <button type="button" className="bq-figma-category bq-home-more-trigger"
     aria-controls="all-services" aria-expanded={expanded}
-    onClick={()=>setExpanded(current=>!current)}>
+    onClick={toggleExpanded}>
     <Grid3X3 size={24} strokeWidth={1.8}/>
     <span><T k="service.more"/></span>
    </button>
