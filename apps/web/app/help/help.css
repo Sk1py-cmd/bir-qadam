@@ -1,0 +1,16 @@
+.bq-figma-app .bq-help-page{max-width:760px;margin:0 auto;padding:26px 0 100px;color:var(--figma-ink)}
+.bq-help-head{margin:0 0 24px}.bq-help-head h1{font-size:clamp(28px,4vw,34px);line-height:1.16;letter-spacing:-.04em;margin:8px 0}.bq-help-head p{color:var(--figma-muted);font-size:13px;margin:0;line-height:1.5}
+.bq-help-notice{display:flex;gap:13px;align-items:flex-start;background:var(--figma-surface);border:1px solid var(--figma-line);border-radius:15px;padding:15px 18px;color:var(--figma-muted);font-size:12px;line-height:1.6}
+.bq-help-notice svg{color:var(--accent-strong);flex:0 0 18px}
+.bq-help-section{margin-top:27px}.bq-help-section h2{display:flex;gap:10px;align-items:center;font-size:15px;margin:0 0 13px}
+.bq-help-list{border:1px solid var(--figma-line);border-radius:17px;overflow:hidden;background:var(--figma-nav)}
+.bq-help-list details+details{border-top:1px solid var(--figma-line)}
+.bq-help-list summary{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:13px;font-weight:720;padding:17px 19px;cursor:pointer;list-style:none}
+.bq-help-list summary::-webkit-details-marker{display:none}
+.bq-help-list summary>span{font-size:21px;font-weight:450;color:var(--figma-muted);transition:transform .15s}
+.bq-help-list details[open] summary>span{transform:rotate(45deg)}
+.bq-help-list details>p{font-size:12px;color:var(--figma-muted);line-height:1.7;padding:0 19px 18px;margin:0}
+.bq-help-explore{display:inline-flex;gap:9px;align-items:center;margin-top:18px;border:1px solid var(--figma-line);background:var(--figma-surface);border-radius:11px;padding:12px 16px;font-size:12px;font-weight:740}
+.bq-help-list summary:focus-visible,.bq-help-explore:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+@media(max-width:650px){.bq-figma-app .bq-help-page{padding:17px 0 95px}.bq-help-head{margin-bottom:19px}.bq-help-list summary{padding:15px 14px}.bq-help-list details>p{padding:0 14px 17px}}
+@media(prefers-reduced-motion:reduce){.bq-help-list summary>span{transition:none}}
