@@ -36,7 +36,7 @@
 @media(max-width:660px){.bq-figma-app .bq-my-ads{padding:17px 0 90px}.bq-my-ads-form{padding:14px}.bq-my-ads-form-grid{grid-template-columns:1fr;gap:11px}.bq-my-ads-item{padding:14px;align-items:flex-start;flex-direction:column}.bq-my-ads-item-actions{width:100%}}
 
 
-/* Photo picker: intentionally three files maximum, replacing the previous gallery. */
+/* Compact image gallery with up to ten files and individual previews. */
 .bq-my-ads-gallery{margin:16px 0 18px;padding:17px;border:1px solid var(--figma-line);border-radius:14px;background:var(--figma-surface)}
 .bq-my-ads-gallery-head{display:flex;flex-direction:column;gap:4px;margin-bottom:13px}
 .bq-my-ads-gallery-head strong{font-size:13px;line-height:1.3}
@@ -53,3 +53,11 @@
 .bq-my-ads-demo-notice{display:flex;align-items:flex-start;gap:10px;margin:16px 0 0;padding:13px 15px;border:1px solid var(--figma-line);background:var(--figma-surface);border-radius:12px;color:var(--figma-muted);font-size:12px;line-height:1.55}
 .bq-my-ads-demo-notice svg{flex:0 0 17px;color:var(--accent-strong)}
 .bq-my-ads-locked a+a{margin-top:0}
+
+
+/* Newly selected images can be removed individually before submitting. */
+.bq-my-ads-preview{position:relative;min-width:0;height:115px;border:1px solid var(--figma-line);border-radius:12px;overflow:hidden}
+.bq-my-ads-preview>img{width:100%;height:100%;object-fit:cover;display:block}
+.bq-my-ads-preview>button{position:absolute;top:5px;right:5px;display:grid;place-items:center;width:27px;height:27px;min-width:27px;padding:0;border:1px solid rgba(0,0,0,.14);border-radius:9px;background:#fff;color:#151515;cursor:pointer}
+.bq-my-ads-preview>button:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+@media(max-width:660px){.bq-my-ads-preview{height:85px}.bq-my-ads-preview>button{top:3px;right:3px}}
