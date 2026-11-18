@@ -66,3 +66,21 @@ for(const marker of [
  if(!mobileStyles.includes(marker))throw Error('Responsive mobile layout protection missing: '+marker);
 }
 console.log('PASS: news is icon-only with hidden accessible label; top location, tabs and services fit small screens.');
+
+
+const directServices=readFileSync(fileURLToPath(new URL('../app/components/ServiceGroupNavigator.tsx',import.meta.url)),'utf8');
+const servicePage=readFileSync(fileURLToPath(new URL('../app/services/page.tsx',import.meta.url)),'utf8');
+const servicesCSS=readFileSync(fileURLToPath(new URL('../app/components/service-catalog-directory.css',import.meta.url)),'utf8');
+const chrome=readFileSync(fileURLToPath(new URL('../app/components/MarketplaceChrome.tsx',import.meta.url)),'utf8');
+if(directServices.includes('ChevronDown')||directServices.includes('aria-expanded'))
+ throw Error('All-services directory must not add duplicate accordion navigation');
+for(const required of ['food','shops','taxi','delivery','transport','barbers','beauty-salons','clinics','dentistry','pharmacies','auto-services','builders','daily-workers','hotels','education']){
+ if(!directServices.includes("'"+required+"'"))throw Error('Missing direct category: '+required);
+}
+if(directServices.includes("'classifieds'")||servicePage.includes('MarketplaceDiscoveryLinks'))
+ throw Error('Classifieds and partner applications must stay outside the customer service directory');
+if(!servicesCSS.includes('grid-template-columns:repeat(2,minmax(0,1fr))'))
+ throw Error('Direct service list must fit mobile phones');
+if(!chrome.includes("active!=='services'&&<Link"))
+ throw Error('All services header must not link back to itself');
+console.log('PASS: all services are directly accessible without accordion or duplicated partner/classifieds menu.');
