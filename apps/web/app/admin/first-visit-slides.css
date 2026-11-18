@@ -1,0 +1,23 @@
+.bq-welcome-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:rgba(10,12,12,.6);backdrop-filter:blur(7px)}
+.bq-welcome-dialog{--welcome-ink:#101014;--welcome-muted:#666a69;--welcome-paper:#f5f3ec;--welcome-accent:#c8f31d;color:var(--welcome-ink);background:var(--welcome-paper);width:min(100%,460px);min-height:540px;border-radius:24px;box-shadow:0 24px 70px rgba(0,0,0,.16);padding:27px;display:flex;flex-direction:column;font-family:var(--font-onest),Arial,sans-serif}
+.bq-welcome-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.bq-welcome-top img{width:153px;height:auto;display:block}
+.bq-welcome-close{height:37px;width:37px;border:0;border-radius:12px;background:#e6e5dd;display:grid;place-items:center;cursor:pointer;color:var(--welcome-ink)}
+.bq-welcome-role{font-size:11px;line-height:1.4;color:var(--welcome-muted);font-weight:700;letter-spacing:.025em;margin:27px 0 20px}
+.bq-welcome-icon{background:var(--welcome-accent);color:var(--welcome-ink);height:78px;width:78px;border-radius:23px;display:grid;place-items:center;margin-bottom:20px}
+.bq-welcome-body small{display:block;font-size:11px;color:var(--welcome-muted);font-weight:700;margin-bottom:10px}
+.bq-welcome-body h2{font-size:clamp(25px,4vw,34px);letter-spacing:-.045em;line-height:1.15;margin:0 0 15px;font-weight:790}
+.bq-welcome-body p{font-size:14px;line-height:1.7;color:var(--welcome-muted);margin:0}
+.bq-welcome-note{display:flex;align-items:flex-start;gap:9px;background:#ebeae4;border-radius:13px;padding:13px 14px;margin-top:19px;color:#353a35;font-size:12px;line-height:1.55}
+.bq-welcome-note svg{flex-shrink:0;margin-top:1px}
+.bq-welcome-footer{margin-top:auto;padding-top:29px}
+.bq-welcome-dots{display:flex;gap:6px;margin:0 0 16px}
+.bq-welcome-dots span{width:19px;height:4px;border-radius:5px;background:#c8c7c0}
+.bq-welcome-dots .is-active{width:33px;background:#101014}
+.bq-welcome-actions{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.bq-welcome-actions button{font:inherit;border:0;cursor:pointer;font-weight:720;min-height:48px;display:flex;align-items:center;gap:7px;border-radius:12px;padding:0 14px}
+.bq-welcome-skip,.bq-welcome-back{background:transparent;color:#555b55}
+.bq-welcome-next{margin-left:auto;background:#101014;color:#fff;padding:0 20px!important}
+.bq-welcome-actions button:focus-visible,.bq-welcome-close:focus-visible{outline:3px solid #5a7f00;outline-offset:3px}
+@media(max-width:540px){.bq-welcome-overlay{padding:10px}.bq-welcome-dialog{width:100%;min-height:min(590px,calc(100dvh - 20px));border-radius:19px;padding:22px;overflow-y:auto}.bq-welcome-role{margin-top:20px}.bq-welcome-icon{height:68px;width:68px}}
+@media(prefers-reduced-motion:reduce){.bq-welcome-overlay{backdrop-filter:none}}
