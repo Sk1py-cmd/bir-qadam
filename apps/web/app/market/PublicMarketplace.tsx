@@ -4,6 +4,8 @@ import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,ArrowRight,ArrowUpRight,Building2,Handshake,Image as ImageIcon,MapPin,Search,Store,UtensilsCrossed,Wrench,Megaphone,Phone,BriefcaseBusiness,CarFront,House,RefreshCw,ShieldCheck,SlidersHorizontal,ShoppingBag,Briefcase,Building,LayoutGrid,CheckCircle2,X} from 'lucide-react';
 import MarketplaceChrome from '../components/MarketplaceChrome';
+import SavePartnerButton from '../components/SavePartnerButton';
+import '../components/save-partner.css';
 import {useLanguage} from '../components/Language';
 import {UZ_REGIONS} from '../lib/uzbekistan-locations';
 import './market-public.css';
@@ -151,13 +153,16 @@ export default function PublicMarketplace({kind}:{kind:Kind}){
     const partner=kind==='partners'?row as Partner:null;
     const ad=kind==='classifieds'?row as Classified:null;
     return partner?
-     <Link href={'/market/partners/'+partner.id} className="bq-public-card" key={partner.id}>
-      <SafePhoto src={partner.photoUrl} name={partner.name}/>
+     <article className="bq-public-card bq-public-partner-card" key={partner.id}>
+      <Link className="bq-public-partner-main" href={'/market/partners/'+partner.id}>
+       <SafePhoto src={partner.photoUrl} name={partner.name}/>
       <div className="bq-public-card-inner"><span className="bq-public-card-category">{t((partner.kind in copy?partner.kind:'other') as keyof typeof copy)}</span>
        <h2>{partner.name}</h2><p>{partner.description||partner.address||''}</p>
        <div className="bq-public-card-bottom"><span><MapPin size={15}/>{partner.city}</span><span>{t('open')}<ArrowUpRight size={16}/></span></div>
-      </div>
-     </Link>:
+       </div>
+      </Link>
+      <div className="bq-public-partner-save"><SavePartnerButton partner={{id:partner.id,name:partner.name,city:partner.city,kind:partner.kind}}/></div>
+     </article>:
      <article className="bq-public-card bq-public-ad-card" key={ad!.id}>
       <div className="bq-public-ad-visual"><Megaphone size={29} strokeWidth={1.4}/></div>
       <div className="bq-public-card-inner">
