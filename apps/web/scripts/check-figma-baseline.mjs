@@ -125,3 +125,30 @@ for(const label of ['profile.shortIntro','profile.guestBadge','profile.authUnava
 }
 console.log('PASS: guest profile and inline persisted settings use compact responsive layouts and translated controls.');
 
+
+
+const savedStorage=readFileSync(fileURLToPath(new URL('../app/lib/guest-saved.ts',import.meta.url)),'utf8');
+const savedPage=readFileSync(fileURLToPath(new URL('../app/saved/page.tsx',import.meta.url)),'utf8');
+const saveButton=readFileSync(fileURLToPath(new URL('../app/components/SavePartnerButton.tsx',import.meta.url)),'utf8');
+const publicPartner=readFileSync(fileURLToPath(new URL('../app/market/partners/PublicPartnerDetail.tsx',import.meta.url)),'utf8');
+const help=readFileSync(fileURLToPath(new URL('../app/help/page.tsx',import.meta.url)),'utf8');
+for(const token of ['bq-account-quick-grid','href="/saved"','href="/help"','profile.rides','profile.saved',
+ 'bq-account-future','<details className="bq-account-future"','bq-account-upcoming','profile.security']){
+ if(!profile.includes(token))throw Error('Extended profile missing essential account section: '+token);
+}
+for(const token of ['guest-saved-partners-v1','window.localStorage.setItem(KEY','window.localStorage.getItem(KEY)',
+ 'UUID.test(item.id)','JSON.stringify(next)','SAVED_EVENT']){
+ if(!savedStorage.includes(token))throw Error('Browser-only saved partners missing safety/reload guard: '+token);
+}
+if(savedStorage.includes('phone:')||savedStorage.includes('recipient')||savedStorage.includes('accessToken'))
+ throw Error('Guest favorites must never store account or contact secrets');
+if(!publicPartner.includes('<SavePartnerButton partner=')||!savedPage.includes('readSavedPartners()')||!saveButton.includes('aria-pressed={saved}'))
+ throw Error('Saved partner view or accessible toggle not connected');
+if(!help.includes('href="/profile"')||!help.includes('href="/market/partners"')||!help.includes('<details key={i}>'))
+ throw Error('Help FAQ must be navigable and contain working informational content');
+for(const key of ['profile.quick','profile.rides','profile.saved','profile.future','profile.soon',
+ 'profile.addresses','profile.myAds','profile.messages','profile.payments','profile.bonuses',
+ 'profile.notifications','profile.security','profile.help']){
+ if(!translations.includes('"'+key+'":'))throw Error('Missing 3-language extended profile key: '+key);
+}
+console.log('PASS: expanded profile, local-only saved partner actions and multilingual help are linked without dead future routes.');
