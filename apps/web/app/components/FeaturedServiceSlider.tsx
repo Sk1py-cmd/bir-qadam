@@ -58,7 +58,7 @@ const slides=[
  {id:'transport',href:'/services/transport?mode=intercity',Icon:CarFront},
  {id:'shops',href:'/shops',Icon:Store},
  {id:'restaurants',href:'/restaurants',Icon:UtensilsCrossed},
- {id:'services',href:'/services',Icon:Grid3X3},
+ {id:'services',href:'/#all-services',Icon:Grid3X3},
 ] as const;
 
 export default function FeaturedServiceSlider(){
