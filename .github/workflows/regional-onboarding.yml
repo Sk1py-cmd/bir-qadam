@@ -16,6 +16,10 @@ on:
       - 'services/api/sql/**'
       - '.github/workflows/regional-onboarding.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 jobs:
