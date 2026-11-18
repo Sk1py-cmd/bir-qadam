@@ -345,3 +345,13 @@
 @media(max-width:355px){
  .bq-shop-simple-options{padding:12px 11px 15px}
 }
+
+/* Full region names stay readable on a phone; choose oblast first, then city/district. */
+@media(max-width:640px){
+ .bq-cat-location-controls{grid-template-columns:minmax(0,1fr);gap:9px}
+ .bq-cat-location-controls .bq-cat-city,
+ .bq-shop-page .bq-cat-location-controls .bq-cat-city{
+  min-width:0;width:100%;max-width:none;min-height:49px;padding:0 14px;
+ }
+ .bq-cat-location-controls .bq-cat-city select{font-size:13px}
+}
