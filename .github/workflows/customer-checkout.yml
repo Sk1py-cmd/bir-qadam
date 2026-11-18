@@ -40,6 +40,7 @@ jobs:
       BQ_CHECKOUT_ONLY: '1'
       BQ_CUSTOMER_ORDERING_ENABLED: 'true'
       BQ_PARTNER_PORTAL_ENABLED: 'true'
+      BQ_DELIVERY_ENABLED: 'true'
       DATABASE_URL: postgres://postgres:local_ci_test@localhost:5432/onboarding_test
     steps:
       - uses: actions/checkout@v4
