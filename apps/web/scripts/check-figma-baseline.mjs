@@ -81,8 +81,8 @@ if(!home.includes('<HomeServiceCategories/>')||!home.includes('bq-home-education
  throw Error('Home must retain Figma category layout and approved education strip');
 if(!servicesRedirect.includes("redirect('/#all-services')")||servicesRedirect.includes('ServiceGroupNavigator'))
  throw Error('Legacy services page must redirect to the unified home catalog');
-if(!chrome.includes('<MarketplaceBottomNav active={active}/>')||!bottomNav.includes("href:'/#all-services'")||!search.includes("'/#all-services'")||!carousel.includes("href:'/#all-services'"))
- throw Error('Bottom navigation, search and slider still open the obsolete directory');
+if(!chrome.includes('<MarketplaceBottomNav active={active}/>')||bottomNav.includes("tab:'services'")||!bottomNav.includes("href:'/'")||!search.includes("'/#all-services'")||!carousel.includes("href:'/#all-services'"))
+ throw Error('Navigation must use home as the only service catalog; search and slider may open its expanded categories');
 for(const target of ['beauty-salons','dentistry','pharmacies','daily-workers']){
  if(!homeCategories.includes("'/services/"+target+"'"))throw Error('Missing expanded category '+target);
 }
@@ -91,8 +91,11 @@ for(const marker of ['aria-expanded={expanded}','aria-controls="all-services"','
 }
 if(!homeMoreCSS.includes('.bq-home-more-region[hidden]{display:none!important}'))
  throw Error('Expanded category visibility must obey hidden state');
-if(!bottomNav.includes("window.addEventListener('hashchange',sync)")||!bottomNav.includes("active==='home'&&homeServices"))
- throw Error('Services tab must highlight the unified home catalog');
+if(!["tab:'home'","tab:'ads'","tab:'news'","tab:'profile'"].every(marker=>bottomNav.includes(marker))||bottomNav.includes("tab:'services'"))
+ throw Error('Four unique customer navigation tabs required: Home, Classifieds, News, Profile');
 if(!homeCategories.includes("window.history.replaceState(window.history.state")||!homeCategories.includes("window.dispatchEvent(new Event('hashchange'))"))
  throw Error('Closing extra home services must allow the Services tab to reopen them');
-console.log('PASS: services live on home, selected bottom tab follows the section, back links and expansion remain accessible.');
+const profile=readFileSync(fileURLToPath(new URL('../app/profile/page.tsx',import.meta.url)),'utf8');
+if(!profile.includes('profile.guestNotice')||!profile.includes('href="/orders"')||!profile.includes('href="/settings"')||!profile.includes('href="/apply"'))
+ throw Error('Guest profile must show accurate status and real section links');
+console.log('PASS: one service catalog, four distinct tabs, accessible profile and expandable home categories.');
