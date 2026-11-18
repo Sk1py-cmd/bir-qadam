@@ -24,7 +24,7 @@ for(const [label,src,terms] of [
  ['owner patch',update,["BQ_CUSTOMER_CLASSIFIEDS_ENABLED","customerFromToken(client,credential.token)","created_by=$2 FOR UPDATE","expectedUpdatedAt","classified_changed_reload","classified_closed","status='pending'","action:z.literal('edit')","action:z.literal('close')","'returned_to_review'","'closed'","moderated_at=NULL"]],
  ['public listing',publicApi,["a.status='approved'"]],
  ['manual moderator',admin,["admin.role!=='super_admin'","locked.rows[0].status==='closed'","FOR UPDATE"]],
- ['customer UI',page,["/api/my-classifieds","state==='gate'||state==='login'","expectedUpdatedAt","confirmClose","t.review","t.photos","credentials:'same-origin'","aria-hidden"]],
+ ['customer UI',page,["/api/my-classifieds","state==='gate'||state==='login'","expectedUpdatedAt","confirmClose","t.review","t.photoHint","credentials:'same-origin'","aria-hidden"]],
  ['profile shortcut',profile,['href="/my-classifieds"','<details className="bq-account-future"']],
  ['mobile CSS',styles,['@media(max-width:660px)']]
 ])for(const term of terms)assert.ok(src.includes(term),label+' missing '+term);
