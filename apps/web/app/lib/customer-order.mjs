@@ -69,7 +69,7 @@ export function assertOrderTransition({from,to,actorRole,isPartnerOwner=false,is
   :to==='on_the_way'
    ? actorRole==='courier'&&isAssignedCourier
    :to==='delivered'
-    ? actorRole==='courier'&&isAssignedCourier&&hasDeliveryProof
+    ? hasDeliveryProof&&((actorRole==='courier'&&isAssignedCourier)||(actorRole==='customer'&&isBuyer))
     :to==='cancelled'
      ? (isBuyer&&actorRole==='customer'&&from==='pending')||(isPartnerOwner&&actorRole==='partner'&&from!=='on_the_way')
      :false;
