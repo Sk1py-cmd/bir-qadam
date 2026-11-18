@@ -6,6 +6,8 @@ import MarketplaceChrome from '../../components/MarketplaceChrome';
 import {useLanguage} from '../../components/Language';
 import {SafePhoto} from '../PublicMarketplace';
 import ProductEstimate from '../../partners/[id]/ProductEstimate';
+import SavePartnerButton from '../../components/SavePartnerButton';
+import '../../components/save-partner.css';
 import '../market-public.css';
 
 type Partner={id:string;name:string;kind:string;category:string;city:string;address:string|null;description:string;photoUrl:string|null;logoUrl:string|null;publicPhone:string|null};
@@ -58,6 +60,7 @@ export default function PublicPartnerDetail({id,orderingEnabled=false}:{id:strin
        <div className="bq-public-partner-brand">{record.logoUrl&&<img src={record.logoUrl} alt=""/>}<h1>{record.name}</h1></div>
        <p className="bq-public-partner-description">{record.description}</p>
        <p className="bq-public-partner-location"><MapPin size={18}/>{record.city}{record.address?' · '+record.address:''}</p>
+       <SavePartnerButton partner={{id:record.id,name:record.name,city:record.city,kind:record.kind}}/>
        {record.publicPhone&&<a className="bq-public-call" href={'tel:'+record.publicPhone}><Phone size={18}/>{t('contact')}</a>}
       </div>
      </section>
