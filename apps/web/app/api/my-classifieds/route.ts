@@ -8,9 +8,12 @@ export const dynamic='force-dynamic';
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 const fail=(status:number,error:string)=>NextResponse.json({error},{status,headers});
 const enabled=()=>process.env.BQ_CUSTOMER_CLASSIFIEDS_ENABLED==='true';
-const select=`SELECT id::text AS id,title,description,category,city,contact_phone AS phone,
- price_uzs::text AS price,status,created_at AS "createdAt",updated_at AS "updatedAt"
- FROM classified_ads WHERE created_by=$1 ORDER BY created_at DESC,id DESC LIMIT 50`;
+const select=`SELECT a.id::text AS id,a.title,a.description,a.category,a.city,a.contact_phone AS phone,
+ a.price_uzs::text AS price,a.status,a.created_at AS "createdAt",a.updated_at AS "updatedAt",
+ COALESCE((SELECT json_agg(json_build_object('id',m.id::text,'url',
+ '/api/my-classifieds/'||a.id::text||'/media/'||m.id::text) ORDER BY m.position)
+ FROM classified_ad_media m WHERE m.ad_id=a.id),'[]'::json) AS photos
+ FROM classified_ads a WHERE a.created_by=$1 ORDER BY a.created_at DESC,a.id DESC LIMIT 50`;
 
 export async function GET(request:NextRequest){
  if(!enabled())return fail(503,'classifieds_not_launched');
