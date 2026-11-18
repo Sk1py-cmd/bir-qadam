@@ -58,7 +58,7 @@ export async function PATCH(request:NextRequest,ctx:C){
   const edited=await client.query(
    `UPDATE classified_ads SET title=$2,description=$3,category=$4,city=$5,
      contact_phone=$6,price_uzs=$7,status='pending',moderated_by=NULL,moderated_at=NULL,
-     updated_at=now() WHERE id=$1`,
+     updated_at=now() WHERE id=$1 RETURNING updated_at AS "updatedAt"`,
    [id,x.title,x.description,x.category,x.city,x.phone,x.price]);
   await client.query(
    'INSERT INTO classified_admin_events(ad_id,actor_id,action) VALUES($1,$2,$3)',
