@@ -48,3 +48,62 @@
 }
 @media(max-width:340px){.bq-account-state{padding:5px 7px;gap:4px}.bq-account-identity-copy>span{max-width:130px}}
 @media(prefers-reduced-motion:reduce){.bq-account-action{transition:none}}
+
+
+/* Full account dashboard: three clear shortcuts, future modules collapsed. */
+.bq-account-quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.bq-account-quick-tile{display:flex;position:relative;flex-direction:column;min-height:164px;gap:10px;align-items:flex-start;padding:19px;background:var(--figma-nav);border:1px solid var(--figma-line);border-radius:17px;color:var(--figma-ink);text-decoration:none;transition:background-color .15s,border-color .15s}
+.bq-account-quick-tile:hover:not(.is-upcoming){background:var(--figma-surface);border-color:var(--accent-strong)}
+.bq-account-quick-tile:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
+.bq-account-quick-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--figma-surface);border:1px solid var(--figma-line)}
+.bq-account-quick-tile strong{font-size:14px;font-weight:790;line-height:1.3;margin-top:2px}
+.bq-account-quick-tile small{font-size:11px;color:var(--figma-muted);line-height:1.42;padding-right:11px}
+.bq-account-quick-arrow{position:absolute;right:17px;top:28px;color:var(--figma-muted)}
+.bq-account-soon{display:inline-flex;justify-content:center;align-items:center;white-space:nowrap;border:1px solid var(--figma-line);border-radius:100px;padding:5px 8px;font-size:10px;line-height:1.2;font-weight:690;color:var(--figma-muted);background:var(--figma-surface)}
+.bq-account-quick-tile>.bq-account-soon{position:absolute;right:12px;top:21px}
+.bq-account-quick-tile.is-upcoming{background:var(--figma-surface);cursor:default}
+.bq-account-future{border:1px solid var(--figma-line);border-radius:16px;background:var(--figma-nav);margin-top:22px;overflow:hidden}
+.bq-account-future>summary{display:flex;align-items:center;min-height:78px;gap:14px;padding:16px 20px;list-style:none;cursor:pointer}
+.bq-account-future>summary::-webkit-details-marker{display:none}
+.bq-account-future-symbol{display:grid;place-items:center;flex:0 0 41px;width:41px;height:41px;border-radius:12px;background:var(--figma-surface);border:1px solid var(--figma-line)}
+.bq-account-future-copy{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.bq-account-future-copy strong{font-size:13px;font-weight:780;line-height:1.3}
+.bq-account-future-copy small{font-size:11px;line-height:1.4;color:var(--figma-muted)}
+.bq-account-future-count{font-size:10px;min-width:23px;text-align:center;padding:5px 7px;border-radius:9px;background:var(--figma-surface);color:var(--figma-muted)}
+.bq-account-future-chevron{color:var(--figma-muted);transition:transform .15s}
+.bq-account-future[open] .bq-account-future-chevron{transform:rotate(180deg)}
+.bq-account-future-grid{border-top:1px solid var(--figma-line);padding:8px 12px}
+.bq-account-upcoming{display:flex;align-items:center;gap:12px;padding:10px 8px;min-width:0}
+.bq-account-upcoming+.bq-account-upcoming{border-top:1px solid var(--figma-line)}
+.bq-account-upcoming-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid var(--figma-line);border-radius:11px;background:var(--figma-surface);color:var(--figma-muted)}
+.bq-account-upcoming-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.bq-account-upcoming-copy strong{font-size:12px;font-weight:740;line-height:1.3}
+.bq-account-upcoming-copy small{font-size:11px;color:var(--figma-muted);line-height:1.45}
+.bq-account-action.is-upcoming{cursor:default;background:var(--figma-surface)}
+.bq-account-future>summary:focus-visible{outline:2px solid var(--accent-strong);outline-offset:-2px}
+@media(max-width:650px){
+ .bq-account-quick-grid{gap:7px}
+ .bq-account-quick-tile{min-height:147px;padding:13px 10px;border-radius:13px;gap:8px}
+ .bq-account-quick-icon{width:35px;height:35px;border-radius:10px}
+ .bq-account-quick-icon svg{width:18px;height:18px}
+ .bq-account-quick-tile strong{font-size:12px}
+ .bq-account-quick-tile small{font-size:10px;line-height:1.38;padding-right:0;overflow-wrap:anywhere}
+ .bq-account-quick-arrow{top:22px;right:10px;width:13px}
+ .bq-account-quick-tile>.bq-account-soon{position:static;align-self:flex-start;margin-top:auto}
+ .bq-account-future>summary{padding:13px;gap:10px}
+ .bq-account-future-symbol{width:36px;height:36px;flex-basis:36px}
+ .bq-account-future-copy small{font-size:10px}
+ .bq-account-upcoming{gap:9px;padding:10px 4px}
+ .bq-account-upcoming-icon{width:33px;height:33px;flex-basis:33px}
+ .bq-account-upcoming-copy small{font-size:10px}
+ .bq-account-upcoming>.bq-account-soon{font-size:9px}
+}
+@media(max-width:360px){
+ .bq-account-quick-grid{grid-template-columns:1fr}
+ .bq-account-quick-tile{flex-direction:row;align-items:center;min-height:68px;gap:11px;padding:13px}
+ .bq-account-quick-tile strong{font-size:13px}
+ .bq-account-quick-tile small{display:none}
+ .bq-account-quick-arrow{position:static;margin-left:auto}
+ .bq-account-quick-tile>.bq-account-soon{position:static;margin:0 0 0 auto}
+}
+@media(prefers-reduced-motion:reduce){.bq-account-quick-tile,.bq-account-future-chevron{transition:none}}
