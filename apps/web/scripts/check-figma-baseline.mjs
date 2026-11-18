@@ -210,7 +210,7 @@ console.log('PASS: one Classifieds destination, unique services, separate food/s
 const directory=readFileSync(fileURLToPath(new URL('../app/components/PartnerDirectory.tsx',import.meta.url)),'utf8');
 const cityMap=readFileSync(fileURLToPath(new URL('../app/lib/cities.ts',import.meta.url)),'utf8');
 const shopGroups=readFileSync(fileURLToPath(new URL('../app/components/StoreCategoryNav.tsx',import.meta.url)),'utf8');
-const marketplaceStyles=readFileSync(fileURLToPath(new URL('../app/components/marketplace.css',import.meta.url)),'utf8');
+const directoryStyles=readFileSync(fileURLToPath(new URL('../app/components/marketplace.css',import.meta.url)),'utf8');
 for(const term of ["UZ_REGIONS.map", "params.set('region',region)", "params.set('city',city)", "changeRegion", "setCity('')", "visibleCities", "catalog.allRegions", "catalog.emptyStoresRegion", "catalog.emptyRestaurantsRegion"]){
  if(!directory.includes(term))throw Error('Store and restaurant shared region filter missing: '+term);
 }
@@ -223,6 +223,6 @@ for(const key of ['catalog.region','catalog.allRegions','catalog.emptyStoresRegi
  if(!translations.includes('"'+key+'":'))throw Error('Missing region directory locale key: '+key);
 }
 for(const t of ['.bq-cat-location-controls','grid-template-columns:repeat(2,minmax(0,1fr))','.bq-shop-simple-options{padding:0 16px 17px'] ){
- if(!marketplaceStyles.includes(t))throw Error('Directory mobile layout rule missing: '+t);
+ if(!directoryStyles.includes(t))throw Error('Directory mobile layout rule missing: '+t);
 }
 console.log('PASS: 14 city/region mappings, dual-location directories and non-indented store subcategories.');
