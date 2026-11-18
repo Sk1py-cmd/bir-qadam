@@ -54,13 +54,13 @@ export async function POST(request:NextRequest){
   const x=parsed.data;
   const row=await client.query(
    `INSERT INTO classified_ads(title,description,category,city,contact_phone,price_uzs,created_by,status)
-    VALUES($1,$2,$3,$4,$5,$6,$7,'pending') RETURNING id::text AS id`,
+    VALUES($1,$2,$3,$4,$5,$6,$7,'pending') RETURNING id::text AS id,updated_at AS "updatedAt"`,
    [x.title,x.description,x.category,x.city,x.phone,x.price,owner]);
   await client.query(
    "INSERT INTO classified_admin_events(ad_id,actor_id,action) VALUES($1,$2,'created')",
    [row.rows[0].id,owner]);
   await client.query('COMMIT');
-  return NextResponse.json({id:row.rows[0].id,status:'pending'},{status:201,headers});
+  return NextResponse.json({id:row.rows[0].id,status:'pending',updatedAt:row.rows[0].updatedAt},{status:201,headers});
  }catch{
   try{await client.query('ROLLBACK')}catch{}
   return fail(503,'classified_creation_unavailable');
