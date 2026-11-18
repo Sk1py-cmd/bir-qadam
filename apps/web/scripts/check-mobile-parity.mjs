@@ -12,7 +12,7 @@ for(const path of ['App.js','MobilePartnerDirectory.js','MobileClassifiedDirecto
  assert.equal(ast.parseDiagnostics.length,0,'Native JSX syntax error in '+path+': '+ast.parseDiagnostics.map(x=>x.messageText).join(' | '));
 }
 const app=load('App.js'), partners=load('MobilePartnerDirectory.js'),ads=load('MobileClassifiedDirectory.js');
-for(const marker of ['NAV_TABS.map','categoryGrid(HOME_CATEGORIES)','categoryGrid(ALL_CATEGORIES)','EDUCATION_CHILDREN.map','<MobileClassifiedDirectory','const [tab,setTab]','const [screen, setScreen]']){
+for(const marker of ['NAV_TABS.map','categoryGrid(HOME_CATEGORIES)','categoryGrid(ALL_CATEGORIES.filter(index=>!HOME_CATEGORIES.includes(index)))','EDUCATION_CHILDREN.map','<MobileClassifiedDirectory','const [tab,setTab]','const [screen, setScreen]','const [expandedServices,setExpandedServices]']){
  assert.ok(app.includes(marker),'Missing mobile screen: '+marker);
 }
 for(const locale of ['uz','ru','en']){
@@ -24,7 +24,10 @@ for(const code of ['education_courses','education_tutors','education_schools']){
 assert.ok(ads.includes('/api/market/classifieds')&&ads.includes("'unconfigured'")&&ads.includes("'error'"));
 assert.ok(app.includes("slide-1.webp")&&app.includes("slide-6.webp"),'Approved onboarding images were replaced');
 assert.ok(!/POST.*\/api\/market\/classifieds|payments\/capture/i.test(ads),'Unexpected payment/submission flow');
-console.log('PASS: native JSX parses, five tabs and education routes are wired, UZ/RU/EN and original images retained.');
+assert.ok(app.includes("const NAV_TABS=[['home','home-outline'],['ads','megaphone-outline'],['news','newspaper-outline'],['profile','person-outline']]"),'Native navigation must contain four distinct destinations');
+assert.ok(!app.includes("tab==='services'"),'Native services cannot duplicate the home page');
+assert.ok(app.includes("if(index===7){setScreen(null);setTab('home');setExpandedServices(previous=>!previous);return;}"),'Native More shortcut must expand categories within home');
+console.log('PASS: native JSX parses, four unique tabs and in-place extra categories work, UZ/RU/EN and original images retained.');
 
 // Mobile store and restaurant details use the same read-only quote rules as web.
 const offers=load('MobilePartnerOffers.js');
