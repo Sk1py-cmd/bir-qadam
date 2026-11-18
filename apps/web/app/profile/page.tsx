@@ -9,7 +9,7 @@ export default function ProfilePage(){
   <section className="bq-account-page" aria-labelledby="bq-account-title">
    <Link href="/" className="bq-account-return"><ArrowLeft size={16} aria-hidden="true"/><T k="figma.backHome"/></Link>
    <header className="bq-account-heading">
-    <span className="bq-account-eyebrow">BIR QADAM / ACCOUNT</span>
+    <span className="bq-account-eyebrow">BIR QADAM</span>
     <h1 id="bq-account-title"><T k="figma.profile"/></h1>
     <p><T k="profile.shortIntro"/></p>
    </header>
