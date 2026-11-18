@@ -152,3 +152,23 @@ for(const key of ['profile.quick','profile.rides','profile.saved','profile.futur
  if(!translations.includes('"'+key+'":'))throw Error('Missing 3-language extended profile key: '+key);
 }
 console.log('PASS: expanded profile, local-only saved partner actions and multilingual help are linked without dead future routes.');
+
+const subpageHeader=readFileSync(fileURLToPath(new URL('../app/components/account-subpage-header.css',import.meta.url)),'utf8');
+for(const page of ['saved','help']){
+ const source=readFileSync(fileURLToPath(new URL('../app/'+page+'/page.tsx',import.meta.url)),'utf8');
+ if(!source.includes("import '../components/account-subpage-header.css'")||
+    !source.includes('className="bq-subpage-back"')||
+    !source.includes('className="bq-subpage-eyebrow"'))
+  throw Error(page+' must import its own back-link/eyebrow styles, not rely on profile route CSS');
+}
+for(const rule of [
+ '.bq-figma-app .bq-subpage-back{',
+ '.bq-figma-app .bq-subpage-eyebrow{',
+ 'display:inline-flex',
+ 'display:block',
+ '@media(max-width:700px)',
+ 'margin-bottom:20px'
+]){
+ if(!subpageHeader.includes(rule))throw Error('Responsive back-link hierarchy missing: '+rule);
+}
+console.log('PASS: back link and BIR QADAM eyebrow are separated on phone, tablet and desktop.');
