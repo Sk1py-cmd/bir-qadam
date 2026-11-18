@@ -13,7 +13,6 @@ export default function Services(){
     <p><T k="directory.subtitle"/></p>
    </header>
    <ServiceGroupNavigator/>
-   <MarketplaceDiscoveryLinks/>
    <aside className="bq-directory-notice"><Info size={18}/><T k="directory.subtitle2"/></aside>
   </div>
  </MarketplaceChrome>;
