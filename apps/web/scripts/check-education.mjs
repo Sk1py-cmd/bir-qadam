@@ -6,6 +6,7 @@ const homepage=src('app/page.tsx');
 const services=src('app/lib/service-catalog.ts');
 const language=src('app/components/Language.tsx');
 const chrome=src('app/components/MarketplaceChrome.tsx');
+const bottomNav=src('app/components/MarketplaceBottomNav.tsx');
 const listing=src('app/components/EducationPartnerListings.tsx');
 const validation=src('app/lib/marketplace-validation.ts');
 const admin=src('app/admin/MarketWorkspace.tsx');
