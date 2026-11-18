@@ -144,6 +144,22 @@ if(savedStorage.includes('phone:')||savedStorage.includes('recipient')||savedSto
  throw Error('Guest favorites must never store account or contact secrets');
 if(!publicPartner.includes('<SavePartnerButton partner=')||!savedPage.includes('readSavedPartners()')||!saveButton.includes('aria-pressed={saved}'))
  throw Error('Saved partner view or accessible toggle not connected');
+const marketplaceCards=readFileSync(fileURLToPath(new URL('../app/market/PublicMarketplace.tsx',import.meta.url)),'utf8');
+const marketplaceStyles=readFileSync(fileURLToPath(new URL('../app/market/market-public.css',import.meta.url)),'utf8');
+if(!marketplaceCards.includes('bq-public-partner-save')||
+   !marketplaceCards.includes('<SavePartnerButton partner={{id:partner.id')||
+   !marketplaceCards.includes('className="bq-public-partner-main"')||
+   !marketplaceStyles.includes('.bq-public-partner-card .bq-public-partner-main{'))
+ throw Error('Save from partner listing must be available and visually independent of details navigation');
+// Do not wrap interactive SavePartnerButton in a Link; nested activation breaks
+// keyboard and mobile touch behavior.
+const listingStart=marketplaceCards.indexOf('return partner?');
+const listingEnd=marketplaceCards.indexOf(':</article>:',listingStart);
+const listing=marketplaceCards.slice(listingStart,listingEnd<0?listingStart+1400:listingEnd);
+if(!listing.includes('</Link>\n      <div className="bq-public-partner-save">'))
+ throw Error('Partner save control is nested in its main link');
+console.log('PASS: approved partner cards support direct browser-only save without nested links.');
+
 if(!help.includes('href="/profile"')||!help.includes('href="/market/partners"')||!help.includes('<details key={i}>'))
  throw Error('Help FAQ must be navigable and contain working informational content');
 for(const key of ['profile.quick','profile.rides','profile.saved','profile.future','profile.soon',
