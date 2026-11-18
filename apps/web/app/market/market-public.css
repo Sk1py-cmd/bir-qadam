@@ -303,3 +303,27 @@
  .bq-public-market-v2 .bq-public-market-hero-copy>p{font-size:12px}
  .bq-public-market-v2 .bq-public-market-verified{font-size:10px}
 }
+
+
+/* Partner cards keep their details link independent from the Save button.
+   Avoid nesting buttons inside links so touch and keyboard actions are reliable. */
+.bq-public-partner-card .bq-public-partner-main{
+ display:flex;flex:1;flex-direction:column;min-height:0;
+ color:inherit;text-decoration:none;
+}
+.bq-public-partner-card .bq-public-partner-main:focus-visible{
+ outline:2px solid var(--accent-strong);outline-offset:-3px;border-radius:16px;
+}
+.bq-public-partner-save{display:flex;justify-content:flex-end;align-items:center;min-height:56px;padding:0 18px 14px}
+.bq-public-partner-save .bq-save-partner{
+ min-height:36px;padding:7px 12px;background:var(--pub-paper);
+ border-color:var(--pub-line);border-radius:10px;
+}
+.bq-public-partner-save .bq-save-partner.is-saved{
+ border-color:var(--accent-strong);
+ background:color-mix(in srgb,var(--accent) 10%,var(--pub-paper));
+}
+@media(max-width:640px){
+ .bq-public-partner-save{min-height:50px;padding:0 14px 12px}
+ .bq-public-partner-save .bq-save-partner{min-height:36px}
+}
