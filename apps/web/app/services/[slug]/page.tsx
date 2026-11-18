@@ -28,7 +28,7 @@ export default async function ServicePage({params}:{params:Promise<{slug:string}
 
  if(slug==='auto-services')return <MarketplaceChrome active="services">
   <div className="bq-auto-page">
-   <Link className="bq-auto-back" href="/services"><ArrowLeft size={17}/><T k="directory.allCategories"/></Link>
+   <Link className="bq-auto-back" href="/#all-services"><ArrowLeft size={17}/><T k="directory.allCategories"/></Link>
    <header className="bq-auto-hero">
     <div className="bq-auto-hero-copy">
      <span className="bq-auto-eyebrow"><span className="bq-auto-dot"/><T k="auto.eyebrow"/></span>
