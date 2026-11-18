@@ -28,7 +28,7 @@ export default function ServiceSearch({placeholderKey='search.placeholder'}:{pla
  const byName=(kind:'shops'|'restaurants')=>kind+'?q='+encodeURIComponent(query.trim());
  const submit=(e:FormEvent<HTMLFormElement>)=>{
   e.preventDefault();
-  router.push(matches.length?matches[0].href:value?'/'+byName('shops'):'/services');
+  router.push(matches.length?matches[0].href:value?'/'+byName('shops'):'/#all-services');
  };
  return <div className="bq-home-search">
   <form className="bq-home-search-field" role="search" onSubmit={submit}>
