@@ -34,3 +34,18 @@
 .bq-my-ads-error{font-size:12px;color:#b42318}
 .bq-my-ads :is(button,a):focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
 @media(max-width:660px){.bq-figma-app .bq-my-ads{padding:17px 0 90px}.bq-my-ads-form{padding:14px}.bq-my-ads-form-grid{grid-template-columns:1fr;gap:11px}.bq-my-ads-item{padding:14px;align-items:flex-start;flex-direction:column}.bq-my-ads-item-actions{width:100%}}
+
+
+/* Photo picker: intentionally three files maximum, replacing the previous gallery. */
+.bq-my-ads-gallery{margin:16px 0 18px;padding:17px;border:1px solid var(--figma-line);border-radius:14px;background:var(--figma-surface)}
+.bq-my-ads-gallery-head{display:flex;flex-direction:column;gap:4px;margin-bottom:13px}
+.bq-my-ads-gallery-head strong{font-size:13px;line-height:1.3}
+.bq-my-ads-gallery-head small{font-size:11px;line-height:1.5;color:var(--figma-muted)}
+.bq-my-ads-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bq-my-ads-gallery-grid>img{width:100%;height:115px;object-fit:cover;display:block;border:1px solid var(--figma-line);border-radius:12px}
+.bq-my-ads-photo-add{display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:7px;min-height:115px;border-radius:12px;border:1px dashed var(--figma-muted);color:var(--figma-ink);font-size:11px;line-height:1.35;font-weight:720;cursor:pointer;padding:10px;background:var(--figma-nav)}
+.bq-my-ads-photo-add:hover{border-color:var(--accent-strong)}
+.bq-my-ads-photo-add:focus-within{outline:2px solid var(--accent-strong);outline-offset:2px}
+.bq-my-ads-photo-add input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.bq-my-ads-photo-clear{display:inline-flex;align-items:center;margin-top:10px;border:0;background:transparent;color:var(--figma-muted);font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;padding:5px}
+@media(max-width:660px){.bq-my-ads-gallery{padding:12px}.bq-my-ads-gallery-grid{gap:7px}.bq-my-ads-gallery-grid>img,.bq-my-ads-photo-add{min-height:85px;height:85px}.bq-my-ads-photo-add{font-size:10px}}
