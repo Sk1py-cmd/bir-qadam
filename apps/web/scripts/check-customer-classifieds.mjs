@@ -64,6 +64,10 @@ assert.ok(reviewList.includes("BQ_CUSTOMER_CLASSIFIEDS_ENABLED==='true'")&&
 assert.ok(catalogue.includes('ad!.photos?.[0]?.url'),'Public catalogue should show approved photo');
 assert.ok(page.includes('type="file"')&&page.includes('setSelectedPhotos')&&page.includes('photoUploadError'),'Customer photo editor missing');
 assert.ok(!page.includes('src="data:image/svg+xml"'),'Never expose injected SVG images');
+assert.ok(page.includes("get('demo')==='1'")&&page.includes('disabled={busy||demo}')&&
+ page.includes("if(demo){setError(t.demoNotice);return}")&&page.includes('href="/my-classifieds?demo=1"'),
+ 'Guest photo-form preview must never send a submission or create a session');
+
 console.log('PASS: three-photo gallery requires verified owner, manual moderation and isolated admin/public/owner access.');
 assert.ok(!owner.includes('photo_urls'),'Unmoderated photo URLs should not be public');
 console.log('PASS: staged classifieds keep owner isolation, manual moderation, revision checks and closed rollout.');
