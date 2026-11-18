@@ -174,6 +174,79 @@ try {
  assert.deepEqual([...race].sort(),[200,409]);
  assert.equal((await db.query("SELECT count(*)::int AS n FROM order_events WHERE order_id=$1 AND from_status='pending'",[cancellable.id])).rows[0].n,1);
  console.log('PASS: price changes, missing offers, duplicate submits, buyer cancellation, ownership, CSRF and accept/cancel race.');
+
+ // Delivery integration is deliberately exercised only against the disposable
+ // localhost PostgreSQL database set up by the test harness.
+ if(process.env.BQ_DELIVERY_ENABLED==='true'){
+  console.log('Checking regional courier assignment, pickup and buyer-confirmed delivery');
+  const deliveryOrder=await request('/api/orders','POST',buyer,{...checkout,idempotencyKey:randomUUID()},201);
+  const statusChange=async(expectedStatus,status)=>{
+   const reply=await request('/api/partner/orders/'+deliveryOrder.id+'/status','PATCH',seller,
+    {expectedStatus,status},200);
+   assert.equal(reply.data.status,status);
+  };
+  await statusChange('pending','accepted');
+  await statusChange('accepted','preparing');
+
+  const {rows:[courierUser]}=await db.query(
+   "INSERT INTO users(role,phone) VALUES('courier','+998000000061') RETURNING id");
+  const {rows:[courierIdentity]}=await db.query(
+   "INSERT INTO auth_identities(user_id,provider,provider_subject,verified_at) "+
+   "VALUES($1,'phone_otp','+998000000061',date_trunc('second',now())) RETURNING verified_at",
+   [courierUser.id]);
+  await db.query(
+   'INSERT INTO courier_accounts(courier_id,region_code,approved_by) VALUES($1,$2,$3)',
+   [courierUser.id,'UZB006',supervisor.id]);
+  const courierToken=randomBytes(32).toString('hex');
+  await db.query(
+   "INSERT INTO courier_sessions(token_hash,courier_id,phone_verified_at,expires_at) "+
+   "VALUES($1,$2,$3,now()+interval '1 hour')",
+   [createHash('sha256').update(courierToken).digest('hex'),courierUser.id,courierIdentity.verified_at]);
+  const courierHeaders={Authorization:'Bearer '+courierToken,Origin:base};
+  const assign=async(courierId)=>fetch(base+'/api/partner/orders/'+deliveryOrder.id+'/courier',{
+   method:'POST',headers:{Cookie:seller,Origin:base,'Content-Type':'application/json','X-BQ-Partner':'1'},
+   body:JSON.stringify({courierId})
+  });
+  assert.equal((await assign(owner.id)).status,409,'Unapproved partner must not be a courier');
+  const firstAssignment=await assign(courierUser.id);
+  assert.equal(firstAssignment.status,200,await firstAssignment.text());
+  assert.equal((await assign(courierUser.id)).status,200,'Same courier assignment must be idempotent');
+  const queued=await fetch(base+'/api/courier/orders',{headers:courierHeaders});
+  assert.equal(queued.status,200);
+  assert.ok((await queued.json()).data.some(item=>item.id===deliveryOrder.id),
+   'Approved courier cannot see their own assigned order');
+
+  const buyerReceipt=async(cookie)=>fetch(base+'/api/orders/'+deliveryOrder.id+'/receipt',{
+   method:'POST',headers:{Cookie:cookie,Origin:base}
+  });
+  assert.equal((await buyerReceipt(buyer)).status,409,'Receipt must be unavailable before pickup');
+  const pickup=async(headers=courierHeaders)=>fetch(base+'/api/courier/orders/'+deliveryOrder.id+'/pickup',{
+   method:'POST',headers
+  });
+  assert.equal((await pickup({Authorization:'Bearer '+randomBytes(32).toString('hex'),Origin:base})).status,401,
+   'Unknown courier must not claim a pickup');
+  assert.equal((await pickup()).status,200);
+  assert.equal((await pickup()).status,200,'Duplicate pickup must not create another event');
+  assert.equal((await buyerReceipt(foreignBuyer)).status,404,'Other buyers cannot confirm this handoff');
+  assert.equal((await buyerReceipt(buyer)).status,200);
+  assert.equal((await buyerReceipt(buyer)).status,200,'Duplicate confirmation must not duplicate events');
+  const delivered=await db.query('SELECT status FROM orders WHERE id=$1',[deliveryOrder.id]);
+  assert.equal(delivered.rows[0].status,'delivered');
+  const proofs=await db.query('SELECT count(*)::int AS n FROM buyer_delivery_confirmations WHERE order_id=$1',
+   [deliveryOrder.id]);
+  assert.equal(proofs.rows[0].n,1);
+  const events=await db.query("SELECT count(*)::int AS n FROM order_events WHERE order_id=$1 AND to_status='delivered'",
+   [deliveryOrder.id]);
+  assert.equal(events.rows[0].n,1);
+  const money=await db.query('SELECT count(*)::int AS n FROM order_financials WHERE order_id=$1',
+   [deliveryOrder.id]);
+  assert.equal(money.rows[0].n,0,'Delivery must not automatically settle commissions');
+  await db.query('UPDATE courier_accounts SET suspended_at=now() WHERE courier_id=$1',[courierUser.id]);
+  assert.equal((await fetch(base+'/api/courier/orders',{headers:courierHeaders})).status,401,
+   'Suspended courier must lose access immediately');
+  console.log('PASS: courier, partner and buyer complete a delivery without cross-account access or payments.');
+ }
+
  await Promise.all([client.waitForResponse(r=>r.url().includes('/api/market/partners?')&&r.url().includes('electronics')&&r.ok()),client.goto(base+'/shops/electronics')]);
  assert.equal(await client.getByText('QA Namangan shop',{exact:true}).count(),0);
  console.log('Checking regional order journals');
