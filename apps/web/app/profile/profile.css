@@ -1,0 +1,39 @@
+/* A functional guest account overview, not a mock signed-in profile. */
+.bq-figma-app .bq-account-page{max-width:840px;margin:0 auto;padding:36px 0 110px;color:var(--figma-ink)}
+.bq-account-heading{margin:0 0 24px}
+.bq-account-eyebrow{display:block;font-size:10px;letter-spacing:.13em;font-weight:800;color:var(--figma-muted);margin-bottom:8px}
+.bq-account-heading h1{font-family:var(--font-onest),Onest,Arial,sans-serif;font-size:clamp(29px,4vw,38px);line-height:1.2;letter-spacing:-.04em;margin:0}
+.bq-account-guest{display:flex;align-items:flex-start;gap:17px;border:1px solid var(--figma-line);border-radius:21px;background:var(--figma-surface);padding:24px;margin-bottom:29px}
+.bq-account-avatar{display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;border-radius:17px;background:var(--figma-nav);border:1px solid var(--figma-line)}
+.bq-account-guest-content{min-width:0;flex:1}
+.bq-account-guest-content strong{display:block;font-size:18px;line-height:1.4;font-weight:780}
+.bq-account-guest-content p{margin:5px 0 0;font-size:13px;line-height:1.65;color:var(--figma-muted);max-width:550px}
+.bq-account-section{margin-top:27px}
+.bq-account-section h2{font-size:15px;font-weight:800;letter-spacing:-.015em;margin:0 0 12px}
+.bq-account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bq-account-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:170px;gap:9px;padding:21px 22px;background:var(--figma-nav);border:1px solid var(--figma-line);border-radius:18px;transition:border-color .15s ease,background-color .15s ease}
+.bq-account-tile-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:var(--figma-surface);color:var(--figma-ink)}
+.bq-account-tile strong{font-size:15px;line-height:1.3;font-weight:780}
+.bq-account-tile small{max-width:260px;font-size:12px;line-height:1.5;color:var(--figma-muted)}
+.bq-account-chevron{position:absolute;top:27px;right:22px;color:var(--figma-muted)}
+.bq-account-partner{display:flex;align-items:center;gap:15px;border:1px solid var(--figma-line);padding:17px 21px;border-radius:17px;background:var(--figma-nav);min-height:83px;transition:border-color .15s ease,background-color .15s ease}
+.bq-account-partner>span:nth-child(2){flex:1;min-width:0}
+.bq-account-partner strong,.bq-account-partner small{display:block}
+.bq-account-partner strong{font-size:14px;font-weight:780}
+.bq-account-partner small{font-size:12px;line-height:1.5;color:var(--figma-muted);margin-top:4px}
+.bq-account-partner>svg{flex-shrink:0;color:var(--figma-muted)}
+.bq-account-tile:hover,.bq-account-partner:hover{border-color:var(--accent-strong);background:var(--figma-surface)}
+.bq-account-tile:focus-visible,.bq-account-partner:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
+@media(max-width:600px){
+ .bq-figma-app .bq-account-page{padding:26px 0 95px}
+ .bq-account-heading{margin-bottom:18px}
+ .bq-account-guest{gap:13px;padding:18px 16px;border-radius:17px;margin-bottom:23px}
+ .bq-account-avatar{width:46px;height:46px;flex-basis:46px;border-radius:14px}
+ .bq-account-guest-content strong{font-size:15px}
+ .bq-account-guest-content p{font-size:12px;line-height:1.5}
+ .bq-account-grid{grid-template-columns:1fr;gap:10px}
+ .bq-account-tile{min-height:115px;padding:16px 17px;gap:7px}
+ .bq-account-chevron{top:19px;right:17px}
+ .bq-account-partner{padding:14px 16px}
+}
+@media(prefers-reduced-motion:reduce){.bq-account-tile,.bq-account-partner{transition:none}}
