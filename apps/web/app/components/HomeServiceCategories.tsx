@@ -2,7 +2,7 @@
 
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import {ArrowRight,BusFront,CarFront,ChevronDown,Grid3X3,HeartPulse,Hotel,Megaphone,Scissors,Settings2,ShoppingBag,Truck,UtensilsCrossed,Wrench,Hospital,Pill,Sparkles,UsersRound} from 'lucide-react';
+import {BusFront,CarFront,ChevronDown,Grid3X3,HeartPulse,Hotel,Megaphone,Scissors,Settings2,ShoppingBag,Truck,UtensilsCrossed,Wrench,Pill,Sparkles,UsersRound} from 'lucide-react';
 import {T} from './Language';
 import './home-more-services.css';
 
