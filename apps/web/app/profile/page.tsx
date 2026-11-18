@@ -62,11 +62,16 @@ export default function ProfilePage(){
      <ChevronDown className="bq-account-future-chevron" size={18} aria-hidden="true"/>
     </summary>
     <div className="bq-account-future-grid">
-     {future.map(({id,label,desc,Icon})=><div className="bq-account-upcoming" key={id}>
-      <span className="bq-account-upcoming-icon"><Icon size={18} aria-hidden="true"/></span>
-      <span className="bq-account-upcoming-copy"><strong><T k={label}/></strong><small><T k={desc}/></small></span>
-      <span className="bq-account-soon"><T k="profile.soon"/></span>
-     </div>)}
+     {future.map(({id,label,desc,Icon})=>{
+      const content=<>
+       <span className="bq-account-upcoming-icon"><Icon size={18} aria-hidden="true"/></span>
+       <span className="bq-account-upcoming-copy"><strong><T k={label}/></strong><small><T k={desc}/></small></span>
+       <span className="bq-account-soon"><T k="profile.soon"/></span>
+      </>;
+      return id==='myAds'
+       ?<Link className="bq-account-upcoming bq-account-upcoming-link" href="/my-classifieds" key={id}>{content}</Link>
+       :<div className="bq-account-upcoming" key={id}>{content}</div>;
+     })}
     </div>
    </details>
 
