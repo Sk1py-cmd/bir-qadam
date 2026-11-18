@@ -20,8 +20,7 @@ export async function GET(request:NextRequest){
   place.uz,place.uz.replace(/\s+shahri$/i,''),place.en,place.en.replace(/\s+city$/i,''),
   placeLabel(place,'ru').replace(/\s+район$/i,''),latinToCyrillic(place.uz.replace(/\s+shahri$/i,''))
  ].filter(Boolean))):[];
- const placePatterns=searchNames.map(name=>'%'+name.replace(/[%_\\]/g,'\\ const region=(url.get('region')??'').trim();
- if(region&&!/^UZB(?:00[1-9]|01[0-4])$/.test(region))return fail(400,'Invalid region');')+'%');
+ const placePatterns=searchNames.map(name=>'%'+name+'%');
  const department=url.get('store_category')??'';
  if(department&&(kind!=='store'||!isStoreCategory(department)))return fail(400,'Invalid store category');
  const rawOffset=url.get('offset')??'0';
