@@ -130,7 +130,7 @@ const styles=StyleSheet.create({
  row:{flexDirection:'row',alignItems:'center',paddingHorizontal:10,paddingVertical:8,gap:11,borderRadius:12,borderColor:'#EEEEE8',borderWidth:1,minHeight:45},
  rowNumber:{width:30,height:30,borderRadius:9,alignItems:'center',justifyContent:'center'},
  rowNumberText:{fontSize:12,fontWeight:'800',color:'#101014'},
- rowTitle:{flex:1,fontWeight:'650',fontSize:12,color:'#212322'},
+ rowTitle:{flex:1,fontWeight:'600',fontSize:12,color:'#212322'},
  rowChevron:{fontSize:20,color:'#94968F'},
  showcaseFoot:{fontSize:9,fontWeight:'700',letterSpacing:1,textAlign:'right',color:'#93958F',marginTop:12},
  footer:{paddingTop:6,paddingBottom:10},
