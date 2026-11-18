@@ -6,7 +6,7 @@ ALTER TABLE classified_ads ADD CONSTRAINT classified_ads_status_check
  CHECK(status IN ('pending','approved','rejected','closed'));
 ALTER TABLE classified_admin_events DROP CONSTRAINT IF EXISTS classified_admin_events_action_check;
 ALTER TABLE classified_admin_events ADD CONSTRAINT classified_admin_events_action_check
- CHECK(action IN ('created','approved','rejected','returned_to_review','closed'));
+ CHECK(action IN ('created','approved','rejected','returned_to_review','edited','closed'));
 
 CREATE INDEX IF NOT EXISTS idx_classified_ads_owner_date
  ON classified_ads(created_by,created_at DESC,id DESC);
