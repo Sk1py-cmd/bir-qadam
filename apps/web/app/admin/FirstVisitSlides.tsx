@@ -4,6 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import Image from 'next/image';
 import {ArrowRight,Building2,Check,ChevronLeft,ClipboardCheck,Compass,KeyRound,MapPinned,ShieldCheck,UsersRound,X} from 'lucide-react';
 import {useLanguage} from '../components/Language';
+import {onboardingPhotos} from './onboarding-photos';
 import './first-visit-slides.css';
 
 type Role='client'|'admin'|'super_admin';
@@ -118,7 +119,11 @@ export default function FirstVisitSlides({role,accountId,replaySignal=0}:{role:R
     <button ref={closeRef} type="button" aria-label={t(ui.skip)} onClick={setFinished} className="bq-welcome-close"><X size={20}/></button>
    </div>
    <div className="bq-welcome-role">{t(role==='client'?ui.roleClient:role==='admin'?ui.roleAdmin:ui.roleSuper)}</div>
-   <div className="bq-welcome-icon"><Icon size={28} strokeWidth={1.7} aria-hidden="true"/></div>
+   <div className="bq-welcome-photo" role="img"
+     aria-label={t(slide.heading)}
+     style={{backgroundImage:`linear-gradient(180deg,transparent 56%,rgba(16,16,20,.30)),url("${onboardingPhotos[role][index]}")`}}>
+     <span className="bq-welcome-photo-label"><Icon size={17} strokeWidth={1.9} aria-hidden="true"/> {index+1} / {count}</span>
+   </div>
    <div className="bq-welcome-body">
     <small>{t(ui.guide)} · {index+1} / {count}</small>
     <h2>{t(slide.heading)}</h2>
