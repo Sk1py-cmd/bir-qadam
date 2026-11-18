@@ -64,7 +64,10 @@ export default function MyClassifieds(){
  const refresh=useCallback(async()=>{
   try{
    const res=await fetch('/api/my-classifieds',{cache:'no-store',credentials:'same-origin'});
-   if(res.status===503){setState('gate');return}
+   if(res.status===503){
+    const body=await res.json().catch(()=>({error:''})) as {error:string};
+    setState(body.error==='classifieds_not_launched'?'gate':'error');return
+   }
    if(res.status===401){setState('login');return}
    if(!res.ok)throw Error('load_failed');
    const body=await res.json() as {data:Ad[]};
