@@ -55,7 +55,7 @@ export async function PATCH(request:NextRequest,ctx:C){
   }
   // Only customer-editable fields; never accept requested status or owner IDs.
   const x=payload.data.data;
-  await client.query(
+  const edited=await client.query(
    `UPDATE classified_ads SET title=$2,description=$3,category=$4,city=$5,
      contact_phone=$6,price_uzs=$7,status='pending',moderated_by=NULL,moderated_at=NULL,
      updated_at=now() WHERE id=$1`,
@@ -64,7 +64,7 @@ export async function PATCH(request:NextRequest,ctx:C){
    'INSERT INTO classified_admin_events(ad_id,actor_id,action) VALUES($1,$2,$3)',
    [id,owner,current.status==='pending'?'edited':'returned_to_review']);
   await client.query('COMMIT');
-  return NextResponse.json({id,status:'pending'},{headers});
+  return NextResponse.json({id,status:'pending',updatedAt:edited.rows[0].updatedAt},{headers});
  }catch{
   try{await client.query('ROLLBACK');}catch{}
   return fail(503,'classified_update_unavailable');
