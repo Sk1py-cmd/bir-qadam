@@ -2,12 +2,12 @@
 
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import {BusFront,CarFront,ChevronDown,Grid3X3,HeartPulse,Hotel,Megaphone,Scissors,Settings2,ShoppingBag,Truck,UtensilsCrossed,Wrench,Pill,Sparkles,UsersRound} from 'lucide-react';
+import {BusFront,CarFront,ChevronDown,Grid3X3,HeartPulse,Hotel,Scissors,Settings2,ShoppingBag,Truck,UtensilsCrossed,Wrench,Pill,Sparkles,UsersRound} from 'lucide-react';
 import {T} from './Language';
 import './home-more-services.css';
 
-// One catalog: the home screen contains the everyday shortcuts and the less
-// common categories expand in-place, rather than opening a duplicate /services page.
+// One catalog: home holds the everyday services, while Classifieds has its own
+// bottom tab. Avoid duplicating Classifieds among the service shortcuts.
 const shortcuts=[
  {href:'/services/transport',label:'service.taxi',Icon:CarFront},
  {href:'/restaurants',label:'catalog.restaurantsItem',Icon:UtensilsCrossed},
@@ -16,14 +16,13 @@ const shortcuts=[
  {href:'/services/barbers',label:'figma.barberShort',Icon:Scissors},
  {href:'/services/clinics',label:'service.medical',Icon:HeartPulse},
  {href:'/services/builders',label:'figma.master',Icon:Wrench},
- {href:'/services/classifieds',label:'service.classifieds',Icon:Megaphone},
+ {href:'/services/beauty-salons',label:'service.beauty-salons',Icon:Sparkles},
  {href:'/services/hotels',label:'service.hotels',Icon:Hotel},
  {href:'/services/auto-services',label:'service.auto-services',Icon:Settings2},
  {href:'/services/transport?mode=intercity',label:'service.transport',Icon:BusFront}
 ] as const;
 
 const extras=[
- {href:'/services/beauty-salons',label:'service.beauty-salons',Icon:Sparkles},
  {href:'/services/dentistry',label:'service.dentistry',Icon:HeartPulse},
  {href:'/services/pharmacies',label:'service.pharmacies',Icon:Pill},
  {href:'/services/daily-workers',label:'service.daily-workers',Icon:UsersRound}

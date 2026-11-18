@@ -188,3 +188,19 @@ for(const rule of [
  if(!subpageHeader.includes(rule))throw Error('Responsive back-link hierarchy missing: '+rule);
 }
 console.log('PASS: back link and BIR QADAM eyebrow are separated on phone, tablet and desktop.');
+
+
+// Mobile home: no double Classifieds shortcut and no cropped news label.
+const homeShortcuts=homeCategories.slice(homeCategories.indexOf('const shortcuts=['),homeCategories.indexOf('const extras=['));
+const extraShortcuts=homeCategories.slice(homeCategories.indexOf('const extras=['),homeCategories.indexOf('export default'));
+if(homeShortcuts.includes("'/services/classifieds'"))throw Error('Classifieds is duplicated in the home grid and bottom nav');
+const urls=[...homeCategories.matchAll(/\{href:'([^']+)',label:'[^']+',Icon:/g)].map(x=>x[1]);
+if(urls.length!==new Set(urls).size)throw Error('Duplicate service URLs in home and expanded catalog');
+for(const target of ['/restaurants','/shops','/services/beauty-salons','/services/dentistry','/services/pharmacies','/services/daily-workers']){
+ if(!urls.includes(target))throw Error('Missing separate service '+target);
+}
+const homeGridStyle=readFileSync(fileURLToPath(new URL('../app/components/home-categories-first.css',import.meta.url)),'utf8');
+for(const token of ['(min-width:340px) and (max-width:389px)','(max-width:339px)','repeat(3,minmax(0,1fr))','repeat(2,minmax(0,1fr))','env(safe-area-inset-bottom,0px)']){
+ if(!homeGridStyle.includes(token))throw Error('Narrow mobile/safe area safeguard missing: '+token);
+}
+console.log('PASS: one Classifieds destination, unique services, separate food/store listings and small-screen safe navigation.');
