@@ -106,7 +106,7 @@ for(const text of ['export async function GET(request:NextRequest)','customerCre
  assert.ok(route.includes(text),'Order history safety missing: '+text);
 }
 assert.ok(!route.slice(route.indexOf('export async function GET(request:NextRequest)')).includes('recipient_phone'),'History must not return buyer contact data');
-assert.ok(historyPage.includes('OrdersWorkspace')&&profile.includes('href="/orders"'),'Customer order-history navigation missing');
+assert.ok(historyPage.includes('OrdersWorkspace')&&profile.includes("href:'/orders'"),'Customer order-history navigation missing');
 assert.ok(historyView.includes("const url='/api/orders'")&&historyView.includes("fetch(url,")&&historyView.includes("fetch('/api/orders/'+expanded"),'History must fetch scoped overview and detail');
 assert.ok(historyView.includes('disabled')&&historyView.includes('signIn'),'History must handle disabled and unauthenticated states');
 console.log('PASS: verified customer order-history API and profile navigation source checks.');
