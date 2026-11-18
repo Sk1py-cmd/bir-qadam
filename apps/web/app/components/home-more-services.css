@@ -1,0 +1,12 @@
+/* Extra services belong to the home catalog, never a second page. */
+.bq-figma-app .bq-home-expand-all{font:inherit;cursor:pointer;border:0;background:transparent;padding:7px 0;min-height:36px}
+.bq-home-expand-all svg{transition:transform .18s ease}
+.bq-home-expand-all svg.is-open{transform:rotate(180deg)}
+.bq-figma-app .bq-home-more-trigger{font:inherit;cursor:pointer;border:1px solid var(--figma-line);text-align:center}
+.bq-figma-app .bq-home-more-trigger[aria-expanded="true"]{background:var(--figma-card-hover);border-color:var(--accent-strong)}
+.bq-home-more-region[hidden]{display:none!important}
+.bq-home-more-region{margin-top:19px;padding-top:16px;border-top:1px solid var(--figma-line)}
+.bq-home-more-heading{font-size:13px;font-weight:780;letter-spacing:-.015em;color:var(--figma-ink)}
+.bq-figma-app .bq-home-extra-grid{margin-top:12px}
+.bq-figma-app .bq-home-expand-all:focus-visible,.bq-figma-app .bq-home-more-trigger:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.bq-home-expand-all svg{transition:none}}
