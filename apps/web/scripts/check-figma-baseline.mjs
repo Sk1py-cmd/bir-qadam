@@ -241,5 +241,5 @@ if(!districtSource.includes('UZB006D006')||!districtSource.includes('Toâ€˜raqoâ€
 for(const key of ['catalog.place','catalog.allPlaces','catalog.chooseRegionFirst']){
  if(!translations.includes('"'+key+'":'))throw Error('District localization missing: '+key);
 }
-if(!marketplaceStyles.includes('padding:14px 16px 17px')||!marketplaceStyles.includes('min-height:56px'))throw Error('Expanded shop card alignment missing');
+if(!directoryStyles.includes('padding:14px 16px 17px')||!directoryStyles.includes('min-height:56px'))throw Error('Expanded shop card alignment missing');
 console.log('PASS: 14 Uzbekistan regions, 199 district/city choices and evenly spaced shop cards.');
