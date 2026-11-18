@@ -7,6 +7,7 @@ import SavePartnerButton from '../components/SavePartnerButton';
 import {useLanguage} from '../components/Language';
 import {readSavedPartners,SAVED_EVENT,type SavedPartner} from '../lib/guest-saved';
 import '../components/save-partner.css';
+import '../components/account-subpage-header.css';
 import './saved.css';
 
 const copy={
@@ -27,8 +28,8 @@ export default function SavedPage(){
  },[]);
  return <MarketplaceChrome active="profile" figmaHome>
   <section className="bq-saved-page">
-   <Link className="bq-account-return" href="/profile"><ArrowLeft size={16}/>{t.back}</Link>
-   <header><span className="bq-account-eyebrow">BIR QADAM</span><h1>{t.title}</h1><p>{t.description}</p></header>
+   <Link className="bq-subpage-back" href="/profile"><ArrowLeft size={16}/>{t.back}</Link>
+   <header><span className="bq-subpage-eyebrow">BIR QADAM</span><h1>{t.title}</h1><p>{t.description}</p></header>
    <p className="bq-saved-local"><Heart size={15}/>{t.local}</p>
    {!ready?<p aria-live="polite">…</p>:items.length===0?
     <div className="bq-saved-empty"><span className="bq-saved-empty-icon"><Heart size={30}/></span>
