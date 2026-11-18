@@ -1,6 +1,18 @@
 'use client';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 const dictionary = {
+"profile.shortIntro":{"uz":"Shaxsiy bo‘limlar va sozlamalar","ru":"Личные разделы и настройки","en":"Your shortcuts and preferences"},
+"profile.guestSubtitle":{"uz":"Hisob ochmasdan xizmatlarni ko‘ring","ru":"Изучайте сервисы без регистрации","en":"Explore services without signing in"},
+"profile.guestBadge":{"uz":"Mehmon","ru":"Гость","en":"Guest"},
+"profile.authUnavailable":{"uz":"Telefon orqali kirish hali yoqilmagan. Buyurtmalar tarixi ishga tushgach ochiladi.","ru":"Вход по телефону пока недоступен. История заказов появится после запуска.","en":"Phone sign-in is not available yet. Order history will appear after launch."},
+"profile.safeNotice":{"uz":"Mehmon rejimida shaxsiy ma’lumotlar yig‘ilmaydi.","ru":"В гостевом режиме личные данные не собираются.","en":"Personal account details are not collected in guest mode."},
+"settings.subtitle":{"uz":"Ilovani o‘zingizga qulay qilib sozlang","ru":"Настройте приложение под себя","en":"Make the app feel like yours"},
+"settings.currentStyle":{"uz":"Sizning ko‘rinishingiz","ru":"Ваше оформление","en":"Your current look"},
+"settings.languageNote":{"uz":"Ilova tili","ru":"Язык приложения","en":"App language"},
+"settings.modeNote":{"uz":"Yorug‘, qorong‘i yoki tizimga mos","ru":"Светлая, тёмная или как в системе","en":"Light, dark or device default"},
+"settings.paletteNote":{"uz":"O‘zingizga yoqqan rangni tanlang","ru":"Выберите подходящий акцент","en":"Choose your accent"},
+"settings.previewDisclaimer":{"uz":"Rang va mavzu shu zahoti qo‘llanadi","ru":"Цвет и тема меняются сразу","en":"Theme and color update instantly"},
+
 "profile.guest":{"uz":"Mehmon rejimi","ru":"Гостевой режим","en":"Guest mode"},
 "profile.guestNotice":{"uz":"Telefon orqali kirish hali ulanmagan. Buyurtmalar tarixi va shaxsiy ma’lumotlar tasdiqlangan hisob ochilgach mavjud bo‘ladi.","ru":"Вход по номеру телефона ещё не подключён. История заказов и личные данные появятся после подключения авторизации.","en":"Phone sign-in is not connected yet. Order history and personal details will become available after verified sign-in launches."},
 "profile.sections":{"uz":"Shaxsiy bo‘limlar","ru":"Личные разделы","en":"Personal sections"},
