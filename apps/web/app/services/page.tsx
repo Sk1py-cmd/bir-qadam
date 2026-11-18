@@ -2,7 +2,6 @@ import Link from 'next/link';
 import {ArrowLeft,Info} from 'lucide-react';
 import MarketplaceChrome from '../components/MarketplaceChrome';
 import ServiceGroupNavigator from '../components/ServiceGroupNavigator';
-import MarketplaceDiscoveryLinks from '../components/MarketplaceDiscoveryLinks';
 import {T} from '../components/Language';
 
 export default function Services(){
