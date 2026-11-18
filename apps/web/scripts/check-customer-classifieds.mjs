@@ -58,6 +58,9 @@ for(const guard of ["adminFromToken(","admin.role!=='super_admin'","Cache-Contro
 assert.ok(publicPhoto.includes("a.status='approved'"),'Unapproved images must never be public');
 assert.ok(publicPhoto.includes("Cache-Control':'private, no-store"),'Do not cache photos after approval has been revoked');
 assert.ok(reviewList.includes('classified_ad_media')&&reviewUI.includes('bq-admin-ad-photos'),'Reviewers must see photos before deciding');
+assert.ok(reviewList.includes("BQ_CUSTOMER_CLASSIFIEDS_ENABLED==='true'")&&
+ publicApi.includes("BQ_CUSTOMER_CLASSIFIEDS_ENABLED==='true'"),'Public/admin lists must not query unavailable photo table before migration');
+
 assert.ok(catalogue.includes('ad!.photos?.[0]?.url'),'Public catalogue should show approved photo');
 assert.ok(page.includes('type="file"')&&page.includes('setSelectedPhotos')&&page.includes('photoUploadError'),'Customer photo editor missing');
 assert.ok(!page.includes('src="data:image/svg+xml"'),'Never expose injected SVG images');
