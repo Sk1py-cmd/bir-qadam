@@ -61,7 +61,7 @@ const WORDS = {
     back: 'Bosh sahifa', status: 'Mobil ilova prototipi',
     categories: ['Taksi', 'Restoranlar', 'Do‘konlar', 'Yetkazish', 'Mehmonxonalar', 'Transport', 'Tibbiyot', 'Boshqa', "Barcha hamkorlar", "Sartaroshlar", "Go‘zallik", "Avtoservis", "Ustalar va xizmatlar", "Ta’lim", "Kurslar", "Repetitorlar", "Xususiy maktablar"],
     descriptions: ['Shahar bo‘ylab', 'Taom va kafe', 'Xaridlar', 'Jo‘natmalar', 'Dam olish', 'Shaharlararo', 'Yaqin yordam', 'Ko‘proq xizmat', "Tasdiqlangan hamkorlar", "Soch turmaklash", "Salonlar va parvarish", "Avtomobil xizmatlari", "Mutaxassislar", "O‘qish va rivojlanish", "Til, IT va kasb", "Fan va imtihonlar", "Maktab ta’limi"],
-    tabs: ["Asosiy","Xizmatlar","E’lonlar","Yangiliklar","Profil"], educationHint: "O‘quv yo‘nalishini tanlang",
+    tabs: ["Asosiy","E’lonlar","Yangiliklar","Profil"], educationHint: "O‘quv yo‘nalishini tanlang",
     noNews: "Yangiliklar bo‘limi hali ishga tushmagan.", profileHint: "Til, hudud va ko‘rinishni sozlang. Mijoz akkaunti hali ulanmagan.",
     openSettings: "Sozlamalarni ochish", allCategories: "Barcha xizmatlar",
   },
@@ -88,7 +88,7 @@ const WORDS = {
     back: 'На главную', status: 'Прототип мобильного приложения',
     categories: ['Такси', 'Рестораны', 'Магазины', 'Доставка', 'Отели', 'Транспорт', 'Медицина', 'Другое', "Все партнёры", "Парикмахерские", "Красота", "Автосервисы", "Мастера и услуги", "Образование", "Курсы", "Репетиторы", "Частные школы"],
     descriptions: ['По городу', 'Еда и кафе', 'Покупки', 'Посылки', 'Отдых', 'Межгород', 'Помощь рядом', 'Все услуги', "Подтверждённые партнёры", "Стрижки и укладки", "Салоны и уход", "Автомобильные услуги", "Специалисты", "Учёба и развитие", "Языки, IT и профессии", "Школьные предметы", "Школьное образование"],
-    tabs: ["Главная","Услуги","Объявления","Новости","Профиль"], educationHint: "Выберите направление обучения",
+    tabs: ["Главная","Объявления","Новости","Профиль"], educationHint: "Выберите направление обучения",
     noNews: "Новости пока не запущены. Мы не показываем выдуманные публикации.", profileHint: "Настройте язык, регион и оформление. Вход клиента пока не подключён.",
     openSettings: "Открыть настройки", allCategories: "Все услуги",
   },
@@ -115,7 +115,7 @@ const WORDS = {
     back: 'Home', status: 'Mobile app prototype',
     categories: ['Taxi', 'Restaurants', 'Shops', 'Delivery', 'Hotels', 'Transport', 'Medical', 'More', "All partners", "Hairdressers", "Beauty", "Auto services", "Professionals", "Education", "Courses", "Tutors", "Private schools"],
     descriptions: ['Around town', 'Food and cafés', 'Shopping', 'Parcels', 'Places to stay', 'Between cities', 'Nearby care', 'More services', "Approved partners", "Haircuts", "Salons and care", "Car services", "Local specialists", "Learn and grow", "Languages, IT, skills", "School subjects", "School education"],
-    tabs: ["Home","Services","Classifieds","News","Profile"], educationHint: "Choose an education category",
+    tabs: ["Home","Classifieds","News","Profile"], educationHint: "Choose an education category",
     noNews: "News has not launched yet. No fabricated stories are shown.", profileHint: "Set your language, region and appearance. Customer sign-in is not available yet.",
     openSettings: "Open settings", allCategories: "All services",
   },
@@ -125,7 +125,7 @@ const ICONS=['car-outline','restaurant-outline','bag-handle-outline','cube-outli
 const HOME_CATEGORIES=[0,1,2,3,9,6,12,4,11,5,13,7];
 const ALL_CATEGORIES=[0,1,2,3,9,10,6,11,12,4,5,13,8];
 const EDUCATION_CHILDREN=[14,15,16];
-const NAV_TABS=[['home','home-outline'],['services','grid-outline'],['ads','megaphone-outline'],['news','newspaper-outline'],['profile','person-outline']];
+const NAV_TABS=[['home','home-outline'],['ads','megaphone-outline'],['news','newspaper-outline'],['profile','person-outline']];
 const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v2', 'bq.mobile.region'];
 
 function Label({children, style, ...props}) {
@@ -150,6 +150,7 @@ function CustomerApp() {
   const [regionId, setRegionId] = useState('all');
   const [screen, setScreen] = useState(null);
   const [tab,setTab]=useState('home');
+  const [expandedServices,setExpandedServices]=useState(false);
   const [broken, setBroken] = useState({});
   const [reduceMotion, setReduceMotion] = useState(false);
   const swipeX = useRef(0);
@@ -223,7 +224,10 @@ function CustomerApp() {
     setIntroDone(false);
   };
 
-  const showCategory=index=>{setScreen(index===7?null:index);setTab('services');};
+  const showCategory=index=>{
+    if(index===7){setScreen(null);setTab('home');setExpandedServices(previous=>!previous);return;}
+    setScreen(index);setTab('home');
+  };
   const switchTab=next=>{setScreen(null);setTab(next);};
   const categoryGrid=indices=><View style={s.categories}>{indices.map(index=>
     <Pressable key={index} accessibilityRole="button" onPress={()=>showCategory(index)}
@@ -451,12 +455,12 @@ function CustomerApp() {
                 theme={{text:foreground,muted:secondary,card:surface,soft:bg,accent:brand.accent,ink:brand.ink}}/> :
           tab==='news' ? <View style={s.tabInfoWrap}>
                 <Ionicons name="newspaper-outline" size={34} color={secondary}/>
-                <Label style={[s.sectionTitle,{color:foreground}]}>{copy.tabs[3]}</Label>
+                <Label style={[s.sectionTitle,{color:foreground}]}>{copy.tabs[2]}</Label>
                 <Label style={[s.noticeText,{color:secondary}]}>{copy.noNews}</Label>
           </View> :
           tab==='profile' ? <View style={s.tabInfoWrap}>
                 <Ionicons name="person-circle-outline" size={34} color={secondary}/>
-                <Label style={[s.sectionTitle,{color:foreground}]}>{copy.tabs[4]}</Label>
+                <Label style={[s.sectionTitle,{color:foreground}]}>{copy.tabs[3]}</Label>
                 <Label style={[s.noticeText,{color:secondary}]}>{copy.profileHint}</Label>
                 <Pressable accessibilityRole="button" onPress={()=>setRegionPickerOpen(true)} style={[s.profileRow,{backgroundColor:surface}]}>
                   <Ionicons name="location-outline" size={20} color={foreground}/>
@@ -469,11 +473,7 @@ function CustomerApp() {
                   <Ionicons name="chevron-forward" size={17} color={secondary}/>
                 </Pressable>
           </View> :
-          tab==='services' ? <View style={s.tabInfoWrap}>
-                <Label style={[s.sectionTitle,{color:foreground}]}>{copy.allCategories}</Label>
-                <Label style={[s.sectionSubtitle,{color:secondary}]}>{copy.browseHint}</Label>
-                <View style={{marginTop:15}}>{categoryGrid(ALL_CATEGORIES)}</View>
-          </View> : (
+          (
             <>
               <View style={s.heroSection}>
                 <View style={[s.heroAccent, {backgroundColor: brand.accent}]} />
@@ -493,6 +493,10 @@ function CustomerApp() {
                 </View>
               </View>
               {categoryGrid(HOME_CATEGORIES)}
+              {expandedServices&&<View style={{marginTop:18}}>
+                <Label style={[s.sectionTitle,{color:foreground}]}>{copy.allCategories}</Label>
+                {categoryGrid(ALL_CATEGORIES.filter(index=>!HOME_CATEGORIES.includes(index)))}
+              </View>}
               <View style={[s.homeBanner, {backgroundColor: surface}]}>
                 <View style={[s.bannerMarker, {backgroundColor: brand.accent}]} />
                 <Label style={[s.bannerBrand, {color: secondary}]}>BIR QADAM</Label>
@@ -505,7 +509,7 @@ function CustomerApp() {
       </ScrollView>
       <View style={[s.tabbar,{backgroundColor:surface,borderTopColor:isDark?'#3A4540':'#E6EAE4'}]}>
         {NAV_TABS.map(([id,icon],index)=>{
-          const active=(screen!==null?'services':tab)===id;
+          const active=(screen!==null?'home':tab)===id;
           return <Pressable key={id} accessibilityRole="button" accessibilityLabel={copy.tabs[index]}
             accessibilityState={{selected:active}} onPress={()=>switchTab(id)} style={s.tabbarButton}>
             <View style={[s.tabbarIcon,{backgroundColor:active?brand.accent:'transparent'}]}>
