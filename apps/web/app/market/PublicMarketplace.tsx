@@ -12,7 +12,7 @@ import './market-public.css';
 
 type Kind='partners'|'classifieds';
 type Partner={id:string;name:string;kind:string;category:string;city:string;address:string|null;description:string;photoUrl:string|null;publicPhone:string|null};
-type Classified={id:string;title:string;description:string;category:string;city:string;phone:string;price:string|null;createdAt:string};
+type Classified={id:string;title:string;description:string;category:string;city:string;phone:string;price:string|null;createdAt:string;photos?:{id:string;url:string}[]};
 type Entry=Partner|Classified;
 const copy={
  headingPartners:{ru:'Партнёры рядом',uz:'Yaqin atrofdagi hamkorlar',en:'Local partners'},
@@ -164,7 +164,7 @@ export default function PublicMarketplace({kind}:{kind:Kind}){
       <div className="bq-public-partner-save"><SavePartnerButton partner={{id:partner.id,name:partner.name,city:partner.city,kind:partner.kind}}/></div>
      </article>:
      <article className="bq-public-card bq-public-ad-card" key={ad!.id}>
-      <div className="bq-public-ad-visual"><Megaphone size={29} strokeWidth={1.4}/></div>
+      {ad!.photos?.[0]?.url?<SafePhoto src={ad!.photos[0].url} name={ad!.title}/>:<div className="bq-public-ad-visual"><Megaphone size={29} strokeWidth={1.4}/></div>}
       <div className="bq-public-card-inner">
        <span className="bq-public-card-category">{t((ad!.category in copy?ad!.category:'other') as keyof typeof copy)}</span>
        <h2>{ad!.title}</h2><p>{ad!.description}</p>
