@@ -204,3 +204,25 @@ for(const token of ['(min-width:340px) and (max-width:389px)','(max-width:339px)
  if(!homeGridStyle.includes(token))throw Error('Narrow mobile/safe area safeguard missing: '+token);
 }
 console.log('PASS: one Classifieds destination, unique services, separate food/store listings and small-screen safe navigation.');
+
+
+// Actual directory region filter must be consistent across shops and restaurants.
+const directory=readFileSync(fileURLToPath(new URL('../app/components/PartnerDirectory.tsx',import.meta.url)),'utf8');
+const cityMap=readFileSync(fileURLToPath(new URL('../app/lib/cities.ts',import.meta.url)),'utf8');
+const shopGroups=readFileSync(fileURLToPath(new URL('../app/components/StoreCategoryNav.tsx',import.meta.url)),'utf8');
+const marketplaceStyles=readFileSync(fileURLToPath(new URL('../app/components/marketplace.css',import.meta.url)),'utf8');
+for(const term of ["UZ_REGIONS.map", "params.set('region',region)", "params.set('city',city)", "changeRegion", "setCity('')", "visibleCities", "catalog.allRegions", "catalog.emptyStoresRegion", "catalog.emptyRestaurantsRegion"]){
+ if(!directory.includes(term))throw Error('Store and restaurant shared region filter missing: '+term);
+}
+if(!directory.includes("kind==='store'?'catalog.emptyStoresRegion':'catalog.emptyRestaurantsRegion'"))throw Error('Empty-state copy must distinguish shops and restaurants');
+if(!shopGroups.includes('bq-shop-simple-options'))throw Error('Store category options missing');
+const matches=[...cityMap.matchAll(/region:'(UZB\d{3})'/g)].map(x=>x[1]);
+if(matches.length!==14)throw Error('Not all 14 main cities are assigned a region');
+for(const r of matches){if(!/^UZB(?:00[1-9]|01[0-4])$/.test(r))throw Error('Invalid mapped region: '+r);}
+for(const key of ['catalog.region','catalog.allRegions','catalog.emptyStoresRegion','catalog.emptyRestaurantsRegion','catalog.noPartnersYet']){
+ if(!translations.includes('"'+key+'":'))throw Error('Missing region directory locale key: '+key);
+}
+for(const t of ['.bq-cat-location-controls','grid-template-columns:repeat(2,minmax(0,1fr))','.bq-shop-simple-options{padding:0 16px 17px'] ){
+ if(!marketplaceStyles.includes(t))throw Error('Directory mobile layout rule missing: '+t);
+}
+console.log('PASS: 14 city/region mappings, dual-location directories and non-indented store subcategories.');
