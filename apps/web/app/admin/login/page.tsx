@@ -52,7 +52,7 @@ export default function AdminLogin(){
    const response=await fetch('/api/admin/session',{
     method:'POST',credentials:'same-origin',
     headers:{'Content-Type':'application/json','X-BQ-Admin':'1'},
-    body:JSON.stringify(/^\\+?[0-9 ()-]{9,28}$/.test(login.trim())?{phone:login.trim(),password}:{login:login.trim().toLowerCase(),password})
+    body:JSON.stringify(/^\+?[0-9 ()-]{9,28}$/.test(login.trim())?{phone:login.trim(),password}:{login:login.trim().toLowerCase(),password})
    });
    if(!response.ok){setError(response.status===429?'blocked':response.status>=500?'unavailable':'error');return}
    window.location.assign('/admin');
