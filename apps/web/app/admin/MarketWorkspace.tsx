@@ -9,7 +9,7 @@ import PartnerOffers from './PartnerOffers';
 import PartnerMedia from './PartnerMedia';
 
 type Partner={id:string;name:string;kind:string;category:string;city:string;regionCode:string|null;address:string|null;active:boolean;ownerPhone:string;description:string;photoUrl:string|null;publicPhone:string|null;createdAt:string};
-type Ad={id:string;title:string;description:string;category:string;city:string;phone:string;price:string|null;status:'pending'|'approved'|'rejected';createdAt:string};
+type Ad={id:string;title:string;description:string;category:string;city:string;phone:string;price:string|null;status:'pending'|'approved'|'rejected'|'closed';createdAt:string;photos?:{id:string;url:string}[]};
 type Kind='partners'|'classifieds';
 type PForm={name:string;ownerPhone:string;kind:string;category:string;city:string;regionCode:string;address:string;description:string;photoUrl:string;publicPhone:string};
 type AForm={title:string;description:string;category:string;city:string;phone:string;price:string};
@@ -38,6 +38,8 @@ const words={
  pending:{ru:'На проверке',uz:'Tekshiruvda',en:'Pending'},
  approved:{ru:'Одобрены',uz:'Tasdiqlangan',en:'Approved'},
  rejected:{ru:'Отклонены',uz:'Rad etilgan',en:'Rejected'},
+ closed:{ru:'Закрыто владельцем',uz:'Egasi yopgan',en:'Closed by owner'},
+ photos:{ru:'Фото для проверки',uz:'Tekshiruv uchun rasmlar',en:'Photos to review'},
  approve:{ru:'Одобрить',uz:'Tasdiqlash',en:'Approve'},
  suspend:{ru:'Отключить',uz:'O‘chirish',en:'Disable'},
  reject:{ru:'Отклонить',uz:'Rad etish',en:'Reject'},
@@ -148,7 +150,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
  }),[records,filter,search,isPartner]);
  const approved=records.filter(r=>isPartner?(r as Partner).active:(r as Ad).status==='approved').length;
  const pending=records.filter(r=>isPartner?!(r as Partner).active:(r as Ad).status==='pending').length;
- const options=isPartner?['all','active','inactive']:['all','pending','approved','rejected'];
+ const options=isPartner?['all','active','inactive']:['all','pending','approved','rejected','closed'];
  const close=()=>{if(!busy){setFormOpen(false);setEditing(null);setError('')}};
  const startNew=()=>{
   setPartner({...initialPartner});setAd({...initialAd});
@@ -225,6 +227,11 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
        <div className="bq-market-row-copy"><strong>{title}</strong>
         <small>{row.city} · {label(isPartner?(row as Partner).kind:(row as Ad).category)} · {date(row.createdAt)}</small>
         {!isPartner&&<p>{(row as Ad).description}</p>}
+        {!isPartner&&Boolean((row as Ad).photos?.length)&&<div className="bq-admin-ad-photos" aria-label={t('photos')}>
+         {(row as Ad).photos!.map(photo=><a href={photo.url} key={photo.id} target="_blank" rel="noopener noreferrer" aria-label={t('photos')}>
+          <img src={photo.url} alt={t('photos')} loading="lazy"/>
+         </a>)}
+        </div>}
         {isPartner&&<small>{label((row as Partner).category)} · {(row as Partner).ownerPhone}</small>}
        </div>
        <div className="bq-market-row-actions">
@@ -233,9 +240,9 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
          <button type="button" disabled={busy} onClick={()=>setSelectedOffers(row as Partner)}>{t('offers')}</button>
          <button type="button" disabled={busy} onClick={()=>startEdit(row as Partner)}>{t('edit')}</button>
          <button type="button" disabled={busy} onClick={()=>change(row.id,!(row as Partner).active)}>{(row as Partner).active?t('suspend'):t('approve')}</button></>:
-         <>{status!=='approved'&&<button type="button" disabled={busy} onClick={()=>change(row.id,'approved')}>{t('approve')}</button>}
-          {status!=='rejected'&&<button type="button" disabled={busy} onClick={()=>change(row.id,'rejected')}>{t('reject')}</button>}
-          {status!=='pending'&&<button type="button" disabled={busy} onClick={()=>change(row.id,'pending')}>{t('review')}</button>}</>}
+         <>{status!=='closed'&&status!=='approved'&&<button type="button" disabled={busy} onClick={()=>change(row.id,'approved')}>{t('approve')}</button>}
+          {status!=='closed'&&status!=='rejected'&&<button type="button" disabled={busy} onClick={()=>change(row.id,'rejected')}>{t('reject')}</button>}
+          {status!=='closed'&&status!=='pending'&&<button type="button" disabled={busy} onClick={()=>change(row.id,'pending')}>{t('review')}</button>}</>}
        </div>
       </article>;
      })}</div>}
