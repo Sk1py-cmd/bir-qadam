@@ -68,19 +68,26 @@ for(const marker of [
 console.log('PASS: news is icon-only with hidden accessible label; top location, tabs and services fit small screens.');
 
 
-const directServices=readFileSync(fileURLToPath(new URL('../app/components/ServiceGroupNavigator.tsx',import.meta.url)),'utf8');
-const servicePage=readFileSync(fileURLToPath(new URL('../app/services/page.tsx',import.meta.url)),'utf8');
-const servicesCSS=readFileSync(fileURLToPath(new URL('../app/components/service-catalog-directory.css',import.meta.url)),'utf8');
+// A single customer-facing service catalog: home shortcuts plus a small inline
+// expansion. All legacy /services links route back into the home screen.
+const servicesRedirect=readFileSync(fileURLToPath(new URL('../app/services/page.tsx',import.meta.url)),'utf8');
+const homeCategories=readFileSync(fileURLToPath(new URL('../app/components/HomeServiceCategories.tsx',import.meta.url)),'utf8');
+const homeMoreCSS=readFileSync(fileURLToPath(new URL('../app/components/home-more-services.css',import.meta.url)),'utf8');
 const chrome=readFileSync(fileURLToPath(new URL('../app/components/MarketplaceChrome.tsx',import.meta.url)),'utf8');
-if(directServices.includes('ChevronDown')||directServices.includes('aria-expanded'))
- throw Error('All-services directory must not add duplicate accordion navigation');
-for(const required of ['food','shops','taxi','delivery','transport','barbers','beauty-salons','clinics','dentistry','pharmacies','auto-services','builders','daily-workers','hotels','education']){
- if(!directServices.includes("'"+required+"'"))throw Error('Missing direct category: '+required);
+const search=readFileSync(fileURLToPath(new URL('../app/components/ServiceSearch.tsx',import.meta.url)),'utf8');
+const carousel=readFileSync(fileURLToPath(new URL('../app/components/FeaturedServiceSlider.tsx',import.meta.url)),'utf8');
+if(!home.includes('<HomeServiceCategories/>')||!home.includes('bq-home-education-strip'))
+ throw Error('Home must retain Figma category layout and approved education strip');
+if(!servicesRedirect.includes("redirect('/#all-services')")||servicesRedirect.includes('ServiceGroupNavigator'))
+ throw Error('Legacy services page must redirect to the unified home catalog');
+if(!chrome.includes('href="/#all-services"')||!search.includes("'/#all-services'")||!carousel.includes("href:'/#all-services'"))
+ throw Error('Bottom navigation, search and slider still open the obsolete directory');
+for(const target of ['beauty-salons','dentistry','pharmacies','daily-workers']){
+ if(!homeCategories.includes("'/services/"+target+"'"))throw Error('Missing expanded category '+target);
 }
-if(directServices.includes("'classifieds'")||servicePage.includes('MarketplaceDiscoveryLinks'))
- throw Error('Classifieds and partner applications must stay outside the customer service directory');
-if(!servicesCSS.includes('grid-template-columns:repeat(2,minmax(0,1fr))'))
- throw Error('Direct service list must fit mobile phones');
-if(!chrome.includes("active!=='services'&&<Link"))
- throw Error('All services header must not link back to itself');
-console.log('PASS: all services are directly accessible without accordion or duplicated partner/classifieds menu.');
+for(const marker of ['aria-expanded={expanded}','aria-controls="all-services"','id="all-services"','hidden={!expanded}',"window.location.hash==='#all-services'"]){
+ if(!homeCategories.includes(marker))throw Error('Accessible expanded home catalog missing '+marker);
+}
+if(!homeMoreCSS.includes('.bq-home-more-region[hidden]{display:none!important}'))
+ throw Error('Expanded category visibility must obey hidden state');
+console.log('PASS: services live on home, secondary page redirects, all extra categories remain accessible.');
