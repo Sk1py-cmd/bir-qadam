@@ -10,9 +10,12 @@ const listing=src('app/components/EducationPartnerListings.tsx');
 const validation=src('app/lib/marketplace-validation.ts');
 const admin=src('app/admin/MarketWorkspace.tsx');
 const apply=src('app/apply/PartnerApplication.tsx');
-assert.ok(homepage.indexOf('bq-home-services-first')<homepage.indexOf('bq-home-education-strip')&&
- homepage.indexOf('bq-home-education-strip')<homepage.indexOf('<FeaturedServiceSlider/>'),'Home priorities changed');
-assert.ok(chrome.includes('href="/services"')&&chrome.includes('<T k="nav.services"/>')&&!chrome.includes('<T k="service.taxi"/></span></Link>'),'Primary nav must offer Services, not Taxi-only');
+const homeCategories=src('app/components/HomeServiceCategories.tsx');
+assert.ok(homepage.indexOf('<HomeServiceCategories/>')>=0&&
+ homepage.indexOf('<HomeServiceCategories/>')<homepage.indexOf('bq-home-education-strip')&&
+ homepage.indexOf('bq-home-education-strip')<homepage.indexOf('<FeaturedServiceSlider/>')&&
+ homeCategories.includes('bq-home-services-first'),'Home priorities changed');
+assert.ok(chrome.includes('href="/#all-services"')&&chrome.includes('<T k="nav.services"/>')&&!chrome.includes('<T k="service.taxi"/></span></Link>'),'Primary nav must open the existing Services section, not Taxi-only or a duplicate catalog');
 for(const slug of ['courses','tutors','private-schools']){
  assert.ok(services.includes("'"+slug+"'"),'Education route missing: '+slug);
  assert.ok(homepage.includes('/services/education/'+slug),'Home shortcut missing: '+slug);
