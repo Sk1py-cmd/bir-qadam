@@ -11,11 +11,12 @@ export async function GET(request:NextRequest){
   return fail(400,'Invalid filters');
  if(category&&!['items','services','jobs','property','vehicles','other'].includes(category))return fail(400,'Invalid category');
  try{
+  const photoSelect=process.env.BQ_CUSTOMER_CLASSIFIEDS_ENABLED==='true' ? `COALESCE((SELECT json_agg(json_build_object('id',m.id::text,'url',
+     '/api/market/classifieds/'||a.id::text||'/media/'||m.id::text) ORDER BY m.position)
+      FROM classified_ad_media m WHERE m.ad_id=a.id),'[]'::json)` : "'[]'::json";
   const rows=await pool().query(`SELECT a.id,a.title,a.description,a.category,a.city,a.contact_phone AS phone,
     a.price_uzs::text AS price,a.created_at AS "createdAt",
-    COALESCE((SELECT json_agg(json_build_object('id',m.id::text,'url',
-     '/api/market/classifieds/'||a.id::text||'/media/'||m.id::text) ORDER BY m.position)
-      FROM classified_ad_media m WHERE m.ad_id=a.id),'[]'::json) AS photos
+    ${photoSelect} AS photos
     FROM classified_ads a WHERE a.status='approved'
     AND ($1::text='' OR a.category=$1)
     AND ($2::text='' OR a.city ILIKE '%'||$2||'%')
