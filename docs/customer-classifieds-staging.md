@@ -10,10 +10,10 @@ This adds a single customer-owned entry point to the **existing** `classified_ad
 - Every transition is logged to `classified_admin_events`; `created_by`, `moderated_by` and status are never accepted from customer input.
 
 ## Rollout (off by default)
-1. Review and apply migration `023_customer_classifieds_foundation.sql` **to an isolated throwaway/staging database** only, with prior migrations.
+1. Review and apply migrations `023_customer_classifieds_foundation.sql` and `024_classified_ad_photos.sql` **to an isolated throwaway/staging database** only, with prior migrations.
 2. Complete trusted Uzbek SMS OTP verification and secure issuance/rotation/revocation of `customer_sessions`.
 3. Run real PostgreSQL and browser integration tests (different owners, stale updates, manual approval, close, CSRF, token expiry) before setting `BQ_CUSTOMER_CLASSIFIEDS_ENABLED=true` in an isolated preview environment.
 4. Add rate limits and fraud/spam controls before enabling public writes. Review regional admin moderation privileges separately; currently moderation of classifieds is restricted to central `super_admin`.
-5. Add photo upload only with approved storage, file type/size validation, malware checks, CDN controls and content review. The UI explicitly says photos are not enabled yet.
+5. Photo upload is implemented in the gated preview foundation using private PostgreSQL `bytea` storage, up to 3 JPEG/PNG/WebP files at 1 MiB each, media type/signature validation, owner-only editing, authenticated central-admin photo review and approved-only public image URLs. No third-party object storage or CDN has been configured. Content review, further image decoding/metadata stripping, malware checks, rate limiting and real device upload tests are still required before public rollout. Uploaded images remain private until the ad is manually approved.
 
 Production `main`, existing production database, payments, SMS providers and live customer ordering remain untouched. A green Next.js build is not equivalent to an end-to-end verification.
