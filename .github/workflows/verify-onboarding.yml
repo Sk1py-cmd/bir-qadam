@@ -1,0 +1,32 @@
+name: Verify first-visit onboarding
+
+on:
+  push:
+    branches:
+      - feature/role-first-visit-onboarding
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mobile-bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Check Android JavaScript bundle
+        working-directory: apps/mobile
+        run: npx expo export --platform android --output-dir /tmp/bq-android-bundle
+      - name: Check iOS JavaScript bundle
+        working-directory: apps/mobile
+        run: npx expo export --platform ios --output-dir /tmp/bq-ios-bundle
