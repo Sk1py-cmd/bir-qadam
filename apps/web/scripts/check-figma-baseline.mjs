@@ -74,6 +74,7 @@ const servicesRedirect=readFileSync(fileURLToPath(new URL('../app/services/page.
 const homeCategories=readFileSync(fileURLToPath(new URL('../app/components/HomeServiceCategories.tsx',import.meta.url)),'utf8');
 const homeMoreCSS=readFileSync(fileURLToPath(new URL('../app/components/home-more-services.css',import.meta.url)),'utf8');
 const chrome=readFileSync(fileURLToPath(new URL('../app/components/MarketplaceChrome.tsx',import.meta.url)),'utf8');
+const bottomNav=readFileSync(fileURLToPath(new URL('../app/components/MarketplaceBottomNav.tsx',import.meta.url)),'utf8');
 const search=readFileSync(fileURLToPath(new URL('../app/components/ServiceSearch.tsx',import.meta.url)),'utf8');
 const carousel=readFileSync(fileURLToPath(new URL('../app/components/FeaturedServiceSlider.tsx',import.meta.url)),'utf8');
 if(!home.includes('<HomeServiceCategories/>')||!home.includes('bq-home-education-strip'))
