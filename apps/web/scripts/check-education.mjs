@@ -16,7 +16,7 @@ assert.ok(homepage.indexOf('<HomeServiceCategories/>')>=0&&
  homepage.indexOf('<HomeServiceCategories/>')<homepage.indexOf('bq-home-education-strip')&&
  homepage.indexOf('bq-home-education-strip')<homepage.indexOf('<FeaturedServiceSlider/>')&&
  homeCategories.includes('bq-home-services-first'),'Home priorities changed');
-assert.ok(chrome.includes('<MarketplaceBottomNav active={active}/>')&&bottomNav.includes('href:\'/#all-services\'')&&bottomNav.includes("key:'nav.services'")&&!bottomNav.includes("key:'service.taxi'"),'Primary nav must open the existing Services section, not Taxi-only or a duplicate catalog');
+assert.ok(chrome.includes('<MarketplaceBottomNav active={active}/>')&&bottomNav.includes("href:'/'")&&!bottomNav.includes("tab:'services'")&&!bottomNav.includes("key:'nav.services'"),'Primary navigation must not duplicate the home service catalog');
 for(const slug of ['courses','tutors','private-schools']){
  assert.ok(services.includes("'"+slug+"'"),'Education route missing: '+slug);
  assert.ok(homepage.includes('/services/education/'+slug),'Home shortcut missing: '+slug);
