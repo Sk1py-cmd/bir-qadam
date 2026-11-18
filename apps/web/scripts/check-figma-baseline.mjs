@@ -96,7 +96,7 @@ if(!["tab:'home'","tab:'ads'","tab:'news'","tab:'profile'"].every(marker=>bottom
 if(!homeCategories.includes("window.history.replaceState(window.history.state")||!homeCategories.includes("window.dispatchEvent(new Event('hashchange'))"))
  throw Error('Closing extra home services must allow the Services tab to reopen them');
 const profile=readFileSync(fileURLToPath(new URL('../app/profile/page.tsx',import.meta.url)),'utf8');
-if(!profile.includes('profile.authUnavailable')||!profile.includes('href="/orders"')||!profile.includes('href="/settings"')||!profile.includes('href="/apply"'))
+if(!profile.includes('profile.authUnavailable')||!profile.includes("href:'/orders'")||!profile.includes('href="/settings"')||!profile.includes('href="/apply"'))
  throw Error('Guest profile must show accurate status and real section links');
 console.log('PASS: one service catalog, four distinct tabs, accessible profile and expandable home categories.');
 
@@ -132,7 +132,7 @@ const savedPage=readFileSync(fileURLToPath(new URL('../app/saved/page.tsx',impor
 const saveButton=readFileSync(fileURLToPath(new URL('../app/components/SavePartnerButton.tsx',import.meta.url)),'utf8');
 const publicPartner=readFileSync(fileURLToPath(new URL('../app/market/partners/PublicPartnerDetail.tsx',import.meta.url)),'utf8');
 const help=readFileSync(fileURLToPath(new URL('../app/help/page.tsx',import.meta.url)),'utf8');
-for(const token of ['bq-account-quick-grid','href="/saved"','href="/help"','profile.rides','profile.saved',
+for(const token of ['bq-account-quick-grid',"href:'/saved'",'href="/help"','profile.rides','profile.saved',
  'bq-account-future','<details className="bq-account-future"','bq-account-upcoming','profile.security']){
  if(!profile.includes(token))throw Error('Extended profile missing essential account section: '+token);
 }
