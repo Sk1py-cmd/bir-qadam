@@ -1,8 +1,10 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {AccessibilityInfo, Animated, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
+import {AccessibilityInfo, Animated, Image, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import BrandLogo from './BrandLogo';
+import {LinearGradient} from 'expo-linear-gradient';
+import {onboardingPhotos} from './OnboardingPhotos';
 
-// Six lightweight, first-install customer slides. No stock photos or replacement logos.
+// First-install customer slides with authentic lifestyle photos and the exact SVG brand.
 const translations={
   uz:{
     label:'BIR QADAM · XIZMATLAR',preview:'INTERFEYS NAMUNASI',explore:'XIZMATLARNI KASHF ETING',
@@ -49,6 +51,7 @@ export default function FirstVisitIntro({language='uz',slide=0,onSlideChange,onF
   const fade=useRef(new Animated.Value(1)).current;
   const swipeX=useRef(0);
   const [reduceMotion,setReduceMotion]=useState(false);
+  const [brokenPhotos,setBrokenPhotos]=useState({});
   useEffect(()=>{
     let alive=true;
     AccessibilityInfo.isReduceMotionEnabled().then(value=>{if(alive)setReduceMotion(Boolean(value))}).catch(()=>{});
@@ -62,6 +65,7 @@ export default function FirstVisitIntro({language='uz',slide=0,onSlideChange,onF
     return()=>running.stop();
   },[slide,fade,reduceMotion]);
   const data=t.slides[slide]||t.slides[0];
+  useEffect(()=>{Image.prefetch(onboardingPhotos[(slide+1)%TOTAL]).catch(()=>{});},[slide]);
   return <View style={styles.screen}
    onTouchStart={e=>{swipeX.current=e.nativeEvent.pageX}}
    onTouchEnd={e=>{
@@ -77,21 +81,20 @@ export default function FirstVisitIntro({language='uz',slide=0,onSlideChange,onF
           <Text style={styles.settingsText}>{language.toUpperCase()}  ·  ⚙</Text>
         </Pressable>
       </View>
-      <View style={[styles.center,{paddingVertical:compact?9:20}]}>
-        <Animated.View style={[styles.showcase,{opacity:fade,paddingVertical:compact?14:20}]}>
-          <View style={styles.showcaseHeader}>
-            <Text style={styles.caption}>{t.preview}</Text>
-            <View style={[styles.badge,{backgroundColor:accent}]}><Text style={styles.badgeText}>{String(slide+1).padStart(2,'0')}</Text></View>
+      <View style={[styles.center,{paddingVertical:compact?10:16}]}>
+        <Animated.View style={[styles.photoFrame,{opacity:fade,height:Math.min(compact?300:430,Math.max(185,height*(compact?.38:.46)))}]}>
+          {!brokenPhotos[slide] && <Image source={{uri:onboardingPhotos[slide]}}
+            style={StyleSheet.absoluteFillObject} resizeMode="cover"
+            accessible={false}
+            onError={()=>setBrokenPhotos(old=>({...old,[slide]:true}))} />}
+          <LinearGradient colors={['rgba(8,10,12,.00)','rgba(8,10,12,.06)','rgba(8,10,12,.44)']}
+            locations={[0,.5,1]} style={StyleSheet.absoluteFillObject} pointerEvents="none"/>
+          <View style={styles.photoBottom}>
+            <Text style={styles.photoCaption}>{t.explore}</Text>
+            <View style={[styles.photoNumber,{backgroundColor:accent}]}>
+              <Text style={styles.photoNumberText}>{String(slide+1).padStart(2,'0')} / 06</Text>
+            </View>
           </View>
-          <Text style={styles.previewTitle}>{t.explore}</Text>
-          <View style={styles.rows}>
-            {data.rows.map((row,i)=><View style={styles.row} key={i}>
-              <View style={[styles.rowNumber,{backgroundColor:i===0?accent:'#EFEEE8'}]}><Text style={styles.rowNumberText}>{i+1}</Text></View>
-              <Text style={styles.rowTitle} numberOfLines={1}>{row}</Text>
-              <Text style={styles.rowChevron}>›</Text>
-            </View>)}
-          </View>
-          <Text style={styles.showcaseFoot}>BIR QADAM</Text>
         </Animated.View>
       </View>
       <View style={[styles.footer,{paddingHorizontal:compact?22:27}]}>
@@ -119,7 +122,12 @@ const styles=StyleSheet.create({
  header:{paddingHorizontal:24,paddingTop:20,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
  settings:{paddingHorizontal:12,paddingVertical:10,backgroundColor:'#FFFFFF',borderColor:'#E1E0DA',borderWidth:1,borderRadius:12},
  settingsText:{fontSize:12,color:'#101014',fontWeight:'700'},
- center:{flex:1,justifyContent:'center',paddingHorizontal:23,minHeight:175},
+ center:{flex:1,justifyContent:'center',paddingHorizontal:18,minHeight:175},
+ photoFrame:{backgroundColor:'#D9DBD5',borderRadius:22,width:'100%',maxWidth:480,alignSelf:'center',position:'relative',overflow:'hidden'},
+ photoBottom:{position:'absolute',left:17,right:17,bottom:17,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},
+ photoCaption:{fontSize:11,fontWeight:'800',letterSpacing:.6,color:'#FFFFFF',flex:1},
+ photoNumber:{borderRadius:10,paddingVertical:9,paddingHorizontal:11},
+ photoNumberText:{color:'#101014',fontWeight:'800',fontSize:11},
  showcase:{backgroundColor:'#FFFFFF',borderRadius:22,borderColor:'#E8E7E0',borderWidth:1,width:'100%',maxWidth:420,alignSelf:'center',paddingHorizontal:19},
  showcaseHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10},
  caption:{fontSize:9,color:'#73776F',fontWeight:'800',letterSpacing:.6},
