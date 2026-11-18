@@ -32,6 +32,7 @@ for(const [label,src,terms] of [
 assert.ok(!owner.includes('adminFromToken('),'Owner endpoint must never reuse staff session');
 assert.ok(!update.includes('SET status=$'),'Owner cannot submit a desired public status');
 const photoMigration=read('../../../services/api/sql/024_classified_ad_photos.sql');
+const expansion=read('../../../services/api/sql/025_classified_ten_photos.sql');
 const upload=read('../app/api/my-classifieds/[id]/photos/route.ts');
 const ownerPhoto=read('../app/api/my-classifieds/[id]/media/[mediaId]/route.ts');
 const reviewerPhoto=read('../app/api/admin/classifieds/[id]/media/[mediaId]/route.ts');
@@ -39,14 +40,15 @@ const publicPhoto=read('../app/api/market/classifieds/[id]/media/[mediaId]/route
 const reviewList=read('../app/api/admin/classifieds/route.ts');
 const catalogue=read('../app/market/PublicMarketplace.tsx');
 const reviewUI=read('../app/admin/MarketWorkspace.tsx');
-assert.ok(migrator.includes('024_classified_ad_photos.sql'));
+assert.ok(migrator.includes('024_classified_ad_photos.sql')&&migrator.includes('025_classified_ten_photos.sql'),'Gallery migrations must be registered without rewriting migration 024');
+assert.ok(expansion.includes('position BETWEEN 0 AND 9'),'DB gallery must allow ten ordered images');
 for(const rule of ['classified_ad_media','BETWEEN 0 AND 2','octet_length(body) BETWEEN 32 AND 1048576','UNIQUE(ad_id,position)']){
  assert.ok(photoMigration.includes(rule),'Photo DB constraint missing: '+rule);
 }
 for(const guard of [
  "BQ_CUSTOMER_CLASSIFIEDS_ENABLED","customerCredential(request)","customerFromToken(client,credential.token)",
  "created_by=$2 FOR UPDATE","request.headers.get('origin')!==request.nextUrl.origin",
- "validateImage","uploaded.length>3","MAX_BYTES=3_300_000","DELETE FROM classified_ad_media",
+ "validateImage","MAX_PHOTOS=10","MAX_UPLOAD_BYTES=1_200_000","form.getAll('photo').length!==1","position!==existing||existing>=MAX_PHOTOS","DELETE FROM classified_ad_media",
  "status='pending'","classified_changed_reload","classified_admin_events"
 ])assert.ok(upload.includes(guard),'Photo upload guard missing: '+guard);
 for(const guard of ["customerFromToken(db,credential.token)","a.created_by=$3","Cache-Control':'private, no-store"]){
@@ -63,11 +65,21 @@ assert.ok(reviewList.includes("BQ_CUSTOMER_CLASSIFIEDS_ENABLED==='true'")&&
 
 assert.ok(catalogue.includes('ad!.photos?.[0]?.url'),'Public catalogue should show approved photo');
 assert.ok(page.includes('type="file"')&&page.includes('setSelectedPhotos')&&page.includes('photoUploadError'),'Customer photo editor missing');
+assert.ok(page.includes("count+files.length>10")&&
+ page.includes('for(const [index,photo] of selectedPhotos.entries())')&&
+ page.includes("upload.append('position',String(priorCount+index))")&&
+ page.includes("upload.append('replace',String(clearExisting&&index===0))")&&
+ page.includes('setSelectedPhotos(previous=>[...previous,...files])')&&
+ page.includes('/10</small>'),'Customer should add up to ten photos across selections and upload singly');
+assert.ok(upload.includes('export async function DELETE')&&upload.includes('expectedUpdatedAt')&&
+ upload.includes("position!==existing||existing>=MAX_PHOTOS")&&
+ upload.includes("clock_timestamp()"),'Private image replacements must be revision-locked and retain manual review');
+assert.ok(!page.includes('selectedPhotos.length<3')&&!page.includes('files.length>3'),'Old three-image UI limit must be removed');
 assert.ok(!page.includes('src="data:image/svg+xml"'),'Never expose injected SVG images');
 assert.ok(page.includes("get('demo')==='1'")&&page.includes('disabled={busy||demo}')&&
  page.includes("if(demo){setError(t.demoNotice);return}")&&page.includes('href="/my-classifieds?demo=1"'),
  'Guest photo-form preview must never send a submission or create a session');
 
-console.log('PASS: three-photo gallery requires verified owner, manual moderation and isolated admin/public/owner access.');
+console.log('PASS: ten-photo gallery requires verified owner, manual moderation and isolated admin/public/owner access.');
 assert.ok(!owner.includes('photo_urls'),'Unmoderated photo URLs should not be public');
 console.log('PASS: staged classifieds keep owner isolation, manual moderation, revision checks and closed rollout.');
