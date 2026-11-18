@@ -96,6 +96,32 @@ if(!["tab:'home'","tab:'ads'","tab:'news'","tab:'profile'"].every(marker=>bottom
 if(!homeCategories.includes("window.history.replaceState(window.history.state")||!homeCategories.includes("window.dispatchEvent(new Event('hashchange'))"))
  throw Error('Closing extra home services must allow the Services tab to reopen them');
 const profile=readFileSync(fileURLToPath(new URL('../app/profile/page.tsx',import.meta.url)),'utf8');
-if(!profile.includes('profile.guestNotice')||!profile.includes('href="/orders"')||!profile.includes('href="/settings"')||!profile.includes('href="/apply"'))
+if(!profile.includes('profile.authUnavailable')||!profile.includes('href="/orders"')||!profile.includes('href="/settings"')||!profile.includes('href="/apply"'))
  throw Error('Guest profile must show accurate status and real section links');
 console.log('PASS: one service catalog, four distinct tabs, accessible profile and expandable home categories.');
+
+const profileCSS=readFileSync(fileURLToPath(new URL('../app/profile/profile.css',import.meta.url)),'utf8');
+const settingsView=readFileSync(fileURLToPath(new URL('../app/components/SettingsPageContent.tsx',import.meta.url)),'utf8');
+const settingsCSS=readFileSync(fileURLToPath(new URL('../app/settings/settings-modern.css',import.meta.url)),'utf8');
+const settingsPage=readFileSync(fileURLToPath(new URL('../app/settings/page.tsx',import.meta.url)),'utf8');
+const translations=readFileSync(fileURLToPath(new URL('../app/components/Language.tsx',import.meta.url)),'utf8');
+for(const token of ['bq-account-identity','bq-account-actions','bq-account-signin-note','bq-account-privacy']){
+ if(!profile.includes(token))throw Error('Compact guest profile component missing: '+token);
+}
+if(!profileCSS.includes('.bq-account-actions{display:grid;grid-template-columns:1fr')||!profileCSS.includes('@media(max-width:650px)'))
+ throw Error('Profile must not fall back to oversized empty cards on mobile');
+for(const token of ['bq-settings-modern-language-options','bq-settings-modern-mode-options','bq-settings-modern-colors',
+  'aria-pressed={locale===lang.id}','aria-pressed={mode===id}','aria-pressed={!customEnabled&&palette===id}',
+  'setLocale(lang.id)','selectMode(id)','selectPalette(id)','setCustomEnabled(true)','isHex(event.target.value)']){
+ if(!settingsView.includes(token))throw Error('Interactive settings control missing: '+token);
+}
+if(settingsView.includes("setView('main')")||settingsView.includes("view==='language'"))
+ throw Error('Do not require extra screens to adjust basic preferences');
+if(!settingsPage.includes("import './settings-modern.css'")||!settingsCSS.includes('bq-settings-modern-grid')||!settingsCSS.includes('@media(max-width:680px)'))
+ throw Error('Settings responsive stylesheet missing');
+for(const label of ['profile.shortIntro','profile.guestBadge','profile.authUnavailable','profile.safeNotice',
+ 'settings.subtitle','settings.currentStyle','settings.languageNote','settings.modeNote','settings.paletteNote']){
+ if(!translations.includes('"'+label+'":'))throw Error('Missing localized account preference: '+label);
+}
+console.log('PASS: guest profile and inline persisted settings use compact responsive layouts and translated controls.');
+
