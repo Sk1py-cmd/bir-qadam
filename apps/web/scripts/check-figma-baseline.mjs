@@ -48,3 +48,21 @@ for(const relative of ['app/admin/AdminMobileFrame.tsx','app/admin/AdminDashboar
  if(/className="bq-(?:admin-mobile-sheet-mark|console-avatar)"[^>]*>BQ</.test(code))throw Error('Unapproved initials badge found in '+relative);
 }
 console.log('PASS: Admin navigation and dashboard reuse existing protected brand mark.');
+
+
+const home=readFileSync(fileURLToPath(new URL('../app/page.tsx',import.meta.url)),'utf8');
+const globalStyles=readFileSync(fileURLToPath(new URL('../app/globals.css',import.meta.url)),'utf8');
+const mobileStyles=readFileSync(fileURLToPath(new URL('../app/components/unified.css',import.meta.url)),'utf8');
+if(!home.includes('className="bq-figma-bell"')||!home.includes('className="sr-only"'))throw Error('News button must retain screen reader label');
+if(!globalStyles.includes('.sr-only{position:absolute;width:1px;height:1px'))throw Error('Visually hidden labels may overflow mobile layout');
+if(grid.includes('.bq-figma-bell span{position:absolute;top:9px;right:10px;width:7px'))
+ throw Error('Do not style the screen-reader news label as an overflowing unread badge');
+if(!grid.includes('.bq-figma-bell .sr-only{position:absolute'))throw Error('Missing scoped news icon accessibility fix');
+for(const marker of [
+ '.bq-figma-app .bq-figma-top .bq-figma-location-trigger{flex:1 1 0',
+ '.bq-figma-app .bq-market-tabbar a{min-width:0;flex:1 1 0',
+ '.bq-unified-shell .bq-services-simple .bq-shop-simple-trigger{min-height:70px'
+]){
+ if(!mobileStyles.includes(marker))throw Error('Responsive mobile layout protection missing: '+marker);
+}
+console.log('PASS: news is icon-only with hidden accessible label; top location, tabs and services fit small screens.');
