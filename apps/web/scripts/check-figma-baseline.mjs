@@ -81,7 +81,7 @@ if(!home.includes('<HomeServiceCategories/>')||!home.includes('bq-home-education
  throw Error('Home must retain Figma category layout and approved education strip');
 if(!servicesRedirect.includes("redirect('/#all-services')")||servicesRedirect.includes('ServiceGroupNavigator'))
  throw Error('Legacy services page must redirect to the unified home catalog');
-if(!chrome.includes('href="/#all-services"')||!search.includes("'/#all-services'")||!carousel.includes("href:'/#all-services'"))
+if(!chrome.includes('<MarketplaceBottomNav active={active}/>')||!bottomNav.includes("href:'/#all-services'")||!search.includes("'/#all-services'")||!carousel.includes("href:'/#all-services'"))
  throw Error('Bottom navigation, search and slider still open the obsolete directory');
 for(const target of ['beauty-salons','dentistry','pharmacies','daily-workers']){
  if(!homeCategories.includes("'/services/"+target+"'"))throw Error('Missing expanded category '+target);
