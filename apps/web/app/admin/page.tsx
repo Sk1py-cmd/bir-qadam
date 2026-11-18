@@ -59,5 +59,5 @@ export default async function AdminHome(){
   updatedAt=null;
  }
  return <AdminDashboard stats={stats} recentDrivers={recentDrivers}
-  adminName={admin.name} adminRole={admin.role} updatedAt={updatedAt}/>;
+  adminId={admin.id} adminName={admin.name} adminRole={admin.role} updatedAt={updatedAt}/>;
 }
