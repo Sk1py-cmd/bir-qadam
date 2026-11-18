@@ -1,0 +1,8 @@
+.bq-save-partner-wrap{display:inline-flex;flex-direction:column;align-items:flex-start;gap:5px}
+.bq-save-partner{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;background:var(--figma-nav,var(--card));border:1px solid var(--figma-line,var(--border));border-radius:11px;color:var(--figma-ink,var(--ink));font:inherit;font-size:12px;font-weight:760;cursor:pointer;transition:border-color .15s,background-color .15s}
+.bq-save-partner.is-saved{background:var(--figma-surface,var(--card));border-color:var(--accent-strong)}
+.bq-save-partner:hover{border-color:var(--accent-strong)}
+.bq-save-partner:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+.bq-save-partner:disabled{cursor:wait;opacity:.55}
+.bq-save-partner-error{font-size:11px;color:#b42318}
+@media(prefers-reduced-motion:reduce){.bq-save-partner{transition:none}}
