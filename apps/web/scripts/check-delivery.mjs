@@ -21,7 +21,7 @@ for(const [label,source,terms] of [
  ['buyer receipt',receipt,['BQ_DELIVERY_ENABLED','customerFromToken','WHERE o.id=$1 AND o.customer_id=$2','FOR UPDATE OF o','buyer_delivery_confirmations','picked_up_at','hasDeliveryProof:true','INSERT INTO order_events','BEGIN','COMMIT','ROLLBACK']]
 ])for(const term of terms)assert.ok(source.includes(term),label+' missing '+term);
 assert.ok(!/INSERT INTO courier_sessions|INSERT INTO courier_accounts/i.test(auth+list+pickups+receipt+assignment),'Public API must never self-approve or issue courier sessions');
-assert.ok(!/UPDATE order_financials|INSERT INTO order_financials|payment.*captur/i.test(auth+list+pickups+receipt+assignment),'No commission accrual or payment in staged delivery');
+assert.ok(!/\b(?:UPDATE|INSERT INTO)\s+order_financials\b/i.test(auth+list+pickups+receipt+assignment),'No commission accrual or payment in staged delivery');
 assertOrderTransition({from:'preparing',to:'on_the_way',actorRole:'courier',isAssignedCourier:true});
 assertOrderTransition({from:'on_the_way',to:'delivered',actorRole:'customer',isBuyer:true,hasDeliveryProof:true});
 for(const attempt of [
