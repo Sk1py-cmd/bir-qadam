@@ -29,7 +29,7 @@ export default function ServiceExperience({slug,subservice}:{slug:ServiceSlug;su
  const MiniIcon=supportingIcons[group];
  return <div className={'bq-xp bq-xp--'+group+(isDetail?' bq-xp--detail':'')}>
   <nav className="bq-xp-breadcrumb">
-   <Link href={isDetail?'/services/'+slug:'/services'}><ArrowLeft size={17} aria-hidden="true"/><T k={isDetail?('service.'+slug) as any:'directory.allCategories'}/></Link>
+   <Link href={isDetail?'/services/'+slug:'/#all-services'}><ArrowLeft size={17} aria-hidden="true"/><T k={isDetail?('service.'+slug) as any:'directory.allCategories'}/></Link>
   </nav>
 
   <header className="bq-xp-hero">
