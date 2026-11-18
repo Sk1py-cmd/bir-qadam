@@ -6,12 +6,38 @@ import {ArrowRight,Building2,Check,ChevronLeft,ClipboardCheck,Compass,KeyRound,M
 import {useLanguage} from '../components/Language';
 import './first-visit-slides.css';
 
-type Role='admin'|'super_admin';
+type Role='client'|'admin'|'super_admin';
 type Locale='uz'|'ru'|'en';
 type Localized={uz:string;ru:string;en:string};
 type Slide={heading:Localized;description:Localized;detail:Localized;icon:typeof Compass};
 
 const slides:Record<Role,Slide[]>={
+ client:[
+  {icon:Compass,
+   heading:{ru:'Всё нужное в одном месте',uz:'Kerakli hamma narsa bir joyda',en:'Everything in one place'},
+   description:{ru:'Такси, рестораны, магазины и повседневные услуги в BIR QADAM.',uz:'Taksi, restoran, do‘konlar va kundalik xizmatlar BIR QADAM’da.',en:'Taxi, restaurants, shops and everyday services in BIR QADAM.'},
+   detail:{ru:'Выбирайте нужное направление — всё начинается с поиска.',uz:'Kerakli yo‘nalishni tanlang — hammasi qidiruvdan boshlanadi.',en:'Choose a service to start exploring.'}},
+  {icon:MapPinned,
+   heading:{ru:'Поездки по городу и между регионами',uz:'Shahar va viloyatlararo sayohatlar',en:'City and intercity travel'},
+   description:{ru:'Ищите подходящее направление и изучайте транспортные предложения.',uz:'Kerakli yo‘nalish va transport takliflarini qidiring.',en:'Explore routes and available transport options.'},
+   detail:{ru:'Оформление поездок появится после подключения перевозчиков.',uz:'Safar buyurtmalari tashuvchilar ulangach ishga tushadi.',en:'Booking becomes available after transport partners connect.'}},
+  {icon:Building2,
+   heading:{ru:'Рестораны, кафе и магазины',uz:'Restoran, kafe va do‘konlar',en:'Restaurants, cafés and shops'},
+   description:{ru:'Находите местные заведения и предложения поблизости.',uz:'Yaqiningizdagi maskanlar va takliflarni toping.',en:'Find local places and nearby offers.'},
+   detail:{ru:'Каталог постепенно пополняется подтверждёнными партнёрами.',uz:'Katalog tasdiqlangan hamkorlar bilan to‘ldiriladi.',en:'Verified partners are added to the directory over time.'}},
+  {icon:UsersRound,
+   heading:{ru:'Услуги и специалисты рядом',uz:'Xizmatlar va mutaxassislar yaqin',en:'Local services and specialists'},
+   description:{ru:'Парикмахерские, мастера, образование и другие категории.',uz:'Sartaroshxonalar, ustalar, ta’lim va boshqa yo‘nalishlar.',en:'Barbers, repair pros, education and other services.'},
+   detail:{ru:'Выбирайте категорию, чтобы увидеть доступные предложения.',uz:'Mavjud takliflar uchun toifani tanlang.',en:'Choose a category to see available listings.'}},
+  {icon:ClipboardCheck,
+   heading:{ru:'Объявления',uz:'E’lonlar',en:'Classifieds'},
+   description:{ru:'Товары, услуги и предложения от людей и компаний.',uz:'Odamlar va kompaniyalarning mahsulot va xizmatlari.',en:'Goods, services and offers from people and companies.'},
+   detail:{ru:'Объявления проходят проверку перед публикацией.',uz:'E’lonlar chiqarilishidan oldin tekshiriladi.',en:'Listings are reviewed before publication.'}},
+  {icon:KeyRound,
+   heading:{ru:'Удобно именно вам',uz:'Siz uchun qulay',en:'Make it yours'},
+   description:{ru:'Выберите регион, русский, узбекский или английский язык и оформление.',uz:'Hudud, o‘zbek, rus yoki ingliz tilini hamda ko‘rinishni tanlang.',en:'Choose a region, language and appearance.'},
+   detail:{ru:'Язык и оформление можно изменить позже в настройках.',uz:'Til va ko‘rinishni keyin sozlamalardan o‘zgartirish mumkin.',en:'You can change these preferences later in settings.'}}
+ ],
  admin:[
   {icon:MapPinned,
    heading:{ru:'Ваш регион — ваше рабочее пространство',uz:'Hududingiz — ish maydoningiz',en:'Your region. Your workspace.'},
@@ -47,7 +73,9 @@ const ui={
  back:{ru:'Назад',uz:'Orqaga',en:'Back'},
  next:{ru:'Далее',uz:'Davom etish',en:'Next'},
  start:{ru:'Открыть панель',uz:'Boshqaruvga o‘tish',en:'Open dashboard'},
+ startClient:{ru:'Перейти к сервисам',uz:'Xizmatlarga o‘tish',en:'Explore services'},
  guide:{ru:'Знакомство с системой',uz:'Tizim bilan tanishuv',en:'Platform introduction'},
+ roleClient:{ru:'Клиент',uz:'Mijoz',en:'Customer'},
  roleAdmin:{ru:'Администратор региона',uz:'Hudud administratori',en:'Regional administrator'},
  roleSuper:{ru:'Главный администратор',uz:'Bosh administrator',en:'Platform administrator'}
 } satisfies Record<string,Localized>;
@@ -89,7 +117,7 @@ export default function FirstVisitSlides({role,accountId,replaySignal=0}:{role:R
     <Image src="/brand/bir-qadam-horizontal.svg" alt="BIR QADAM" width={158} height={25} unoptimized priority/>
     <button ref={closeRef} type="button" aria-label={t(ui.skip)} onClick={setFinished} className="bq-welcome-close"><X size={20}/></button>
    </div>
-   <div className="bq-welcome-role">{t(role==='admin'?ui.roleAdmin:ui.roleSuper)}</div>
+   <div className="bq-welcome-role">{t(role==='client'?ui.roleClient:role==='admin'?ui.roleAdmin:ui.roleSuper)}</div>
    <div className="bq-welcome-icon"><Icon size={28} strokeWidth={1.7} aria-hidden="true"/></div>
    <div className="bq-welcome-body">
     <small>{t(ui.guide)} · {index+1} / {count}</small>
@@ -103,7 +131,7 @@ export default function FirstVisitSlides({role,accountId,replaySignal=0}:{role:R
      {index===0?<button type="button" className="bq-welcome-skip" onClick={setFinished}>{t(ui.skip)}</button>:
       <button type="button" className="bq-welcome-back" onClick={()=>setIndex(i=>i-1)}><ChevronLeft size={17}/>{t(ui.back)}</button>}
      <button type="button" className="bq-welcome-next" onClick={()=>index===count-1?setFinished():setIndex(i=>i+1)}>
-      {t(index===count-1?ui.start:ui.next)}<ArrowRight size={18}/>
+      {t(index===count-1?(role==='client'?ui.startClient:ui.start):ui.next)}<ArrowRight size={18}/>
      </button>
     </div>
    </div>
