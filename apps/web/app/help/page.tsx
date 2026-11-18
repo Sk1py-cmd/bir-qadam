@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {ArrowLeft,ArrowUpRight,HelpCircle,LifeBuoy,ShieldCheck} from 'lucide-react';
 import MarketplaceChrome from '../components/MarketplaceChrome';
 import {useLanguage} from '../components/Language';
+import '../components/account-subpage-header.css';
 import './help.css';
 
 const content={
@@ -38,8 +39,8 @@ export default function HelpPage(){
  const {locale}=useLanguage(),t=content[locale];
  return <MarketplaceChrome active="profile" figmaHome>
   <section className="bq-help-page" aria-labelledby="bq-help-title">
-   <Link href="/profile" className="bq-account-return"><ArrowLeft size={16}/>{t.back}</Link>
-   <header className="bq-help-head"><span className="bq-account-eyebrow">BIR QADAM</span>
+   <Link href="/profile" className="bq-subpage-back"><ArrowLeft size={16}/>{t.back}</Link>
+   <header className="bq-help-head"><span className="bq-subpage-eyebrow">BIR QADAM</span>
     <h1 id="bq-help-title">{t.title}</h1><p>{t.subtitle}</p></header>
    <div className="bq-help-notice"><ShieldCheck size={18}/><span>{t.info}</span></div>
    <section className="bq-help-section" aria-labelledby="bq-help-faq">
