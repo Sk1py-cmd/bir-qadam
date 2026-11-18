@@ -20,9 +20,9 @@ for(const term of ["'pending','approved','rejected','closed'","'edited','closed'
  assert.ok(migration.includes(term),'Missing staged closing and review audit: '+term);
 }
 for(const [label,src,terms] of [
- ['list/create',owner,["BQ_CUSTOMER_CLASSIFIEDS_ENABLED","customerCredential(request)","customerFromToken(db,credential.token)","customerFromToken(client,credential.token)","WHERE created_by=$1","created_by,status","'pending'","INSERT INTO classified_admin_events","classifiedData.safeParse","credential.transport==='cookie'","request.headers.get('origin')!==request.nextUrl.origin"]],
+ ['list/create',owner,["BQ_CUSTOMER_CLASSIFIEDS_ENABLED","customerCredential(request)","customerFromToken(db,credential.token)","customerFromToken(client,credential.token)","a.created_by=$1","created_by,status","'pending'","INSERT INTO classified_admin_events","classifiedData.safeParse","credential.transport==='cookie'","request.headers.get('origin')!==request.nextUrl.origin"]],
  ['owner patch',update,["BQ_CUSTOMER_CLASSIFIEDS_ENABLED","customerFromToken(client,credential.token)","created_by=$2 FOR UPDATE","expectedUpdatedAt","classified_changed_reload","classified_closed","status='pending'","action:z.literal('edit')","action:z.literal('close')","'returned_to_review'","'closed'","moderated_at=NULL"]],
- ['public listing',publicApi,["WHERE status='approved'"]],
+ ['public listing',publicApi,["a.status='approved'"]],
  ['manual moderator',admin,["admin.role!=='super_admin'","locked.rows[0].status==='closed'","FOR UPDATE"]],
  ['customer UI',page,["/api/my-classifieds","state==='gate'||state==='login'","expectedUpdatedAt","confirmClose","t.review","t.photos","credentials:'same-origin'","aria-hidden"]],
  ['profile shortcut',profile,['href="/my-classifieds"','<details className="bq-account-future"']],
@@ -31,6 +31,36 @@ for(const [label,src,terms] of [
 
 assert.ok(!owner.includes('adminFromToken('),'Owner endpoint must never reuse staff session');
 assert.ok(!update.includes('SET status=$'),'Owner cannot submit a desired public status');
-assert.ok(!page.includes('type="file"'),'Photo files must not be accepted without storage/moderation');
+const photoMigration=read('../../../services/api/sql/024_classified_ad_photos.sql');
+const upload=read('../app/api/my-classifieds/[id]/photos/route.ts');
+const ownerPhoto=read('../app/api/my-classifieds/[id]/media/[mediaId]/route.ts');
+const reviewerPhoto=read('../app/api/admin/classifieds/[id]/media/[mediaId]/route.ts');
+const publicPhoto=read('../app/api/market/classifieds/[id]/media/[mediaId]/route.ts');
+const reviewList=read('../app/api/admin/classifieds/route.ts');
+const catalogue=read('../app/market/PublicMarketplace.tsx');
+const reviewUI=read('../app/admin/MarketWorkspace.tsx');
+assert.ok(migrator.includes('024_classified_ad_photos.sql'));
+for(const rule of ['classified_ad_media','BETWEEN 0 AND 2','octet_length(body) BETWEEN 32 AND 1048576','UNIQUE(ad_id,position)']){
+ assert.ok(photoMigration.includes(rule),'Photo DB constraint missing: '+rule);
+}
+for(const guard of [
+ "BQ_CUSTOMER_CLASSIFIEDS_ENABLED","customerCredential(request)","customerFromToken(client,credential.token)",
+ "created_by=$2 FOR UPDATE","request.headers.get('origin')!==request.nextUrl.origin",
+ "validateImage","uploaded.length>3","MAX_BYTES=3_300_000","DELETE FROM classified_ad_media",
+ "status='pending'","classified_changed_reload","classified_admin_events"
+])assert.ok(upload.includes(guard),'Photo upload guard missing: '+guard);
+for(const guard of ["customerFromToken(db,credential.token)","a.created_by=$3","Cache-Control':'private, no-store"]){
+ assert.ok(ownerPhoto.includes(guard),'Private owner image missing: '+guard);
+}
+for(const guard of ["adminFromToken(","admin.role!=='super_admin'","Cache-Control':'private, no-store"]){
+ assert.ok(reviewerPhoto.includes(guard),'Admin image auth missing: '+guard);
+}
+assert.ok(publicPhoto.includes("a.status='approved'"),'Unapproved images must never be public');
+assert.ok(publicPhoto.includes("Cache-Control':'private, no-store"),'Do not cache photos after approval has been revoked');
+assert.ok(reviewList.includes('classified_ad_media')&&reviewUI.includes('bq-admin-ad-photos'),'Reviewers must see photos before deciding');
+assert.ok(catalogue.includes('ad!.photos?.[0]?.url'),'Public catalogue should show approved photo');
+assert.ok(page.includes('type="file"')&&page.includes('setSelectedPhotos')&&page.includes('photoUploadError'),'Customer photo editor missing');
+assert.ok(!page.includes('src="data:image/svg+xml"'),'Never expose injected SVG images');
+console.log('PASS: three-photo gallery requires verified owner, manual moderation and isolated admin/public/owner access.');
 assert.ok(!owner.includes('photo_urls'),'Unmoderated photo URLs should not be public');
 console.log('PASS: staged classifieds keep owner isolation, manual moderation, revision checks and closed rollout.');
