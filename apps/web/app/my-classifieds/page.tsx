@@ -22,6 +22,7 @@ const labels={
   yesClose:'Ha, yopish',busy:'Saqlanmoqda…',error:'Saqlab bo‘lmadi. Qayta urinib ko‘ring.',invalid:'Ma’lumotlarni tekshiring: telefon +998, sarlavha 5–120, tavsif 10–2500 belgi.',
   stale:'E’lon boshqa qurilmada o‘zgargan. Ro‘yxatni yangilang.',photos:'Rasm yuklash xavfsiz saqlash tizimi tayyorlangach qo‘shiladi.',
   photoAdd:'Rasmlar qo‘shish',photoRemove:'Rasmlarni o‘chirish',photoHint:'3 tagacha JPEG, PNG yoki WebP rasm. Har biri 1 MB dan oshmasin.',photoInvalid:'3 tagacha JPEG, PNG yoki WebP rasm yuklang. Har biri 1 MB dan kichik bo‘lsin.',photoUploadError:'E’lon saqlandi, lekin rasmlar saqlanmadi. E’lonni tahrirlab, qayta urinib ko‘ring.',
+  demo:'Shaklni ko‘rish (demo)',demoNotice:'Bu faqat demo. Kiritilgan ma’lumotlar serverga yuborilmaydi yoki saqlanmaydi.',demoDisabled:'Sinovda yuborish mumkin emas',
   pending:'Tekshiruvda',approved:'Chop etilgan',rejected:'Rad etilgan',closed:'Yopilgan',refresh:'Yangilash',
   categories:['Tovarlar','Xizmatlar','Ish','Ko‘chmas mulk','Transport','Boshqa']},
  ru:{back:'Назад в профиль',title:'Мои объявления',subtitle:'Управляйте объявлениями и следите за проверкой.',
@@ -34,6 +35,7 @@ const labels={
   yesClose:'Да, закрыть',busy:'Сохранение…',error:'Не удалось сохранить. Повторите попытку.',invalid:'Проверьте данные: телефон +998, заголовок 5–120, описание 10–2500 символов.',
   stale:'Объявление изменилось на другом устройстве. Обновите список.',photos:'Загрузка фотографий появится после настройки безопасного хранилища.',
   photoAdd:'Добавить фотографии',photoRemove:'Удалить все фотографии',photoHint:'До 3 фотографий JPEG, PNG или WebP, не более 1 МБ каждая.',photoInvalid:'Выберите до 3 фото JPEG, PNG или WebP, максимум 1 МБ каждое.',photoUploadError:'Объявление сохранено, но фото не загрузились. Откройте редактирование и повторите.',
+  demo:'Посмотреть форму (демо)',demoNotice:'Это демонстрация. Данные не отправляются на сервер и не сохраняются.',demoDisabled:'Отправка недоступна в демо',
   pending:'На проверке',approved:'Опубликовано',rejected:'Отклонено',closed:'Закрыто',refresh:'Обновить',
   categories:['Товары','Услуги','Работа','Недвижимость','Транспорт','Другое']},
  en:{back:'Back to profile',title:'My classifieds',subtitle:'Manage your listings and follow their review status.',
@@ -46,6 +48,7 @@ const labels={
   yesClose:'Yes, close',busy:'Saving…',error:'Could not save. Please try again.',invalid:'Check the details: +998 phone, 5–120 character title, 10–2500 character description.',
   stale:'This listing changed on another device. Reload the list.',photos:'Photo uploads will be available after safe storage is configured.',
   photoAdd:'Add photos',photoRemove:'Remove all photos',photoHint:'Up to 3 JPEG, PNG or WebP photos, 1 MB each.',photoInvalid:'Choose up to 3 JPEG, PNG or WebP photos, 1 MB per file.',photoUploadError:'Listing saved, but photos were not uploaded. Edit the listing to retry.',
+  demo:'Preview form (demo)',demoNotice:'Preview only. No data is sent to the server or saved.',demoDisabled:'Submission disabled in demo',
   pending:'Pending review',approved:'Published',rejected:'Rejected',closed:'Closed',refresh:'Refresh',
   categories:['Items','Services','Jobs','Property','Vehicles','Other']}
 } as const;
@@ -64,6 +67,7 @@ export default function MyClassifieds(){
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
  const [closing,setClosing]=useState<string|null>(null);
+ const [demo,setDemo]=useState(false);
  const [selectedPhotos,setSelectedPhotos]=useState<File[]|null>(null);
  const [localPreview,setLocalPreview]=useState<string[]>([]);
  useEffect(()=>{
@@ -85,11 +89,17 @@ export default function MyClassifieds(){
    setItems(body.data);setState('ready');
   }catch{setState('error')}
  },[]);
- useEffect(()=>{void refresh()},[refresh]);
+ useEffect(()=>{
+  if(new URLSearchParams(window.location.search).get('demo')==='1'){
+   setDemo(true);setState('ready');setEditing(null);return;
+  }
+  void refresh();
+ },[refresh]);
  const openNew=()=>{setForm(blank);setSelectedPhotos(null);setError('');setEditing(null)};
  const openEdit=(ad:Ad)=>{setForm({title:ad.title,description:ad.description,category:ad.category,city:ad.city,phone:ad.phone,price:ad.price??''});setSelectedPhotos(null);setError('');setEditing(ad)};
  const submit=async(event:FormEvent<HTMLFormElement>)=>{
-  event.preventDefault();if(busy||!valid(form)) {setError(t.invalid);return}
+  event.preventDefault();if(demo){setError(t.demoNotice);return}
+  if(busy||!valid(form)) {setError(t.invalid);return}
   setBusy(true);setError('');
   try{
    const data={title:form.title.trim(),description:form.description.trim(),category:form.category,city:form.city.trim(),phone:form.phone.trim(),price:form.price.trim()===''?null:Number(form.price)};
@@ -138,11 +148,12 @@ export default function MyClassifieds(){
    <div className="bq-my-ads-note"><ShieldCheck size={19} aria-hidden="true"/>{t.review}</div>
    {state==='loading'?<p role="status">{t.loading}</p>:
     state==='gate'||state==='login'?<div className="bq-my-ads-locked"><LockKeyhole size={27} aria-hidden="true"/>
-     <p>{state==='gate'?t.gate:t.login}</p><Link href="/market/classifieds">{t.published}<ArrowUpRight size={16}/></Link></div>:
+     <p>{state==='gate'?t.gate:t.login}</p><Link href="/my-classifieds?demo=1">{t.demo}<ArrowUpRight size={16}/></Link><Link href="/market/classifieds">{t.published}<ArrowUpRight size={16}/></Link></div>:
     state==='error'?<div className="bq-my-ads-locked"><p>{t.error}</p><button type="button" onClick={()=>void refresh()}><RefreshCw size={17}/>{t.refresh}</button></div>:
     <>
+     {demo&&<p className="bq-my-ads-demo-notice" role="status"><LockKeyhole size={17}/>{t.demoNotice}</p>}
      <div className="bq-my-ads-actions"><button type="button" onClick={openNew} disabled={busy}><Plus size={17}/>{t.new}</button>
-      <button type="button" onClick={()=>void refresh()} disabled={busy}><RefreshCw size={16}/>{t.refresh}</button></div>
+      {!demo&&<button type="button" onClick={()=>void refresh()} disabled={busy}><RefreshCw size={16}/>{t.refresh}</button>}</div>
      {error&&<p role="alert" className="bq-my-ads-error">{error}</p>}
      {editing!==undefined&&<form className="bq-my-ads-form" onSubmit={e=>void submit(e)}>
       <div className="bq-my-ads-form-grid">
@@ -176,10 +187,10 @@ export default function MyClassifieds(){
        {(editing?.photos?.length||selectedPhotos!==null)&&
         <button type="button" className="bq-my-ads-photo-clear" onClick={()=>setSelectedPhotos([])}>{t.photoRemove}</button>}
       </div>
-      <div className="bq-my-ads-form-actions"><button type="submit" disabled={busy}><Check size={17}/>{busy?t.busy:t.save}</button>
+      <div className="bq-my-ads-form-actions"><button type="submit" disabled={busy||demo}><Check size={17}/>{demo?t.demoDisabled:busy?t.busy:t.save}</button>
        <button type="button" disabled={busy} onClick={()=>{setEditing(undefined);setSelectedPhotos(null);setError('')}}><X size={16}/>{t.cancel}</button></div>
      </form>}
-     {!items.length?<div className="bq-my-ads-empty"><ClipboardList size={31}/><h2>{t.empty}</h2><p>{t.emptyHint}</p></div>:
+     {!demo&&(!items.length?<div className="bq-my-ads-empty"><ClipboardList size={31}/><h2>{t.empty}</h2><p>{t.emptyHint}</p></div>:
       <div className="bq-my-ads-list">{items.map(ad=><article key={ad.id} className="bq-my-ads-item">
        <div className="bq-my-ads-item-copy"><span className={'bq-my-ads-status is-'+ad.status}>{t[ad.status]}</span>
         <h2>{ad.title}</h2><p>{ad.city} · {t.categories[categories.indexOf(ad.category as typeof categories[number])]||ad.category}</p>
@@ -190,7 +201,7 @@ export default function MyClassifieds(){
          <button type="button" onClick={()=>setClosing(null)}>{t.cancel}</button></>:
          <button type="button" disabled={busy} onClick={()=>setClosing(ad.id)}>{t.close}</button>}
        </div>}
-      </article>)}</div>}
+      </article>)}</div>)}
     </>}
   </section>
  </MarketplaceChrome>;
