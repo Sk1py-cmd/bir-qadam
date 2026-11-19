@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:contrast && npm run test:mobile:syntax && next build",
+    "build": "npm run test:contrast && npm run test:mobile:syntax && npm run test:onboarding && next build",
     "start": "next start",
     "test:contrast": "node scripts/check-theme-contrast.mjs",
-    "test:mobile:syntax": "node scripts/check-mobile-js.mjs"
+    "test:mobile:syntax": "node scripts/check-mobile-js.mjs",
+    "test:onboarding": "node scripts/check-onboarding-contract.mjs"
   },
   "dependencies": {
     "next": "^15.5.0",

@@ -9,7 +9,7 @@ import BrandLogo from './BrandLogo';
 import FirstVisitIntro from './FirstVisitIntro';
 import {REGIONS, getRegionName, isValidRegion} from './regions';
 
-const SLIDE_COUNT=6;
+const SLIDE_COUNT=4;
 
 const PALETTES = {
   sage: {name: 'Sage', accent: '#C8F31D', ink: '#101014'},
@@ -87,7 +87,7 @@ const WORDS = {
   },
 };
 const ICONS = ['🚕', '🍽️', '🛍️', '📦', '🛏️', '🚌', '✚', '•••'];
-const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v3', 'bq.mobile.region'];
+const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v4', 'bq.mobile.region'];
 
 function Label({children, style, ...props}) {
   return <Text style={style} {...props}>{children}</Text>;
@@ -134,9 +134,10 @@ export default function App() {
 
   useEffect(() => {
     if (!ready || introDone || settingsOpen) return;
-    const timer = setInterval(() => setSlide(old => (old + 1) % SLIDE_COUNT), 5400);
-    return () => clearInterval(timer);
-  }, [ready, introDone, settingsOpen]);
+    if (slide >= SLIDE_COUNT - 1) return;
+    const timer = setTimeout(() => setSlide(old => Math.min(SLIDE_COUNT - 1, old + 1)), 6200);
+    return () => clearTimeout(timer);
+  }, [ready, introDone, settingsOpen, slide]);
 
 
   const selectedRegionName = getRegionName(regionId, lang, copy.allRegions);
