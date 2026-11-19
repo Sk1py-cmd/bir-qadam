@@ -3,7 +3,7 @@ import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,ArrowRight,Check,ClipboardList,Handshake,LockKeyhole,Megaphone,Plus,Search,ShieldCheck,X} from 'lucide-react';
 import {useLanguage} from '../components/Language';
-import {UZ_REGIONS} from '../lib/uzbekistan-locations';
+import {UZ_REGIONS,UZ_PLACES,placeLabel,regionLabel} from '../lib/uzbekistan-locations';
 import './admin-market.css';
 import PartnerOffers from './PartnerOffers';
 import PartnerMedia from './PartnerMedia';
@@ -56,6 +56,8 @@ const words={
  kind:{ru:'Тип партнёра',uz:'Hamkor turi',en:'Business type'},
  category:{ru:'Направление',uz:'Yo‘nalish',en:'Category'},
  city:{ru:'Город',uz:'Shahar',en:'City'},
+ place:{ru:'Город или район',uz:'Shahar yoki tuman',en:'City or district'},
+ choosePlace:{ru:'Сначала выберите область, затем город или район',uz:'Avval viloyatni, keyin shahar yoki tumanni tanlang',en:'Choose a region, then a city or district'},
  region:{ru:'Область / регион',uz:'Viloyat / hudud',en:'Region'},
  chooseRegion:{ru:'Выберите регион',uz:'Hududni tanlang',en:'Choose a region'},
  address:{ru:'Адрес (необязательно)',uz:'Manzil (ixtiyoriy)',en:'Address (optional)'},
@@ -119,6 +121,8 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
  const [selectedOffers,setSelectedOffers]=useState<Partner|null>(null);
  const [selectedMedia,setSelectedMedia]=useState<Partner|null>(null);
  const isPartner=kind==='partners';
+ const areaChoices=UZ_PLACES.filter(p=>p.region===partner.regionCode).sort((a,b)=>Number(b.kind==='city')-Number(a.kind==='city')||placeLabel(a,locale).localeCompare(placeLabel(b,locale)));
+ const selectedPlaceValid=areaChoices.some(p=>p.uz===partner.city);
  const base='/api/admin/'+kind;
  const load=useCallback(async()=>{
   if(preview)return;
@@ -170,7 +174,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
   e.preventDefault();if(preview)return;
   let payload:unknown;
   if(isPartner){
-   if(partner.name.trim().length<2||partner.city.trim().length<2||!UZ_REGIONS.some(region=>region.id===partner.regionCode)||!validPhone(partner.ownerPhone)||partner.description.length>1500||(partner.publicPhone!==''&&!validPhone(partner.publicPhone))||!validPhoto(partner.photoUrl)){setError('invalid');return}
+   if(partner.name.trim().length<2||!selectedPlaceValid||!UZ_REGIONS.some(region=>region.id===partner.regionCode)||!validPhone(partner.ownerPhone)||partner.description.length>1500||(partner.publicPhone!==''&&!validPhone(partner.publicPhone))||!validPhoto(partner.photoUrl)){setError('invalid');return}
    payload=partner;
   }else{
    const price=safeNumber(ad.price);
@@ -225,7 +229,9 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
       return <article className="bq-market-row" key={row.id}>
        <div className="bq-market-row-icon">{isPartner?<Handshake size={21}/>:<Megaphone size={21}/>}</div>
        <div className="bq-market-row-copy"><strong>{title}</strong>
-        <small>{row.city} · {label(isPartner?(row as Partner).kind:(row as Ad).category)} · {date(row.createdAt)}</small>
+        <small>{isPartner?(()=>{const record=row as Partner;const place=UZ_PLACES.find(p=>p.region===record.regionCode&&p.uz===record.city);
+         return (record.regionCode?regionLabel(record.regionCode,locale)+' · ':'')+(place?placeLabel(place,locale):record.city);
+        })():row.city} · {label(isPartner?(row as Partner).kind:(row as Ad).category)} · {date(row.createdAt)}</small>
         {!isPartner&&<p>{(row as Ad).description}</p>}
         {!isPartner&&Boolean((row as Ad).photos?.length)&&<div className="bq-admin-ad-photos" aria-label={t('photos')}>
          {(row as Ad).photos!.map(photo=><a href={photo.url} key={photo.id} target="_blank" rel="noopener noreferrer" aria-label={t('photos')}>
@@ -258,11 +264,15 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
       <label>{t('phone')}<input required type="tel" placeholder="+998901234567" pattern="[+]998[0-9]{9}" value={partner.ownerPhone} onChange={e=>setPartner({...partner,ownerPhone:e.target.value})}/></label>
       <label>{t('kind')}<select value={partner.kind} onChange={e=>setPartner({...partner,kind:e.target.value})}>{kinds.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>
       <label>{t('category')}<select value={partner.category} onChange={e=>setPartner({...partner,category:e.target.value})}>{categories.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>
-      <label>{t('region')}<select required value={partner.regionCode} onChange={e=>setPartner({...partner,regionCode:e.target.value})}>
+      <label>{t('region')}<select required value={partner.regionCode} onChange={e=>setPartner({...partner,regionCode:e.target.value,city:''})}>
        <option value="" disabled>{t('chooseRegion')}</option>
        {UZ_REGIONS.map(region=><option key={region.id} value={region.id}>{region[locale]}</option>)}
       </select></label>
-      <label>{t('city')}<input required minLength={2} maxLength={100} value={partner.city} onChange={e=>setPartner({...partner,city:e.target.value})}/></label>
+      <label>{t('place')}<select required disabled={!partner.regionCode} value={selectedPlaceValid?partner.city:''}
+       onChange={e=>setPartner({...partner,city:e.target.value})}>
+       <option value="" disabled>{t('choosePlace')}</option>
+       {areaChoices.map(p=><option key={p.id} value={p.uz}>{placeLabel(p,locale)}</option>)}
+      </select></label>
       <label>{t('address')}<input maxLength={250} value={partner.address} onChange={e=>setPartner({...partner,address:e.target.value})}/></label>
       <label>{t('profileDesc')}<textarea rows={3} maxLength={1500} value={partner.description} onChange={e=>setPartner({...partner,description:e.target.value})}/></label>
       <label>{t('photoUrl')}<input type="url" placeholder="https://…" maxLength={2048} value={partner.photoUrl} onChange={e=>setPartner({...partner,photoUrl:e.target.value})}/></label>

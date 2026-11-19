@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../lib/admin-server';
 import {partnerData} from '../../../lib/marketplace-validation';
+import {UZ_PLACES} from '../../../lib/uzbekistan-locations';
 import {allowedAdminRegions} from '../../../lib/admin-access';
 
 export const runtime='nodejs';
@@ -31,6 +32,7 @@ export async function POST(request:NextRequest){
   if(!admin)return fail(401,'Unauthorized');
   const x=parsed.data;
   if(!x.regionCode)return fail(400,'A verified region is required');
+  if(!UZ_PLACES.some(place=>place.region===x.regionCode&&place.uz===x.city))return fail(400,'Choose a valid city or district for the region');
   const regions=await allowedAdminRegions(admin,'partners');
   if(regions!==null&&!regions.includes(x.regionCode))return fail(403,'Region not assigned');
   const db=await pool().connect();

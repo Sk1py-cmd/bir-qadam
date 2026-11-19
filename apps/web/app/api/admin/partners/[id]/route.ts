@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../../lib/admin-server';
 import {partnerData,partnerStatus,recordId} from '../../../../lib/marketplace-validation';
+import {UZ_PLACES} from '../../../../lib/uzbekistan-locations';
 import {allowedAdminRegions,canManagePartner} from '../../../../lib/admin-access';
 
 export const runtime='nodejs';
@@ -21,6 +22,8 @@ async function change(request:NextRequest,ctx:C,statusOnly:boolean){
    const nextRegion=partnerData.parse(parsed.data).regionCode;
    const regions=await allowedAdminRegions(admin,'partners');
    if(regions!==null&&(!nextRegion||!regions.includes(nextRegion)))return fail(403,'Target region not assigned');
+   const nextCity=partnerData.parse(parsed.data).city;
+   if(!UZ_PLACES.some(place=>place.region===nextRegion&&place.uz===nextCity))return fail(400,'Choose a valid city or district for the region');
   }
   const db=await pool().connect();
   try{

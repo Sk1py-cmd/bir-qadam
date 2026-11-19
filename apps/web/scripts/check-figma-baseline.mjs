@@ -231,7 +231,7 @@ console.log('PASS: 14 city/region mappings, dual-location directories and non-in
 // Full Uzbekistan administrative hierarchy, not just the 14 regional capitals.
 const districtApiSource=readFileSync(fileURLToPath(new URL('../app/api/market/partners/route.ts',import.meta.url)),'utf8');
 const districtSource=readFileSync(fileURLToPath(new URL('../app/lib/uzbekistan-locations.ts',import.meta.url)),'utf8');
-for(const guard of ["placeFor(placeId)","place.region!==region","resolvedRegion","p.city ILIKE ANY($9::text[])","Invalid place"]){
+for(const guard of ["placeFor(placeId)","place.region!==region","resolvedRegion","p.city=$8","Invalid place"]){
  if(!districtApiSource.includes(guard))throw Error('Public district filter is not validated: '+guard);
 }
 for(const token of ["UZ_PLACES.filter(item=>item.region===region)","placeLabel(place,locale)","disabled={!region}","birqadam-directory-place"]){
@@ -243,3 +243,16 @@ for(const key of ['catalog.place','catalog.allPlaces','catalog.chooseRegionFirst
 }
 if(!directoryStyles.includes('padding:14px 16px 17px')||!directoryStyles.includes('min-height:56px'))throw Error('Expanded shop card alignment missing');
 console.log('PASS: 14 Uzbekistan regions, 199 district/city choices and evenly spaced shop cards.');
+
+// Partner onboarding must use canonical place names from the same regional hierarchy as public discovery.
+const adminPartnerWorkspace=readFileSync(fileURLToPath(new URL('../app/admin/MarketWorkspace.tsx',import.meta.url)),'utf8');
+const createPartnerRoute=readFileSync(fileURLToPath(new URL('../app/api/admin/partners/route.ts',import.meta.url)),'utf8');
+const editPartnerRoute=readFileSync(fileURLToPath(new URL('../app/api/admin/partners/[id]/route.ts',import.meta.url)),'utf8');
+for(const snippet of ["areaChoices=UZ_PLACES.filter(p=>p.region===partner.regionCode)","selectedPlaceValid","value={selectedPlaceValid?partner.city:''}","city:''","placeLabel(p,locale)"]){
+ if(!adminPartnerWorkspace.includes(snippet))throw Error('Regional partner form mismatch: '+snippet);
+}
+for(const [filename,source] of [['create partner',createPartnerRoute],['update partner',editPartnerRoute]]){
+ if(!source.includes("UZ_PLACES.some(place=>place.region==="))throw Error(filename+' accepts mismatched district and region');
+}
+if(!districtApiSource.includes("p.city=$8"))throw Error('District discovery still uses ambiguous substring matching');
+console.log('PASS: administrator selects a canonical city/district, server checks its region, public directory uses exact matching.');
