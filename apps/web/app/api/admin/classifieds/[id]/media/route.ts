@@ -12,6 +12,19 @@ const fail=(status:number,error:string)=>NextResponse.json({error},{status,heade
 // customer classifieds, public listing or automatic approval.
 const MAX_ADMIN_PHOTOS=6;
 const MAX_BODY=1_200_000;
+export async function GET(request:NextRequest,ctx:Context){
+ const {id}=await ctx.params;
+ if(!recordId.safeParse(id).success)return fail(400,'invalid_id');
+ const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value).catch(()=>null);
+ if(!admin)return fail(401,'unauthorized');
+ if(admin.role!=='super_admin')return fail(403,'forbidden');
+ try{
+  const result=await pool().query(`SELECT id::text AS id,position,
+   '/api/admin/classifieds/'||ad_id::text||'/media/'||id::text AS url
+   FROM classified_ad_media WHERE ad_id=$1 ORDER BY position`,[id]);
+  return NextResponse.json({data:result.rows},{headers});
+ }catch{return fail(503,'photo_storage_unavailable')}
+}
 export async function POST(request:NextRequest,ctx:Context){
  if(!csrfSafe(request))return fail(403,'invalid_origin');
  const {id}=await ctx.params;
