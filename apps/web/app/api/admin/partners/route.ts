@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../lib/admin-server';
 import {partnerData} from '../../../lib/marketplace-validation';
 import {UZ_PLACES} from '../../../lib/uzbekistan-locations';
-import {allowedAdminRegions} from '../../../lib/admin-access';
+import {allowedAdminTerritories,territoryAllows} from '../../../lib/admin-access';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -12,17 +12,19 @@ export async function GET(request:NextRequest){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
-  const regions=await allowedAdminRegions(admin,'partners');
-  // Super Admin may read legacy partners before a region migration. Regional
-  // administrators never see an unassigned legacy partner record.
+  // Server-side territorial scope is checked for every row. A district grant
+  // can never reveal partners from another district in the same region.
   const data=await pool().query(`SELECT p.id,p.name,p.kind,p.service_category AS category,p.city,(to_jsonb(p)->>'region_code') AS "regionCode",p.address,p.description,p.district_code AS "districtCode",
     p.contact_name AS "contactName",p.working_hours AS "workingHours",p.landmark,
     p.website_url AS "websiteUrl",p.telegram_url AS "telegramUrl",p.store_categories AS "storeCategories",p.photo_url AS "photoUrl",p.public_phone AS "publicPhone",p.is_active AS active,
     u.phone AS "ownerPhone",p.created_at AS "createdAt"
     FROM partners p JOIN users u ON u.id=p.owner_id
-    WHERE ($1::boolean OR (to_jsonb(p)->>'region_code')=ANY($2::text[]))
+    WHERE ($1::boolean OR EXISTS(SELECT 1 FROM admin_territory_assignments t
+     WHERE t.admin_id=$2 AND t.revoked_at IS NULL AND t.can_manage_partners=true
+       AND t.region_code=p.region_code
+       AND (t.district_code IS NULL OR t.district_code=p.district_code)))
     ORDER BY p.created_at DESC LIMIT 300`,
-    [regions===null,regions??[]]);
+    [admin.role==='super_admin',admin.id]);
   return NextResponse.json({data:data.rows},{headers:{'Cache-Control':'no-store'}});
  }catch{return fail(503,'Database unavailable');}
 }
@@ -47,8 +49,8 @@ export async function POST(request:NextRequest){
   // The partner remains inactive until an authorized administrator approves it.
   if(x.kind==='store'&&!x.storeCategories.length)return fail(400,'Choose a store category');
   if(x.kind!=='store'&&x.storeCategories.length)return fail(400,'Non-store partner cannot have store categories');
-  const regions=await allowedAdminRegions(admin,'partners');
-  if(regions!==null&&!regions.includes(x.regionCode))return fail(403,'Region not assigned');
+  const grants=await allowedAdminTerritories(admin,'partners');
+  if(!territoryAllows(grants,x.regionCode,x.districtCode||null))return fail(403,'Territory not assigned');
   const db=await pool().connect();
   try{
    await db.query('BEGIN');
