@@ -86,7 +86,7 @@ export default function FirstVisitSlides({role,accountId,replaySignal=0}:{role:R
  const [open,setOpen]=useState(false);
  const [index,setIndex]=useState(0);
  const closeRef=useRef<HTMLButtonElement>(null);
- const key='bq.firstVisit.v2.'+role+'.'+accountId;
+ const key='bq.firstVisit.v3.'+role+'.'+accountId;
  const setFinished=()=>{
   try{window.localStorage.setItem(key,'seen')}catch{/* Storage may be restricted. */}
   setOpen(false);setIndex(0);
