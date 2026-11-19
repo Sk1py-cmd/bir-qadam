@@ -18,6 +18,8 @@ export default async function AdminHome(){
  let updatedAt:string|null=null;
  let managedRegions:string[]=[];
  let reviewRegions:string[]=[];
+ let managedTerritories:{regionCode:string;districtCode:string|null}[]=[];
+ let reviewTerritories:{regionCode:string;districtCode:string|null}[]=[];
  try{
   const db=pool();
   if(admin.role==='super_admin'){
@@ -51,8 +53,10 @@ export default async function AdminHome(){
     allowedAdminTerritories(admin,'partners'),
     allowedAdminTerritories(admin,'applications')
    ]);
-   managedRegions=Array.from(new Set((managedGrants??[]).map(grant=>grant.regionCode)));
-   reviewRegions=Array.from(new Set((reviewGrants??[]).map(grant=>grant.regionCode)));
+   managedTerritories=managedGrants??[];
+   reviewTerritories=reviewGrants??[];
+   managedRegions=Array.from(new Set(managedTerritories.map(grant=>grant.regionCode)));
+   reviewRegions=Array.from(new Set(reviewTerritories.map(grant=>grant.regionCode)));
    // Subqueries enforce exact region/district scope for every count;
    // no aggregate for a district-scoped admin may include the rest of a region.
    const overview=await db.query(`SELECT
@@ -71,13 +75,17 @@ export default async function AdminHome(){
       (SELECT count(*)::int FROM orders o JOIN partners p ON p.id=o.partner_id
        WHERE o.status NOT IN ('delivered','cancelled') AND EXISTS(SELECT 1 FROM admin_territory_assignments t
          WHERE t.admin_id=$1 AND t.revoked_at IS NULL AND t.can_manage_partners=true
-         AND t.region_code=p.region_code AND (t.district_code IS NULL OR t.district_code=p.district_code))) AS "openOrders"`,
+         AND t.region_code=p.region_code AND (t.district_code IS NULL OR t.district_code=p.district_code))) AS "openOrders",
+      (SELECT count(*)::int FROM partner_applications a
+       WHERE a.status='pending' AND EXISTS(SELECT 1 FROM admin_territory_assignments t
+         WHERE t.admin_id=$1 AND t.revoked_at IS NULL AND t.can_review_applications=true
+         AND t.region_code=a.region_code AND (t.district_code IS NULL OR t.district_code=a.district_code))) AS "pendingApplications"`,
       [admin.id]);
    const row=overview.rows[0];
    if(row)stats={
     drivers:null,activeDrivers:null,
     partners:Number(row.partners),activePartners:Number(row.activePartners),
-    orders:Number(row.orders),openOrders:Number(row.openOrders)
+    orders:Number(row.orders),openOrders:Number(row.openOrders),pendingApplications:Number(row.pendingApplications)
    };
   }
   updatedAt=new Date().toISOString();
@@ -88,9 +96,12 @@ export default async function AdminHome(){
   updatedAt=null;
   managedRegions=[];
   reviewRegions=[];
+  managedTerritories=[];
+  reviewTerritories=[];
  }
  return <AdminDashboard stats={stats} recentDrivers={recentDrivers}
   adminName={admin.name} adminId={admin.id} adminRole={admin.role}
   managedRegions={managedRegions} reviewRegions={reviewRegions}
+  managedTerritories={managedTerritories} reviewTerritories={reviewTerritories}
   updatedAt={updatedAt}/>;
 }
