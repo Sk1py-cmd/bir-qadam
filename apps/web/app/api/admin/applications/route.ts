@@ -10,7 +10,7 @@ export async function GET(request:NextRequest){
   // Applications predating region registration are visible only to the
   // platform owner; never infer a region from unchecked free-text cities.
   const result=await pool().query(`SELECT a.id,a.name,a.contact_name AS "contactName",a.contact_phone AS phone,
-    a.kind,a.service_category AS category,a.city,(to_jsonb(a)->>'region_code') AS "regionCode",a.address,a.description,a.status,a.review_note AS note,
+    a.kind,a.service_category AS category,a.city,(to_jsonb(a)->>'region_code') AS "regionCode",a.district_code AS "districtCode",a.address,a.description,a.status,a.review_note AS note,
     a.created_at AS "createdAt",a.reviewed_at AS "reviewedAt",a.partner_id AS "partnerId",
     COALESCE(p.is_active,false) AS "isPublished",
     (ph.application_id IS NOT NULL OR EXISTS(SELECT 1 FROM partner_application_media mx WHERE mx.application_id=a.id)) AS "hasPhoto",
