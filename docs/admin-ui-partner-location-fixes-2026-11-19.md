@@ -17,3 +17,12 @@
 
 ## Checks
 Build includes test:admin-partner-ux, TypeScript/API checks and all existing marketplace tests. Real partner admin HTTP tests will still need an authenticated disposable account and a QA database. Only mark runtime behavior verified if those tests actually pass.
+
+## Database rollout and validation (19 November 2026)
+- Before changing Neon production `neondb`, created a persistent no-compute recovery branch `backup-before-partner-profile-2026-11-19` (ID `br-holy-silence-bbs7f06b`).
+- Created an expiring production-derived test clone `qa-partner-profile-2026-11-19` (ID `br-misty-art-bbdisuk6`; expires 21 November 2026 UTC), applied SQL 029 there and verified five new optional partner detail columns and the database check constraint.
+- The test clone alone received a synthetic owner and an inactive fake shop with a manually entered locality in Namangan, a verified district ID, contact, hours, website and Telegram. Read-back confirmed all values; no fake rows were created in production.
+- Applied **only migration `029_partner_profile_details.sql`** to Neon production default branch `br-tiny-wave-bby1b8yw` using eight SQL statements in one transaction, including a baseline assertion and a single migration registry entry.
+- Production post-verification: **21 recorded migrations, five new partner detail fields, one platform owner, zero partner rows**. No customer ordering, payment, OTP, delivery or tariff-collection feature was enabled.
+- The main migration history is deliberately non-contiguous; do not run the entire migration manifest on production. Other migrations require independent review.
+- Vercel preview for the functional changes passed the full CI-like build and TypeScript checks at commit `98b496e003c18b868827a994b4b723da74cc7190`. An authenticated end-to-end admin browser session still needs testing with the real owner account; do not report that as complete.
