@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken} from '../../../lib/admin-server';
-import {allowedAdminRegions} from '../../../lib/admin-access';
+import {allowedAdminTerritories} from '../../../lib/admin-access';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -14,8 +14,8 @@ export async function GET(request:NextRequest){
   // The UI reads capabilities from the authenticated session. Never trust
   // these flags for authorization: every underlying API also checks the role.
   const [partners,applications]=await Promise.all([
-   allowedAdminRegions(admin,'partners'),
-   allowedAdminRegions(admin,'applications')
+   allowedAdminTerritories(admin,'partners'),
+   allowedAdminTerritories(admin,'applications')
   ]);
   return NextResponse.json({
    role:admin.role,
