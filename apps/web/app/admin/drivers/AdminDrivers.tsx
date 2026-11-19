@@ -205,12 +205,11 @@ export default function AdminDrivers({preview=false}:{preview?:boolean}){
     <Link className="bq-console-nav-link" href={preview?'/admin/demo/applications':'/admin/applications'}><ClipboardList size={19}/>{t('applications')}</Link>
     <Link className="bq-console-nav-link" href={preview?'/admin/demo/classifieds':'/admin/classifieds'}><Megaphone size={19}/>{t('classifieds')}</Link>
     <Link className="bq-console-nav-link" href={preview?'/admin/demo#bq-console-services':'/admin#bq-console-services'}><ShoppingBag size={19}/>{t('categories')}</Link>
-    <p className="bq-console-nav-caption bq-console-nav-caption-second">{t('management')}</p>
-    {[
-     {key:'orders',icon:PackageCheck},
-     {key:'regions',icon:MapPinned},
-     {key:'finances',icon:Wallet}
-    ].map(({key,icon:Icon})=><div key={key} className="bq-console-nav-link is-disabled"><Icon size={19}/><span>{t(key as Key)}</span><small>{t('soon')}</small></div>)}
+    {!preview&&<>
+     <p className="bq-console-nav-caption bq-console-nav-caption-second">{t('management')}</p>
+     <Link className="bq-console-nav-link" href="/admin/access"><UsersRound size={19}/><span>{locale==='ru'?'Администраторы и регионы':locale==='uz'?'Administratorlar va hududlar':'Admins and regions'}</span></Link>
+     <Link className="bq-console-nav-link" href="/admin/settings"><ShieldCheck size={19}/><span>{locale==='ru'?'Настройки':locale==='uz'?'Sozlamalar':'Settings'}</span></Link>
+    </>}
    </nav>
    <div className="bq-console-sidebar-bottom">
     <div className="bq-console-sidebar-security"><ShieldCheck size={19}/><span>{preview?t('demoLabel'):t('demo')}</span></div>
