@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../../lib/admin-server';
 import {partnerData,partnerStatus,recordId} from '../../../../lib/marketplace-validation';
 import {UZ_PLACES} from '../../../../lib/uzbekistan-locations';
-import {allowedAdminRegions,canManagePartner} from '../../../../lib/admin-access';
+import {allowedAdminTerritories,territoryAllows,canManagePartner} from '../../../../lib/admin-access';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -20,9 +20,9 @@ async function change(request:NextRequest,ctx:C,statusOnly:boolean){
   if(!await canManagePartner(admin,id))return fail(403,'Region not assigned');
   if(!statusOnly){
    const nextRegion=partnerData.parse(parsed.data).regionCode;
-   const regions=await allowedAdminRegions(admin,'partners');
-   if(regions!==null&&(!nextRegion||!regions.includes(nextRegion)))return fail(403,'Target region not assigned');
    const nextDistrict=partnerData.parse(parsed.data).districtCode;
+   const grants=await allowedAdminTerritories(admin,'partners');
+   if(!nextRegion||!territoryAllows(grants,nextRegion,nextDistrict||null))return fail(403,'Target territory not assigned');
    if(nextDistrict&&!UZ_PLACES.some(place=>place.id===nextDistrict&&place.region===nextRegion))
     return fail(400,'Invalid district for selected region');
    const nextCity=partnerData.parse(parsed.data).city;
