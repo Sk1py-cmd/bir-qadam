@@ -87,7 +87,7 @@ const WORDS = {
   },
 };
 const ICONS = ['🚕', '🍽️', '🛍️', '📦', '🛏️', '🚌', '✚', '•••'];
-const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v2', 'bq.mobile.region'];
+const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v3', 'bq.mobile.region'];
 
 function Label({children, style, ...props}) {
   return <Text style={style} {...props}>{children}</Text>;
