@@ -327,3 +327,18 @@
  .bq-public-partner-save{min-height:50px;padding:0 14px 12px}
  .bq-public-partner-save .bq-save-partner{min-height:36px}
 }
+
+/* Verified address is searchable on maps without claiming a precise GPS point. */
+.bq-public-partner-contact{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.bq-public-partner-location span{overflow-wrap:anywhere}
+.bq-public-directions{
+ display:inline-flex;align-items:center;gap:8px;min-height:43px;padding:10px 13px;
+ border:1px solid var(--pub-line);background:var(--pub-paper);color:var(--pub-text);
+ border-radius:11px;font-size:12px;font-weight:700;text-decoration:none
+}
+.bq-public-partner-hours{display:flex;align-items:center;gap:8px;color:var(--pub-muted);font-size:11px;line-height:1.5;margin:0 0 15px}
+.bq-public-partner-hours svg{flex-shrink:0}
+@media(max-width:640px){
+ .bq-public-partner-contact{width:100%}
+ .bq-public-partner-contact>a{justify-content:center;flex:1 1 auto}
+}
