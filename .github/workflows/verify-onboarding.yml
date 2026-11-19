@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/role-first-visit-onboarding
+      - feature/first-visit-ten-approved
   workflow_dispatch:
 
 permissions:
