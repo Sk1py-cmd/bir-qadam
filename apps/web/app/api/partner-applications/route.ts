@@ -2,6 +2,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {createHash} from 'node:crypto';
 import {pool} from '../../lib/admin-server';
 import {applicationInput} from '../../lib/application-validation';
+import {validTerritory} from '../../lib/admin-territory';
 import {MAX_UPLOAD_BYTES,readMedia} from '../../lib/market-media';
 
 export const runtime='nodejs';
@@ -44,6 +45,7 @@ export async function POST(request:NextRequest){
  const parsed=applicationInput.safeParse(body);
  if(!parsed.success)return fail(400,'Invalid application');
  const x=parsed.data;
+ if(x.districtCode&&(!x.regionCode||!validTerritory(x.regionCode,x.districtCode)))return fail(400,'Invalid district for region');
  // Silent honeypot for automated submissions. No data stored.
  if(x.website)return NextResponse.json({ok:true},{headers:{'Cache-Control':'no-store'}});
  try{
@@ -64,9 +66,9 @@ export async function POST(request:NextRequest){
     WHERE contact_phone=$1 AND status='pending' AND created_at > now()-interval '30 days' LIMIT 1`,[x.phone]);
    if(existing.rowCount){await db.query('ROLLBACK');return fail(409,'Application already pending');}
    const submission=await db.query(`INSERT INTO partner_applications
-    (name,contact_name,contact_phone,kind,service_category,city,address,description,region_code)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
-    [x.name,x.contactName,x.phone,x.kind,x.category,x.city,x.address,x.description,x.regionCode??null]);
+    (name,contact_name,contact_phone,kind,service_category,city,address,description,region_code,district_code)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
+    [x.name,x.contactName,x.phone,x.kind,x.category,x.city,x.address,x.description,x.regionCode??null,x.districtCode||null]);
    for(const item of media){await db.query('INSERT INTO partner_application_media(application_id,role,position,content_type,body) VALUES($1,$2,$3,$4,$5)',[submission.rows[0].id,item.role,item.position,item.image.mime,item.image.body]);}
    if(picture&&pictureMime)await db.query(
     'INSERT INTO partner_application_photos(application_id,content_type,body) VALUES($1,$2,$3)',
