@@ -86,6 +86,8 @@ export default function FirstVisitSlides({role,accountId,replaySignal=0}:{role:R
  const [open,setOpen]=useState(false);
  const [index,setIndex]=useState(0);
  const closeRef=useRef<HTMLButtonElement>(null);
+ const openedFrom=useRef<HTMLElement|null>(null);
+ const dialogRef=useRef<HTMLElement>(null);
  const key='bq.firstVisit.v3.'+role+'.'+accountId;
  const setFinished=()=>{
   try{window.localStorage.setItem(key,'seen')}catch{/* Storage may be restricted. */}
@@ -97,15 +99,35 @@ export default function FirstVisitSlides({role,accountId,replaySignal=0}:{role:R
  useEffect(()=>{if(replaySignal>0){setIndex(0);setOpen(true)}},[replaySignal]);
  useEffect(()=>{
   if(!open)return;
+  openedFrom.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
   const old=document.body.style.overflow;
   document.body.style.overflow='hidden';
   closeRef.current?.focus();
-  const keydown=(e:KeyboardEvent)=>{if(e.key==='Escape')setFinished()};
+  const keydown=(e:KeyboardEvent)=>{
+   if(e.key==='Escape'){e.preventDefault();setFinished();return}
+   if(e.key==='ArrowRight'){e.preventDefault();setIndex(i=>Math.min(i+1,slides[role].length-1));return}
+   if(e.key==='ArrowLeft'){e.preventDefault();setIndex(i=>Math.max(i-1,0));return}
+   if(e.key!=='Tab')return;
+   const buttons=Array.from(dialogRef.current?.querySelectorAll<HTMLButtonElement>('button:not([disabled])')??[]);
+   if(!buttons.length)return;
+   const first=buttons[0];const last=buttons[buttons.length-1];
+   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  };
   document.addEventListener('keydown',keydown);
-  return()=>{document.body.style.overflow=old;document.removeEventListener('keydown',keydown)};
- // setFinished only closes; bind this effect to modal visibility.
+  return()=>{
+   document.body.style.overflow=old;
+   document.removeEventListener('keydown',keydown);
+   if(openedFrom.current?.isConnected)openedFrom.current.focus();
+  };
+ // Modal effects attach while visible; state changes are handled by the button callbacks.
  // eslint-disable-next-line react-hooks/exhaustive-deps
- },[open,key]);
+ },[open,key,role]);
+ useEffect(()=>{
+  if(!open)return;
+  const next=onboardingPhotos[role][Math.min(index+1,slides[role].length-1)];
+  if(next){const photo=new window.Image();photo.src=next}
+ },[open,index,role]);
 
  if(!open)return null;
  const slide=slides[role][index];
@@ -113,7 +135,7 @@ export default function FirstVisitSlides({role,accountId,replaySignal=0}:{role:R
  const count=slides[role].length;
  const t=(item:Localized)=>item[locale as Locale];
  return <div className="bq-welcome-overlay" role="presentation">
-  <section role="dialog" aria-modal="true" aria-label={t(ui.guide)} className="bq-welcome-dialog">
+  <section ref={dialogRef} role="dialog" aria-modal="true" aria-label={t(ui.guide)} className="bq-welcome-dialog">
    <div className="bq-welcome-image" role="img" aria-label={t(slide.heading)}
     style={{backgroundImage:`url("${onboardingPhotos[role][index]}")`}}/>
    <div className="bq-welcome-shade" aria-hidden="true"/>
@@ -128,7 +150,7 @@ export default function FirstVisitSlides({role,accountId,replaySignal=0}:{role:R
      <p>{t(slide.description)}</p>
     </div>
     <div className="bq-welcome-progress" aria-label={String(index+1)+' / '+count}>{slides[role].map((_,i)=>
-     <span key={i} className={i===index?'is-active':''}/>)}</div>
+     <button key={i} type="button" className={i===index?'is-active':''} onClick={()=>setIndex(i)} aria-current={i===index?'step':undefined} aria-label={String(i+1)+' / '+count}/>)}</div>
     <div className="bq-welcome-actions">
      <button type="button" className="bq-welcome-secondary" onClick={()=>index===0?setFinished():setIndex(i=>i-1)}>
       {index===0?t(ui.skip):<><ChevronLeft size={18}/>{t(ui.back)}</>}</button>
