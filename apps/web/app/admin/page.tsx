@@ -76,7 +76,7 @@ export default async function AdminHome(){
   reviewRegions=[];
  }
  return <AdminDashboard stats={stats} recentDrivers={recentDrivers}
-  adminName={admin.name} adminRole={admin.role}
+  adminName={admin.name} adminId={admin.id} adminRole={admin.role}
   managedRegions={managedRegions} reviewRegions={reviewRegions}
   updatedAt={updatedAt}/>;
 }

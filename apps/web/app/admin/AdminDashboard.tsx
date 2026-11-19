@@ -10,6 +10,7 @@ import {
  RefreshCw,ShieldCheck,UsersRound,Wallet,X,ClipboardList,Megaphone,ShoppingBag,UtensilsCrossed,Scissors,Wrench,Truck,Hotel,Stethoscope,BusFront,CarFront as TaxiIcon
 } from 'lucide-react';
 import {useLanguage} from '../components/Language';
+import FirstVisitSlides from './FirstVisitSlides';
 import {UZ_REGIONS} from '../lib/uzbekistan-locations';
 import './admin-dashboard.css';
 
@@ -27,6 +28,7 @@ export type RecentDriver={
 type Props={
  preview?:boolean;
  adminName?:string;
+ adminId?:string;
  adminRole?:'super_admin'|'admin';
  managedRegions?:string[];
  reviewRegions?:string[];
@@ -36,6 +38,7 @@ type Props={
 };
 
 const textByLocale={
+ guide:{ru:'Как пользоваться панелью',uz:'Boshqaruv paneli qo‘llanmasi',en:'Dashboard guide'},
  overview:{ru:'Обзор',uz:'Umumiy ko‘rinish',en:'Overview'},
  drivers:{ru:'Водители',uz:'Haydovchilar',en:'Drivers'},
  regions:{ru:'Регионы',uz:'Hududlar',en:'Regions'},
@@ -188,10 +191,11 @@ const ecosystem=[
  {id:'auto',icon:CarFront,key:'catAuto',desc:'catAutoDesc'},
  {id:'transport',icon:BusFront,key:'catTransport',desc:'catTransportDesc'}
 ] as const;
-export default function AdminDashboard({preview=false,adminName,adminRole='super_admin',stats,recentDrivers=[],updatedAt,managedRegions=[],reviewRegions=[]}:Props){
+export default function AdminDashboard({preview=false,adminName,adminId,adminRole='super_admin',stats,recentDrivers=[],updatedAt,managedRegions=[],reviewRegions=[]}:Props){
  const {locale}=useLanguage();
  const router=useRouter();
  const [drawerOpen,setDrawerOpen]=useState(false);
+ const [replayWelcome,setReplayWelcome]=useState(0);
  const [signingOut,setSigningOut]=useState(false);
  const [error,setError]=useState('');
  const [refreshing,startRefresh]=useTransition();
@@ -273,6 +277,7 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
  };
 
  return <main className="bq-console">
+  {!preview&&adminId&&<FirstVisitSlides role={adminRole} accountId={adminId} replaySignal={replayWelcome}/>}
   {drawerOpen&&<button type="button" className="bq-console-mobile-shade" onClick={()=>setDrawerOpen(false)} aria-label={t('closeMenu')}/>}
   <aside className={'bq-console-sidebar'+(drawerOpen?' is-open':'')} aria-label={t('manage')}>
    <div className="bq-console-brand-row">
@@ -302,6 +307,7 @@ export default function AdminDashboard({preview=false,adminName,adminRole='super
      <ShieldCheck size={19} strokeWidth={1.65} aria-hidden="true"/>
      <span>{preview?t('previewLabel'):t('liveLabel')}</span>
     </div>
+    {!preview&&adminId&&<button type="button" className="bq-console-nav-link bq-console-security-link" onClick={()=>{setDrawerOpen(false);setReplayWelcome(x=>x+1)}}><Compass size={18} strokeWidth={1.75}/><span>{t('guide')}</span></button>}
     {!preview&&<Link href="/admin/security" className="bq-console-nav-link bq-console-security-link" onClick={()=>setDrawerOpen(false)}>
      <LockKeyhole size={18} strokeWidth={1.75}/><span>{t('accountSecurity')}</span>
     </Link>}

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import MarketplaceDiscoveryLinks from './components/MarketplaceDiscoveryLinks';
 import {ChevronRight,Newspaper,GraduationCap,BookOpenText,UsersRound,School} from 'lucide-react';
 import MarketplaceChrome from './components/MarketplaceChrome';
+import FirstVisitSlides from './admin/FirstVisitSlides';
 import FeaturedServiceSlider from './components/FeaturedServiceSlider';
 import FigmaDistrictPicker from './components/FigmaDistrictPicker';
 import ServiceSearch from './components/ServiceSearch';
@@ -9,7 +10,9 @@ import HomeServiceCategories from './components/HomeServiceCategories';
 import {T} from './components/Language';
 
 export default function Home(){
- return <MarketplaceChrome active="home" figmaHome>
+ return <>
+  <FirstVisitSlides role="client" accountId="public-visitor" />
+  <MarketplaceChrome active="home" figmaHome>
   <div className="bq-figma-home" id="top">
    <div className="bq-figma-top"><FigmaDistrictPicker/><div className="bq-figma-top-actions"><Link className="bq-figma-bell" href="/news" ><Newspaper size={21} aria-hidden="true"/><span className="sr-only"><T k="figma.news"/></span></Link></div></div>
    <section className="bq-figma-hero" aria-labelledby="figma-hero-title">
@@ -34,4 +37,5 @@ export default function Home(){
    <p className="bq-figma-notice" id="about"><T k="home.statusNote"/></p>
   </div>
  </MarketplaceChrome>
+ </>
 }

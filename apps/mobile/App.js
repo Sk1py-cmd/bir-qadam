@@ -10,6 +10,7 @@ import {LinearGradient} from 'expo-linear-gradient';
 import {Ionicons} from '@expo/vector-icons';
 import MobilePartnerDirectory, {isPartnerCategory} from './MobilePartnerDirectory';
 import MobileClassifiedDirectory from './MobileClassifiedDirectory';
+import FirstVisitIntro from './FirstVisitIntro';
 import {REGIONS, getRegionName, isValidRegion} from './regions';
 
 // Local photo crops come directly from the user's approved slider mockup.
@@ -31,7 +32,7 @@ const staffPortalUrl = /^https:\/\/[^/]+$/i.test(configuredWebBase) &&
   ? configuredWebBase + '/admin/login' : null;
 
 const PALETTES = {
-  sage: {name: 'Sage', accent: '#BAE622', ink: '#1F3325'},
+  sage: {name: 'Sage', accent: '#C8F31D', ink: '#101014'},
   blue: {name: 'Blue', accent: '#B9D9F5', ink: '#18334C'},
   clay: {name: 'Clay', accent: '#F0CCB2', ink: '#51352C'},
   lilac: {name: 'Lilac', accent: '#DCD3F6', ink: '#342D56'},
@@ -126,7 +127,7 @@ const HOME_CATEGORIES=[0,1,2,3,9,6,12,4,11,5,13,7];
 const ALL_CATEGORIES=[0,1,2,3,9,10,6,11,12,4,5,13,8];
 const EDUCATION_CHILDREN=[14,15,16];
 const NAV_TABS=[['home','home-outline'],['ads','megaphone-outline'],['news','newspaper-outline'],['profile','person-outline']];
-const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v2', 'bq.mobile.region'];
+const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v3', 'bq.mobile.region'];
 
 function Label({children, style, ...props}) {
   return <Text style={style} {...props}>{children}</Text>;
@@ -348,54 +349,9 @@ function CustomerApp() {
   if (!ready) return <View style={[s.root, {backgroundColor: bg}]} />;
 
   if (!introDone) {
-    return (
-      <View style={[s.root, {backgroundColor: brand.ink}]} onTouchStart={event => { swipeX.current = event.nativeEvent.pageX; }} onTouchEnd={event => {
-        if (settingsOpen) return;
-        const delta = event.nativeEvent.pageX - swipeX.current;
-        if (Math.abs(delta) > 55) goSlide(delta < 0 ? 1 : -1);
-      }}>
-        <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
-        {!broken[PHOTOS[slide].id] && (
-          <Animated.Image key={PHOTOS[slide].id} source={PHOTOS[slide].source} resizeMode="cover" onError={() => setBroken(old => ({...old, [PHOTOS[slide].id]: true}))} style={[StyleSheet.absoluteFillObject, {width, height, opacity: fade}]} />
-        )}
-        <LinearGradient pointerEvents="none" colors={['rgba(8,18,14,0.07)', 'rgba(8,18,14,0.14)', 'rgba(6,12,10,0.90)']} locations={[0, 0.43, 1]} style={StyleSheet.absoluteFillObject} />
-        <SafeAreaView style={s.introSafe}>
-          <View style={[s.introTop, {paddingTop: shortScreen ? 6 : 20, paddingHorizontal: tablet ? 40 : 25}]}>
-            <View style={s.introLogo}>
-              <Label style={s.logoWhite}>BIR QADAM</Label>
-              <View style={[s.logoDot, {backgroundColor: brand.accent}]} />
-            </View>
-            <Pressable onPress={() => setSettingsOpen(true)} style={s.introSettings} accessibilityRole="button" accessibilityLabel={copy.settings}>
-              <Label style={s.introSettingsText}>{lang.toUpperCase()}  ·  ⚙</Label>
-            </Pressable>
-          </View>
-          <View style={{flex: 1}} />
-          <View style={[s.introBottom, {paddingHorizontal: tablet ? 48 : compact ? 22 : 30, paddingTop: shortScreen ? 6 : 63, paddingBottom: shortScreen ? 6 : 17}]}>
-            <View style={{maxWidth: 540, width: '100%', alignSelf: 'center'}}>
-              <Label style={[s.introTag, {color: brand.accent, marginBottom: shortScreen ? 6 : 15}]}>{copy.tag}</Label>
-              <Label style={[s.introHeading, {fontSize: shortScreen ? 24 : copy.slides[slide][0].length > 28 ? (compact ? 28 : 32) : (compact ? 35 : Math.min(42, width * 0.108)), lineHeight: shortScreen ? 29 : 47, marginBottom: shortScreen ? 5 : 13}]}>{copy.slides[slide][0]}</Label>
-              <Label style={[s.introDescription, {fontSize: shortScreen ? 12 : 15, lineHeight: shortScreen ? 16 : 23, minHeight: shortScreen ? 0 : 48}]}>{copy.slides[slide][1]}</Label>
-              <View style={[s.progress, {marginTop: shortScreen ? 11 : 26, marginBottom: shortScreen ? 10 : 22}]} accessibilityLabel={(slide + 1) + ' / ' + PHOTOS.length}>
-                {PHOTOS.map((item, index) => (
-                  <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={(index + 1) + ' / ' + PHOTOS.length} onPress={() => setSlide(index)} style={[s.progressBar, {backgroundColor: index === slide ? brand.accent : 'rgba(255,255,255,0.42)'}]} />
-                ))}
-              </View>
-              <Pressable accessibilityRole="button" onPress={() => slide === PHOTOS.length - 1 ? finishIntro() : goSlide(1)} style={[s.introButton, {backgroundColor: brand.accent, height: shortScreen ? 43 : 56}]}>
-                <Label style={[s.introButtonText, {color: brand.ink}]}>{slide === PHOTOS.length - 1 ? copy.start : copy.next}</Label>
-                <Label style={[s.introArrow, {color: brand.ink}]}>→</Label>
-              </Pressable>
-              <View style={[s.footRow, {minHeight: shortScreen ? 31 : 45}]}>
-                <Pressable accessibilityRole="button" onPress={finishIntro} hitSlop={12}>
-                  <Label style={s.skip}>{copy.skip}</Label>
-                </Pressable>
-                <Label style={s.credit} numberOfLines={1}>BIR QADAM</Label>
-              </View>
-            </View>
-          </View>
-        </SafeAreaView>
-        {settingsSheet}
-      </View>
-    );
+    return <FirstVisitIntro language={lang} slide={slide} onSlideChange={setSlide}
+      onFinish={finishIntro} onSettings={()=>setSettingsOpen(true)}
+      settingsOpen={settingsOpen} settingsSheet={settingsSheet} accent={brand.accent}/>;
   }
 
   return (
