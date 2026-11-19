@@ -47,7 +47,7 @@ await db.connect();
 const browser=await chromium.launch();
 
 try {
- const manager=await account('admin','+998000000046',null);
+ const manager=await account('admin',null,'qa_namangan_staff');
  const supervisor=await account('super_admin',null,'test_director');
  const {rows:[customer]}=await db.query("INSERT INTO users(role,phone) VALUES('customer','+998000000047') RETURNING id");
  const {rows:[owner]}=await db.query("INSERT INTO users(role,phone) VALUES('partner','+998000000048') RETURNING id");
@@ -252,7 +252,7 @@ try {
  console.log('Checking regional order journals');
  const head=await staff(browser,supervisor);
  await head.goto(base+'/admin/access');
- const form=head.locator('form');
+ const form=head.locator('.bq-access-form');
  await form.locator('select').nth(0).selectOption(manager.id);
  await form.locator('select').nth(1).selectOption('UZB006');
  await form.locator('input[type=checkbox]').first().check();
