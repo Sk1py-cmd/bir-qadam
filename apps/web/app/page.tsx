@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {Bell,CarFront,Utensils,Scissors,Pill,Wrench,Megaphone,ArrowRight,Map,Heart,ChevronRight,Newspaper} from 'lucide-react';
 import MarketplaceChrome from './components/MarketplaceChrome';
+import FirstVisitSlides from './admin/FirstVisitSlides';
 import FigmaDistrictPicker from './components/FigmaDistrictPicker';
 import ServiceSearch from './components/ServiceSearch';
 import {T} from './components/Language';
@@ -15,7 +16,9 @@ const categories=[
  {href:'/services/classifieds',label:'figma.ads',Icon:Megaphone},
 ] as const;
 export default function Home(){
- return <MarketplaceChrome active="home" figmaHome>
+ return <>
+  <FirstVisitSlides role="client" accountId="public-visitor" />
+  <MarketplaceChrome active="home" figmaHome>
   <div className="bq-figma-home" id="top">
    <div className="bq-figma-top"><FigmaDistrictPicker/><div className="bq-figma-top-actions"><Link className="bq-figma-bell" href="/news" title="Notifications"><Bell size={21}/></Link></div></div>
    <section className="bq-figma-hero" aria-labelledby="figma-hero-title">
@@ -63,4 +66,5 @@ export default function Home(){
    <p className="bq-figma-notice" id="about"><T k="home.statusNote"/></p>
   </div>
  </MarketplaceChrome>
+ </>;
 }

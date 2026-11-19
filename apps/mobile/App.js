@@ -1,26 +1,18 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
-  AccessibilityInfo, Animated, Modal, Pressable, SafeAreaView,
+  Modal, Pressable, SafeAreaView,
   ScrollView, StatusBar, StyleSheet, Text, useColorScheme,
   useWindowDimensions, View,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {LinearGradient} from 'expo-linear-gradient';
+import BrandLogo from './BrandLogo';
+import FirstVisitIntro from './FirstVisitIntro';
 import {REGIONS, getRegionName, isValidRegion} from './regions';
 
-// Local photo crops come directly from the user's approved slider mockup.
-// Bundling the images means the welcome screen also works offline.
-const PHOTOS = [
-  {id: 'cafe', source: require('./assets/onboarding/slide-1.webp')},
-  {id: 'shop', source: require('./assets/onboarding/slide-2.webp')},
-  {id: 'restaurant-team', source: require('./assets/onboarding/slide-3.webp')},
-  {id: 'beauty', source: require('./assets/onboarding/slide-4.webp')},
-  {id: 'delivery', source: require('./assets/onboarding/slide-5.webp')},
-  {id: 'business', source: require('./assets/onboarding/slide-6.webp')},
-];
+const SLIDE_COUNT=6;
 
 const PALETTES = {
-  sage: {name: 'Sage', accent: '#BAE622', ink: '#1F3325'},
+  sage: {name: 'Sage', accent: '#C8F31D', ink: '#101014'},
   blue: {name: 'Blue', accent: '#B9D9F5', ink: '#18334C'},
   clay: {name: 'Clay', accent: '#F0CCB2', ink: '#51352C'},
   lilac: {name: 'Lilac', accent: '#DCD3F6', ink: '#342D56'},
@@ -95,7 +87,7 @@ const WORDS = {
   },
 };
 const ICONS = ['🚕', '🍽️', '🛍️', '📦', '🛏️', '🚌', '✚', '•••'];
-const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v2', 'bq.mobile.region'];
+const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v3', 'bq.mobile.region'];
 
 function Label({children, style, ...props}) {
   return <Text style={style} {...props}>{children}</Text>;
@@ -114,10 +106,6 @@ export default function App() {
   const [regionPickerOpen, setRegionPickerOpen] = useState(false);
   const [regionId, setRegionId] = useState('all');
   const [screen, setScreen] = useState(null);
-  const [broken, setBroken] = useState({});
-  const [reduceMotion, setReduceMotion] = useState(false);
-  const swipeX = useRef(0);
-  const fade = useRef(new Animated.Value(1)).current;
   const copy = WORDS[lang];
   const brand = PALETTES[palette];
   const isDark = mode === 'dark' || (mode === 'system' && scheme === 'dark');
@@ -140,28 +128,16 @@ export default function App() {
     }).catch(err => console.warn('BIR QADAM preferences:', err)).finally(() => {
       if (active) setReady(true);
     });
-    AccessibilityInfo.isReduceMotionEnabled().then(value => {
-      if (active) setReduceMotion(Boolean(value));
-    }).catch(() => {});
+
     return () => { active = false; };
   }, []);
 
   useEffect(() => {
     if (!ready || introDone || settingsOpen) return;
-    const timer = setInterval(() => setSlide(old => (old + 1) % PHOTOS.length), 5400);
+    const timer = setInterval(() => setSlide(old => (old + 1) % SLIDE_COUNT), 5400);
     return () => clearInterval(timer);
   }, [ready, introDone, settingsOpen]);
 
-  useEffect(() => {
-    if (reduceMotion) {
-      fade.setValue(1);
-      return;
-    }
-    fade.setValue(0);
-    const animation = Animated.timing(fade, {toValue: 1, duration: 450, useNativeDriver: true});
-    animation.start();
-    return () => animation.stop();
-  }, [slide, reduceMotion, fade]);
 
   const selectedRegionName = getRegionName(regionId, lang, copy.allRegions);
   const selectRegion = id => {
@@ -176,7 +152,7 @@ export default function App() {
     setIntroDone(true);
     AsyncStorage.setItem(PREF_KEYS[3], 'yes').catch(err => console.warn('Could not save intro:', err));
   };
-  const goSlide = direction => setSlide(old => (old + direction + PHOTOS.length) % PHOTOS.length);
+  const goSlide = direction => setSlide(old => (old + direction + SLIDE_COUNT) % SLIDE_COUNT);
   const showIntro = () => {
     setSettingsOpen(false);
     setScreen(null);
@@ -263,54 +239,9 @@ export default function App() {
   if (!ready) return <View style={[s.root, {backgroundColor: bg}]} />;
 
   if (!introDone) {
-    return (
-      <View style={[s.root, {backgroundColor: brand.ink}]} onTouchStart={event => { swipeX.current = event.nativeEvent.pageX; }} onTouchEnd={event => {
-        if (settingsOpen) return;
-        const delta = event.nativeEvent.pageX - swipeX.current;
-        if (Math.abs(delta) > 55) goSlide(delta < 0 ? 1 : -1);
-      }}>
-        <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
-        {!broken[PHOTOS[slide].id] && (
-          <Animated.Image key={PHOTOS[slide].id} source={PHOTOS[slide].source} resizeMode="cover" onError={() => setBroken(old => ({...old, [PHOTOS[slide].id]: true}))} style={[StyleSheet.absoluteFillObject, {width, height, opacity: fade}]} />
-        )}
-        <LinearGradient pointerEvents="none" colors={['rgba(8,18,14,0.07)', 'rgba(8,18,14,0.14)', 'rgba(6,12,10,0.90)']} locations={[0, 0.43, 1]} style={StyleSheet.absoluteFillObject} />
-        <SafeAreaView style={s.introSafe}>
-          <View style={s.introTop}>
-            <View style={s.introLogo}>
-              <Label style={s.logoWhite}>BIR QADAM</Label>
-              <View style={[s.logoDot, {backgroundColor: brand.accent}]} />
-            </View>
-            <Pressable onPress={() => setSettingsOpen(true)} style={s.introSettings} accessibilityRole="button" accessibilityLabel={copy.settings}>
-              <Label style={s.introSettingsText}>{lang.toUpperCase()}  ·  ⚙</Label>
-            </Pressable>
-          </View>
-          <View style={{flex: 1}} />
-          <View style={[s.introBottom, {paddingHorizontal: compact ? 22 : 30}]}>
-            <View style={{maxWidth: 540, width: '100%', alignSelf: 'center'}}>
-              <Label style={[s.introTag, {color: brand.accent}]}>{copy.tag}</Label>
-              <Label style={[s.introHeading, {fontSize: copy.slides[slide][0].length > 28 ? (compact ? 28 : 32) : (compact ? 35 : Math.min(42, width * 0.108))}]}>{copy.slides[slide][0]}</Label>
-              <Label style={s.introDescription}>{copy.slides[slide][1]}</Label>
-              <View style={s.progress} accessibilityLabel={(slide + 1) + ' / ' + PHOTOS.length}>
-                {PHOTOS.map((item, index) => (
-                  <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={(index + 1) + ' / ' + PHOTOS.length} onPress={() => setSlide(index)} style={[s.progressBar, {backgroundColor: index === slide ? brand.accent : 'rgba(255,255,255,0.42)'}]} />
-                ))}
-              </View>
-              <Pressable accessibilityRole="button" onPress={() => slide === PHOTOS.length - 1 ? finishIntro() : goSlide(1)} style={[s.introButton, {backgroundColor: brand.accent}]}>
-                <Label style={[s.introButtonText, {color: brand.ink}]}>{slide === PHOTOS.length - 1 ? copy.start : copy.next}</Label>
-                <Label style={[s.introArrow, {color: brand.ink}]}>→</Label>
-              </Pressable>
-              <View style={s.footRow}>
-                <Pressable accessibilityRole="button" onPress={finishIntro} hitSlop={12}>
-                  <Label style={s.skip}>{copy.skip}</Label>
-                </Pressable>
-                <Label style={s.credit} numberOfLines={1}>BIR QADAM</Label>
-              </View>
-            </View>
-          </View>
-        </SafeAreaView>
-        {settingsSheet}
-      </View>
-    );
+    return <FirstVisitIntro language={lang} slide={slide} onSlideChange={setSlide}
+      onFinish={finishIntro} onSettings={()=>setSettingsOpen(true)}
+      settingsOpen={settingsOpen} settingsSheet={settingsSheet} accent={brand.accent}/>;
   }
 
   return (
@@ -320,7 +251,7 @@ export default function App() {
         <View style={[s.homeWrap, {maxWidth: 600}]}>
           <View style={s.homeTop}>
             <View>
-              <Label style={[s.homeBrand, {color: foreground}]}>BIR QADAM</Label>
+              <BrandLogo inverse={isDark} width={145} />
               <Pressable onPress={() => setRegionPickerOpen(true)} accessibilityRole="button" accessibilityLabel={copy.selectRegion} style={s.homeLocationButton}>
                 <Label style={[s.homeLocation, {color: secondary}]} numberOfLines={2}>⌖  {selectedRegionName}  ⌄</Label>
               </Pressable>
