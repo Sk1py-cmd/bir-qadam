@@ -21,6 +21,17 @@ function validPartner(x:unknown):x is Partner{
  &&(p.kind==='store'||p.kind==='restaurant')
  &&(p.address===null||p.address===undefined||typeof p.address==='string');
 }
+
+function PartnerCardCover({src,kind}:{src?:string|null;kind:MarketplaceKind}){
+ const [failed,setFailed]=useState(false);
+ useEffect(()=>setFailed(false),[src]);
+ const safe=Boolean(src&&(src.startsWith('/api/market/partners/')||/^https:\/\/[^\s]+$/i.test(src)));
+ return <div className="bq-cat-partner-cover">
+  {safe&&!failed?<img src={src!} alt="" loading="lazy" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>:
+  <span className="bq-cat-partner-cover-empty" aria-hidden="true">{kind==='store'?<Store size={35}/>:<UtensilsCrossed size={35}/>}</span>}
+ </div>;
+}
+
 export default function PartnerDirectory({kind,storeCategory}:{kind:MarketplaceKind;storeCategory?:StoreCategory}){
  const {locale}=useLanguage();
  const{city,setCity}=useCity();
@@ -152,7 +163,26 @@ export default function PartnerDirectory({kind,storeCategory}:{kind:MarketplaceK
      <p>{query.trim()?<T k="catalog.noneBody"/>:<T k={region||city?'catalog.noPartnersYet':emptyDescKey as any}/>}</p>
      {hasFilters&&<button type="button" className="bq-cat-primary" onClick={clearFilters}><T k="catalog.reset"/><ArrowRight size={17}/></button>}
     </div>}
-    {items.length>0&&<div className="bq-cat-grid">{items.map(p=><Link className="bq-cat-partner" key={p.id} href={'/market/partners/'+p.id}><div className="bq-cat-partner-top"><span className="bq-cat-partner-icon">{p.kind==='store'?<Store size={28}/>:<UtensilsCrossed size={28}/>}</span><ArrowUpRight size={20}/></div><span className="bq-cat-partner-kind">{p.kind==='store'?<T k="catalog.shopsItem"/>:<T k="catalog.restaurantsItem"/>}</span><h3>{p.name}</h3>{kind==="store"&&p.store_categories?.length>0&&<div className="bq-cat-store-tags">{p.store_categories.slice(0,2).map(tag=><span key={tag}><T k={("shops.category."+tag) as any}/></span>)}</div>}<p><MapPin size={15}/>{p.city}{p.regionCode?' · '+regionLabel(p.regionCode,locale):''}{p.address?' · '+p.address:''}</p><span className="bq-cat-partner-link"><T k="catalog.open"/><ArrowRight size={16}/></span></Link>)}</div>}
+    {items.length>0&&<div className="bq-cat-grid bq-cat-grid-profiles">{items.map(p=>{
+     const place=UZ_PLACES.find(item=>item.region===p.regionCode&&item.uz===p.city);
+     const location=place?placeLabel(place,locale):p.city;
+     return <Link className="bq-cat-partner bq-cat-partner-profile" key={p.id} href={'/market/partners/'+p.id}>
+      <PartnerCardCover src={p.photoUrl} kind={p.kind}/>
+      <div className="bq-cat-partner-profile-body">
+       <div className="bq-cat-partner-top">
+        <span className="bq-cat-partner-icon">
+         {p.logoUrl?<img src={p.logoUrl} alt="" loading="lazy" referrerPolicy="no-referrer"/>:p.kind==='store'?<Store size={22}/>:<UtensilsCrossed size={22}/>}
+        </span><ArrowUpRight size={19} aria-hidden="true"/>
+       </div>
+       <span className="bq-cat-partner-kind">{p.kind==='store'?<T k="catalog.shopsItem"/>:<T k="catalog.restaurantsItem"/>}</span>
+       <h3>{p.name}</h3>
+       {p.description&&<p className="bq-cat-partner-description">{p.description}</p>}
+       {kind==='store'&&p.store_categories?.length>0&&<div className="bq-cat-store-tags">{p.store_categories.slice(0,2).map(tag=><span key={tag}><T k={('shops.category.'+tag) as any}/></span>)}</div>}
+       <p className="bq-cat-partner-address"><MapPin size={15} aria-hidden="true"/>{location}{p.regionCode?' · '+regionLabel(p.regionCode,locale):''}{p.address?' · '+p.address:''}</p>
+       <span className="bq-cat-partner-profile-foot"><span><CheckCircle2 size={14} aria-hidden="true"/><T k="catalog.approvedPartner"/></span><span className="bq-cat-partner-link"><T k="catalog.open"/><ArrowRight size={16}/></span></span>
+      </div>
+     </Link>;
+    })}</div>}
     {items.length>0&&hasMore&&status==='ready'&&<button type="button" className="bq-cat-loadmore" onClick={()=>setOffset(v=>v+pageSize)}><T k="catalog.more"/><ArrowRight size={17}/></button>}
     {status==='loading'&&items.length>0&&<p className="bq-cat-loading-more"><T k="catalog.loading"/></p>}
    </section>
