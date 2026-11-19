@@ -8,6 +8,8 @@ import {UZ_REGIONS,UZ_PLACES,placeLabel,regionLabel} from '../lib/uzbekistan-loc
 import './admin-market.css';
 import PartnerOffers from './PartnerOffers';
 import PartnerMedia from './PartnerMedia';
+import AdminAdMedia from './AdminAdMedia';
+import MediaPicker from '../components/MediaPicker';
 
 type Partner={id:string;name:string;kind:string;category:string;storeCategories?:StoreCategory[];city:string;regionCode:string|null;districtCode:string|null;address:string|null;active:boolean;ownerPhone:string;description:string;photoUrl:string|null;publicPhone:string|null;contactName:string|null;workingHours:string|null;landmark:string|null;websiteUrl:string|null;telegramUrl:string|null;createdAt:string};
 type Ad={id:string;title:string;description:string;category:string;city:string;phone:string;price:string|null;status:'pending'|'approved'|'rejected'|'closed';createdAt:string;photos?:{id:string;url:string}[]};
@@ -75,7 +77,9 @@ const words={
  backToPlaces:{ru:'Выбрать из справочника',uz:'Ro‘yxatdan tanlash',en:'Select from directory'},
  customPlaceNote:{ru:'Населённый пункт будет привязан к выбранной области и проверен администратором до публикации.',uz:'Manzil tanlangan viloyatga biriktiriladi va e’lon qilishdan oldin tekshiriladi.',en:'The locality is linked to your chosen region and reviewed before publication.'},
  verifiedPlacesNote:{ru:'14 регионов и города/районы из справочника. Небольшие населённые пункты можно указать вручную.',uz:'14 hudud va ro‘yxatdagi shahar/tumanlar. Boshqa joylarni qo‘lda kiriting.',en:'14 regions and catalogued cities/districts. Smaller settlements can be entered manually.'},
- photoHelp:{ru:'После сохранения добавьте логотип, обложку и фотографии в разделе «Фотографии».',uz:'Saqlangach, «Suratlar» bo‘limida logo, muqova va galereyani qo‘shing.',en:'After saving, upload a logo, cover and gallery in Photos.'},
+ photoHelp:{ru:'Сохраните анкету — окно загрузки логотипа, обложки и галереи откроется автоматически.',uz:'Anketani saqlang — logotip, muqova va suratlar oynasi avtomatik ochiladi.',en:'Save the profile to open logo, cover and gallery upload automatically.'},
+ photoUpload:{ru:'Фото объявления — до 6',uz:'E’lon rasmlari — 6 tagacha',en:'Listing photos — up to 6'},
+ photoUploadHint:{ru:'Выберите до 6 фотографий. После создания объявления они будут готовы к загрузке в безопасном окне. До одобрения покупатели их не увидят.',uz:'6 tagacha foto tanlang. E’lon yaratilgach xavfsiz yuklash oynasi ochiladi. Tekshiruvdan avval hech kim ko‘rmaydi.',en:'Select up to 6 photos. A secure upload window opens after creating the listing. They stay private until approval.'},
 
  phone:{ru:'Телефон (+998)',uz:'Telefon (+998)',en:'Phone (+998)'},
  kind:{ru:'Тип партнёра',uz:'Hamkor turi',en:'Business type'},
@@ -127,6 +131,7 @@ const words={
 }
 const kinds=['store','restaurant','hotel','service'] as const;
 const categories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services','education_courses','education_tutors','education_schools'] as const;
+const serviceCategories=categories.filter(k=>k!=='cafe');
 const adCats=['items','services','jobs','property','vehicles','other'] as const;
 const validPhone=(v:string)=>/^\+998\d{9}$/.test(v);
 const safeNumber=(n:string)=>n.trim()===''?null:Number(n);
@@ -146,6 +151,8 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
  const [customLocality,setCustomLocality]=useState(false);
  const [placeQuery,setPlaceQuery]=useState('');
  const [ad,setAd]=useState<AForm>(initialAd);
+ const [adPhotos,setAdPhotos]=useState<File[]>([]);
+ const [selectedAdMedia,setSelectedAdMedia]=useState<{id:string;title:string;files:File[]}|null>(null);
  const [busy,setBusy]=useState(false);
  const [selectedOffers,setSelectedOffers]=useState<Partner|null>(null);
  const [selectedMedia,setSelectedMedia]=useState<Partner|null>(null);
@@ -195,13 +202,13 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
  const options=isPartner?['all','active','inactive']:['all','pending','approved','rejected','closed'];
  const close=()=>{if(!busy){setFormOpen(false);setEditing(null);setError('')}};
  const startNew=()=>{
-  setPartner({...initialPartner});setAd({...initialAd});setCustomLocality(false);setPlaceQuery('');
+  setPartner({...initialPartner});setAd({...initialAd});setAdPhotos([]);setCustomLocality(false);setPlaceQuery('');
   setEditing(null);setError('');setFormOpen(true);
  };
  const startEdit=(r:Partner)=>{
   const matched=UZ_PLACES.find(p=>p.region===r.regionCode&&p.uz===r.city);
   setCustomLocality(!matched);setPlaceQuery('');
-  setPartner({name:r.name,ownerPhone:r.ownerPhone??'',kind:r.kind,category:r.category,
+  setPartner({name:r.name,ownerPhone:r.ownerPhone??'',kind:r.kind,category:r.kind==='restaurant'?'cafe':r.category,
    storeCategories:(r.storeCategories??[]).filter(c=>STORE_CATEGORY_IDS.includes(c)),
    city:r.city,regionCode:r.regionCode??'',districtCode:r.districtCode??matched?.id??'',
    address:r.address??'',description:r.description??'',photoUrl:r.photoUrl??'',
@@ -214,7 +221,9 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
   const response=await fetch(url,{method,credentials:'same-origin',headers:{'Content-Type':'application/json','X-BQ-Admin':'1'},body:JSON.stringify(payload)});
   if(response.status===401){window.location.assign('/admin/login');throw Error('Unauthorized');}
   if(!response.ok)throw Error('server');
+  const result=await response.json() as {id?:string;ok?:boolean};
   await load();
+  return result;
  };
  const submit=async(e:FormEvent<HTMLFormElement>)=>{
   e.preventDefault();if(preview)return;
@@ -234,8 +243,16 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
   }
   setBusy(true);setError('');
   try{
-   await send(editing?base+'/'+editing:base,editing?'PUT':'POST',payload);
-   setFormOpen(false);setEditing(null);
+   const saved=await send(editing?base+'/'+editing:base,editing?'PUT':'POST',payload);
+   setFormOpen(false);
+   if(isPartner&&!editing&&saved?.id){
+    setSelectedMedia({...(partner as Omit<Partner,'id'|'active'|'createdAt'>),id:saved.id,active:false,createdAt:new Date().toISOString()});
+   }
+   if(!isPartner&&!editing&&saved?.id){
+    setSelectedAdMedia({id:saved.id,title:ad.title,files:adPhotos});
+    setAdPhotos([]);
+   }
+   setEditing(null);
   }catch{setError('network')}finally{setBusy(false)}
  };
  const change=async(id:string,value:boolean|'approved'|'rejected'|'pending')=>{
@@ -303,7 +320,8 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
          <button type="button" disabled={busy} onClick={()=>setSelectedOffers(row as Partner)}>{t('offers')}</button>
          <button type="button" disabled={busy} onClick={()=>startEdit(row as Partner)}>{t('edit')}</button>
          <button type="button" disabled={busy} onClick={()=>change(row.id,!(row as Partner).active)}>{(row as Partner).active?t('suspend'):t('approve')}</button></>:
-         <>{status!=='closed'&&status!=='approved'&&<button type="button" disabled={busy} onClick={()=>change(row.id,'approved')}>{t('approve')}</button>}
+         <><button type="button" disabled={busy} onClick={()=>setSelectedAdMedia({id:row.id,title:(row as Ad).title,files:[]})}>{t('photos')}</button>
+          {status!=='closed'&&status!=='approved'&&<button type="button" disabled={busy} onClick={()=>change(row.id,'approved')}>{t('approve')}</button>}
           {status!=='closed'&&status!=='rejected'&&<button type="button" disabled={busy} onClick={()=>change(row.id,'rejected')}>{t('reject')}</button>}
           {status!=='closed'&&status!=='pending'&&<button type="button" disabled={busy} onClick={()=>change(row.id,'pending')}>{t('review')}</button>}</>}
        </div>
@@ -312,6 +330,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
    </section>
   </div>
   {selectedMedia&&!preview&&<PartnerMedia id={selectedMedia.id} name={selectedMedia.name} onClose={()=>setSelectedMedia(null)} onSaved={()=>{load().catch(()=>setError('network'))}}/>}
+  {selectedAdMedia&&!preview&&<AdminAdMedia id={selectedAdMedia.id} title={selectedAdMedia.title} initialFiles={selectedAdMedia.files} onClose={()=>{setSelectedAdMedia(null);void load().catch(()=>setError('network'))}} onSaved={()=>{void load().catch(()=>setError('network'))}}/>}
   {selectedOffers&&!preview&&<PartnerOffers partnerId={selectedOffers.id} partnerName={selectedOffers.name} onClose={()=>setSelectedOffers(null)}/>}
   {formOpen&&!preview&&<div className="bq-market-overlay" onPointerDown={e=>{if(e.target===e.currentTarget)close()}}>
    <section className="bq-market-sheet" role="dialog" aria-modal="true" aria-labelledby="bq-market-form-title">
@@ -324,6 +343,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
         <label>{t('name')}<input autoFocus required minLength={2} maxLength={120} value={partner.name}
          onChange={e=>setPartner({...partner,name:e.target.value})} placeholder={t('name')}/></label>
         <label>{t('kind')}<select value={partner.kind} onChange={e=>setPartner({...partner,kind:e.target.value,
+         category:e.target.value==='restaurant'?'cafe':e.target.value==='service'?'other_services':'other',
          storeCategories:e.target.value==='store'?partner.storeCategories:[]})}>
          {kinds.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>
         {partner.kind==='store'?<fieldset className="bq-market-store-departments bq-market-full">
@@ -332,9 +352,10 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
           <input type="checkbox" checked={partner.storeCategories.includes(category)} onChange={e=>setPartner({
            ...partner,storeCategories:e.target.checked?[...partner.storeCategories,category]:partner.storeCategories.filter(c=>c!==category)
           })}/><span>{translate(('shops.category.'+category) as any,locale)}</span></label>)}</div>
-        </fieldset>:<label className="bq-market-full">{t('category')}<select value={partner.category}
+        </fieldset>:partner.kind==='service'?<label className="bq-market-full">{t('category')}<select value={partner.category}
          onChange={e=>setPartner({...partner,category:e.target.value})}>
-         {categories.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>}
+         {serviceCategories.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>:
+         <p className="bq-market-form-hint bq-market-full">{label(partner.kind)} · {label(partner.kind==='restaurant'?'cafe':'other')}</p>}
         <label>{t('contactName')}<input maxLength={120} value={partner.contactName}
          onChange={e=>setPartner({...partner,contactName:e.target.value})}/></label>
         <label>{t('ownerPhoneLabel')}<input required type="tel" placeholder="+998901234567"
@@ -425,7 +446,9 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
        <label>{t('category')}<select value={ad.category} onChange={e=>setAd({...ad,category:e.target.value})}>{adCats.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>
        <label>{t('city')}<input required minLength={2} maxLength={100} value={ad.city} onChange={e=>setAd({...ad,city:e.target.value})}/></label>
        <label>{t('phone')}<input required type="tel" placeholder="+998901234567" pattern="[+]998[0-9]{9}" value={ad.phone} onChange={e=>setAd({...ad,phone:e.target.value})}/></label>
-       <label>{t('price')}<input type="number" min={0} step={1} value={ad.price} onChange={e=>setAd({...ad,price:e.target.value})}/></label></>}
+       <label>{t('price')}<input type="number" min={0} step={1} value={ad.price} onChange={e=>setAd({...ad,price:e.target.value})}/></label>
+       <MediaPicker title={t('photoUpload')} max={6} files={adPhotos} onChange={setAdPhotos} locale={locale}/>
+       <p className="bq-market-form-hint">{t('photoUploadHint')}</p></>}
      {error&&<p role="alert" className="bq-market-error">{t(error==='invalid'?'invalid':'network')}</p>}
      <div className="bq-market-form-buttons"><button type="button" onClick={close} disabled={busy}>{t('cancel')}</button><button type="submit" disabled={busy}><Check size={17}/>{t('save')}</button></div>
     </form>
