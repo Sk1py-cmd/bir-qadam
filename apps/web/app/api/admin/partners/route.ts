@@ -13,10 +13,12 @@ export async function GET(request:NextRequest){
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
   const regions=await allowedAdminRegions(admin,'partners');
-  const data=await pool().query(`SELECT p.id,p.name,p.kind,p.service_category AS category,p.city,p.region_code AS "regionCode",p.address,p.description,p.store_categories AS "storeCategories",p.photo_url AS "photoUrl",p.public_phone AS "publicPhone",p.is_active AS active,
+  // Super Admin may read legacy partners before a region migration. Regional
+  // administrators never see an unassigned legacy partner record.
+  const data=await pool().query(`SELECT p.id,p.name,p.kind,p.service_category AS category,p.city,(to_jsonb(p)->>'region_code') AS "regionCode",p.address,p.description,p.store_categories AS "storeCategories",p.photo_url AS "photoUrl",p.public_phone AS "publicPhone",p.is_active AS active,
     u.phone AS "ownerPhone",p.created_at AS "createdAt"
     FROM partners p JOIN users u ON u.id=p.owner_id
-    WHERE ($1::boolean OR p.region_code=ANY($2::text[]))
+    WHERE ($1::boolean OR (to_jsonb(p)->>'region_code')=ANY($2::text[]))
     ORDER BY p.created_at DESC LIMIT 300`,
     [regions===null,regions??[]]);
   return NextResponse.json({data:data.rows},{headers:{'Cache-Control':'no-store'}});
