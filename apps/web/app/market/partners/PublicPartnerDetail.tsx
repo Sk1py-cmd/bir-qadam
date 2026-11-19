@@ -57,7 +57,7 @@ export default function PublicPartnerDetail({id,orderingEnabled=false}:{id:strin
  const fmt=(s:string|null)=>s===null?'':new Intl.NumberFormat(locale==='en'?'en-US':locale==='ru'?'ru-RU':'uz-UZ').format(Number(s))+' '+t('price');
  const matchingPlace=record?UZ_PLACES.find(place=>place.region===record.regionCode&&place.uz===record.city):undefined;
  const verifiedDistrict=record?.districtCode?placeFor(record.districtCode):undefined;
- const district=verifiedDistrict?.region===record?.regionCode?placeLabel(verifiedDistrict,locale):'';
+ const district=verifiedDistrict&&verifiedDistrict.region===record?.regionCode?placeLabel(verifiedDistrict,locale):'';
  const website=record?.websiteUrl&&/^https:\/\//i.test(record.websiteUrl)?record.websiteUrl:null;
  const telegram=record?.telegramUrl&&/^https:\/\/t\.me\//i.test(record.telegramUrl)?record.telegramUrl:null;
  const locality=record?(matchingPlace?placeLabel(matchingPlace,locale):record.city):'';
