@@ -65,7 +65,7 @@ export default function FirstVisitIntro({language='uz',slide=0,onSlideChange,onF
     return()=>running.stop();
   },[slide,fade,reduceMotion]);
   const data=t.slides[slide]||t.slides[0];
-  useEffect(()=>{Image.prefetch(onboardingPhotos[(slide+1)%TOTAL]).catch(()=>{});},[slide]);
+  // Photos are bundled local assets; there is no remote-image prefetch or offline failure.
   return <View style={styles.screen}
    onTouchStart={e=>{swipeX.current=e.nativeEvent.pageX}}
    onTouchEnd={e=>{
@@ -75,7 +75,7 @@ export default function FirstVisitIntro({language='uz',slide=0,onSlideChange,onF
    }}>
    <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent/>
    <Animated.View style={[StyleSheet.absoluteFill,{opacity:fade}]} pointerEvents="none">
-    {!brokenPhotos[slide]&&<Image source={{uri:onboardingPhotos[slide]}} style={StyleSheet.absoluteFillObject}
+    {!brokenPhotos[slide]&&<Image source={onboardingPhotos[slide]} style={StyleSheet.absoluteFillObject}
       resizeMode="cover" onError={()=>setBrokenPhotos(old=>({...old,[slide]:true}))}/>}
    </Animated.View>
    <LinearGradient style={StyleSheet.absoluteFillObject} pointerEvents="none"

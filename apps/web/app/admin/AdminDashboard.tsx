@@ -5,7 +5,7 @@ import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
- ArrowRight,ArrowUpRight,CarFront,ChevronRight,Compass,Handshake,
+ ArrowRight,ArrowUpRight,CarFront,ChevronLeft,ChevronRight,Compass,Handshake,
  LayoutDashboard,LockKeyhole,LogOut,MapPinned,Menu,PackageCheck,
  RefreshCw,ShieldCheck,UsersRound,Wallet,X,ClipboardList,Megaphone,ShoppingBag,UtensilsCrossed,Scissors,Wrench,Truck,Hotel,Stethoscope,BusFront,CarFront as TaxiIcon
 } from 'lucide-react';
@@ -30,6 +30,8 @@ type Props={
  adminName?:string;
  adminId?:string;
  adminRole?:'super_admin'|'admin';
+ managedRegions?:string[];
+ reviewRegions?:string[];
  stats:DashboardStats;
  recentDrivers?:RecentDriver[];
  updatedAt?:string|null;
@@ -103,6 +105,8 @@ const textByLocale={
  showcaseView:{ru:'Открыть водителей',uz:'Haydovchilarni ochish',en:'View drivers'},
  showcasePreview:{ru:'Только просмотр интерфейса',uz:'Faqat interfeys namoyishi',en:'Design preview only'},
  showcaseSlide:{ru:'Направление',uz:'Yo‘nalish',en:'Service'},
+ showcasePrevious:{ru:'Предыдущий слайд',uz:'Oldingi slayd',en:'Previous slide'},
+ showcaseNext:{ru:'Следующий слайд',uz:'Keyingi slayd',en:'Next slide'},
  superAdmin:{ru:'Главный администратор',uz:'Bosh administrator',en:'Super administrator'},
  administrator:{ru:'Администратор',uz:'Administrator',en:'Administrator'},
  statsTitle:{ru:'Платформа в цифрах',uz:'Platforma raqamlarda',en:'Platform at a glance'},
@@ -130,6 +134,12 @@ const textByLocale={
  emptyTitle:{ru:'Здесь пока пусто',uz:'Bu yer hozircha bo‘sh',en:'Nothing here yet'},
  emptyText:{ru:'Когда администратор добавит водителей, они появятся в этом разделе.',uz:'Administrator haydovchi qo‘shganda shu yerda ko‘rinadi.',en:'New drivers will appear here after an administrator adds them.'},
  previewEmpty:{ru:'Данные скрыты в режиме предпросмотра.',uz:'Ma’lumotlar namoyishda yashirilgan.',en:'Data is hidden in preview mode.'},
+ assignedRegions:{ru:'Ваши назначенные регионы',uz:'Sizga biriktirilgan hududlar',en:'Your assigned regions'},
+ noAssignedRegions:{ru:'Пока нет назначенных регионов. Доступ выдаёт Super Admin.',uz:'Hudud hali biriktirilmagan. Ruxsatni bosh administrator beradi.',en:'No assigned regions yet. Ask the Super Admin for access.'},
+ regionPartners:{ru:'Управление партнёрами',uz:'Hamkorlarni boshqarish',en:'Manage partners'},
+ regionApplications:{ru:'Заявки на рассмотрение',uz:'Ko‘rib chiqiladigan arizalar',en:'Review applications'},
+ regionWorkspace:{ru:'Рабочее пространство региона',uz:'Hududiy ish maydoni',en:'Regional workspace'},
+ regionScopeNote:{ru:'Показаны только данные назначенных вам регионов.',uz:'Faqat sizga biriktirilgan hududlarning ma’lumotlari ko‘rsatiladi.',en:'Only data from your assigned regions is shown.'},
  active:{ru:'Активен',uz:'Faol',en:'Active'},
  inactive:{ru:'Отключён',uz:'O‘chirilgan',en:'Disabled'},
  foundationTitle:{ru:'Всё начинается с первого шага',uz:'Hammasi birinchi qadamdan boshlanadi',en:'Everything starts with one step'},
@@ -150,17 +160,18 @@ const textByLocale={
 
 const primary=[
  {id:'overview',icon:LayoutDashboard,key:'overview',href:'/admin'},
+ {id:'orders',icon:PackageCheck,key:'orders',href:'/admin/orders'},
  {id:'drivers',icon:CarFront,key:'drivers',href:'/admin/drivers'},
  {id:'partners',icon:Handshake,key:'partners',href:'/admin/partners'},
  {id:'applications',icon:ClipboardList,key:'applications',href:'/admin/applications'},
  {id:'classifieds',icon:Megaphone,key:'classifieds',href:'/admin/classifieds'},
+ {id:'access',icon:UsersRound,key:'team',href:'/admin/access'},
  {id:'categories',icon:ShoppingBag,key:'categories',href:'#bq-console-services'}
 ] as const;
 const upcoming=[
  {id:'regions',icon:MapPinned,key:'regions'},
- {id:'orders',icon:PackageCheck,key:'orders'},
  {id:'finances',icon:Wallet,key:'finances'},
- {id:'team',icon:UsersRound,key:'team'}
+
 ] as const;
 const heroShowcase=[
  {id:'taxi',icon:CarFront,title:'showcaseTaxi',desc:'showcaseTaxiDesc',status:'showcaseDriverStatus',icons:[CarFront,MapPinned,UsersRound]},
@@ -180,7 +191,7 @@ const ecosystem=[
  {id:'auto',icon:CarFront,key:'catAuto',desc:'catAutoDesc'},
  {id:'transport',icon:BusFront,key:'catTransport',desc:'catTransportDesc'}
 ] as const;
-export default function AdminDashboard({preview=false,adminName,adminId,adminRole='super_admin',stats,recentDrivers=[],updatedAt}:Props){
+export default function AdminDashboard({preview=false,adminName,adminId,adminRole='super_admin',stats,recentDrivers=[],updatedAt,managedRegions=[],reviewRegions=[]}:Props){
  const {locale}=useLanguage();
  const router=useRouter();
  const [drawerOpen,setDrawerOpen]=useState(false);
@@ -189,6 +200,7 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
  const [error,setError]=useState('');
  const [refreshing,startRefresh]=useTransition();
  const [heroSlide,setHeroSlide]=useState(0);
+ const showcaseTouch=useRef<number|null>(null);
  const [heroPause,setHeroPause]=useState(false);
  const [heroVisible,setHeroVisible]=useState(true);
  const [heroReducedMotion,setHeroReducedMotion]=useState(false);
@@ -196,6 +208,21 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
  const closeMenuButtonRef=useRef<HTMLButtonElement>(null);
  const t=(key:keyof typeof textByLocale)=>textByLocale[key][locale];
  const roleLabel=preview?t('demoInfo'):adminRole==='super_admin'?t('superAdmin'):t('administrator');
+ const isSuper=preview||adminRole==='super_admin';
+ const hasPartnerRights=managedRegions.length>0;
+ const hasReviewRights=reviewRegions.length>0;
+ const heroPrimary=isSuper
+  ?{href:preview?'/admin/demo/drivers':'/admin/drivers',label:t('openDrivers')}
+  :hasPartnerRights
+   ?{href:'/admin/partners',label:t('regionPartners')}
+   :hasReviewRights
+    ?{href:'/admin/applications',label:t('regionApplications')}
+    :null;
+ const accessibleNav=primary.filter(item=>(!preview||item.id!=='orders')&&(isSuper||
+  !(['drivers','classifieds','access'].includes(item.id)) &&
+  (!['orders','partners'].includes(item.id)||hasPartnerRights) &&
+  (item.id!=='applications'||hasReviewRights)));
+ const assignedRegions=Array.from(new Set([...managedRegions,...reviewRegions])).sort();
  const fmt=(n:number|null)=>n===null?'—':new Intl.NumberFormat(locale==='en'?'en-US':locale==='ru'?'ru-RU':'uz-UZ').format(n);
  const loginHref='/admin/login';
  const regionName=(id:string)=>UZ_REGIONS.find(region=>region.id===id)?.[locale]??id;
@@ -208,7 +235,7 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
   {id:'active',icon:ShieldCheck,label:'activeDrivers' as const,count:stats.activeDrivers,detail:!preview&&ratio!==null?ratio+'% '+t('activeRatio'):null},
   {id:'partners',icon:Handshake,label:'partnerCount' as const,count:stats.partners,detail:!preview&&stats.activePartners!==null?fmt(stats.activePartners)+' '+t('activePartnersNote'):null},
   {id:'orders',icon:PackageCheck,label:'orderCount' as const,count:stats.orders,detail:!preview&&stats.openOrders!==null?fmt(stats.openOrders)+' '+t('openOrdersNote'):null}
- ];
+ ].filter(card=>isSuper||!['drivers','active'].includes(card.id));
  useEffect(()=>{
   if(!drawerOpen)return;
   const old=document.body.style.overflow;
@@ -236,6 +263,7 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
   return()=>window.clearTimeout(timer);
  },[heroSlide,heroPause,heroVisible,heroReducedMotion]);
 
+ const changeShowcase=(direction:number)=>setHeroSlide(current=>(current+direction+heroShowcase.length)%heroShowcase.length);
  const doLogout=async()=>{
   if(signingOut)return;
   setSigningOut(true);setError('');
@@ -262,29 +290,29 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
    <div className="bq-console-sidebar-subbrand"><span className="bq-console-tiny-dot"/>{t('controlCenter')}</div>
    <nav className="bq-console-nav" aria-label={t('manage')}>
     <p className="bq-console-nav-caption">{t('workspace')}</p>
-    {primary.map(({id,icon:Icon,key,href})=><Link key={id} href={preview?(id==='drivers'?'/admin/demo/drivers':id==='partners'?'/admin/demo/partners':id==='applications'?'/admin/demo/applications':id==='classifieds'?'/admin/demo/classifieds':id==='categories'?'#bq-console-services':'/admin/demo'):href}
+    {accessibleNav.map(({id,icon:Icon,key,href})=><Link key={id} href={preview?(id==='drivers'?'/admin/demo/drivers':id==='partners'?'/admin/demo/partners':id==='applications'?'/admin/demo/applications':id==='classifieds'?'/admin/demo/classifieds':id==='access'?'/admin/login':id==='categories'?'#bq-console-services':'/admin/demo'):href}
       className={'bq-console-nav-link'+(id==='overview'?' is-active':'')}
       onClick={()=>setDrawerOpen(false)} aria-current={id==='overview'?'page':undefined}>
       <Icon size={19} strokeWidth={1.75} aria-hidden="true"/><span>{t(key)}</span>
       {id==='drivers'&&<ChevronRight size={15} className="bq-console-nav-chevron" aria-hidden="true"/>}
     </Link>)}
     <p className="bq-console-nav-caption bq-console-nav-caption-second">{t('manage')}</p>
-    {upcoming.map(({id,icon:Icon,key})=><div className="bq-console-nav-link is-disabled" key={id}>
+    {upcoming.filter(()=>isSuper).map(({id,icon:Icon,key})=><div className="bq-console-nav-link is-disabled" key={id}>
       <Icon size={19} strokeWidth={1.6} aria-hidden="true"/><span>{t(key)}</span>
       <small>{t('soon')}</small>
     </div>)}
    </nav>
    <div className="bq-console-sidebar-bottom">
-    {!preview&&adminId&&<button type="button" className="bq-console-nav-link bq-console-security-link" onClick={()=>{setDrawerOpen(false);setReplayWelcome(n=>n+1)}}><Compass size={18} strokeWidth={1.75}/><span>{t('guide')}</span></button>}
     <div className="bq-console-sidebar-security">
      <ShieldCheck size={19} strokeWidth={1.65} aria-hidden="true"/>
      <span>{preview?t('previewLabel'):t('liveLabel')}</span>
     </div>
+    {!preview&&adminId&&<button type="button" className="bq-console-nav-link bq-console-security-link" onClick={()=>{setDrawerOpen(false);setReplayWelcome(x=>x+1)}}><Compass size={18} strokeWidth={1.75}/><span>{t('guide')}</span></button>}
     {!preview&&<Link href="/admin/security" className="bq-console-nav-link bq-console-security-link" onClick={()=>setDrawerOpen(false)}>
      <LockKeyhole size={18} strokeWidth={1.75}/><span>{t('accountSecurity')}</span>
     </Link>}
     <div className="bq-console-profile">
-     <span className="bq-console-avatar" aria-hidden="true">BQ</span>
+     <span className="bq-console-avatar" aria-hidden="true"><Image src="/brand/bir-qadam-mark.svg" alt="" width={25} height={19} unoptimized/></span>
      <span className="bq-console-profile-detail"><strong>{roleLabel}</strong><small>{preview?t('previewLabel'):(adminName||'BIR QADAM / HQ')}</small></span>
     </div>
    </div>
@@ -329,9 +357,9 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
        ].map(({icon:Icon,key})=><span className="bq-console-hero-chip" key={key}><Icon size={14} strokeWidth={1.8}/>{t(key as keyof typeof textByLocale)}</span>)}
       </div>
       <div className="bq-console-hero-actions">
-       <Link href={preview?'/admin/demo/drivers':'/admin/drivers'} className="bq-console-hero-action">
-        {t('openDrivers')}<ArrowUpRight size={17} strokeWidth={1.8}/>
-       </Link>
+       {heroPrimary&&<Link href={heroPrimary.href} className="bq-console-hero-action">
+        {heroPrimary.label}<ArrowUpRight size={17} strokeWidth={1.8}/>
+       </Link>}
        <a href="#bq-console-services" className="bq-console-hero-secondary">
         {t('heroServices')}<ArrowRight size={16} strokeWidth={1.8}/>
        </a>
@@ -343,7 +371,26 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
       onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setHeroPause(false)}}>
       <span className="bq-console-visual-orbit bq-console-visual-orbit-one" aria-hidden="true"/>
       <span className="bq-console-visual-orbit bq-console-visual-orbit-two" aria-hidden="true"/>
-      <div className="bq-console-showcase">
+      <div className="bq-console-showcase" role="region" aria-roledescription="carousel" aria-label={t('showcaseLabel')}
+        tabIndex={0}
+        onKeyDown={event=>{
+         if(event.target!==event.currentTarget)return;
+         if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+          event.preventDefault();
+          changeShowcase(event.key==='ArrowRight'?1:-1);
+         }
+        }}
+        onTouchStart={event=>{showcaseTouch.current=event.touches[0]?.clientX??null;setHeroPause(true)}}
+        onTouchEnd={event=>{
+         const x=event.changedTouches[0]?.clientX;
+         if(showcaseTouch.current!==null&&x!==undefined){
+          const delta=x-showcaseTouch.current;
+          if(Math.abs(delta)>45)changeShowcase(delta<0?1:-1);
+         }
+         showcaseTouch.current=null;
+         setHeroPause(false);
+        }}
+        onTouchCancel={()=>{showcaseTouch.current=null;setHeroPause(false)}}>
        <div className="bq-console-showcase-top">
         <div className="bq-console-showcase-brand"><span className="bq-console-showcase-brand-dot"/>BIR QADAM <span className="bq-console-showcase-slash">/</span> {t('showcaseLabel')}</div>
         <div className="bq-console-showcase-minimark" aria-hidden="true"><span/><span/><span/></div>
@@ -359,12 +406,16 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
        </div>
        <div className="bq-console-showcase-footer">
         <span>{preview?t('showcasePreview'):t('categoriesCaption')}</span>
-        <div className="bq-console-showcase-tabs" role="group" aria-label={t('categoriesCaption')}>
-         {heroShowcase.map((slide,i)=><button type="button" key={slide.id}
-          onClick={()=>setHeroSlide(i)}
-          className={'bq-console-showcase-tab'+(heroSlide===i?' is-current':'')}
-          aria-label={t('showcaseChange')+': '+t(slide.title)}
-          aria-pressed={heroSlide===i}><span/></button>)}
+        <div className="bq-console-showcase-controls">
+         <button type="button" className="bq-console-showcase-arrow" aria-label={t('showcasePrevious')} onClick={()=>changeShowcase(-1)}><ChevronLeft size={16}/></button>
+         <div className="bq-console-showcase-tabs" role="group" aria-label={t('categoriesCaption')}>
+          {heroShowcase.map((slide,i)=><button type="button" key={slide.id}
+           onClick={()=>setHeroSlide(i)}
+           className={'bq-console-showcase-tab'+(heroSlide===i?' is-current':'')}
+           aria-label={t('showcaseChange')+': '+t(slide.title)}
+           aria-pressed={heroSlide===i}><span/></button>)}
+         </div>
+         <button type="button" className="bq-console-showcase-arrow" aria-label={t('showcaseNext')} onClick={()=>changeShowcase(1)}><ChevronRight size={16}/></button>
         </div>
        </div>
       </div>
@@ -385,10 +436,16 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
        {id==='active'&&ratio!==null&&!preview&&<div className="bq-console-ratio" role="img" aria-label={ratio+'% '+t('activeRatio')}><span style={{width:ratio+'%'}}/></div>}
       </article>)}
      </div>
-     {!preview&&Object.values(stats).some(value=>value===null)&&<p className="bq-console-unavailable">{t('noStatsHint')}</p>}
+     {!preview&&statCards.some(card=>card.count===null)&&<p className="bq-console-unavailable">{t('noStatsHint')}</p>}
     </section>
 
-    <div className="bq-console-two-col">
+    {!isSuper&&<section className="bq-console-region-assignments" aria-label={t('assignedRegions')}>
+      <div className="bq-console-region-title"><MapPinned size={20}/><div><strong>{t('assignedRegions')}</strong><small>{t('regionScopeNote')}</small></div></div>
+      {assignedRegions.length?
+       <div className="bq-console-region-pills">{assignedRegions.map(code=><span key={code}>{regionName(code)}</span>)}</div>:
+       <p className="bq-console-region-empty">{t('noAssignedRegions')}</p>}
+     </section>}
+    {isSuper?<div className="bq-console-two-col">
      <section className="bq-console-panel" aria-labelledby="bq-console-quick-title">
       <div className="bq-console-section-heading">
        <div><h2 id="bq-console-quick-title">{t('quickTitle')}</h2><p>{t('quickSubtitle')}</p></div>
@@ -417,7 +474,23 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
        <strong>{!preview&&stats.drivers===null?t('unavailableTitle'):t('emptyTitle')}</strong><p>{preview?t('previewEmpty'):stats.drivers===null?t('noStatsHint'):t('emptyText')}</p>
       </div>}
      </section>
-    </div>
+    </div>:
+     <div className="bq-console-two-col">
+      <section className="bq-console-panel">
+       <div className="bq-console-section-heading"><div><h2>{t('regionWorkspace')}</h2><p>{t('regionScopeNote')}</p></div></div>
+       {hasPartnerRights&&<Link className="bq-console-driver-row" href="/admin/partners">
+        <span className="bq-console-driver-icon"><Handshake size={24}/></span>
+        <span className="bq-console-driver-copy"><strong>{t('regionPartners')}</strong><span>{managedRegions.map(regionName).join(' · ')}</span></span>
+        <span className="bq-console-driver-arrow"><ArrowRight size={20}/></span>
+       </Link>}
+       {hasReviewRights&&<Link className="bq-console-driver-row" href="/admin/applications">
+        <span className="bq-console-driver-icon"><ClipboardList size={24}/></span>
+        <span className="bq-console-driver-copy"><strong>{t('regionApplications')}</strong><span>{reviewRegions.map(regionName).join(' · ')}</span></span>
+        <span className="bq-console-driver-arrow"><ArrowRight size={20}/></span>
+       </Link>}
+       {!hasPartnerRights&&!hasReviewRights&&<p className="bq-console-region-empty">{t('noAssignedRegions')}</p>}
+      </section>
+     </div>}
 
     <section id="bq-console-services" className="bq-console-services" aria-labelledby="bq-console-services-title">
      <div className="bq-console-section-heading">
@@ -438,7 +511,6 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
      <div className="bq-console-roadmap-grid">
       {[
        {id:'regions',icon:MapPinned,title:'regions',desc:'regionText'},
-       {id:'orders',icon:PackageCheck,title:'orders',desc:'orderText'},
        {id:'finances',icon:Wallet,title:'finances',desc:'financeText'}
       ].map(({id,icon:Icon,title,desc})=><article className="bq-console-roadmap-item" key={id}>
        <span className="bq-console-roadmap-icon"><Icon size={21} strokeWidth={1.65}/></span>
@@ -452,3 +524,4 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
   </div>
  </main>;
 }
+
