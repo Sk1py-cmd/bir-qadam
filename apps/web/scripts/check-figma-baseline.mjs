@@ -256,3 +256,21 @@ for(const [filename,source] of [['create partner',createPartnerRoute],['update p
 }
 if(!districtApiSource.includes("p.city=$8"))throw Error('District discovery still uses ambiguous substring matching');
 console.log('PASS: administrator selects a canonical city/district, server checks its region, public directory uses exact matching.');
+
+
+// Real partner cards and profiles are driven by moderated data (never fabricated stock photos or hours).
+const partnerCards=readFileSync(fileURLToPath(new URL('../app/components/PartnerDirectory.tsx',import.meta.url)),'utf8');
+const partnerDetail=readFileSync(fileURLToPath(new URL('../app/market/partners/PublicPartnerDetail.tsx',import.meta.url)),'utf8');
+const partnerApi=readFileSync(fileURLToPath(new URL('../app/api/market/partners/[id]/route.ts',import.meta.url)),'utf8');
+const cardStyles=readFileSync(fileURLToPath(new URL('../app/components/marketplace.css',import.meta.url)),'utf8');
+for(const marker of ['PartnerCardCover','p.photoUrl','p.logoUrl','catalog.approvedPartner','/market/partners/']){
+ if(!partnerCards.includes(marker))throw Error('Verified partner card is incomplete: '+marker);
+}
+for(const marker of ['p.is_active=true','o.is_active=true','FROM partner_media','FROM partner_offers','p.region_code AS "regionCode"']){
+ if(!partnerApi.includes(marker))throw Error('Public partner data cannot be approval-scoped: '+marker);
+}
+for(const marker of ['regionLabel(record.regionCode,locale)','https://www.google.com/maps/search/','encodeURIComponent(','hoursUnknown','record.publicPhone','o.price!==null']){
+ if(!partnerDetail.includes(marker))throw Error('Partner detail missing verified metadata: '+marker);
+}
+if(!cardStyles.includes('.bq-cat-grid-profiles')||!cardStyles.includes('grid-template-columns:minmax(0,1fr)'))throw Error('Mobile partner cards missing');
+console.log('PASS: real partner cover/logo, approved offers, region, call and truthful map search are connected.');
