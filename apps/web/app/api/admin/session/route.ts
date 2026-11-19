@@ -37,7 +37,7 @@ export async function POST(request:NextRequest){
  if(!parsed.success)return problem(400,'Invalid credentials');
 
  const usernameMode='login' in parsed.data;
- const identifier=usernameMode?parsed.data.login.trim().toLowerCase():normalizePhone(parsed.data.phone);
+ const identifier='login' in parsed.data?parsed.data.login.trim().toLowerCase():normalizePhone(parsed.data.phone);
  if(!identifier||(usernameMode&&!loginPattern.test(identifier)))return problem(401,'Invalid credentials');
 
  try{

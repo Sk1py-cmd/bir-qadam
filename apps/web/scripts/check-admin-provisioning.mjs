@@ -4,6 +4,7 @@ const read=path=>readFile(new URL(path,import.meta.url),'utf8');
 
 const migration=await read('../../../services/api/sql/026_regional_admin_username.sql');
 const manifest=await read('../../../services/api/src/migration-list.ts');
+const districtMigration=await read('../../../services/api/sql/027_admin_district_scopes.sql');
 const create=await read('../app/api/admin/admin-accounts/route.ts');
 const login=await read('../app/api/admin/session/route.ts');
 const access=await read('../app/api/admin/access/route.ts');
@@ -13,6 +14,9 @@ const adminCatalog=await read('../app/api/admin/partners/route.ts');
 const adminApplications=await read('../app/api/admin/applications/route.ts');
 assert.match(migration,/users_admin_identity_check/);
 assert.match(migration,/users_admin_username_unique/);
+assert.match(districtMigration,/partners_district_code_valid/);
+assert.match(districtMigration,/partner_applications_district_code_valid/);
+assert.match(manifest,/027_admin_district_scopes\\.sql/);
 assert.match(migration,/role='admin'/);
 assert.match(migration,/phone IS NULL AND username IS NOT NULL/);
 assert.match(manifest,/026_regional_admin_username\.sql/);

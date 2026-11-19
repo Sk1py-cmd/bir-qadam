@@ -6,11 +6,11 @@ import {getPool} from './db.js';
 // Does not create tables, modify schema, or expose credentials.
 const required:Record<string,string[]>={
  users:['id','phone','role','username'],
- partners:['id','owner_id','kind','city','store_categories','service_category','region_code','is_active'],
+ partners:['id','owner_id','kind','city','store_categories','service_category','region_code','district_code','is_active'],
  partner_offers:['id','partner_id','title','price_uzs','is_active'],
  partner_offer_media:['id','offer_id','position','content_type','body'],
  partner_admin_events:['partner_id','actor_id','action'],
- partner_applications:['id','contact_phone','status','region_code'],
+ partner_applications:['id','contact_phone','status','region_code','district_code'],
  partner_application_media:['id','application_id','role','position'],
  classified_ads:['id','title','status','created_by','moderated_by'],
  classified_ad_media:['ad_id','position','content_type','body'],
