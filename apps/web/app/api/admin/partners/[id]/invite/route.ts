@@ -2,13 +2,14 @@ import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../../../lib/admin-server';
 import {adminCanAccess} from '../../../../../lib/admin-territory';
 import {recordId} from '../../../../../lib/marketplace-validation';
-import {inviteDigest,makeInviteCode} from '../../../../../lib/partner-portal';
+import {legacyPartnerPortalEnabled,inviteDigest,makeInviteCode} from '../../../../../lib/partner-portal';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 type C={params:Promise<{id:string}>};
 const fail=(status:number,error:string)=>NextResponse.json({error},{status,headers:{'Cache-Control':'no-store'}});
 export async function POST(request:NextRequest,ctx:C){
+ if(!legacyPartnerPortalEnabled())return NextResponse.json({error:'legacy_partner_flow_disabled'},{status:503,headers:{'Cache-Control':'no-store'}});
  if(!csrfSafe(request))return fail(403,'Invalid origin');
  const {id}=await ctx.params;
  if(!recordId.safeParse(id).success)return fail(400,'Invalid partner');

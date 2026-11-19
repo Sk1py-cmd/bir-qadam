@@ -7,6 +7,12 @@ import {pool,verifyPassword} from './admin-server';
 
 type Database=Pick<Pool|PoolClient,'query'>;
 export const PARTNER_COOKIE='bq_partner_session';
+// Legacy password/invitation sessions share a cookie name with verified OTP sessions,
+// but use incompatible database tables. They are intentionally disabled until
+// the two models are reconciled, including ownership proofs and session rotation.
+// Do not replace this review-required barrier with a simple environment flag.
+export function legacyPartnerPortalEnabled():boolean{return false;}
+
 const sessionLifetime=7*24*60*60;
 export const partnerSessionSeconds=sessionLifetime;
 const derive=promisify(scrypt);

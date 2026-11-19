@@ -1,23 +1,30 @@
 import {getPool} from './db.js';
 
-// Read-only check for a staging environment. Does not create tables,
-// modify schema, expose credentials or change real customer records.
+// Read-only check against the active migration manifest (001-025).
+// Legacy invitation/billing draft tables are intentionally not required;
+// those experiments are not part of the automatic canonical migrations.
+// Does not create tables, modify schema, or expose credentials.
 const required:Record<string,string[]>={
  users:['id','phone','role','username'],
- partners:['id','owner_id','kind','city','store_categories','service_category','region_code','district_code','is_active'],
+ partners:['id','owner_id','kind','city','store_categories','service_category','region_code','is_active'],
  partner_offers:['id','partner_id','title','price_uzs','is_active'],
  partner_offer_media:['id','offer_id','position','content_type','body'],
  partner_admin_events:['partner_id','actor_id','action'],
- partner_applications:['id','contact_phone','status','region_code','district_code'],
+ partner_applications:['id','contact_phone','status','region_code'],
  partner_application_media:['id','application_id','role','position'],
  classified_ads:['id','title','status','created_by','moderated_by'],
+ classified_ad_media:['ad_id','position','content_type','body'],
  admin_credentials:['user_id','password_hash'],
  admin_territory_assignments:['admin_id','region_code','district_code','can_manage_partners'],
- billing_tariffs:['service_code','fixed_price_uzs','percent_bps','enabled'],
- partner_portal_credentials:['user_id','password_hash'],
- partner_portal_sessions:['user_id','token_hash','expires_at','revoked_at'],
- partner_portal_invites:['partner_id','user_id','token_hash','expires_at','used_at'],
- partner_offer_owner_events:['offer_id','actor_id','action']
+ auth_identities:['user_id','provider','provider_subject','verified_at'],
+ customer_sessions:['customer_id','token_hash','phone_verified_at','expires_at','revoked_at'],
+ partner_sessions:['owner_id','token_hash','phone_verified_at','expires_at','revoked_at'],
+ courier_accounts:['courier_id','region_code','approved_at','suspended_at'],
+ courier_sessions:['courier_id','token_hash','phone_verified_at','expires_at','revoked_at'],
+ delivery_assignments:['courier_id','order_id','picked_up_at'],
+ city_rides:['id','customer_id','region_code','status'],
+ orders:['id','customer_id','partner_id','client_request_id','request_payload_hash'],
+ order_items:['order_id','offer_id','product_id']
 };
 const db=getPool();
 try{

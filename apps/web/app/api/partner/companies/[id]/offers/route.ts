@@ -1,12 +1,13 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {pool} from '../../../../../lib/admin-server';
 import {recordId,partnerOfferData} from '../../../../../lib/marketplace-validation';
-import {PARTNER_COOKIE,csrfPartner,partnerFromToken,partnerOwnership} from '../../../../../lib/partner-portal';
+import {legacyPartnerPortalEnabled,PARTNER_COOKIE,csrfPartner,partnerFromToken,partnerOwnership} from '../../../../../lib/partner-portal';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 type Context={params:Promise<{id:string}>};
 const fail=(status:number,error:string)=>NextResponse.json({error},{status,headers:{'Cache-Control':'no-store'}});
 export async function GET(request:NextRequest,ctx:Context){
+ if(!legacyPartnerPortalEnabled())return NextResponse.json({error:'legacy_partner_flow_disabled'},{status:503,headers:{'Cache-Control':'no-store'}});
  const {id}=await ctx.params;
  if(!recordId.safeParse(id).success)return fail(404,'Not found');
  try{
@@ -25,6 +26,7 @@ export async function GET(request:NextRequest,ctx:Context){
  }catch{return fail(503,'Service unavailable')}
 }
 export async function POST(request:NextRequest,ctx:Context){
+ if(!legacyPartnerPortalEnabled())return NextResponse.json({error:'legacy_partner_flow_disabled'},{status:503,headers:{'Cache-Control':'no-store'}});
  if(!csrfPartner(request))return fail(403,'Invalid origin');
  const {id}=await ctx.params;
  if(!recordId.safeParse(id).success)return fail(404,'Not found');

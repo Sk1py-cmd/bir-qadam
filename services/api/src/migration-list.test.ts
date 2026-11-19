@@ -1,64 +1,50 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {migrations} from './migration-list.js';
-
-function before(earlier:string,later:string){
- const i=migrations.indexOf(earlier as typeof migrations[number]);
- const j=migrations.indexOf(later as typeof migrations[number]);
- assert.ok(i>=0&&j>=0, `Missing migration: ${earlier} or ${later}`);
- assert.ok(i<j,`${earlier} must precede ${later}`);
-}
-
-test('all migrations exist and names are unique',async()=>{
+import {migrations,legacyDraftMigrations} from './migration-list.js';
+const before=(first:string,last:string)=>{
+ const a=migrations.indexOf(first as typeof migrations[number]),b=migrations.indexOf(last as typeof migrations[number]);
+ assert.ok(a>=0&&b>=0&&a<b,`${first} must precede ${last}`);
+};
+test('canonical list: all files exist, no duplicate, actual runner imports it',async()=>{
+ assert.equal(migrations.length,24);
  assert.equal(new Set(migrations).size,migrations.length);
  for(const filename of migrations){
   assert.match(filename,/^\d{3}_[a-z_]+\.sql$/);
   const sql=await readFile(new URL('../sql/'+filename,import.meta.url),'utf8');
-  assert.ok(sql.trim().length>100,`Empty migration: ${filename}`);
+  assert.ok(sql.trim().length>100,`Empty: ${filename}`);
  }
+ const actual=await readFile(new URL('migrate.ts',import.meta.url),'utf8');
+ assert.match(actual,/import\s*\{migrations\}\s*from\s*['\"]\.\/migration-list\.js['\"]/);
+ assert.ok(!/const migrations\s*=/.test(actual),'A second migration list would allow silent drift');
 });
-
-test('marketplace and application schema exists before regional grants',()=>{
- before('001_initial.sql','009_regional_admin_billing.sql');
- before('010_partner_profiles_offers.sql','009_regional_admin_billing.sql');
- before('011_partner_applications.sql','009_regional_admin_billing.sql');
- before('013_partner_media.sql','009_regional_admin_billing.sql');
- before('015_marketplace_admin_schema.sql','009_regional_admin_billing.sql');
+test('legacy partner and billing experiments stay excluded',()=>{
+ assert.equal(legacyDraftMigrations.length,3);
+ for(const name of legacyDraftMigrations)assert.ok(!migrations.includes(name as typeof migrations[number]),name+' unexpectedly active');
 });
-
-test('portal schema exists after partner offer and regional schema',()=>{
- before('010_partner_profiles_offers.sql','010_partner_portal.sql');
- before('011_partner_applications.sql','010_partner_portal.sql');
- before('013_partner_media.sql','010_partner_portal.sql');
- before('009_regional_admin_billing.sql','010_partner_portal.sql');
+test('canonical SQL dependencies are in correct order',()=>{
+ for(const [a,b] of [
+  ['008_super_admin_username.sql','009_marketplace_admin.sql'],
+  ['009_marketplace_admin.sql','010_partner_profiles_offers.sql'],
+  ['010_partner_profiles_offers.sql','011_partner_applications.sql'],
+  ['011_partner_applications.sql','013_partner_media.sql'],
+  ['013_partner_media.sql','016_partner_region_code.sql'],
+  ['016_partner_region_code.sql','017_admin_territory_assignments.sql'],
+  ['017_admin_territory_assignments.sql','018_customer_checkout_foundation.sql'],
+  ['018_customer_checkout_foundation.sql','019_partner_portal_sessions.sql'],
+  ['019_partner_portal_sessions.sql','020_partner_application_region.sql'],
+  ['020_partner_application_region.sql','021_city_rides.sql'],
+  ['021_city_rides.sql','022_courier_delivery_foundation.sql'],
+  ['022_courier_delivery_foundation.sql','023_customer_classifieds_foundation.sql'],
+  ['023_customer_classifieds_foundation.sql','024_classified_ad_photos.sql'],
+  ['024_classified_ad_photos.sql','025_classified_ten_photos.sql']
+ ])before(a,b);
 });
-
-test('region migration adds partner and application scope columns',async()=>{
- const sql=await readFile(new URL('../sql/009_regional_admin_billing.sql',import.meta.url),'utf8');
- for(const required of ['ALTER TABLE partners ADD COLUMN IF NOT EXISTS region_code',
-   'ALTER TABLE partner_applications ADD COLUMN IF NOT EXISTS region_code',
-   'CREATE TABLE IF NOT EXISTS admin_territory_assignments']){
-  assert.ok(sql.includes(required),`Missing: ${required}`);
- }
-});
-
-test('portal auth schema references partner offers from prerequisite migration',async()=>{
- const offers=await readFile(new URL('../sql/010_partner_profiles_offers.sql',import.meta.url),'utf8');
- const portal=await readFile(new URL('../sql/010_partner_portal.sql',import.meta.url),'utf8');
- assert.match(offers,/CREATE TABLE IF NOT EXISTS partner_offers/);
- assert.match(portal,/REFERENCES partner_offers\(id\)/);
-});
-
-test('required web admin schema is present before portal migration',async()=>{
- before('015_marketplace_admin_schema.sql','010_partner_portal.sql');
- const sql=await readFile(new URL('../sql/015_marketplace_admin_schema.sql',import.meta.url),'utf8');
- for(const required of [
-  'ALTER TABLE partners ADD COLUMN IF NOT EXISTS service_category',
-  'CREATE TABLE IF NOT EXISTS partner_admin_events',
-  'CREATE TABLE IF NOT EXISTS classified_ads',
-  'CREATE TABLE IF NOT EXISTS classified_admin_events'
- ]){
-  assert.ok(sql.includes(required),`Missing: ${required}`);
- }
+test('region and verified-session schema stays deny-by-default',async()=>{
+ const read=name=>readFile(new URL('../sql/'+name,import.meta.url),'utf8');
+ assert.match(await read('016_partner_region_code.sql'),/ADD COLUMN IF NOT EXISTS region_code/);
+ assert.match(await read('017_admin_territory_assignments.sql'),/DEFAULT false/);
+ assert.match(await read('018_customer_checkout_foundation.sql'),/CREATE TABLE IF NOT EXISTS customer_sessions/);
+ assert.match(await read('019_partner_portal_sessions.sql'),/CREATE TABLE IF NOT EXISTS partner_sessions/);
+ assert.match(await read('022_courier_delivery_foundation.sql'),/CREATE TABLE IF NOT EXISTS courier_sessions/);
 });

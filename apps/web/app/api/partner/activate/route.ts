@@ -1,7 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {z} from 'zod';
 import {pool} from '../../../lib/admin-server';
-import {csrfPartner,inviteDigest,hashPartnerPassword,makePartnerSession,partnerCookie} from '../../../lib/partner-portal';
+import {legacyPartnerPortalEnabled,csrfPartner,inviteDigest,hashPartnerPassword,makePartnerSession,partnerCookie} from '../../../lib/partner-portal';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const form=z.object({
@@ -11,6 +11,7 @@ const form=z.object({
 }).strict();
 const fail=(code:number)=>NextResponse.json({error:'Invalid or expired invitation'},{status:code,headers:{'Cache-Control':'no-store'}});
 export async function POST(request:NextRequest){
+ if(!legacyPartnerPortalEnabled())return NextResponse.json({error:'legacy_partner_flow_disabled'},{status:503,headers:{'Cache-Control':'no-store'}});
  if(!csrfPartner(request))return fail(403);
  const parsed=form.safeParse(await request.json().catch(()=>null));
  if(!parsed.success)return fail(400);

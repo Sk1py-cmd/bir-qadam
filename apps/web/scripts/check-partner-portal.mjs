@@ -7,7 +7,7 @@ const read=path=>readFileSync(fileURLToPath(new URL(path,import.meta.url)),'utf8
 const workspace=read('../app/api/partner/workspace/route.ts');
 const status=read('../app/api/partner/orders/[id]/status/route.ts');
 const auth=read('../app/lib/partner-auth.ts');
-const migrate=read('../../../services/api/src/migrate.ts');
+const migrate=read('../../../services/api/src/migration-list.ts');
 const sql=read('../../../services/api/sql/019_partner_portal_sessions.sql');
 const ui=read('../app/partner/PartnerWorkspace.tsx');
 const apply=read('../app/apply/PartnerApplication.tsx');
