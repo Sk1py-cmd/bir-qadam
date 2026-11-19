@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:figma-baseline && npm run test:order-quote && npm run test:offer-quote && npm run test:education && npm run test:mobile-parity && npm run test:customer-order && npm run test:customer-classifieds && npm run test:partner-portal && npm run test:delivery && npm run test:contrast && npm run test:admin-scope && npm run test:mobile:syntax && npm run test:onboarding && npm run test:release-safety && next build",
+    "build": "npm run test:api:migration:smoke && npm run test:figma-baseline && npm run test:order-quote && npm run test:offer-quote && npm run test:education && npm run test:mobile-parity && npm run test:customer-order && npm run test:customer-classifieds && npm run test:partner-portal && npm run test:delivery && npm run test:contrast && npm run test:admin-scope && npm run test:mobile:syntax && npm run test:onboarding && npm run test:release-safety && next build",
     "start": "next start",
     "test:contrast": "node scripts/check-theme-contrast.mjs",
     "test:admin-scope": "node scripts/check-admin-scope.mjs",
@@ -19,7 +19,8 @@
     "test:customer-classifieds": "node scripts/check-customer-classifieds.mjs",
     "test:mobile:syntax": "node scripts/check-mobile-js.mjs",
     "test:onboarding": "node scripts/check-onboarding-contract.mjs",
-    "test:release-safety": "node scripts/check-release-safety.mjs"
+    "test:release-safety": "node scripts/check-release-safety.mjs",
+    "test:api:migration:smoke": "cd ../.. && npm run test:migrations -w @birqadam/api && npm run typecheck -w @birqadam/api"
   },
   "dependencies": {
     "next": "^15.5.0",
