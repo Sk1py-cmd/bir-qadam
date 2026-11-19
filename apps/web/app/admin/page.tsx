@@ -1,6 +1,6 @@
 import {redirect} from 'next/navigation';
 import {adminFromCookies,pool} from '../lib/admin-server';
-import {allowedAdminRegions} from '../lib/admin-access';
+import {allowedAdminTerritories} from '../lib/admin-access';
 import AdminDashboard,{type DashboardStats,type RecentDriver} from './AdminDashboard';
 
 export const dynamic='force-dynamic';
@@ -47,18 +47,32 @@ export default async function AdminHome(){
    }));
   }else{
    // Scope information comes from the database, not a browser-supplied region.
-   [managedRegions,reviewRegions]=await Promise.all([
-    allowedAdminRegions(admin,'partners') as Promise<string[]>,
-    allowedAdminRegions(admin,'applications') as Promise<string[]>
+   const [managedGrants,reviewGrants]=await Promise.all([
+    allowedAdminTerritories(admin,'partners'),
+    allowedAdminTerritories(admin,'applications')
    ]);
+   managedRegions=Array.from(new Set((managedGrants??[]).map(grant=>grant.regionCode)));
+   reviewRegions=Array.from(new Set((reviewGrants??[]).map(grant=>grant.regionCode)));
+   // Subqueries enforce exact region/district scope for every count;
+   // no aggregate for a district-scoped admin may include the rest of a region.
    const overview=await db.query(`SELECT
-      (SELECT count(*)::int FROM partners WHERE region_code=ANY($1::text[])) AS partners,
-      (SELECT count(*)::int FROM partners WHERE region_code=ANY($1::text[]) AND is_active=true) AS "activePartners",
+      (SELECT count(*)::int FROM partners p
+       WHERE EXISTS(SELECT 1 FROM admin_territory_assignments t
+         WHERE t.admin_id=$1 AND t.revoked_at IS NULL AND t.can_manage_partners=true
+         AND t.region_code=p.region_code AND (t.district_code IS NULL OR t.district_code=p.district_code))) AS partners,
+      (SELECT count(*)::int FROM partners p WHERE p.is_active=true
+       AND EXISTS(SELECT 1 FROM admin_territory_assignments t
+         WHERE t.admin_id=$1 AND t.revoked_at IS NULL AND t.can_manage_partners=true
+         AND t.region_code=p.region_code AND (t.district_code IS NULL OR t.district_code=p.district_code))) AS "activePartners",
       (SELECT count(*)::int FROM orders o JOIN partners p ON p.id=o.partner_id
-         WHERE p.region_code=ANY($1::text[])) AS orders,
+       WHERE EXISTS(SELECT 1 FROM admin_territory_assignments t
+         WHERE t.admin_id=$1 AND t.revoked_at IS NULL AND t.can_manage_partners=true
+         AND t.region_code=p.region_code AND (t.district_code IS NULL OR t.district_code=p.district_code))) AS orders,
       (SELECT count(*)::int FROM orders o JOIN partners p ON p.id=o.partner_id
-         WHERE p.region_code=ANY($1::text[]) AND o.status NOT IN ('delivered','cancelled')) AS "openOrders"`,
-      [managedRegions]);
+       WHERE o.status NOT IN ('delivered','cancelled') AND EXISTS(SELECT 1 FROM admin_territory_assignments t
+         WHERE t.admin_id=$1 AND t.revoked_at IS NULL AND t.can_manage_partners=true
+         AND t.region_code=p.region_code AND (t.district_code IS NULL OR t.district_code=p.district_code))) AS "openOrders"`,
+      [admin.id]);
    const row=overview.rows[0];
    if(row)stats={
     drivers:null,activeDrivers:null,
