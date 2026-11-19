@@ -47,3 +47,13 @@ assert.match(publicApi,/p\.district_code=\$9/,'Public district filter must inclu
 assert.match(migration,/partners_contact_details_valid/);
 assert.ok(manifest.includes('029_partner_profile_details.sql'));
 console.log('PASS: stable admin navigation, settings, 14 regions and custom localities, wide partner dossier, guarded region and moderation contracts.');
+
+const dashboardCss=await read('app/admin/admin-dashboard.css');
+const territoryFrameCss=await read('app/admin/admin-mobile-frame.css');
+assert.match(dash,/bq-console-quick-settings/,'Settings must remain visible at the top of dashboard sidebar');
+assert.match(dashboardCss,/scrollbar-gutter:stable/,'Sidebar scroll must be stable');
+assert.match(territoryFrameCss,/flex-basis:253px/,'Subpages use the same desktop sidebar width');
+assert.ok(!dash.includes('const closeOnEscape='),'No duplicate Escape handler may cause drawer flicker');
+assert.match(market,/noMatchingPlace/);
+assert.match(market,/typedPlace=noMatchingPlace/,'Missing settlement search text is preserved when switching to custom locality');
+assert.match(market,/bq-market-location-status/,'The directory must explain its coverage');
