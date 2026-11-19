@@ -230,3 +230,7 @@
 .bq-ad-media-actions button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:760px){.bq-ad-media-body{padding:16px;max-height:66dvh}.bq-ad-media-actions{padding:14px 16px 18px}}
 @media(max-width:430px){.bq-ad-media-existing{grid-template-columns:repeat(2,minmax(0,1fr))}.bq-ad-media-actions button{flex:1}}
+
+.bq-market-staged-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.bq-market-staged-photos>.bq-media-picker:last-child{grid-column:1/-1}
+@media(max-width:680px){.bq-market-staged-photos{grid-template-columns:1fr}}
