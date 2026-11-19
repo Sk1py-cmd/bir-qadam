@@ -83,7 +83,7 @@ assert.ok(auth.includes("Bearer ([a-f0-9]{64})"),'Native must require an unpredi
 assert.ok(route.includes("customerCredential(request)")&&route.includes("credential.transport==='cookie'"),'Cookie orders need CSRF; verified native bearer does not');
 assert.ok(detail.includes("customerCredential(request)"),'Order tracking must support native verified bearer');
 const migration=read('../../../services/api/sql/018_customer_checkout_foundation.sql');
-const migrate=read('../../../services/api/src/migrate.ts');
+const migrate=read('../../../services/api/src/migration-list.ts');
 for(const [name,s,required] of [
  ['POST API',route,['BQ_CUSTOMER_ORDERING_ENABLED','ordering_not_launched','customerFromToken','invalid_origin','pg_advisory_xact_lock','client_request_id','request_payload_hash','FOR SHARE','INSERT INTO order_items','INSERT INTO order_events','BEGIN','COMMIT','ROLLBACK']],
  ['GET API',detail,['BQ_CUSTOMER_ORDERING_ENABLED','customerFromToken','customer_id=$2','order_not_found','Cache-Control']],

@@ -5,7 +5,7 @@ import {assertOrderTransition,CheckoutError,isEarnedCommission} from '../app/lib
 
 const read=path=>readFileSync(fileURLToPath(new URL(path,import.meta.url)),'utf8');
 const migration=read('../../../services/api/sql/022_courier_delivery_foundation.sql');
-const migrator=read('../../../services/api/src/migrate.ts');
+const migrator=read('../../../services/api/src/migration-list.ts');
 const auth=read('../app/lib/courier-auth.ts');
 const assignment=read('../app/api/partner/orders/[id]/courier/route.ts');
 const pickups=read('../app/api/courier/orders/[id]/pickup/route.ts');

@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 const read=path=>readFileSync(fileURLToPath(new URL(path,import.meta.url)),'utf8');
 const migration=read('../../../services/api/sql/023_customer_classifieds_foundation.sql');
-const migrator=read('../../../services/api/src/migrate.ts');
+const migrator=read('../../../services/api/src/migration-list.ts');
 const owner=read('../app/api/my-classifieds/route.ts');
 const update=read('../app/api/my-classifieds/[id]/route.ts');
 const admin=read('../app/api/admin/classifieds/[id]/route.ts');
