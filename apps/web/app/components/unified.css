@@ -203,3 +203,23 @@ html{scroll-behavior:smooth}
  .bq-unified-shell .bq-auto-card{animation:none;transition:none}
  .bq-unified-shell .bq-auto-card-icon,.bq-unified-shell .bq-auto-card-arrow,.bq-unified-shell .bq-auto-back{transition:none}
 }
+
+/* Mobile polish for the actual directory and home components. Preserve the Figma logo, theme and route structure. */
+@media(max-width:700px){
+ .bq-figma-app .bq-figma-top{width:100%;min-width:0;gap:8px}
+ .bq-figma-app .bq-figma-top .bq-figma-location-trigger{flex:1 1 0;min-width:0;max-width:calc(100% - 52px)}
+ .bq-figma-app .bq-figma-top-actions{flex:0 0 44px;min-width:44px}
+ .bq-figma-app .bq-figma-bell{width:44px;height:44px}
+ .bq-figma-app .bq-market-tabbar a{min-width:0;flex:1 1 0;text-align:center}
+ .bq-figma-app .bq-market-tabbar a>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .bq-unified-shell .bq-services-hub{padding-top:10px}
+ .bq-unified-shell .bq-services-hub .bq-directory-back{padding:4px 0}
+ .bq-unified-shell .bq-services-hub .bq-directory-heading{margin:13px 0 19px}
+ .bq-unified-shell .bq-services-hub .bq-directory-heading h1{font-size:30px;line-height:1.13;margin-bottom:7px}
+ .bq-unified-shell .bq-services-hub .bq-directory-heading p{font-size:12px;line-height:1.45}
+ .bq-unified-shell .bq-services-simple .bq-shop-simple-trigger{min-height:70px;padding:12px 14px;gap:12px}
+ .bq-unified-shell .bq-services-simple .bq-shop-simple-icon{width:42px;height:42px;border-radius:12px}
+ .bq-unified-shell .bq-services-simple .bq-shop-simple-copy strong{font-size:14px;line-height:1.26}
+ .bq-unified-shell .bq-services-simple .bq-shop-simple-copy small{font-size:11px;line-height:1.38}
+ .bq-unified-shell .bq-services-simple .bq-shop-simple-options{grid-template-columns:1fr;padding:0 12px 14px 68px}
+}

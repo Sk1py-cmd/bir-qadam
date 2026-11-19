@@ -107,3 +107,9 @@
 .bq-apply-kind-options .is-selected .bq-apply-kind-check{opacity:1}
 @media(max-width:450px){.bq-apply-kind-options{grid-template-columns:1fr 1fr;gap:8px}.bq-apply-form .bq-apply-kind-options label{padding:10px 8px;gap:7px;min-height:69px;font-size:11px}.bq-apply-kind-icon{width:31px;height:31px}.bq-apply-kind-icon svg{width:17px;height:17px}.bq-apply-kind-check{width:14px;height:14px}}
 @media(prefers-reduced-motion:reduce){.bq-apply-kind-options label{transition:none}}
+
+/* Existing partner sign-in destination, visually consistent with the application flow. */
+.bq-apply-portal-link{margin:22px auto 10px;text-align:center}
+.bq-apply-portal-link a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 15px;border:1px solid var(--border);border-radius:12px;color:var(--ink);background:var(--card);font-size:12px;font-weight:760;text-decoration:none}
+.bq-apply-portal-link a:hover{border-color:var(--accent-strong)}
+.bq-apply-portal-link a:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}

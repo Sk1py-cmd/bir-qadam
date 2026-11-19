@@ -1,0 +1,73 @@
+name: Customer checkout verification
+on:
+  pull_request:
+    paths:
+      - 'apps/web/app/api/orders/**'
+      - 'apps/web/app/lib/customer-order.*'
+      - 'apps/web/app/partners/**'
+      - 'apps/web/app/apply/**'
+      - 'apps/web/app/admin/**'
+      - 'apps/web/app/page.tsx'
+      - 'apps/web/scripts/test-role-screens.mjs'
+      - 'apps/web/app/partner/**'
+      - 'apps/web/app/api/partner/**'
+      - 'apps/web/scripts/test-owner-products.mjs'
+      - 'apps/web/app/api/partner-applications/**'
+      - 'apps/web/app/api/admin/**'
+      - 'apps/web/app/lib/application-validation.ts'
+      - 'apps/web/scripts/test-regional-onboarding.mjs'
+      - 'services/api/sql/**'
+      - '.github/workflows/customer-checkout.yml'
+  workflow_dispatch:
+concurrency:
+  group: checkout-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+jobs:
+  onboarding:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: onboarding_test
+          POSTGRES_PASSWORD: local_ci_test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      BQ_CHECKOUT_ONLY: '1'
+      BQ_CUSTOMER_ORDERING_ENABLED: 'true'
+      BQ_PARTNER_PORTAL_ENABLED: 'true'
+      BQ_DELIVERY_ENABLED: 'true'
+      DATABASE_URL: postgres://postgres:local_ci_test@localhost:5432/onboarding_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply schema to disposable database
+        run: |
+          for migration in services/api/sql/[0-9][0-9][0-9]_*.sql; do
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration"
+          done
+      - name: Install web dependencies
+        working-directory: apps/web
+        run: npm install --workspaces=false
+      - name: Prepare browser checks
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bq-browser" playwright@1.56.1
+          "$RUNNER_TEMP/bq-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Exercise regional partner onboarding
+        working-directory: apps/web
+        run: |
+          npx --no-install next dev > "$RUNNER_TEMP/web.log" 2>&1 &
+          trap 'tail -80 "$RUNNER_TEMP/web.log"' ERR
+          for attempt in {1..40}; do
+            if curl -fsS http://localhost:3000/apply -o /dev/null; then break; fi
+            sleep 2
+          done
+          timeout 240s node scripts/test-role-screens.mjs

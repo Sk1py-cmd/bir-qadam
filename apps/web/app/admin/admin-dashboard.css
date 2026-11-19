@@ -80,7 +80,7 @@
 .bq-console-avatar{
  flex:0 0 37px;height:37px;border-radius:12px;
  display:grid;place-items:center;
- background:#25292b;color:var(--cq-lime);font-size:12px;letter-spacing:.04em;font-weight:820;
+ background:var(--accent);color:var(--accent-on);
 }
 .bq-console-profile-detail{min-width:0;display:flex;flex-direction:column;gap:5px}
 .bq-console-profile-detail strong{
@@ -790,3 +790,27 @@
  .bq-console-showcase-active,.bq-console-showcase-symbol-orbit{animation:none}
  .bq-console-hero-chip,.bq-console-showcase-tab,.bq-console-showcase-tab span{transition:none}
 }
+
+/* Keyboard, arrows and real touch swipe for authenticated admin showcase. */
+.bq-console-showcase{touch-action:pan-y}
+.bq-console-showcase:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.bq-console-showcase-controls{display:flex;align-items:center;gap:7px;flex:none}
+.bq-console-showcase-arrow{display:grid;place-items:center;width:32px;height:32px;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:rgba(255,255,255,.055);color:#f5f7f4;cursor:pointer}
+.bq-console-showcase-arrow:hover{background:rgba(255,255,255,.16)}
+.bq-console-showcase-arrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:390px){.bq-console-showcase{padding-left:14px;padding-right:14px}.bq-console-showcase-controls{gap:3px}.bq-console-showcase-arrow{width:27px;height:29px}.bq-console-showcase-footer>span{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.bq-console-showcase-arrow{transition:none}}
+
+/* Restricted regional workspace – recognizable, compact, without exposing global data. */
+.bq-console-region-assignments{margin:0 0 18px;padding:19px 20px;border:1px solid var(--cq-line,#e4e8e5);border-radius:18px;background:var(--cq-card,#fff);color:var(--cq-text,#1f2b26)}
+.bq-console-region-title{display:flex;gap:11px;align-items:flex-start}
+.bq-console-region-title>svg{color:var(--accent);flex:none;margin-top:2px}
+.bq-console-region-title>div{display:flex;flex-direction:column;gap:4px}
+.bq-console-region-title strong{font-size:15px;font-weight:780}
+.bq-console-region-title small{font-size:12px;line-height:1.5;color:var(--cq-muted,#68766e)}
+.bq-console-region-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.bq-console-region-pills span{border-radius:11px;padding:8px 12px;font-size:12px;font-weight:710;background:var(--cq-chip,#f2f5ef);border:1px solid var(--cq-line,#e4e8e5)}
+.bq-console-region-empty{font-size:13px;line-height:1.6;margin:13px 0 2px;color:var(--cq-muted,#68766e)}
+@media(max-width:450px){.bq-console-region-assignments{padding:16px;margin-bottom:13px}.bq-console-region-pills span{font-size:11px}}
+
+.bq-console-avatar img{display:block;max-width:25px;height:auto}

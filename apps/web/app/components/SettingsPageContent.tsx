@@ -1,72 +1,101 @@
 'use client';
-import {useState} from 'react';
-import {ArrowLeft,Check,ChevronRight,Languages,Moon,Monitor,Palette,Sun} from 'lucide-react';
+
+import Link from 'next/link';
+import {ArrowLeft,Check,Languages,Monitor,Moon,Palette,Pipette,SlidersHorizontal,Sun} from 'lucide-react';
 import {T,useLanguage,translate} from './Language';
 import {useAppearance,PALETTES,isHex,type AppearanceMode,type Palette as PaletteType} from './AppearanceProvider';
 
-type View='main'|'language'|'appearance'|'colors';
-const languages=[{id:'uz',name:"O‘zbekcha"},{id:'ru',name:'Русский'},{id:'en',name:'English'}] as const;
+const languages=[{id:'uz',name:'O‘zbekcha',short:'UZ'},{id:'ru',name:'Русский',short:'RU'},{id:'en',name:'English',short:'EN'}] as const;
 const modes=[{id:'light',Icon:Sun,key:'settings.light'},{id:'dark',Icon:Moon,key:'settings.dark'},{id:'system',Icon:Monitor,key:'settings.system'}] as const;
-const paletteKeys:Record<PaletteType,'settings.palette.lime'|'settings.palette.ocean'|'settings.palette.rose'|'settings.palette.terracotta'|'settings.palette.violet'>={
- lime:'settings.palette.lime',ocean:'settings.palette.ocean',rose:'settings.palette.rose',terracotta:'settings.palette.terracotta',violet:'settings.palette.violet'
+const paletteNames:Record<PaletteType,'settings.palette.lime'|'settings.palette.ocean'|'settings.palette.rose'|'settings.palette.terracotta'|'settings.palette.violet'>={
+ lime:'settings.palette.lime',ocean:'settings.palette.ocean',rose:'settings.palette.rose',
+ terracotta:'settings.palette.terracotta',violet:'settings.palette.violet'
 };
+
 export default function SettingsPageContent(){
- const [view,setView]=useState<View>('main');
  const {locale,setLocale}=useLanguage();
  const {palette,setPalette,mode,setMode,custom,setCustom,customEnabled,setCustomEnabled}=useAppearance();
  const accent=customEnabled?custom:PALETTES[palette];
- const currentColorName=customEnabled?translate('settings.custom',locale):translate(paletteKeys[palette],locale);
- const modeLabel=modes.find(m=>m.id===mode)?.key??'settings.system';
- const title=view==='language'?'settings.language':view==='appearance'?'settings.appearance':view==='colors'?'settings.colorTitle':'settings.open';
- const setLanguage=(value:'uz'|'ru'|'en')=>{setLocale(value);setView('main')};
- const setAppearance=(value:AppearanceMode)=>{setMode(value);setView('main')};
- const setAccent=(value:PaletteType)=>{setPalette(value);setCustomEnabled(false);setView('main')};
- return <section className="bq-app-settings" aria-labelledby="bq-settings-page-title">
-  <header className="bq-app-settings-heading">
-   {view!=='main'&&<button type="button" className="bq-app-settings-back" onClick={()=>setView('main')} aria-label={translate('settings.back',locale)}><ArrowLeft size={19}/></button>}
-   <h1 id="bq-settings-page-title"><T k={title}/></h1>
+ const currentColor=customEnabled?translate('settings.custom',locale):translate(paletteNames[palette],locale);
+ const currentMode=modes.find(item=>item.id===mode)?.key??'settings.system';
+ const selectPalette=(id:PaletteType)=>{setPalette(id);setCustomEnabled(false)};
+ const selectMode=(id:AppearanceMode)=>setMode(id);
+
+ return <section className="bq-app-settings bq-settings-modern" aria-labelledby="bq-settings-page-title">
+  <Link className="bq-settings-modern-back" href="/profile">
+   <ArrowLeft size={16} aria-hidden="true"/><T k="figma.profile"/>
+  </Link>
+  <header className="bq-settings-modern-header">
+   <span className="bq-settings-modern-eyebrow">BIR QADAM</span>
+   <h1 id="bq-settings-page-title"><T k="settings.open"/></h1>
+   <p><T k="settings.subtitle"/></p>
   </header>
-  {view!=='main'&&<p className="bq-app-settings-guide"><T k={view==='language'?'settings.languageGuide':view==='appearance'?'settings.appearanceGuide':'settings.colorGuide'}/></p>}
-  {view==='main'&&<>
-   <div className="bq-app-settings-list">
-    <button type="button" className="bq-app-settings-row" onClick={()=>setView('language')}>
-     <span className="bq-app-settings-icon"><Languages size={19}/></span><span className="bq-app-settings-label"><T k="settings.language"/></span>
-     <span className="bq-app-settings-value">{languages.find(l=>l.id===locale)?.name}</span><ChevronRight size={17} className="bq-app-settings-chevron"/>
-    </button>
-    <button type="button" className="bq-app-settings-row" onClick={()=>setView('appearance')}>
-     <span className="bq-app-settings-icon"><Moon size={19}/></span><span className="bq-app-settings-label"><T k="settings.appearance"/></span>
-     <span className="bq-app-settings-value"><T k={modeLabel}/></span><ChevronRight size={17} className="bq-app-settings-chevron"/>
-    </button>
-    <button type="button" className="bq-app-settings-row" onClick={()=>setView('colors')}>
-     <span className="bq-app-settings-icon"><Palette size={19}/></span><span className="bq-app-settings-label"><T k="settings.colorTitle"/></span>
-     <span className="bq-app-settings-value"><span className="bq-app-settings-color-dot" style={{backgroundColor:accent}}/>{currentColorName}</span><ChevronRight size={17} className="bq-app-settings-chevron"/>
-    </button>
+
+  <div className="bq-settings-modern-summary" aria-live="polite">
+   <span className="bq-settings-modern-summary-icon"><SlidersHorizontal size={19} aria-hidden="true"/></span>
+   <span className="bq-settings-modern-summary-text">
+    <strong><T k="settings.currentStyle"/></strong>
+    <small><T k={currentMode}/> · {currentColor}</small>
+   </span>
+   <span className="bq-settings-modern-summary-accent" style={{backgroundColor:accent}} aria-hidden="true"/>
+  </div>
+
+  <div className="bq-settings-modern-grid">
+   <section className="bq-settings-modern-panel" aria-labelledby="bq-settings-language-title">
+    <header className="bq-settings-modern-panel-title">
+     <span className="bq-settings-modern-panel-icon"><Languages size={19} aria-hidden="true"/></span>
+     <span><h2 id="bq-settings-language-title"><T k="settings.language"/></h2><p><T k="settings.languageNote"/></p></span>
+    </header>
+    <div className="bq-settings-modern-language-options" role="group" aria-label={translate('settings.language',locale)}>
+     {languages.map(lang=><button type="button" key={lang.id} aria-pressed={locale===lang.id}
+      onClick={()=>setLocale(lang.id)} className={locale===lang.id?'is-selected':''}>
+      <span>{lang.name}</span><small>{lang.short}</small>
+     </button>)}
+    </div>
+   </section>
+
+   <section className="bq-settings-modern-panel" aria-labelledby="bq-settings-theme-title">
+    <header className="bq-settings-modern-panel-title">
+     <span className="bq-settings-modern-panel-icon"><Moon size={19} aria-hidden="true"/></span>
+     <span><h2 id="bq-settings-theme-title"><T k="settings.appearance"/></h2><p><T k="settings.modeNote"/></p></span>
+    </header>
+    <div className="bq-settings-modern-mode-options" role="group" aria-label={translate('settings.appearance',locale)}>
+     {modes.map(({id,Icon,key})=><button type="button" key={id} aria-pressed={mode===id}
+      onClick={()=>selectMode(id)} className={mode===id?'is-selected':''}>
+      <Icon size={20} aria-hidden="true"/><span><T k={key}/></span>
+     </button>)}
+    </div>
+   </section>
+  </div>
+
+  <section className="bq-settings-modern-panel bq-settings-modern-color-panel" aria-labelledby="bq-settings-colors-title">
+   <header className="bq-settings-modern-panel-title">
+    <span className="bq-settings-modern-panel-icon"><Palette size={19} aria-hidden="true"/></span>
+    <span><h2 id="bq-settings-colors-title"><T k="settings.colorTitle"/></h2><p><T k="settings.paletteNote"/></p></span>
+   </header>
+   <div className="bq-settings-modern-colors" role="group" aria-label={translate('settings.colorTitle',locale)}>
+    {(Object.keys(PALETTES) as PaletteType[]).map(id=><button type="button" key={id}
+     aria-label={translate(paletteNames[id],locale)} aria-pressed={!customEnabled&&palette===id}
+     className={'bq-settings-modern-color'+(!customEnabled&&palette===id?' is-selected':'')}
+     onClick={()=>selectPalette(id)}>
+      <span className="bq-settings-modern-color-circle" style={{backgroundColor:PALETTES[id]}}>
+       {!customEnabled&&palette===id&&<Check size={19} strokeWidth={2.5} aria-hidden="true"/>}
+      </span>
+      <small><T k={paletteNames[id]}/></small>
+     </button>)}
+    <label className={'bq-settings-modern-color bq-settings-modern-custom'+(customEnabled?' is-selected':'')}>
+     <span className="bq-settings-modern-color-circle bq-settings-modern-custom-circle" style={{backgroundColor:custom}}>
+      <Pipette size={19} aria-hidden="true"/>
+     </span>
+     <small><T k="settings.custom"/></small>
+     <input type="color" value={custom} aria-label={translate('settings.custom',locale)}
+      onChange={event=>{if(isHex(event.target.value)){setCustom(event.target.value);setCustomEnabled(true)}}}/>
+    </label>
    </div>
-   <p className="bq-app-settings-footnote"><Check size={15}/><T k="settings.autoSaved"/></p>
-  </>}
-  {view==='language'&&<div className="bq-app-settings-options">
-   {languages.map(l=><button type="button" key={l.id} className="bq-app-settings-option" aria-pressed={locale===l.id} onClick={()=>setLanguage(l.id)}>
-    <span>{l.name}</span><small>{l.id.toUpperCase()}</small>{locale===l.id&&<Check size={18}/>}
-   </button>)}
-  </div>}
-  {view==='appearance'&&<div className="bq-app-settings-options">
-   {modes.map(({id,Icon,key})=><button type="button" key={id} className="bq-app-settings-option" aria-pressed={mode===id} onClick={()=>setAppearance(id)}>
-    <Icon size={20}/><span><T k={key}/></span>{mode===id&&<Check size={18}/>}
-   </button>)}
-  </div>}
-  {view==='colors'&&<>
-   <div className="bq-app-settings-colors" role="group" aria-label={translate('settings.colors',locale)}>
-    {(Object.keys(PALETTES) as PaletteType[]).map(id=><button type="button" key={id} className="bq-app-settings-color" aria-label={translate(paletteKeys[id],locale)} aria-pressed={!customEnabled&&palette===id} onClick={()=>setAccent(id)}>
-     <span style={{backgroundColor:PALETTES[id]}}>{!customEnabled&&palette===id&&<Check size={18}/>}</span>
-     <small><T k={paletteKeys[id]}/></small>
-    </button>)}
-   </div>
-   <label className="bq-app-settings-custom">
-    <span><T k="settings.custom"/></span>
-    <span className="bq-app-settings-custom-picker"><span style={{backgroundColor:custom}}/><input type="color" value={custom} aria-label={translate('settings.custom',locale)} onChange={e=>{if(isHex(e.target.value)){setCustom(e.target.value);setCustomEnabled(true)}}}/></span>
-   </label>
-   <p className="bq-app-settings-footnote"><T k="settings.help"/></p>
-   {customEnabled&&<button type="button" className="bq-app-settings-color-return" onClick={()=>setView('main')}><T k="settings.back"/></button>}
-  </>}
+  </section>
+  <footer className="bq-settings-modern-footer">
+   <span><Check size={16} aria-hidden="true"/><T k="settings.autoSaved"/></span>
+   <p><T k="settings.help"/></p>
+  </footer>
  </section>;
 }

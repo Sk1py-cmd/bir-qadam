@@ -1,0 +1,89 @@
+name: BIR QADAM database contract checks
+
+on:
+  pull_request:
+    paths:
+      - 'services/api/**'
+      - 'apps/web/app/partner/**'
+      - 'apps/web/scripts/check-partner-showcase.mjs'
+      - 'apps/web/app/layout.tsx'
+      - 'package*.json'
+      - '.github/workflows/database-contract.yml'
+  push:
+    branches:
+      - 'feat/regional-admin-billing-foundation'
+    paths:
+      - 'services/api/**'
+      - 'apps/web/app/partner/**'
+      - 'apps/web/scripts/check-partner-showcase.mjs'
+      - 'apps/web/app/layout.tsx'
+      - 'package*.json'
+      - '.github/workflows/database-contract.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: birqadam_test
+          POSTGRES_PASSWORD: temporary_ci_only
+          POSTGRES_DB: birqadam_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U birqadam_test -d birqadam_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgres://birqadam_test:temporary_ci_only@localhost:5432/birqadam_test
+      BQ_TEST_ISOLATED_DB: 'yes'
+      NODE_ENV: test
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Validate migration order and files
+        run: npm run test:migrations
+      - name: Apply schema to disposable PostgreSQL
+        run: npm run db:migrate
+      - name: Verify required schema
+        run: npm run db:check
+      - name: Verify region boundaries and draft approval lifecycle
+        run: node --import tsx --test services/api/src/marketplace-flow.integration.test.ts
+      - name: Typecheck API
+        run: npm run typecheck -w @birqadam/api
+      - name: Check web application TypeScript
+        run: npx tsc --noEmit --project apps/web/tsconfig.json
+      # Vercel builds the actual deployment. npm install without a root lockfile in
+      # ephemeral CI can resolve duplicate React instances and break /500 prerender.
+      - name: Start Next.js on disposable PostgreSQL
+        run: |
+          npm run dev:web > /tmp/bq-next.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3000/profile >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/bq-next.log
+          exit 1
+      - name: Smoke test animated partner login and stylesheet
+        run: node apps/web/scripts/check-partner-showcase.mjs
+      - name: Test real HTTP application, invite, ownership and offer moderation
+        run: |
+          node --import tsx --test services/api/src/partner-http.integration.test.ts || {
+            tail -n 160 /tmp/bq-next.log
+            exit 1
+          }

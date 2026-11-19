@@ -1,0 +1,63 @@
+.bq-figma-app .bq-my-ads{max-width:790px;margin:0 auto;padding:23px 0 98px;color:var(--figma-ink)}
+.bq-my-ads-head{display:block;margin-bottom:20px}
+.bq-my-ads-head h1{font-size:clamp(28px,4vw,34px);line-height:1.15;letter-spacing:-.04em;margin:5px 0 8px}
+.bq-my-ads-head p{color:var(--figma-muted);font-size:13px;margin:0;line-height:1.5}
+.bq-my-ads-note{display:flex;align-items:flex-start;gap:11px;background:var(--figma-surface);border:1px solid var(--figma-line);border-radius:14px;padding:14px 16px;color:var(--figma-muted);font-size:12px;line-height:1.5}
+.bq-my-ads-note svg{flex:0 0 19px;color:var(--accent-strong)}
+.bq-my-ads-locked,.bq-my-ads-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;min-height:230px;padding:30px 22px;border:1px solid var(--figma-line);background:var(--figma-nav);border-radius:17px;margin-top:15px}
+.bq-my-ads-locked>svg,.bq-my-ads-empty>svg{color:var(--figma-muted)}
+.bq-my-ads-locked p,.bq-my-ads-empty p{max-width:470px;font-size:12px;color:var(--figma-muted);line-height:1.6;margin:0}
+.bq-my-ads-empty h2{font-size:17px;line-height:1.3;margin:0}
+.bq-my-ads-locked a,.bq-my-ads-locked button{display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border:1px solid var(--figma-line);background:var(--figma-surface);border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;color:var(--figma-ink)}
+.bq-my-ads-actions{display:flex;justify-content:space-between;gap:12px;margin:20px 0 13px}
+.bq-my-ads-actions button,.bq-my-ads-form-actions button,.bq-my-ads-item-actions button{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:10px 14px;background:var(--figma-nav);border:1px solid var(--figma-line);border-radius:10px;color:var(--figma-ink);font:inherit;font-size:12px;font-weight:730;cursor:pointer}
+.bq-my-ads-actions button:first-child,.bq-my-ads-form-actions button[type=submit]{background:var(--accent);color:#1b1c12;border-color:transparent}
+.bq-my-ads-actions button:disabled,.bq-my-ads-form-actions button:disabled,.bq-my-ads-item-actions button:disabled{opacity:.5;cursor:wait}
+.bq-my-ads-form{border:1px solid var(--figma-line);background:var(--figma-nav);border-radius:17px;padding:20px;margin:15px 0}
+.bq-my-ads-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.bq-my-ads-form-grid label{display:flex;flex-direction:column;gap:7px;min-width:0;font-weight:730;font-size:12px}
+.bq-my-ads-form-grid .bq-my-ads-wide{grid-column:1/-1}
+.bq-my-ads-form-grid :is(input,select,textarea){min-width:0;width:100%;font:inherit;font-weight:470;font-size:13px;border:1px solid var(--figma-line);border-radius:10px;background:var(--figma-surface);color:var(--figma-ink);padding:11px 12px;outline:none}
+.bq-my-ads-form-grid :is(input,select,textarea):focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+.bq-my-ads-form-grid textarea{resize:vertical}
+.bq-my-ads-photo-note{display:flex;align-items:center;gap:9px;margin:15px 0;color:var(--figma-muted);font-size:11px;line-height:1.5}
+.bq-my-ads-form-actions{display:flex;flex-wrap:wrap;gap:9px}
+.bq-my-ads-list{display:grid;gap:10px}
+.bq-my-ads-item{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;background:var(--figma-nav);border:1px solid var(--figma-line);border-radius:15px;padding:15px 17px}
+.bq-my-ads-item-copy{min-width:0;flex:1}
+.bq-my-ads-item-copy h2{font-size:15px;margin:8px 0 5px;overflow-wrap:anywhere}
+.bq-my-ads-item-copy p{font-size:11px;color:var(--figma-muted);margin:0}
+.bq-my-ads-status{display:inline-block;border-radius:99px;padding:5px 9px;background:var(--figma-surface);color:var(--figma-muted);font-size:10px;font-weight:760}
+.bq-my-ads-status.is-approved{color:var(--figma-ink);background:color-mix(in srgb,var(--accent) 19%,var(--figma-surface))}
+.bq-my-ads-item-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.bq-my-ads-item-actions>span{color:var(--figma-muted);font-size:11px;max-width:200px}
+.bq-my-ads-error{font-size:12px;color:#b42318}
+.bq-my-ads :is(button,a):focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
+@media(max-width:660px){.bq-figma-app .bq-my-ads{padding:17px 0 90px}.bq-my-ads-form{padding:14px}.bq-my-ads-form-grid{grid-template-columns:1fr;gap:11px}.bq-my-ads-item{padding:14px;align-items:flex-start;flex-direction:column}.bq-my-ads-item-actions{width:100%}}
+
+
+/* Compact image gallery with up to ten files and individual previews. */
+.bq-my-ads-gallery{margin:16px 0 18px;padding:17px;border:1px solid var(--figma-line);border-radius:14px;background:var(--figma-surface)}
+.bq-my-ads-gallery-head{display:flex;flex-direction:column;gap:4px;margin-bottom:13px}
+.bq-my-ads-gallery-head strong{font-size:13px;line-height:1.3}
+.bq-my-ads-gallery-head small{font-size:11px;line-height:1.5;color:var(--figma-muted)}
+.bq-my-ads-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bq-my-ads-gallery-grid>img{width:100%;height:115px;object-fit:cover;display:block;border:1px solid var(--figma-line);border-radius:12px}
+.bq-my-ads-photo-add{display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:7px;min-height:115px;border-radius:12px;border:1px dashed var(--figma-muted);color:var(--figma-ink);font-size:11px;line-height:1.35;font-weight:720;cursor:pointer;padding:10px;background:var(--figma-nav)}
+.bq-my-ads-photo-add:hover{border-color:var(--accent-strong)}
+.bq-my-ads-photo-add:focus-within{outline:2px solid var(--accent-strong);outline-offset:2px}
+.bq-my-ads-photo-add input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.bq-my-ads-photo-clear{display:inline-flex;align-items:center;margin-top:10px;border:0;background:transparent;color:var(--figma-muted);font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;padding:5px}
+@media(max-width:660px){.bq-my-ads-gallery{padding:12px}.bq-my-ads-gallery-grid{gap:7px}.bq-my-ads-gallery-grid>img,.bq-my-ads-photo-add{min-height:85px;height:85px}.bq-my-ads-photo-add{font-size:10px}}
+
+.bq-my-ads-demo-notice{display:flex;align-items:flex-start;gap:10px;margin:16px 0 0;padding:13px 15px;border:1px solid var(--figma-line);background:var(--figma-surface);border-radius:12px;color:var(--figma-muted);font-size:12px;line-height:1.55}
+.bq-my-ads-demo-notice svg{flex:0 0 17px;color:var(--accent-strong)}
+.bq-my-ads-locked a+a{margin-top:0}
+
+
+/* Newly selected images can be removed individually before submitting. */
+.bq-my-ads-preview{position:relative;min-width:0;height:115px;border:1px solid var(--figma-line);border-radius:12px;overflow:hidden}
+.bq-my-ads-preview>img{width:100%;height:100%;object-fit:cover;display:block}
+.bq-my-ads-preview>button{position:absolute;top:5px;right:5px;display:grid;place-items:center;width:27px;height:27px;min-width:27px;padding:0;border:1px solid rgba(0,0,0,.14);border-radius:9px;background:#fff;color:#151515;cursor:pointer}
+.bq-my-ads-preview>button:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+@media(max-width:660px){.bq-my-ads-preview{height:85px}.bq-my-ads-preview>button{top:3px;right:3px}}

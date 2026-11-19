@@ -1,0 +1,15 @@
+/* Education quick access preserves the existing Figma-derived customer home. */
+.bq-figma-app .bq-home-education-strip{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:12px;padding:15px;margin-top:16px;border:1px solid var(--figma-category-stroke);border-radius:20px;background:var(--figma-surface)}
+.bq-figma-app .bq-home-education-intro{display:flex;align-items:center;gap:12px;min-width:0;color:var(--figma-ink);text-decoration:none}
+.bq-figma-app .bq-home-education-icon{display:grid;place-items:center;flex-shrink:0;width:47px;height:47px;background:var(--figma-raised);border:1px solid var(--figma-line);border-radius:14px}
+.bq-figma-app .bq-home-education-title{display:flex;flex-direction:column;gap:4px;min-width:0}
+.bq-figma-app .bq-home-education-title strong{font-size:16px;font-weight:800;letter-spacing:-.025em}
+.bq-figma-app .bq-home-education-title small{font-size:11px;color:var(--figma-muted);line-height:1.35}
+.bq-figma-app .bq-home-education-arrow{color:var(--figma-muted);flex-shrink:0}
+.bq-figma-app .bq-home-education-links{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:7px}
+.bq-figma-app .bq-home-education-links a{display:inline-flex;gap:6px;align-items:center;justify-content:center;min-height:39px;padding:9px 10px;background:var(--figma-raised);border:1px solid var(--figma-line);color:var(--figma-ink);border-radius:12px;text-decoration:none;font-size:11px;font-weight:730;transition:border-color .18s ease}
+.bq-figma-app .bq-home-education-links a:hover{border-color:var(--accent-strong)}
+.bq-figma-app .bq-home-education-links a:focus-visible,.bq-figma-app .bq-home-education-intro:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
+@media(max-width:700px){.bq-figma-app .bq-home-education-strip{grid-template-columns:1fr;gap:12px;padding:13px}.bq-figma-app .bq-home-education-links{justify-content:stretch}.bq-figma-app .bq-home-education-links a{flex:1 1 auto}}
+@media(max-width:360px){.bq-figma-app .bq-home-education-links a{font-size:10px;padding-inline:6px;gap:5px}.bq-figma-app .bq-home-education-title strong{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.bq-figma-app .bq-home-education-links a{transition:none}}

@@ -5,8 +5,10 @@ import {ArrowLeft,ArrowRight,CheckCircle2,Handshake,ShieldCheck,Store,UtensilsCr
 import MarketplaceChrome from '../components/MarketplaceChrome';
 import {useLanguage} from '../components/Language';
 import './apply.css';
+import {UZ_REGIONS} from '../lib/uzbekistan-locations';
 import MediaPicker from '../components/MediaPicker';
 const dictionary={
+ partnerPortal:{ru:'Уже подключены? Кабинет партнёра',uz:'Hamkormisiz? Hamkor kabinetiga o‘ting',en:'Already a partner? Open your workspace'},
  eyebrow:{ru:'ПАРТНЁРСТВО / BIR QADAM',uz:'HAMKORLIK / BIR QADAM',en:'PARTNERSHIP / BIR QADAM'},
  title:{ru:'Присоединяйтесь к BIR QADAM.',uz:'BIR QADAM hamkori bo‘ling.',en:'Join BIR QADAM.'},
  subtitle:{ru:'Для магазинов, кафе, салонов, мастеров и других независимых компаний по всему Узбекистану.',uz:'Butun O‘zbekiston bo‘ylab do‘kon, kafe, salon, usta va mustaqil bizneslar uchun.',en:'For independent shops, cafés, salons, skilled professionals and businesses across Uzbekistan.'},
@@ -15,6 +17,8 @@ const dictionary={
  phone:{ru:'Телефон для связи (+998)',uz:'Bog‘lanish telefoni (+998)',en:'Contact phone (+998)'},
  kind:{ru:'Тип деятельности',uz:'Faoliyat turi',en:'Business type'},
  category:{ru:'Направление',uz:'Yo‘nalish',en:'Category'},
+ region:{ru:'Область или город республиканского подчинения',uz:'Hudud',en:'Region'},
+ chooseRegion:{ru:'Выберите регион',uz:'Hududni tanlang',en:'Choose a region'},
  city:{ru:'Город или район',uz:'Shahar yoki tuman',en:'City or district'},
  address:{ru:'Адрес (необязательно)',uz:'Manzil (ixtiyoriy)',en:'Address (optional)'},
  description:{ru:'Расскажите о вашем бизнесе (необязательно)',uz:'Biznesingiz haqida yozing (ixtiyoriy)',en:'About your business (optional)'},
@@ -55,6 +59,9 @@ const dictionary={
  delivery:{ru:'Доставка',uz:'Yetkazib berish',en:'Delivery'},
  cafe:{ru:'Кафе',uz:'Kafe',en:'Café'},
  other_services:{ru:'Другие услуги',uz:'Boshqa xizmatlar',en:'Other services'},
+ education_courses:{ru:'Учебные курсы',uz:'O‘quv kurslari',en:'Courses'},
+ education_tutors:{ru:'Репетиторы',uz:'Repetitorlar',en:'Tutors'},
+ education_schools:{ru:'Частные школы',uz:'Xususiy maktablar',en:'Private schools'},
  stepOne:{ru:'О бизнесе',uz:'Biznes haqida',en:'Business details'},
  stepTwo:{ru:'Фотографии',uz:'Suratlar',en:'Photos'},
  stepThree:{ru:'Проверка',uz:'Tekshirish',en:'Review'},
@@ -70,14 +77,14 @@ const dictionary={
  saved:{ru:'Текст анкеты сохраняется в этом браузере. Фотографии после обновления нужно выбрать снова.',uz:'Matn brauzerda saqlanadi. Sahifa yangilangach suratlarni qayta tanlang.',en:'Your text is saved in this browser. Re-select photos after refreshing.'},
 } as const;
 const types=['store','restaurant','hotel','service'] as const;
-const categories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services'] as const;
-type Draft={name:string;contactName:string;phone:string;kind:typeof types[number];category:typeof categories[number];city:string;address:string;description:string;consent:boolean;website:string};
+const categories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services','education_courses','education_tutors','education_schools'] as const;
+type Draft={name:string;contactName:string;phone:string;kind:typeof types[number];category:typeof categories[number];regionCode:string;city:string;address:string;description:string;consent:boolean;website:string};
 const categoryChoices:Record<Draft['kind'],readonly Draft['category'][]>={
  store:['other'],restaurant:['cafe','other'],hotel:['other'],
- service:['other_services','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','other']
+ service:['other_services','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','education_courses','education_tutors','education_schools','other']
 };
 const defaultCategory:Record<Draft['kind'],Draft['category']>={store:'other',restaurant:'cafe',hotel:'other',service:'other_services'};
-const initial:Draft={name:'',contactName:'',phone:'',kind:'store',category:'other',city:'',address:'',description:'',consent:false,website:''};
+const initial:Draft={name:'',contactName:'',phone:'',kind:'store',category:'other',regionCode:'',city:'',address:'',description:'',consent:false,website:''};
 export default function PartnerApplication(){
  const {locale}=useLanguage();
  const t=(key:keyof typeof dictionary)=>dictionary[key][locale];
@@ -104,6 +111,7 @@ export default function PartnerApplication(){
      name:typeof parsed.name==='string'?parsed.name.slice(0,120):'',
      contactName:typeof parsed.contactName==='string'?parsed.contactName.slice(0,120):'',
      phone:typeof parsed.phone==='string'?parsed.phone.slice(0,20):'',
+     regionCode:UZ_REGIONS.find(r=>r.id===parsed.regionCode)?.id??'',
      city:typeof parsed.city==='string'?parsed.city.slice(0,100):'',
      address:typeof parsed.address==='string'?parsed.address.slice(0,250):'',
      description:typeof parsed.description==='string'?parsed.description.slice(0,1500):'',
@@ -116,7 +124,7 @@ export default function PartnerApplication(){
  },[]);
  useEffect(()=>{if(!ready||status==='success')return;try{localStorage.setItem('bq-partner-application-draft-v1',JSON.stringify({...form,website:''}))}catch{/* Private mode */}},[form,ready,status]);
  const checkDetails=()=>form.name.trim().length>=2&&form.contactName.trim().length>=2&&
-  /^\+998\d{9}$/.test(form.phone)&&form.city.trim().length>=2;
+  /^\+998\d{9}$/.test(form.phone)&&form.city.trim().length>=2&&UZ_REGIONS.some(r=>r.id===form.regionCode);
  const next=()=>{
   setError('');
   if(step===1&&!checkDetails()){setError('required');return}
@@ -179,6 +187,7 @@ export default function PartnerApplication(){
       </label>)}</div>
      </fieldset>
      {categoryChoices[form.kind].length>1&&<label>{t('category')}<select value={form.category} onChange={e=>setForm({...form,category:e.target.value as Draft['category']})}>{categoryChoices[form.kind].map(k=><option value={k} key={k}>{t(k)}</option>)}</select></label>}
+     <label>{t('region')}<select required value={form.regionCode} onChange={e=>setForm({...form,regionCode:e.target.value})}><option value="">{t('chooseRegion')}</option>{UZ_REGIONS.map(region=><option key={region.id} value={region.id}>{region[locale]}</option>)}</select></label>
      <label>{t('city')}<input required minLength={2} maxLength={100} value={form.city} onChange={e=>setForm({...form,city:e.target.value})}/></label>
      <label>{t('address')}<input maxLength={250} value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>
      <label>{t('description')}<textarea rows={3} maxLength={1500} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
@@ -198,6 +207,7 @@ export default function PartnerApplication(){
       <div><dt>{t('contact')}</dt><dd>{form.contactName}</dd></div>
       <div><dt>{t('phone')}</dt><dd>{form.phone}</dd></div>
       <div><dt>{t('kind')} · {t('category')}</dt><dd>{translate(form.kind)} · {translate(form.category)}</dd></div>
+      <div><dt>{t('region')}</dt><dd>{UZ_REGIONS.find(r=>r.id===form.regionCode)?.[locale]}</dd></div>
       <div><dt>{t('city')}</dt><dd>{form.city}{form.address?' · '+form.address:''}</dd></div>
       {form.description&&<div><dt>{t('description')}</dt><dd>{form.description}</dd></div>}
       <div><dt>{t('mediaSummary')}</dt><dd>{photoCount}</dd></div>
@@ -215,5 +225,6 @@ export default function PartnerApplication(){
     <p className="bq-apply-draft"><ShieldCheck size={14}/>{t('saved')}</p>
    </form>}
   </div>
+  <div className="bq-apply-portal-link"><Link href="/partner">{t('partnerPortal')}<ArrowRight size={16}/></Link></div>
  </main></MarketplaceChrome>;
 }

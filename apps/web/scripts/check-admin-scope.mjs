@@ -1,0 +1,69 @@
+// Fail the web build if a known administrative route loses its server-side
+// role/territory authorization guard. This is a structural regression check,
+// not a substitute for HTTP integration tests with real staged sessions.
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+
+const cases={
+ 'api/admin/partners/route.ts':["allowedAdminRegions(admin,'partners')"],
+ 'api/admin/partners/[id]/route.ts':['canManagePartner(admin,id)','allowedAdminRegions(admin,\'partners\')'],
+ 'api/admin/partners/[id]/media/route.ts':['canManagePartner(admin,id)'],
+ 'api/admin/partners/[id]/media/[mediaId]/route.ts':['canManagePartner(admin,id)'],
+ 'api/admin/partners/[id]/offers/route.ts':['canManagePartner(admin,id)'],
+ 'api/admin/partners/[id]/offers/[offerId]/route.ts':['canManagePartner(admin,id)'],
+ 'api/admin/partners/[id]/offers/[offerId]/media/route.ts':['canManagePartner(admin,id)'],
+ 'api/admin/partners/[id]/offers/[offerId]/media/[mediaId]/route.ts':['canManagePartner(admin,id)'],
+ 'api/admin/applications/route.ts':["allowedAdminRegions(admin,'applications')"],
+ 'api/admin/applications/[id]/route.ts':['canReviewApplication(admin,id)'],
+ 'api/admin/applications/[id]/photo/route.ts':['canReviewApplication(admin,id)'],
+ 'api/admin/applications/[id]/media/[mediaId]/route.ts':['canReviewApplication(admin,id)'],
+ 'api/admin/drivers/route.ts':["admin.role!=='super_admin'"],
+ 'api/admin/drivers/[id]/route.ts':["admin.role!=='super_admin'"],
+ 'api/admin/classifieds/route.ts':["admin.role!=='super_admin'"],
+ 'api/admin/classifieds/[id]/route.ts':["admin.role!=='super_admin'"],
+ 'api/admin/access/route.ts':["session?.role==='super_admin'","csrfSafe(request)"],
+ 'api/admin/capabilities/route.ts':["adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value)","allowedAdminRegions(admin,'partners')","allowedAdminRegions(admin,'applications')"],
+};
+let checked=0;
+for(const [path,required] of Object.entries(cases)){
+ const source=readFileSync(fileURLToPath(new URL('../app/'+path,import.meta.url)),'utf8');
+ for(const token of required){
+  if(!source.includes(token))throw Error('Missing auth guard in '+path+': '+token);
+ }
+ checked++;
+}
+const regionScope=readFileSync(fileURLToPath(new URL('../app/lib/admin-access.ts',import.meta.url)),'utf8');
+for(const token of ['revoked_at IS NULL','district_code IS NULL','can_manage_partners=true','can_review_applications=true']){
+ if(!regionScope.includes(token))throw Error('Missing permission predicate: '+token);
+}
+console.log('PASS: '+checked+' admin routes have explicit role/territory guards (structural check).');
+
+const adminLayout=readFileSync(fileURLToPath(new URL('../app/admin/layout.tsx',import.meta.url)),'utf8');
+if(!adminLayout.includes("manifest:'/admin/manifest.webmanifest'")||!adminLayout.includes('AdminMobileFrame'))throw Error('Mobile admin layout is not connected');
+const adminMobile=readFileSync(fileURLToPath(new URL('../app/admin/AdminMobileFrame.tsx',import.meta.url)),'utf8');
+for(const text of ['canManageAccess','canManagePartners','canReviewApplications',"'/api/admin/capabilities'","'/api/admin/session'",'aria-current']){
+ if(!adminMobile.includes(text))throw Error('Missing mobile admin UI access/UX check: '+text);
+}
+const manifest=JSON.parse(readFileSync(fileURLToPath(new URL('../public/admin/manifest.webmanifest',import.meta.url)),'utf8'));
+if(manifest.start_url!=='/admin'||manifest.scope!=='/admin'||manifest.display!=='standalone')throw Error('Invalid admin installable app scope');
+const clientApp=readFileSync(fileURLToPath(new URL('../../mobile/App.js',import.meta.url)),'utf8');
+for(const text of ['Linking.openURL(staffPortalUrl)',"configuredWebBase + '/admin/login'",'shield-checkmark-outline']){
+ if(!clientApp.includes(text))throw Error('Secure administrator browser bridge missing: '+text);
+}
+console.log('PASS: admin mobile app manifest, role-aware navigation and Expo secure-browser bridge present.');
+
+// All authenticated staff must be able to rotate their own password, but never another user's.
+const passwordRoute=readFileSync(fileURLToPath(new URL('../app/api/admin/password/route.ts',import.meta.url)),'utf8');
+for(const token of ["csrfSafe(request)","adminFromToken(token)","admin.role!=='super_admin'&&admin.role!=='admin'","verifyPassword(","UPDATE admin_credentials SET password_hash", "UPDATE admin_sessions SET revoked_at=now()"]){
+ if(!passwordRoute.includes(token))throw Error('Admin password security guard missing: '+token);
+}
+const securityPage=readFileSync(fileURLToPath(new URL('../app/admin/security/page.tsx',import.meta.url)),'utf8');
+if(!securityPage.includes("admin.role!=='super_admin'&&admin.role!=='admin'")||!securityPage.includes('role={admin.role}'))throw Error('Region admin blocked from own account security');
+const securityComponent=readFileSync(fileURLToPath(new URL('../app/admin/AdminSecurity.tsx',import.meta.url)),'utf8');
+for(const token of ["role:'super_admin'|'admin'","Kamida 12 belgi", "role==='super_admin'?'superRole':'regionalRole'"]){
+ if(!securityComponent.includes(token))throw Error('Account security role/locale mismatch: '+token);
+}
+const dashboard=readFileSync(fileURLToPath(new URL('../app/admin/AdminDashboard.tsx',import.meta.url)),'utf8');
+if(!dashboard.includes('!preview&&<Link href="/admin/security"'))throw Error('Account security missing from desktop staff menu');
+if(!adminMobile.includes('href="/admin/security"')||!adminMobile.includes('t.security'))throw Error('Account security missing from mobile staff menu');
+console.log('PASS: regional and central administrators have own-password security entry points.');
