@@ -342,3 +342,18 @@
  .bq-public-partner-contact{width:100%}
  .bq-public-partner-contact>a{justify-content:center;flex:1 1 auto}
 }
+
+/* Approved business details: show only actual partner-provided hours, address and links. */
+.bq-public-partner-details{display:flex;flex-direction:column;gap:8px;width:100%;margin:0 0 16px}
+.bq-public-partner-details>p{display:flex;align-items:flex-start;gap:9px;margin:0;
+ font-size:12px;line-height:1.6;color:var(--pub-muted)}
+.bq-public-partner-details>p>svg{flex:none;margin-top:2px;color:var(--accent-strong)}
+.bq-public-partner-details>p>span{min-width:0;overflow-wrap:anywhere}
+.bq-public-partner-details strong{color:var(--pub-ink);font-weight:800}
+.bq-public-partner-details>.bq-public-partner-hours{font-size:12px;margin:0}
+.bq-public-partner-social{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.bq-public-partner-social>a{display:inline-flex;align-items:center;gap:7px;
+ min-height:40px;padding:10px 13px;border-radius:11px;border:1px solid var(--pub-line);
+ background:var(--pub-paper);color:var(--pub-ink);font-size:12px;font-weight:750;text-decoration:none}
+.bq-public-partner-social>a:hover{border-color:var(--accent-strong)}
+.bq-public-partner-social>a:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}

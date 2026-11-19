@@ -4,14 +4,14 @@ import Link from 'next/link';
 import {ArrowLeft,ArrowUpRight,Building2,MapPin,Phone,ShieldCheck,Image as ImageIcon,PackageOpen,ExternalLink,Clock3} from 'lucide-react';
 import MarketplaceChrome from '../../components/MarketplaceChrome';
 import {useLanguage} from '../../components/Language';
-import {regionLabel,UZ_PLACES,placeLabel} from '../../lib/uzbekistan-locations';
+import {regionLabel,UZ_PLACES,placeLabel,placeFor} from '../../lib/uzbekistan-locations';
 import {SafePhoto} from '../PublicMarketplace';
 import ProductEstimate from '../../partners/[id]/ProductEstimate';
 import SavePartnerButton from '../../components/SavePartnerButton';
 import '../../components/save-partner.css';
 import '../market-public.css';
 
-type Partner={id:string;name:string;kind:string;category:string;city:string;regionCode?:string|null;address:string|null;description:string;photoUrl:string|null;logoUrl:string|null;publicPhone:string|null};
+type Partner={id:string;name:string;kind:string;category:string;city:string;regionCode?:string|null;districtCode?:string|null;address:string|null;description:string;photoUrl:string|null;logoUrl:string|null;publicPhone:string|null;workingHours:string|null;landmark:string|null;websiteUrl:string|null;telegramUrl:string|null};
 type ImageItem={role:'logo'|'cover'|'gallery';url:string;position:number};
 type Offer={id:string;title:string;description:string;price:string|null;photoUrl:string|null;images:string[]};
 const words={
@@ -23,6 +23,10 @@ const words={
  contact:{ru:'Позвонить',uz:'Qo‘ng‘iroq qilish',en:'Call'},
  directions:{ru:'Найти адрес на карте',uz:'Manzilni xaritada qidirish',en:'Find address on map'},
  hoursUnknown:{ru:'Часы работы уточняйте у партнёра',uz:'Ish vaqtini hamkordan aniqlang',en:'Ask the business for opening hours'},
+ website:{ru:'Официальный сайт',uz:'Rasmiy sayt',en:'Website'},
+ telegram:{ru:'Telegram',uz:'Telegram',en:'Telegram'},
+ landmark:{ru:'Ориентир',uz:'Mo‘ljal',en:'Landmark'},
+ district:{ru:'Район',uz:'Tuman',en:'District'},
  price:{ru:'сум',uz:'so‘m',en:'UZS'},
  notFound:{ru:'Партнёр пока недоступен',uz:'Hamkor hozircha mavjud emas',en:'Partner unavailable'},
  unavailable:{ru:'Не удалось загрузить профиль',uz:'Profilni yuklab bo‘lmadi',en:'Could not load profile'},
@@ -52,9 +56,13 @@ export default function PublicPartnerDetail({id,orderingEnabled=false}:{id:strin
  },[id]);
  const fmt=(s:string|null)=>s===null?'':new Intl.NumberFormat(locale==='en'?'en-US':locale==='ru'?'ru-RU':'uz-UZ').format(Number(s))+' '+t('price');
  const matchingPlace=record?UZ_PLACES.find(place=>place.region===record.regionCode&&place.uz===record.city):undefined;
+ const verifiedDistrict=record?.districtCode?placeFor(record.districtCode):undefined;
+ const district=verifiedDistrict?.region===record?.regionCode?placeLabel(verifiedDistrict,locale):'';
+ const website=record?.websiteUrl&&/^https:\/\//i.test(record.websiteUrl)?record.websiteUrl:null;
+ const telegram=record?.telegramUrl&&/^https:\/\/t\.me\//i.test(record.telegramUrl)?record.telegramUrl:null;
  const locality=record?(matchingPlace?placeLabel(matchingPlace,locale):record.city):'';
  const area=record?.regionCode?regionLabel(record.regionCode,locale):'';
- const mapSearch=record&&record.address?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([record.address,record.city,area,'Uzbekistan'].filter(Boolean).join(', ')):'';
+ const mapSearch=record&&(record.address||record.city)?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([record.address,record.city,district,area,'Uzbekistan'].filter(Boolean).join(', ')):'';
 
  return <MarketplaceChrome active="services">
   <main className="bq-public-market bq-public-detail">
@@ -72,7 +80,15 @@ export default function PublicPartnerDetail({id,orderingEnabled=false}:{id:strin
         {record.publicPhone&&<a className="bq-public-call" href={'tel:'+record.publicPhone}><Phone size={17}/>{t('contact')}</a>}
         {mapSearch&&<a className="bq-public-directions" href={mapSearch} target="_blank" rel="noopener noreferrer"><MapPin size={17}/>{t('directions')}<ExternalLink size={14}/></a>}
        </div>
-       <p className="bq-public-partner-hours"><Clock3 size={15}/>{t('hoursUnknown')}</p>
+       <div className="bq-public-partner-details">
+        {district&&district!==locality&&<p><MapPin size={16}/><span><strong>{t('district')}:</strong> {district}</span></p>}
+        {record.landmark&&<p><MapPin size={16}/><span><strong>{t('landmark')}:</strong> {record.landmark}</span></p>}
+        <p className="bq-public-partner-hours"><Clock3 size={16}/><span>{record.workingHours||t('hoursUnknown')}</span></p>
+        {(website||telegram)&&<div className="bq-public-partner-social">
+         {website&&<a href={website} rel="noopener noreferrer" target="_blank"><ExternalLink size={16}/>{t('website')}</a>}
+         {telegram&&<a href={telegram} rel="noopener noreferrer" target="_blank"><ExternalLink size={16}/>{t('telegram')}</a>}
+        </div>}
+       </div>
        <SavePartnerButton partner={{id:record.id,name:record.name,city:record.city,kind:record.kind}}/>
       </div>
      </section>
