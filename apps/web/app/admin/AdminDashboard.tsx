@@ -48,7 +48,7 @@ const textByLocale={
  classifieds:{ru:'Объявления',uz:'E’lonlar',en:'Classifieds'},
  orders:{ru:'Заказы',uz:'Buyurtmalar',en:'Orders'},
  finances:{ru:'Финансы',uz:'Moliya',en:'Finance'},
- team:{ru:'Доступ и роли',uz:'Rollar va ruxsatlar',en:'Access & roles'},
+ team:{ru:'Администраторы и регионы',uz:'Administratorlar va hududlar',en:'Admins & regions'},
  categories:{ru:'Все направления',uz:'Barcha yo‘nalishlar',en:'All services'},
  categoriesCaption:{ru:'Направления экосистемы',uz:'Ekotizim yo‘nalishlari',en:'Ecosystem services'},
  categoriesDesc:{ru:'BIR QADAM объединяет клиентов с независимыми компаниями и специалистами. Мы предоставляем площадку, а не владеем этими заведениями.',uz:'BIR QADAM mijozlarni mustaqil korxonalar va mutaxassislar bilan bog‘laydi. Biz xizmatlarni birlashtiruvchi platformamiz.',en:'BIR QADAM connects customers with independent businesses and professionals. We operate the platform, not the businesses.'},
@@ -74,7 +74,8 @@ const textByLocale={
  catMedicalDesc:{ru:'Врачи, клиники и аптеки',uz:'Shifokor, klinika va dorixonalar',en:'Doctors, clinics and pharmacies'},
  catAutoDesc:{ru:'Сервис, ремонт и уход за авто',uz:'Avto ta’mir va xizmatlar',en:'Car repair and maintenance'},
  catTransportDesc:{ru:'Маршруты, автобусы и междугородние услуги',uz:'Yo‘nalishlar, avtobuslar va shaharlararo xizmatlar',en:'Routes, buses and intercity services'},
- servicePlanned:{ru:'Планируется',uz:'Rejada',en:'Planned'},
+ servicePlanned:{ru:'В разработке',uz:'Ishlab chiqilmoqda',en:'In development'},
+ serviceAdmin:{ru:'Управление в панели',uz:'Panelda boshqarish',en:'Admin tools available'},
  noDriverAccount:{ru:'Водителей добавляет только администратор',uz:'Haydovchilarni faqat administrator qo‘shadi',en:'Only admins add drivers'},
  workspace:{ru:'Рабочее пространство',uz:'Ish maydoni',en:'Workspace'},
  manage:{ru:'Управление',uz:'Boshqaruv',en:'Management'},
@@ -167,7 +168,6 @@ const primary=[
  {id:'applications',icon:ClipboardList,key:'applications',href:'/admin/applications'},
  {id:'classifieds',icon:Megaphone,key:'classifieds',href:'/admin/classifieds'},
  {id:'access',icon:UsersRound,key:'team',href:'/admin/access'},
- {id:'regions',icon:MapPinned,key:'regions',href:'/admin/territories'},
  {id:'categories',icon:ShoppingBag,key:'categories',href:'#bq-console-services'}
 ] as const;
 const heroShowcase=[
@@ -501,7 +501,9 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
       {ecosystem.map(({id,icon:Icon,key,desc})=><article key={id} className="bq-console-service-card">
        <span className="bq-console-service-icon"><Icon size={21} strokeWidth={1.65} aria-hidden="true"/></span>
        <div className="bq-console-service-copy"><strong>{t(key)}</strong><p>{t(desc)}</p></div>
-       <span className="bq-console-service-status">{t('servicePlanned')}</span>
+       {['taxi','classifieds','shops','food','beauty','masters','hotels','medical','auto'].includes(id)?
+        <Link className="bq-console-service-status" href={id==='taxi'?'/admin/drivers':id==='classifieds'?'/admin/classifieds':'/admin/partners'}>{t('serviceAdmin')} <ArrowRight size={12}/></Link>:
+        <span className="bq-console-service-status">{t('servicePlanned')}</span>}
       </article>)}
      </div>
     </section>
@@ -511,7 +513,6 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
      </div>
      <div className="bq-console-roadmap-grid">
       {[
-       {id:'regions',icon:MapPinned,title:'regions',desc:'regionText'},
        {id:'finances',icon:Wallet,title:'finances',desc:'financeText'}
       ].map(({id,icon:Icon,title,desc})=><article className="bq-console-roadmap-item" key={id}>
        <span className="bq-console-roadmap-icon"><Icon size={21} strokeWidth={1.65}/></span>
