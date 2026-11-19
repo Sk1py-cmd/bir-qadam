@@ -147,7 +147,9 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
  const active=(href:string)=>pathname===href||(href!=='/admin'&&pathname.startsWith(href+'/'));
  // Dashboard owns its own sidebar. Every other authenticated admin page gets
  // this same persistent navigation so switching sections never "loses" the menu.
- const sectionPage=!isPublic&&pathname!=='/admin';
+ // Driver workspace already renders its own desktop/mobile sidebar.
+ // Do not nest a second frame navigation around it.
+ const sectionPage=!isPublic&&pathname!=='/admin'&&pathname!=='/admin/drivers';
  const sideLinks=capabilities?[
   {href:'/admin',label:t.home,Icon:Home,show:true},
   {href:'/admin/partners',label:t.partners,Icon:Handshake,show:capabilities.canManagePartners},
@@ -155,7 +157,6 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
   {href:'/admin/drivers',label:t.drivers,Icon:CarFront,show:capabilities.canManageDrivers},
   {href:'/admin/classifieds',label:t.classifieds,Icon:Megaphone,show:capabilities.canManageClassifieds},
   {href:'/admin/access',label:t.access,Icon:ShieldCheck,show:capabilities.canManageAccess},
-  {href:'/admin/territories',label:t.territories,Icon:MapPinned,show:capabilities.role==='super_admin'},
   {href:'/admin/settings',label:t.settings,Icon:Settings2,show:true}
  ].filter(item=>item.show):[];
  return <div className={'bq-admin-mobile-frame'+(capabilities&&!isPublic?' has-mobile-dock':'')}>
@@ -238,7 +239,6 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
       {installPrompt&&<button type="button" onClick={()=>void install()}>{t.install}</button>}
      </div>}
      <Link className="bq-admin-mobile-extra" href="/admin/settings" onClick={closeMenu}><Settings2 size={17}/>{t.settings}</Link>
-     {capabilities.role==='super_admin'&&<Link className="bq-admin-mobile-extra" href="/admin/territories" onClick={closeMenu}><MapPinned size={17}/>{t.territories}</Link>}
      <Link className="bq-admin-mobile-extra" href="/admin/security" onClick={closeMenu}><LockKeyhole size={17}/>{t.security}</Link>
      <Link className="bq-admin-mobile-extra" href="/" onClick={closeMenu}><Home size={17}/>{t.goToSite}</Link>
      {error&&<p className="bq-admin-mobile-error" role="alert">{t.logoutError}</p>}
