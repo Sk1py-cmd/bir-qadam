@@ -37,7 +37,7 @@ const words={
  },
  ru:{
   orders:'Заказы',home:'Главная',partners:'Партнёры',applications:'Заявки',drivers:'Водители',
-  access:'Доступ',more:'Ещё',classifieds:'Объявления',super:'Super Admin',
+  access:'Доступ',more:'Ещё',classifieds:'Объявления',super:'Главный администратор',
   admin:'Администратор',menu:'Управление BIR QADAM',close:'Закрыть',
   languages:'Язык',appearance:'Оформление',colors:'Цвет',light:'Светлая',dark:'Тёмная',system:'Авто',
   logout:'Выйти',logoutError:'Не удалось выйти. Повторите попытку.',
@@ -47,7 +47,7 @@ const words={
  },
  en:{
   orders:'Orders',home:'Home',partners:'Partners',applications:'Requests',drivers:'Drivers',
-  access:'Access',more:'More',classifieds:'Classifieds',super:'Super Admin',
+  access:'Access',more:'More',classifieds:'Classifieds',super:'Platform administrator',
   admin:'Administrator',menu:'BIR QADAM control',close:'Close',
   languages:'Language',appearance:'Appearance',colors:'Color',light:'Light',dark:'Dark',system:'Auto',
   logout:'Sign out',logoutError:'Could not sign out. Please try again.',
