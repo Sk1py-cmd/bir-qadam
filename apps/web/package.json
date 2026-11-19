@@ -20,7 +20,7 @@
     "test:mobile:syntax": "node scripts/check-mobile-js.mjs",
     "test:onboarding": "node scripts/check-onboarding-contract.mjs",
     "test:release-safety": "node scripts/check-release-safety.mjs",
-    "test:api:migration:smoke": "cd ../.. && npm run test:migrations -w @birqadam/api && npm run typecheck -w @birqadam/api"
+    "test:api:migration:smoke": "cd ../../services/api && npm install --workspaces=false --no-audit --no-fund && npm run test:migrations && npm run typecheck"
   },
   "dependencies": {
     "next": "^15.5.0",
