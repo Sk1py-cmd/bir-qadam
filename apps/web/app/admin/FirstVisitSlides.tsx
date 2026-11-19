@@ -86,7 +86,7 @@ export default function FirstVisitSlides({role,accountId,replaySignal=0}:{role:R
  const [open,setOpen]=useState(false);
  const [index,setIndex]=useState(0);
  const closeRef=useRef<HTMLButtonElement>(null);
- const key='bq.firstVisit.v1.'+role+'.'+accountId;
+ const key='bq.firstVisit.v2.'+role+'.'+accountId;
  const setFinished=()=>{
   try{window.localStorage.setItem(key,'seen')}catch{/* Storage may be restricted. */}
   setOpen(false);setIndex(0);
@@ -112,31 +112,28 @@ export default function FirstVisitSlides({role,accountId,replaySignal=0}:{role:R
  const Icon=slide.icon;
  const count=slides[role].length;
  const t=(item:Localized)=>item[locale as Locale];
- return <div className="bq-welcome-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setFinished()}}>
+ return <div className="bq-welcome-overlay" role="presentation">
   <section role="dialog" aria-modal="true" aria-label={t(ui.guide)} className="bq-welcome-dialog">
-   <div className="bq-welcome-top">
-    <Image src="/brand/bir-qadam-horizontal.svg" alt="BIR QADAM" width={158} height={25} unoptimized priority/>
+   <div className="bq-welcome-image" role="img" aria-label={t(slide.heading)}
+    style={{backgroundImage:`url("${onboardingPhotos[role][index]}")`}}/>
+   <div className="bq-welcome-shade" aria-hidden="true"/>
+   <header className="bq-welcome-top">
+    <Image src="/brand/bir-qadam-horizontal-inverse.svg" alt="BIR QADAM" width={173} height={27} unoptimized priority/>
     <button ref={closeRef} type="button" aria-label={t(ui.skip)} onClick={setFinished} className="bq-welcome-close"><X size={20}/></button>
-   </div>
-   <div className="bq-welcome-role">{t(role==='client'?ui.roleClient:role==='admin'?ui.roleAdmin:ui.roleSuper)}</div>
-   <div className="bq-welcome-photo" role="img"
-     aria-label={t(slide.heading)}
-     style={{backgroundImage:`linear-gradient(180deg,transparent 56%,rgba(16,16,20,.30)),url("${onboardingPhotos[role][index]}")`}}>
-     <span className="bq-welcome-photo-label"><Icon size={17} strokeWidth={1.9} aria-hidden="true"/> {index+1} / {count}</span>
-   </div>
-   <div className="bq-welcome-body">
-    <small>{t(ui.guide)} · {index+1} / {count}</small>
-    <h2>{t(slide.heading)}</h2>
-    <p>{t(slide.description)}</p>
-    <div className="bq-welcome-note"><Check size={18} aria-hidden="true"/><span>{t(slide.detail)}</span></div>
-   </div>
-   <div className="bq-welcome-footer">
-    <div className="bq-welcome-dots" aria-label={String(index+1)+' / '+count}>{slides[role].map((_,i)=><span key={i} className={i===index?'is-active':''}/>)}</div>
+   </header>
+   <div className="bq-welcome-main">
+    <div className="bq-welcome-role">{t(role==='client'?ui.roleClient:role==='admin'?ui.roleAdmin:ui.roleSuper)}</div>
+    <div className="bq-welcome-body">
+     <h2>{t(slide.heading)}</h2>
+     <p>{t(slide.description)}</p>
+    </div>
+    <div className="bq-welcome-progress" aria-label={String(index+1)+' / '+count}>{slides[role].map((_,i)=>
+     <span key={i} className={i===index?'is-active':''}/>)}</div>
     <div className="bq-welcome-actions">
-     {index===0?<button type="button" className="bq-welcome-skip" onClick={setFinished}>{t(ui.skip)}</button>:
-      <button type="button" className="bq-welcome-back" onClick={()=>setIndex(i=>i-1)}><ChevronLeft size={17}/>{t(ui.back)}</button>}
+     <button type="button" className="bq-welcome-secondary" onClick={()=>index===0?setFinished():setIndex(i=>i-1)}>
+      {index===0?t(ui.skip):<><ChevronLeft size={18}/>{t(ui.back)}</>}</button>
      <button type="button" className="bq-welcome-next" onClick={()=>index===count-1?setFinished():setIndex(i=>i+1)}>
-      {t(index===count-1?(role==='client'?ui.startClient:ui.start):ui.next)}<ArrowRight size={18}/>
+      {t(index===count-1?(role==='client'?ui.startClient:ui.start):ui.next)}<ArrowRight size={19}/>
      </button>
     </div>
    </div>
