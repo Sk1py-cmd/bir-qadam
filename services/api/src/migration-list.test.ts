@@ -41,7 +41,7 @@ test('canonical SQL dependencies are in correct order',()=>{
  ])before(a,b);
 });
 test('region and verified-session schema stays deny-by-default',async()=>{
- const read=name=>readFile(new URL('../sql/'+name,import.meta.url),'utf8');
+ const read=(name:string)=>readFile(new URL('../sql/'+name,import.meta.url),'utf8');
  assert.match(await read('016_partner_region_code.sql'),/ADD COLUMN IF NOT EXISTS region_code/);
  assert.match(await read('017_admin_territory_assignments.sql'),/DEFAULT false/);
  assert.match(await read('018_customer_checkout_foundation.sql'),/CREATE TABLE IF NOT EXISTS customer_sessions/);
