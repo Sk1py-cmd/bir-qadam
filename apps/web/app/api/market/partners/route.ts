@@ -25,7 +25,10 @@ export async function GET(request:NextRequest){
   return fail(400,'Invalid filters');
  if(kind&&!['store','restaurant','hotel','service'].includes(kind))return fail(400,'Invalid kind');
  try{
-  const result=await pool().query(`SELECT p.id,p.name,p.kind,p.store_categories,p.service_category AS category,p.city,p.address,p.region_code AS "regionCode",p.description,
+  // Read-only compatibility until the reviewed region migration is applied.
+  // Old partner rows have no region column: never guess their region from a city.
+  // A selected region therefore yields no unverified legacy partners.
+  const result=await pool().query(`SELECT p.id,p.name,p.kind,p.store_categories,p.service_category AS category,p.city,p.address,(to_jsonb(p)->>'region_code') AS "regionCode",p.description,
     COALESCE((SELECT '/api/market/partners/'||p.id::text||'/media/'||m.id::text
       FROM partner_media m WHERE m.partner_id=p.id AND m.role='cover' LIMIT 1),
       CASE WHEN ph.partner_id IS NOT NULL THEN '/api/market/partners/'||p.id::text||'/photo' ELSE p.photo_url END) AS "photoUrl",
@@ -36,7 +39,7 @@ export async function GET(request:NextRequest){
     AND ($2::text='' OR p.service_category=$2)
     AND ($3::text='' OR p.city ILIKE '%'||$3||'%')
     AND ($4::text='' OR p.name ILIKE '%'||$4||'%' OR p.description ILIKE '%'||$4||'%')
-    AND ($5::text='' OR p.region_code=$5)
+    AND ($5::text='' OR (to_jsonb(p)->>'region_code')=$5)
     AND ($7::text='' OR $7=ANY(p.store_categories))
     AND ($8::text='' OR p.city=$8)
     ORDER BY p.created_at DESC,p.id DESC LIMIT 25 OFFSET $6::int`,

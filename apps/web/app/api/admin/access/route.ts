@@ -22,21 +22,32 @@ export async function GET(request:NextRequest){
  try{
   const admin=await superAdmin(request);
   if(!admin)return fail(403,'Super Admin only');
+  const schema=await pool().query(`SELECT
+    (to_regclass('public.admin_territory_assignments') IS NOT NULL) AS grants_ready,
+    EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.users'::regclass
+      AND conname='users_admin_identity_check') AS login_ready,
+    (SELECT count(*)=4 FROM information_schema.columns WHERE table_schema='public' AND
+      ((table_name='partners' AND column_name IN ('region_code','district_code')) OR
+       (table_name='partner_applications' AND column_name IN ('region_code','district_code')))) AS catalog_ready`);
+  const grantsReady=schema.rows[0]?.grants_ready===true;
+  const loginsReady=schema.rows[0]?.login_ready===true;
+  const catalogReady=schema.rows[0]?.catalog_ready===true;
   const [accounts,assignments]=await Promise.all([
-   pool().query(`SELECT u.id,COALESCE(u.display_name,'Administrator') AS name,u.phone
+   pool().query(`SELECT u.id,COALESCE(u.display_name,'Administrator') AS name,u.username,u.phone
       FROM users u
       WHERE u.role='admin' AND EXISTS
        (SELECT 1 FROM admin_credentials ac WHERE ac.user_id=u.id)
       ORDER BY u.display_name NULLS LAST,u.created_at ASC LIMIT 200`),
-   pool().query(`SELECT a.id,a.admin_id AS "adminId",a.region_code AS "regionCode",
+   (grantsReady?pool().query(`SELECT a.id,a.admin_id AS "adminId",a.region_code AS "regionCode",
       a.can_manage_partners AS "canManagePartners",
       a.can_review_applications AS "canReviewApplications",
       a.created_at AS "createdAt"
       FROM admin_territory_assignments a JOIN users u ON u.id=a.admin_id
       WHERE a.revoked_at IS NULL AND a.district_code IS NULL AND u.role='admin'
-      ORDER BY a.created_at DESC LIMIT 400`)
+      ORDER BY a.created_at DESC LIMIT 400`):Promise.resolve({rows:[]}))
   ]);
-  return NextResponse.json({admins:accounts.rows,assignments:assignments.rows},
+  return NextResponse.json({admins:accounts.rows,assignments:assignments.rows,
+   schemaReady:grantsReady&&loginsReady&&catalogReady},
    {headers:{'Cache-Control':'no-store'}});
  }catch{return fail(503,'Permissions unavailable');}
 }

@@ -56,3 +56,19 @@
 :root[data-mode="dark"] .bq-access-tags span{background:#36503a}
 :root[data-mode="dark"] .bq-access-secure{background:#253f2c;border-color:#37583d}
 @media(prefers-reduced-motion:reduce){.bq-access *{scroll-behavior:auto!important;transition:none!important}}
+
+/* Account provisioning is platform-owner-only. Keep fields compact on desktop. */
+.bq-access-create-card{margin-bottom:18px}
+.bq-access-create-card .bq-access-card-head{margin-bottom:16px}
+.bq-access-create-hint{font-size:12px;line-height:1.6;color:#718078;margin:5px 0 0}
+.bq-access-create-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:16px;align-items:end}
+.bq-access-create-form>label{display:grid;gap:8px;font-size:12px;font-weight:790;min-width:0}
+.bq-access-create-form>label>input{width:100%;min-width:0;height:50px;background:#f4f6f2;color:#182a21;padding:0 14px;border:1px solid #e5eae4;border-radius:13px;font:inherit;font-size:14px}
+.bq-access-create-form .bq-access-select{margin:0}
+.bq-access-create-permissions{display:flex;gap:16px;flex-wrap:wrap;align-items:center;min-height:52px}
+.bq-access-create-permissions label{display:flex;gap:9px;align-items:center;font-size:12px;font-weight:660}
+.bq-access-create-permissions input{width:17px;height:17px;accent-color:#367756}
+.bq-access-create-form .bq-access-button{align-self:stretch;min-width:0}
+:root[data-mode="dark"] .bq-access-create-hint{color:#b6c3b7}
+:root[data-mode="dark"] .bq-access-create-form>label>input{background:#2d3831;color:#f4f7ee;border-color:#3d4a40}
+@media(max-width:650px){.bq-access-create-form{grid-template-columns:minmax(0,1fr)}}

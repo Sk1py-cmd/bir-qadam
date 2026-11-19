@@ -36,14 +36,15 @@ export async function POST(request:NextRequest){
  const parsed=credentials.safeParse(await request.json().catch(()=>null));
  if(!parsed.success)return problem(400,'Invalid credentials');
 
- const superAdmin='login' in parsed.data;
+ const usernameMode='login' in parsed.data;
  const identifier='login' in parsed.data?parsed.data.login.trim().toLowerCase():normalizePhone(parsed.data.phone);
- if(!identifier||(superAdmin&&!loginPattern.test(identifier)))return problem(401,'Invalid credentials');
+ if(!identifier||(usernameMode&&!loginPattern.test(identifier)))return problem(401,'Invalid credentials');
 
  try{
   const db=pool();
-  const failureTable=superAdmin?'super_admin_login_failures':'admin_login_failures';
-  const failureColumn=superAdmin?'username':'phone_e164';
+  // The existing username attempt table protects *both* platform-owner and regional usernames.
+  const failureTable=usernameMode?'super_admin_login_failures':'admin_login_failures';
+  const failureColumn=usernameMode?'username':'phone_e164';
   // SQL identifiers above are compile-time constants, not user input.
   const failures=await db.query(
    `SELECT COUNT(*)::int AS n FROM ${failureTable} WHERE ${failureColumn}=$1
@@ -51,10 +52,10 @@ export async function POST(request:NextRequest){
   if(Number(failures.rows[0].n)>=5)return problem(429,'Too many attempts. Try again later');
 
   const found=await db.query(
-   superAdmin
+   usernameMode
     ?`SELECT u.id,c.password_hash FROM users u
        JOIN admin_credentials c ON c.user_id=u.id
-       WHERE u.username=$1 AND u.role='super_admin' LIMIT 1`
+       WHERE lower(u.username)=$1 AND u.role IN ('admin','super_admin') LIMIT 1`
     :`SELECT u.id,c.password_hash FROM users u
        JOIN admin_credentials c ON c.user_id=u.id
        WHERE u.phone=$1 AND u.role='admin' LIMIT 1`,

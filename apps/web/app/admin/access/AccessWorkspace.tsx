@@ -7,7 +7,7 @@ import {useLanguage} from '../../components/Language';
 import {UZ_REGIONS} from '../../lib/uzbekistan-locations';
 import './access-workspace.css';
 
-type Account={id:string;name:string;phone:string|null};
+type Account={id:string;name:string;phone:string|null;username:string|null};
 type Assignment={
  id:string;adminId:string;regionCode:string;
  canManagePartners:boolean;canReviewApplications:boolean;createdAt:string;
@@ -25,6 +25,19 @@ const translations={
   success:'Ruxsat saqlandi.',revoked:'Ruxsat bekor qilindi.',network:'Server bilan aloqa yo‘q. Qayta urinib ko‘ring.',
   invalid:'Administrator, hudud va kamida bitta ruxsatni tanlang.',secure:'Faqat Super Admin',
   footer:'Har bir o‘zgarish tizimda saqlanadi. Tuman darajasidagi ruxsatlarni keyinroq qo‘shamiz.',
+  createTitle:"Yangi administrator",
+  createIntro:"Administrator uchun login va parol yarating va hududini biriktiring. Telefon shart emas.",
+  createName:"Ism va familiya",
+  createLogin:"Login (kamida 4 belgi)",
+  createPassword:"Vaqtinchalik parol (kamida 12 belgi)",
+  createRegion:"Biriktiriladigan hudud",
+  createButton:"Administrator yaratish",
+  creating:"Yaratilmoqda…",
+  createSuccess:"Administrator yaratildi va hudud biriktirildi.",
+  createConflict:"Bu login allaqachon mavjud.",
+  schemaPending:"Administratorlar va hududlar bazasi hali tayyor emas. Boshqa sozlamalar saqlanadi; yangi hisoblar yaratish uchun bazani xavfsiz yangilash kerak.",
+  loginExample:"masalan: namangan_admin",
+  nameExample:"Masalan, Aziz Karimov",
   tryAgain:'Qayta urinish',replacing:'Avvalgi ruxsat almashtiriladi.',
  },
  ru:{
@@ -39,6 +52,19 @@ const translations={
   success:'Права сохранены.',revoked:'Доступ отозван.',network:'Нет связи с сервером. Попробуйте ещё раз.',
   invalid:'Выберите администратора, регион и хотя бы одно право.',secure:'Только Super Admin',
   footer:'Изменения сохраняются в истории. Доступ на уровне районов добавим отдельно.',
+  createTitle:"Новый региональный администратор",
+  createIntro:"Создайте логин и пароль, сразу назначив регион и права. Номер телефона не нужен.",
+  createName:"Имя и фамилия",
+  createLogin:"Логин (от 4 символов)",
+  createPassword:"Временный пароль (от 12 символов)",
+  createRegion:"Назначаемый регион",
+  createButton:"Создать администратора",
+  creating:"Создаём…",
+  createSuccess:"Администратор создан, регион назначен.",
+  createConflict:"Такой логин уже занят.",
+  schemaPending:"База для администраторов ещё не обновлена. Для создания аккаунтов и назначения регионов требуется безопасное обновление базы.",
+  loginExample:"например: namangan_admin",
+  nameExample:"Например, Азиз Каримов",
   tryAgain:'Повторить',replacing:'Предыдущее назначение для региона будет заменено.',
  },
  en:{
@@ -53,6 +79,19 @@ const translations={
   success:'Access saved.',revoked:'Access revoked.',network:'Cannot reach the server. Please retry.',
   invalid:'Select an administrator, region and at least one permission.',secure:'Super Admin only',
   footer:'Assignments are kept in the audit history. District-level access is planned separately.',
+  createTitle:"New regional administrator",
+  createIntro:"Create a username and password with the initial region and permissions. No phone number required.",
+  createName:"Full name",
+  createLogin:"Username (4+ characters)",
+  createPassword:"Temporary password (12+ characters)",
+  createRegion:"Assigned region",
+  createButton:"Create administrator",
+  creating:"Creating…",
+  createSuccess:"Administrator created with region access.",
+  createConflict:"Username already taken.",
+  schemaPending:"The regional administration database has not been upgraded. Account creation and region grants require a reviewed schema update.",
+  loginExample:"e.g. namangan_admin",
+  nameExample:"e.g. Aziz Karimov",
   tryAgain:'Try again',replacing:'This replaces the existing grant for this region.',
  }
 } as const;
@@ -60,6 +99,14 @@ const translations={
 export default function AccessWorkspace(){
  const {locale}=useLanguage(),t=translations[locale];
  const [admins,setAdmins]=useState<Account[]>([]);
+ const [schemaReady,setSchemaReady]=useState(false);
+ const [createName,setCreateName]=useState('');
+ const [createLogin,setCreateLogin]=useState('');
+ const [createPassword,setCreatePassword]=useState('');
+ const [createRegion,setCreateRegion]=useState('');
+ const [createManage,setCreateManage]=useState(true);
+ const [createReview,setCreateReview]=useState(true);
+ const [createBusy,setCreateBusy]=useState(false);
  const [grants,setGrants]=useState<Assignment[]>([]);
  const [adminId,setAdminId]=useState('');
  const [regionCode,setRegionCode]=useState('');
@@ -79,15 +126,15 @@ export default function AccessWorkspace(){
    if(!response.ok)throw Error('Request failed');
    const result:unknown=await response.json();
    if(!result||typeof result!=='object'||!('admins' in result)||!('assignments' in result))throw Error('Invalid data');
-   const data=result as {admins:Account[];assignments:Assignment[]};
+   const data=result as {admins:Account[];assignments:Assignment[];schemaReady:boolean};
    if(!Array.isArray(data.admins)||!Array.isArray(data.assignments))throw Error('Invalid data');
-   setAdmins(data.admins);setGrants(data.assignments);
+   setAdmins(data.admins);setGrants(data.assignments);setSchemaReady(data.schemaReady===true);
   }catch{setError(t.network);}
   finally{setLoading(false);}
  },[t.network,t.secure]);
  useEffect(()=>{void load();},[load]);
  const regionName=(code:string)=>UZ_REGIONS.find(item=>item.id===code)?.[locale]||code;
- const accountName=(id:string)=>{const a=admins.find(item=>item.id===id);return a?.name||a?.phone||id;};
+ const accountName=(id:string)=>{const a=admins.find(item=>item.id===id);return a?.name||a?.username||a?.phone||id;};
  const send=async(body:unknown,method:'POST'|'PATCH')=>{
   const response=await fetch('/api/admin/access',{
    method,credentials:'same-origin',
@@ -96,8 +143,32 @@ export default function AccessWorkspace(){
   });
   if(!response.ok)throw Error('Request failed');
  };
+ const create=async(event:FormEvent<HTMLFormElement>)=>{
+  event.preventDefault();if(createBusy||!schemaReady||busy)return;
+  if(!createRegion||!(createManage||createReview)){setError(t.invalid);return;}
+  setCreateBusy(true);setError('');setNotice('');
+  try{
+   const response=await fetch('/api/admin/admin-accounts',{
+    method:'POST',credentials:'same-origin',
+    headers:{'Content-Type':'application/json','X-BQ-Admin':'1'},
+    body:JSON.stringify({name:createName.trim(),login:createLogin.trim().toLowerCase(),
+     password:createPassword,regionCode:createRegion,
+     canManagePartners:createManage,canReviewApplications:createReview}),
+   });
+   if(!response.ok){
+    setError(response.status===409?t.createConflict:response.status===503?t.schemaPending:t.network);
+    return;
+   }
+   const result=await response.json() as {id:string};
+   await load();
+   setAdminId(result.id);setRegionCode(createRegion);
+   setCreateName('');setCreateLogin('');setCreatePassword('');
+   setNotice(t.createSuccess);
+  }catch{setError(t.network)}
+  finally{setCreateBusy(false)}
+ };
  const grant=async(event:FormEvent<HTMLFormElement>)=>{
-  event.preventDefault();if(busy)return;
+  event.preventDefault();if(busy||!schemaReady)return;
   if(!adminId||!regionCode||!(managePartners||reviewApplications)){setError(t.invalid);return;}
   setBusy(true);setError('');setNotice('');
   try{
@@ -108,7 +179,7 @@ export default function AccessWorkspace(){
   finally{setBusy(false);}
  };
  const revoke=async(id:string)=>{
-  if(busy)return;
+  if(busy||!schemaReady)return;
   if(confirmId!==id){setConfirmId(id);return;}
   setBusy(true);setError('');setNotice('');
   try{await send({assignmentId:id},'PATCH');await load();setNotice(t.revoked);setConfirmId(null);}
@@ -128,6 +199,33 @@ export default function AccessWorkspace(){
    </header>
    {error&&<p className="bq-access-alert" role="alert">{error}</p>}
    {notice&&<p className="bq-access-success" role="status"><CheckCircle2 size={17}/>{notice}</p>}
+   {!loading&&!schemaReady&&<p className="bq-access-alert" role="status">{t.schemaPending}</p>}
+   <section className="bq-access-card bq-access-create-card">
+    <div className="bq-access-card-head"><span className="bq-access-icon"><UsersRound size={21}/></span>
+     <div><h2>{t.createTitle}</h2><p className="bq-access-create-hint">{t.createIntro}</p></div></div>
+    <form onSubmit={create} className="bq-access-create-form">
+     <label>{t.createName}<input required type="text" autoComplete="name" minLength={2} maxLength={100}
+      value={createName} onChange={e=>setCreateName(e.target.value)} placeholder={t.nameExample} disabled={!schemaReady||createBusy}/></label>
+     <label>{t.createLogin}<input required type="text" autoComplete="off" autoCapitalize="none" spellCheck={false}
+      pattern="[a-z][a-z0-9_.-]{3,31}" minLength={4} maxLength={32}
+      value={createLogin} onChange={e=>setCreateLogin(e.target.value.toLowerCase())}
+      placeholder={t.loginExample} disabled={!schemaReady||createBusy}/></label>
+     <label>{t.createPassword}<input required type="password" autoComplete="new-password"
+      minLength={12} maxLength={256} value={createPassword}
+      onChange={e=>setCreatePassword(e.target.value)} disabled={!schemaReady||createBusy}/></label>
+     <label>{t.createRegion}<span className="bq-access-select">
+      <select required value={createRegion} onChange={e=>setCreateRegion(e.target.value)} disabled={!schemaReady||createBusy}>
+       <option value="" disabled>{t.chooseRegion}</option>
+       {UZ_REGIONS.map(region=><option key={region.id} value={region.id}>{region[locale]}</option>)}
+      </select><ChevronDown size={16}/></span></label>
+     <div className="bq-access-create-permissions">
+      <label><input type="checkbox" checked={createManage} onChange={e=>setCreateManage(e.target.checked)} disabled={!schemaReady||createBusy}/>{t.partners}</label>
+      <label><input type="checkbox" checked={createReview} onChange={e=>setCreateReview(e.target.checked)} disabled={!schemaReady||createBusy}/>{t.applications}</label>
+     </div>
+     <button className="bq-access-button" type="submit" disabled={!schemaReady||createBusy||loading}>
+      {createBusy?t.creating:t.createButton}<ShieldCheck size={18}/></button>
+    </form>
+   </section>
    <div className="bq-access-grid">
     <section className="bq-access-card">
      <div className="bq-access-card-head"><span className="bq-access-icon"><Plus size={21}/></span><h2>{t.grant}</h2></div>
@@ -135,7 +233,7 @@ export default function AccessWorkspace(){
       <label>{t.account}<span className="bq-access-select">
        <select required value={adminId} onChange={e=>setAdminId(e.target.value)} disabled={busy||loading}>
         <option value="" disabled>{t.chooseAccount}</option>
-        {admins.map(a=><option key={a.id} value={a.id}>{a.name}{a.phone?' · '+a.phone:''}</option>)}
+        {admins.map(a=><option key={a.id} value={a.id}>{a.name}{a.username?' · '+a.username:a.phone?' · '+a.phone:''}</option>)}
        </select><ChevronDown size={16}/></span></label>
       <label>{t.region}<span className="bq-access-select">
        <select required value={regionCode} onChange={e=>setRegionCode(e.target.value)} disabled={busy||loading}>
@@ -147,7 +245,7 @@ export default function AccessWorkspace(){
        <label><input type="checkbox" checked={reviewApplications} onChange={e=>setReviewApplications(e.target.checked)} disabled={busy}/><span>{t.applications}</span></label>
       </div>
       <p className="bq-access-note">{t.replacing}</p>
-      <button type="submit" className="bq-access-button" disabled={busy||loading||admins.length===0}>
+      <button type="submit" className="bq-access-button" disabled={busy||loading||!schemaReady||admins.length===0}>
        {busy?t.saving:t.save}<ShieldCheck size={18}/></button>
       {!loading&&admins.length===0&&<p className="bq-access-muted">{t.noAccounts}</p>}
      </form>
@@ -160,9 +258,9 @@ export default function AccessWorkspace(){
        <div className="bq-access-tags">{g.canManagePartners&&<span>{t.partners}</span>}{g.canReviewApplications&&<span>{t.applications}</span>}</div>
        {confirmId===g.id?<div className="bq-access-confirm">
         <p>{t.confirm}</p>
-        <button disabled={busy} onClick={()=>void revoke(g.id)}>{t.revoke}</button>
+        <button disabled={busy||!schemaReady} onClick={()=>void revoke(g.id)}>{t.revoke}</button>
         <button disabled={busy} onClick={()=>setConfirmId(null)}>{t.cancel}</button>
-       </div>:<button className="bq-access-revoke" disabled={busy} onClick={()=>setConfirmId(g.id)}><Trash2 size={14}/>{t.revoke}</button>}
+       </div>:<button className="bq-access-revoke" disabled={busy||!schemaReady} onClick={()=>setConfirmId(g.id)}><Trash2 size={14}/>{t.revoke}</button>}
       </article>)}</div>}
     </section>
    </div>
