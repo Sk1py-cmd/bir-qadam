@@ -13,6 +13,7 @@ on:
       - 'apps/web/app/api/admin/**'
       - 'apps/web/app/lib/application-validation.ts'
       - 'apps/web/scripts/test-regional-onboarding.mjs'
+      - 'apps/web/scripts/test-partner-catalog-flow.mjs'
       - 'services/api/sql/**'
       - '.github/workflows/regional-onboarding.yml'
   workflow_dispatch:
@@ -69,6 +70,7 @@ jobs:
             sleep 2
           done
           node scripts/test-regional-onboarding.mjs
+          node scripts/test-partner-catalog-flow.mjs
           node scripts/test-owner-products.mjs
           node scripts/test-role-screens.mjs
       - name: Enable Android emulator acceleration
