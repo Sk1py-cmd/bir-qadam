@@ -10,7 +10,9 @@ export async function GET(_request:NextRequest,ctx:C){
  if(!recordId.safeParse(id).success)return fail(404,'Not found');
  try{
   const db=pool();
-  const partner=await db.query(`SELECT p.id,p.name,p.kind,p.service_category AS category,p.city,p.address,p.region_code AS "regionCode",
+  const partner=await db.query(`SELECT p.id,p.name,p.kind,p.service_category AS category,p.city,p.address,p.region_code AS "regionCode",p.district_code AS "districtCode",
+   p.working_hours AS "workingHours",p.landmark,p.website_url AS "websiteUrl",
+   p.telegram_url AS "telegramUrl",
    p.description,COALESCE((SELECT '/api/market/partners/'||p.id::text||'/media/'||m.id::text
     FROM partner_media m WHERE m.partner_id=p.id AND m.role='cover' LIMIT 1),
     CASE WHEN ph.partner_id IS NOT NULL THEN '/api/market/partners/'||p.id::text||'/photo' ELSE p.photo_url END) AS "photoUrl",
