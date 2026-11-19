@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
+const read=path=>readFile(new URL(path,import.meta.url),'utf8');
 
 const migration=await read('../../../services/api/sql/026_regional_admin_username.sql');
 const manifest=await read('../../../services/api/src/migration-list.ts');
-const create=await read('app/api/admin/admin-accounts/route.ts');
-const login=await read('app/api/admin/session/route.ts');
-const access=await read('app/api/admin/access/route.ts');
-const workspace=await read('app/admin/access/AccessWorkspace.tsx');
-const publicCatalog=await read('app/api/market/partners/route.ts');
-const adminCatalog=await read('app/api/admin/partners/route.ts');
-const adminApplications=await read('app/api/admin/applications/route.ts');
+const create=await read('../app/api/admin/admin-accounts/route.ts');
+const login=await read('../app/api/admin/session/route.ts');
+const access=await read('../app/api/admin/access/route.ts');
+const workspace=await read('../app/admin/access/AccessWorkspace.tsx');
+const publicCatalog=await read('../app/api/market/partners/route.ts');
+const adminCatalog=await read('../app/api/admin/partners/route.ts');
+const adminApplications=await read('../app/api/admin/applications/route.ts');
 assert.match(migration,/users_admin_identity_check/);
 assert.match(migration,/users_admin_username_unique/);
 assert.match(migration,/role='admin'/);
