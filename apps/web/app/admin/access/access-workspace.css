@@ -72,3 +72,6 @@
 :root[data-mode="dark"] .bq-access-create-hint{color:#b6c3b7}
 :root[data-mode="dark"] .bq-access-create-form>label>input{background:#2d3831;color:#f4f7ee;border-color:#3d4a40}
 @media(max-width:650px){.bq-access-create-form{grid-template-columns:minmax(0,1fr)}}
+
+.bq-access-district-link{display:inline-flex;align-items:center;color:inherit;font-weight:800;text-underline-offset:3px;margin-left:auto;white-space:nowrap}
+@media(max-width:540px){.bq-access-footer{flex-wrap:wrap}.bq-access-district-link{margin-left:0}}

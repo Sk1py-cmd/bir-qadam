@@ -24,7 +24,7 @@ const translations={
   revoke:'Bekor qilish',cancel:'Qaytish',confirm:'Ushbu hududga ruxsatni bekor qilasizmi?',
   success:'Ruxsat saqlandi.',revoked:'Ruxsat bekor qilindi.',network:'Server bilan aloqa yo‘q. Qayta urinib ko‘ring.',
   invalid:'Administrator, hudud va kamida bitta ruxsatni tanlang.',secure:'Faqat Super Admin',
-  footer:'Har bir o‘zgarish tizimda saqlanadi. Tuman darajasidagi ruxsatlarni keyinroq qo‘shamiz.',
+  footer:'Har bir o‘zgarish saqlanadi. Tuman ruxsatlarini alohida boshqarishingiz mumkin.',
   createTitle:"Yangi administrator",
   createIntro:"Administrator uchun login va parol yarating va hududini biriktiring. Telefon shart emas.",
   createName:"Ism va familiya",
@@ -39,6 +39,7 @@ const translations={
   loginExample:"masalan: namangan_admin",
   nameExample:"Masalan, Aziz Karimov",
   tryAgain:'Qayta urinish',replacing:'Avvalgi ruxsat almashtiriladi.',
+  districts:'Tumanlarni boshqarish',
  },
  ru:{
   back:'К панели управления',eyebrow:'BIR QADAM / ДОСТУПЫ',title:'Администраторы и регионы',
@@ -51,7 +52,7 @@ const translations={
   revoke:'Отозвать',cancel:'Отмена',confirm:'Отозвать доступ к этому региону?',
   success:'Права сохранены.',revoked:'Доступ отозван.',network:'Нет связи с сервером. Попробуйте ещё раз.',
   invalid:'Выберите администратора, регион и хотя бы одно право.',secure:'Только Super Admin',
-  footer:'Изменения сохраняются в истории. Доступ на уровне районов добавим отдельно.',
+  footer:'Изменения сохраняются в истории. Доступ к отдельным районам можно настроить отдельно.',
   createTitle:"Новый региональный администратор",
   createIntro:"Создайте логин и пароль, сразу назначив регион и права. Номер телефона не нужен.",
   createName:"Имя и фамилия",
@@ -66,6 +67,7 @@ const translations={
   loginExample:"например: namangan_admin",
   nameExample:"Например, Азиз Каримов",
   tryAgain:'Повторить',replacing:'Предыдущее назначение для региона будет заменено.',
+  districts:'Управление районами',
  },
  en:{
   back:'Back to dashboard',eyebrow:'BIR QADAM / ACCESS',title:'Admins and regions',
@@ -78,7 +80,7 @@ const translations={
   revoke:'Revoke',cancel:'Cancel',confirm:'Revoke access to this region?',
   success:'Access saved.',revoked:'Access revoked.',network:'Cannot reach the server. Please retry.',
   invalid:'Select an administrator, region and at least one permission.',secure:'Super Admin only',
-  footer:'Assignments are kept in the audit history. District-level access is planned separately.',
+  footer:'Assignments are recorded. District permissions can be managed separately.',
   createTitle:"New regional administrator",
   createIntro:"Create a username and password with the initial region and permissions. No phone number required.",
   createName:"Full name",
@@ -93,6 +95,7 @@ const translations={
   loginExample:"e.g. namangan_admin",
   nameExample:"e.g. Aziz Karimov",
   tryAgain:'Try again',replacing:'This replaces the existing grant for this region.',
+  districts:'Manage districts',
  }
 } as const;
 
@@ -264,7 +267,9 @@ export default function AccessWorkspace(){
       </article>)}</div>}
     </section>
    </div>
-   <footer className="bq-access-footer"><KeyRound size={15}/>{t.footer}</footer>
+   <footer className="bq-access-footer"><KeyRound size={15}/>{t.footer}
+    <Link className="bq-access-district-link" href="/admin/territories">{t.districts}</Link>
+   </footer>
   </div>
  </main>;
 }

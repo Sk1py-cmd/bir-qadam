@@ -15,7 +15,7 @@ const required:Record<string,string[]>={
  classified_ads:['id','title','status','created_by','moderated_by'],
  classified_ad_media:['ad_id','position','content_type','body'],
  admin_credentials:['user_id','password_hash'],
- admin_territory_assignments:['admin_id','region_code','district_code','can_manage_partners'],
+ admin_territory_assignments:['admin_id','region_code','district_code','can_manage_partners','revoked_by'],
  auth_identities:['user_id','provider','provider_subject','verified_at'],
  customer_sessions:['customer_id','token_hash','phone_verified_at','expires_at','revoked_at'],
  partner_sessions:['owner_id','token_hash','phone_verified_at','expires_at','revoked_at'],
