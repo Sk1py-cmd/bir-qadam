@@ -14,13 +14,13 @@ async function request(path, status, {method='GET', body, cookie}={}) {
   assert.equal(response.status,status,method+' '+path+' '+JSON.stringify(result));
   return {result,cookie:response.headers.get('set-cookie')?.split(';')[0]};
 }
-async function manager(phone, region) {
+async function manager(login, region, district=null) {
   const password=randomBytes(20).toString('hex'),salt=randomBytes(16);
   const hash='scrypt-v1:'+salt.toString('hex')+':'+scryptSync(password,salt,64).toString('hex');
-  const {rows:[{id}]}=await db.query("INSERT INTO users(phone,role) VALUES($1,'admin') RETURNING id",[phone]);
+  const {rows:[{id}]}=await db.query("INSERT INTO users(username,phone,role) VALUES($1,NULL,'admin') RETURNING id",[login]);
   await db.query('INSERT INTO admin_credentials(user_id,password_hash) VALUES($1,$2)',[id,hash]);
-  await db.query('INSERT INTO admin_territory_assignments(admin_id,region_code,can_review_applications,can_manage_partners,assigned_by) VALUES($1,$2,true,true,$1)',[id,region]);
-  const {cookie}=await request('/api/admin/session',200,{method:'POST',body:{phone,password}});
+  await db.query('INSERT INTO admin_territory_assignments(admin_id,region_code,district_code,can_review_applications,can_manage_partners,assigned_by) VALUES($1,$2,$3,true,true,$1)',[id,region,district]);
+  const {cookie}=await request('/api/admin/session',200,{method:'POST',body:{login,password}});
   assert.ok(cookie);
   return cookie;
 }
@@ -30,8 +30,8 @@ const name='TEST ONLY — Namangan tutor';
 const list=async(region)=>(await request(listing+region,200)).result.data;
 await db.connect();
 try {
-  const namangan=await manager('+998000000011','UZB006');
-  const other=await manager('+998000000012','UZB002');
+  const namangan=await manager('qa_namangan','UZB006');
+  const other=await manager('qa_bukhara','UZB002');
   const application={name,contactName:'TEST ONLY',phone:'+998000000013',kind:'service',category:'education_tutors',regionCode:'UZB006',city:'Namangan',address:'',description:'Synthetic onboarding test',consent:true};
   await request('/api/partner-applications',201,{method:'POST',body:application});
   const {result:{data}}=await request(queue,200,{cookie:namangan});
