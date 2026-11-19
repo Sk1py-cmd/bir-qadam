@@ -67,6 +67,7 @@ const copy={
 
 export default function ApplicationsBoard({preview=false}:{preview?:boolean}){
  const {locale}=useLanguage(),t=(k:keyof typeof copy)=>copy[k][locale];
+ const districtName=(code:string|null)=>{const p=UZ_PLACES.find(x=>x.id===code);return p?placeLabel(p,locale):code??'';};
  const [rows,setRows]=useState<Application[]>([]);
  const [loading,setLoading]=useState(!preview);
  const [error,setError]=useState('');
@@ -143,7 +144,7 @@ export default function ApplicationsBoard({preview=false}:{preview?:boolean}){
     {loading?<div className="bq-appreview-empty">…</div>:shown.length===0?<div className="bq-appreview-empty"><Handshake size={31}/><h2>{t('empty')}</h2><p>{t('emptyDescription')}</p></div>:
      <div className="bq-appreview-list">{shown.map(item=><article key={item.id} className="bq-appreview-row">
       <div className="bq-appreview-row-symbol">{item.hasPhoto?<img src={'/api/admin/applications/'+item.id+'/photo'} alt="" loading="lazy"/>:<Handshake size={20}/>}</div>
-      <div className="bq-appreview-row-copy"><strong>{item.name}</strong><span>{label(item.kind)} · {label(item.category)} · {item.districtCode?placeLabel(UZ_PLACES.find(x=>x.id===item.districtCode)!,locale)+' · ':''}{item.city}</span><small>{fmt(item.createdAt)}</small></div>
+      <div className="bq-appreview-row-copy"><strong>{item.name}</strong><span>{label(item.kind)} · {label(item.category)} · {item.districtCode?districtName(item.districtCode)+' · ':''}{item.city}</span><small>{fmt(item.createdAt)}</small></div>
       <span className={'bq-appreview-status is-'+item.status}>{t(item.status)}{item.status==='approved'&&<small> · {t(item.isPublished?'published':'unpublished')}</small>}</span>
       <button type="button" onClick={()=>{setSelected(item);setNote(item.note??'');setError('')}}>{item.status==='pending'?t('review'):t('view')}<ArrowRight size={16}/></button>
      </article>)}</div>}
@@ -159,7 +160,7 @@ export default function ApplicationsBoard({preview=false}:{preview?:boolean}){
      )}</div>:selected.hasPhoto&&<div className="bq-appreview-photo"><img src={'/api/admin/applications/'+selected.id+'/photo'} alt={t('photo')}/></div>}
      <p><strong>{t('contact')}</strong>{selected.contactName}</p>
      <p><strong>{t('phone')}</strong><a href={'tel:'+selected.phone}><Phone size={15}/>{selected.phone}</a></p>
-     <p><strong>{t('location')}</strong><span><MapPin size={15}/>{selected.regionCode?UZ_REGIONS.find(x=>x.id===selected.regionCode)?.[locale]+' · ':''}{selected.districtCode?placeLabel(UZ_PLACES.find(x=>x.id===selected.districtCode)!,locale)+' · ':''}{selected.city}{selected.address?' · '+selected.address:''}</span></p>
+     <p><strong>{t('location')}</strong><span><MapPin size={15}/>{selected.regionCode?UZ_REGIONS.find(x=>x.id===selected.regionCode)?.[locale]+' · ':''}{selected.districtCode?districtName(selected.districtCode)+' · ':''}{selected.city}{selected.address?' · '+selected.address:''}</span></p>
      <p><strong>{t('description')}</strong>{selected.description||'—'}</p>
      {selected.status==='pending'&&<><label>{t('note')}<textarea maxLength={500} rows={3} value={note} onChange={e=>setNote(e.target.value)}/></label>
       <div className="bq-appreview-actions"><button type="button" disabled={busy} onClick={()=>decision('rejected')}><X size={16}/>{t('reject')}</button><button type="button" disabled={busy} onClick={()=>decision('approved')}><Check size={16}/>{t('approve')}</button></div></>}
