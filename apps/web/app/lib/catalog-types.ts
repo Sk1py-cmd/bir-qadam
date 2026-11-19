@@ -3,6 +3,10 @@ export type MarketplaceKind='store'|'restaurant';
 export type Partner={
  id:string;
  name:string;
+ description?:string|null;
+ photoUrl?:string|null;
+ logoUrl?:string|null;
+ publicPhone?:string|null;
  kind:MarketplaceKind;
  city:string;
  regionCode?:string|null;
