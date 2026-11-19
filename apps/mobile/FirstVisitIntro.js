@@ -71,7 +71,7 @@ export default function FirstVisitIntro({language='uz',slide=0,onSlideChange,onF
    onTouchEnd={e=>{
     if(settingsOpen)return;
     const dx=e.nativeEvent.pageX-swipeX.current;
-    if(Math.abs(dx)>55)onSlideChange((slide+(dx<0?1:-1)+TOTAL)%TOTAL);
+    if(Math.abs(dx)>55)onSlideChange(Math.max(0,Math.min(TOTAL-1,slide+(dx<0?1:-1))));
    }}>
    <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent/>
    <Animated.View style={[StyleSheet.absoluteFill,{opacity:fade}]} pointerEvents="none">
