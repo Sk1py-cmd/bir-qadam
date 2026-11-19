@@ -22,8 +22,13 @@ async function change(request:NextRequest,ctx:C,statusOnly:boolean){
    const nextRegion=partnerData.parse(parsed.data).regionCode;
    const regions=await allowedAdminRegions(admin,'partners');
    if(regions!==null&&(!nextRegion||!regions.includes(nextRegion)))return fail(403,'Target region not assigned');
+   const nextDistrict=partnerData.parse(parsed.data).districtCode;
+   if(nextDistrict&&!UZ_PLACES.some(place=>place.id===nextDistrict&&place.region===nextRegion))
+    return fail(400,'Invalid district for selected region');
    const nextCity=partnerData.parse(parsed.data).city;
-   if(!UZ_PLACES.some(place=>place.region===nextRegion&&place.uz===nextCity))return fail(400,'Choose a valid city or district for the region');
+   if(!nextDistrict&&!UZ_PLACES.some(p=>p.region===nextRegion&&p.uz===nextCity)
+    &&UZ_PLACES.some(p=>p.region!==nextRegion&&p.uz===nextCity))
+    return fail(400,'This locality belongs to another region');
    const next=partnerData.parse(parsed.data);
    if(next.kind==='store'&&!next.storeCategories.length)return fail(400,'Choose a store category');
    if(next.kind!=='store'&&next.storeCategories.length)return fail(400,'Non-store partner cannot have store categories');
@@ -43,8 +48,8 @@ async function change(request:NextRequest,ctx:C,statusOnly:boolean){
     if(!x.regionCode){await db.query('ROLLBACK');return fail(400,'A verified region is required');}
     let owner=await db.query('SELECT id FROM users WHERE phone=$1 FOR UPDATE',[x.ownerPhone]);
     if(!owner.rowCount)owner=await db.query("INSERT INTO users(phone,role) VALUES($1,'partner') RETURNING id",[x.ownerPhone]);
-    await db.query('UPDATE partners SET owner_id=$2,name=$3,kind=$4,service_category=$5,city=$6,address=$7,description=$8,photo_url=$9,public_phone=$10,region_code=$11,store_categories=$12::text[] WHERE id=$1',
-      [id,owner.rows[0].id,x.name,x.kind,x.category,x.city,x.address||null,x.description,x.photoUrl||null,x.publicPhone||null,x.regionCode,x.storeCategories]);
+    await db.query('UPDATE partners SET owner_id=$2,name=$3,kind=$4,service_category=$5,city=$6,address=$7,description=$8,photo_url=$9,public_phone=$10,region_code=$11,district_code=$12,store_categories=$13::text[],contact_name=$14,working_hours=$15,landmark=$16,website_url=$17,telegram_url=$18 WHERE id=$1',
+      [id,owner.rows[0].id,x.name,x.kind,x.category,x.city,x.address||null,x.description,x.photoUrl||null,x.publicPhone||null,x.regionCode,x.districtCode||null,x.storeCategories,x.contactName||null,x.workingHours||null,x.landmark||null,x.websiteUrl||null,x.telegramUrl||null]);
    }
    await db.query('INSERT INTO partner_admin_events(partner_id,actor_id,action) VALUES($1,$2,$3)',[id,admin.id,action]);
    await db.query('COMMIT');

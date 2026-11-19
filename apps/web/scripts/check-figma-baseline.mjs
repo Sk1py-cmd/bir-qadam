@@ -242,20 +242,24 @@ for(const key of ['catalog.place','catalog.allPlaces','catalog.chooseRegionFirst
  if(!translations.includes('"'+key+'":'))throw Error('District localization missing: '+key);
 }
 if(!directoryStyles.includes('padding:14px 16px 17px')||!directoryStyles.includes('min-height:56px'))throw Error('Expanded shop card alignment missing');
-console.log('PASS: 14 Uzbekistan regions, 199 district/city choices and evenly spaced shop cards.');
+console.log('PASS: 14 Uzbekistan regions, 206 verified district/city choices and evenly spaced shop cards.');
 
 // Partner onboarding must use canonical place names from the same regional hierarchy as public discovery.
 const adminPartnerWorkspace=readFileSync(fileURLToPath(new URL('../app/admin/MarketWorkspace.tsx',import.meta.url)),'utf8');
 const createPartnerRoute=readFileSync(fileURLToPath(new URL('../app/api/admin/partners/route.ts',import.meta.url)),'utf8');
 const editPartnerRoute=readFileSync(fileURLToPath(new URL('../app/api/admin/partners/[id]/route.ts',import.meta.url)),'utf8');
-for(const snippet of ["areaChoices=UZ_PLACES.filter(p=>p.region===partner.regionCode)","selectedPlaceValid","value={selectedPlaceValid?partner.city:''}","city:''","placeLabel(p,locale)"]){
+for(const snippet of ["regionPlaces=UZ_PLACES.filter(p=>p.region===partner.regionCode)",
+ "selectedPlaceValid","value={selectedKnownPlace?partner.districtCode:''}","city:''",
+ "placeLabel(item,locale)","customLocality","districtCode"]){
  if(!adminPartnerWorkspace.includes(snippet))throw Error('Regional partner form mismatch: '+snippet);
 }
 for(const [filename,source] of [['create partner',createPartnerRoute],['update partner',editPartnerRoute]]){
- if(!source.includes("UZ_PLACES.some(place=>place.region==="))throw Error(filename+' accepts mismatched district and region');
+ if(!source.includes('This locality belongs to another region')||
+  !source.includes('UZ_PLACES.some(place=>place.id==='))throw Error(filename+' accepts unverified cross-region district');
 }
-if(!districtApiSource.includes("p.city=$8"))throw Error('District discovery still uses ambiguous substring matching');
-console.log('PASS: administrator selects a canonical city/district, server checks its region, public directory uses exact matching.');
+if(!districtApiSource.includes("p.city=$8")||!districtApiSource.includes("p.district_code=$9"))
+ throw Error('Public district discovery excludes verified custom settlements');
+console.log('PASS: official region/district controls and user-entered localities are validated and searchable.');
 
 
 // Real partner cards and profiles are driven by moderated data (never fabricated stock photos or hours).
@@ -287,7 +291,7 @@ for(const marker of ["STORE_CATEGORY_IDS","storeCategories:z.array(z.enum(STORE_
 }
 for(const [name,source,guards] of [
  ['create',newStaffStore,["store_categories,is_active","x.storeCategories","Choose a store category"]],
- ['edit',editStaffStore,["store_categories=$12::text[]","x.storeCategories","Choose a store category"]],
+ ['edit',editStaffStore,["store_categories=$13::text[]","x.storeCategories","Choose a store category"]],
  ['admin form',storeForm,["STORE_CATEGORY_IDS.map","bq-market-store-departments","partner.storeCategories","selectedPlaceValid"]],
  ['disposable browser scenario',stagedCatalogFlow,["/onboarding_test","QA district groceries","QA district restaurant","UZB006D006","/shops/groceries","/restaurants","await chromium.launch()","/api/admin/partners","/media","QA approved groceries"]]
 ])for(const marker of guards){if(!source.includes(marker))throw Error(name+' missing partner catalog end-to-end contract: '+marker);}

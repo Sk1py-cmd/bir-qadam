@@ -9,6 +9,11 @@ export const optionalPhoto=z.union([
   try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password&&url.hostname.includes('.')&& !url.hostname.endsWith('.local')}catch{return false}
  },'Use a public HTTPS image URL')
 ]).default('');
+const partnerWebLink=z.union([z.literal(''),z.string().url().max(2048).refine(value=>{
+ try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password
+  &&url.hostname.includes('.')&&!url.hostname.endsWith('.local')}catch{return false}
+},'Use a public HTTPS URL')]).default('');
+
 export const partnerData=z.object({
  name:z.string().trim().min(2).max(120),
  ownerPhone:z.string().trim().regex(/^\+998\d{9}$/),
@@ -16,11 +21,17 @@ export const partnerData=z.object({
  category:z.enum(partnerCategories),
  storeCategories:z.array(z.enum(STORE_CATEGORY_IDS)).max(STORE_CATEGORY_IDS.length).refine(value=>new Set(value).size===value.length,'No duplicate store categories').default([]),
  regionCode:z.union([z.literal(''),z.string().regex(/^UZB(?:00[1-9]|01[0-4])$/)]).optional().default(''),
+ districtCode:z.union([z.literal(''),z.string().regex(/^UZB(?:00[1-9]|01[0-4])D[0-9]{3}$/)]).optional().default(''),
  city:z.string().trim().min(2).max(100),
  address:z.string().trim().max(250).optional().default(''),
  description:z.string().trim().max(1500).optional().default(''),
  photoUrl:optionalPhoto,
- publicPhone:z.union([z.literal(''),z.string().regex(/^\+998\d{9}$/)]).optional().default('')
+ publicPhone:z.union([z.literal(''),z.string().regex(/^\+998\d{9}$/)]).optional().default(''),
+ contactName:z.string().trim().max(120).optional().default(''),
+ workingHours:z.string().trim().max(120).optional().default(''),
+ landmark:z.string().trim().max(160).optional().default(''),
+ websiteUrl:partnerWebLink,
+ telegramUrl:z.union([z.literal(''),z.string().regex(/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\/?$/)]).optional().default('')
 }).strict();
 export const partnerStatus=z.object({active:z.boolean()}).strict();
 

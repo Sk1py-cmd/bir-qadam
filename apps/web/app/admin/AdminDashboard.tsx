@@ -6,7 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {
  ArrowRight,ArrowUpRight,CarFront,ChevronLeft,ChevronRight,Compass,Handshake,
- LayoutDashboard,LockKeyhole,LogOut,MapPinned,Menu,PackageCheck,
+ LayoutDashboard,LockKeyhole,LogOut,MapPinned,Menu,PackageCheck,Settings2,
  RefreshCw,ShieldCheck,UsersRound,Wallet,X,ClipboardList,Megaphone,ShoppingBag,UtensilsCrossed,Scissors,Wrench,Truck,Hotel,Stethoscope,BusFront,CarFront as TaxiIcon
 } from 'lucide-react';
 import {useLanguage} from '../components/Language';
@@ -39,6 +39,7 @@ type Props={
 
 const textByLocale={
  guide:{ru:'Как пользоваться панелью',uz:'Boshqaruv paneli qo‘llanmasi',en:'Dashboard guide'},
+ settings:{ru:'Настройки панели',uz:'Panel sozlamalari',en:'Dashboard settings'},
  overview:{ru:'Обзор',uz:'Umumiy ko‘rinish',en:'Overview'},
  drivers:{ru:'Водители',uz:'Haydovchilar',en:'Drivers'},
  regions:{ru:'Регионы',uz:'Hududlar',en:'Regions'},
@@ -166,10 +167,10 @@ const primary=[
  {id:'applications',icon:ClipboardList,key:'applications',href:'/admin/applications'},
  {id:'classifieds',icon:Megaphone,key:'classifieds',href:'/admin/classifieds'},
  {id:'access',icon:UsersRound,key:'team',href:'/admin/access'},
+ {id:'regions',icon:MapPinned,key:'regions',href:'/admin/territories'},
  {id:'categories',icon:ShoppingBag,key:'categories',href:'#bq-console-services'}
 ] as const;
 const upcoming=[
- {id:'regions',icon:MapPinned,key:'regions'},
  {id:'finances',icon:Wallet,key:'finances'},
 
 ] as const;
@@ -219,7 +220,7 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
     ?{href:'/admin/applications',label:t('regionApplications')}
     :null;
  const accessibleNav=primary.filter(item=>(!preview||item.id!=='orders')&&(isSuper||
-  !(['drivers','classifieds','access'].includes(item.id)) &&
+  !(['drivers','classifieds','access','regions'].includes(item.id)) &&
   (!['orders','partners'].includes(item.id)||hasPartnerRights) &&
   (item.id!=='applications'||hasReviewRights)));
  const assignedRegions=Array.from(new Set([...managedRegions,...reviewRegions])).sort();
@@ -263,6 +264,16 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
   return()=>window.clearTimeout(timer);
  },[heroSlide,heroPause,heroVisible,heroReducedMotion]);
 
+ useEffect(()=>{
+  if(!drawerOpen)return;
+  const previous=document.body.style.overflow;
+  document.body.style.overflow='hidden';
+  const closeOnEscape=(event:KeyboardEvent)=>{
+   if(event.key==='Escape'){setDrawerOpen(false);menuButtonRef.current?.focus()}
+  };
+  window.addEventListener('keydown',closeOnEscape);
+  return()=>{document.body.style.overflow=previous;window.removeEventListener('keydown',closeOnEscape)};
+ },[drawerOpen]);
  const changeShowcase=(direction:number)=>setHeroSlide(current=>(current+direction+heroShowcase.length)%heroShowcase.length);
  const doLogout=async()=>{
   if(signingOut)return;
@@ -308,6 +319,9 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
      <span>{preview?t('previewLabel'):t('liveLabel')}</span>
     </div>
     {!preview&&adminId&&<button type="button" className="bq-console-nav-link bq-console-security-link" onClick={()=>{setDrawerOpen(false);setReplayWelcome(x=>x+1)}}><Compass size={18} strokeWidth={1.75}/><span>{t('guide')}</span></button>}
+    {!preview&&<Link href="/admin/settings" className="bq-console-nav-link bq-console-settings-link" onClick={()=>setDrawerOpen(false)}>
+     <Settings2 size={18} strokeWidth={1.75}/><span>{t('settings')}</span>
+    </Link>}
     {!preview&&<Link href="/admin/security" className="bq-console-nav-link bq-console-security-link" onClick={()=>setDrawerOpen(false)}>
      <LockKeyhole size={18} strokeWidth={1.75}/><span>{t('accountSecurity')}</span>
     </Link>}
@@ -326,6 +340,8 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
      <div className="bq-console-breadcrumb"><span>BIR QADAM</span><ChevronRight size={15}/><strong>{t('overview')}</strong></div>
     </div>
     <div className="bq-console-topbar-actions">
+     {!preview&&<Link href="/admin/settings" className="bq-console-refresh bq-console-top-settings"
+       aria-label={t('settings')} title={t('settings')}><Settings2 size={18}/></Link>}
      {!preview&&<button type="button" className="bq-console-refresh" disabled={refreshing} onClick={()=>startRefresh(()=>router.refresh())} title={refreshing?t('refreshing'):t('reload')} aria-label={refreshing?t('refreshing'):t('reload')}><RefreshCw className={refreshing?'is-spinning':undefined} size={18}/></button>}
      
      {preview?<Link className="bq-console-top-login" href={loginHref}><LockKeyhole size={16}/><span>{t('login')}</span></Link>:

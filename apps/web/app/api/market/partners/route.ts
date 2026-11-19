@@ -28,7 +28,8 @@ export async function GET(request:NextRequest){
   // Read-only compatibility until the reviewed region migration is applied.
   // Old partner rows have no region column: never guess their region from a city.
   // A selected region therefore yields no unverified legacy partners.
-  const result=await pool().query(`SELECT p.id,p.name,p.kind,p.store_categories,p.service_category AS category,p.city,p.address,(to_jsonb(p)->>'region_code') AS "regionCode",p.description,
+  const result=await pool().query(`SELECT p.id,p.name,p.kind,p.store_categories,p.service_category AS category,p.city,p.address,(to_jsonb(p)->>'region_code') AS "regionCode",p.district_code AS "districtCode",
+    p.working_hours AS "workingHours",p.landmark,p.website_url AS "websiteUrl",p.telegram_url AS "telegramUrl",p.description,
     COALESCE((SELECT '/api/market/partners/'||p.id::text||'/media/'||m.id::text
       FROM partner_media m WHERE m.partner_id=p.id AND m.role='cover' LIMIT 1),
       CASE WHEN ph.partner_id IS NOT NULL THEN '/api/market/partners/'||p.id::text||'/photo' ELSE p.photo_url END) AS "photoUrl",
@@ -41,9 +42,9 @@ export async function GET(request:NextRequest){
     AND ($4::text='' OR p.name ILIKE '%'||$4||'%' OR p.description ILIKE '%'||$4||'%')
     AND ($5::text='' OR (to_jsonb(p)->>'region_code')=$5)
     AND ($7::text='' OR $7=ANY(p.store_categories))
-    AND ($8::text='' OR p.city=$8)
+    AND ($8::text='' OR p.city=$8 OR p.district_code=$9)
     ORDER BY p.created_at DESC,p.id DESC LIMIT 25 OFFSET $6::int`,
-    [kind,category,city,q,resolvedRegion,Number(rawOffset),department,canonicalPlace]);
+    [kind,category,city,q,resolvedRegion,Number(rawOffset),department,canonicalPlace,placeId]);
   return NextResponse.json({data:result.rows.slice(0,24),has_more:result.rows.length>24},
    {headers:{'Cache-Control':'no-store'}});
  }catch{return fail(503,'Catalog temporarily unavailable');}
