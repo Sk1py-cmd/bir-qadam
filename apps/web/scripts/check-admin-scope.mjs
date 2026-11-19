@@ -76,3 +76,27 @@ if(adminStats.includes('region_code=ANY($1::text[])'))throw Error('Admin dashboa
 const appList=readFileSync(fileURLToPath(new URL('../app/api/admin/applications/route.ts',import.meta.url)),'utf8');
 if(!appList.includes('t.district_code=a.district_code'))throw Error('Region grants missing exact district application access');
 console.log('PASS: region/district-scoped administrative reads, writes and dashboard counters.');
+
+const readSafe=(path)=>readFileSync(fileURLToPath(new URL('../app/'+path,import.meta.url)),'utf8');
+for(const page of ['admin/partners/page.tsx','admin/applications/page.tsx','admin/orders/page.tsx']){
+ const content=readSafe(page);
+ if(!content.includes('allowedAdminTerritories'))throw Error('District-only staff cannot open '+page);
+ if(content.includes('allowedAdminRegions'))throw Error('Region-only guard remains in '+page);
+}
+const journal=readSafe('admin/orders/page.tsx');
+if(!journal.includes('t.district_code=p.district_code'))throw Error('Staff orders must filter exact district');
+const publicForm=readSafe('apply/PartnerApplication.tsx');
+const applicationInput=readSafe('lib/application-validation.ts');
+const applicationWrite=readSafe('api/partner-applications/route.ts');
+const applicationBoard=readSafe('admin/ApplicationsBoard.tsx');
+for(const [label,src,marker] of [
+ ['public form',publicForm,'districtCode'],
+ ['validation',applicationInput,'districtCode'],
+ ['server persistence',applicationWrite,'region_code,district_code'],
+ ['review board',applicationBoard,'districtCode']
+]){
+ if(!src.includes(marker))throw Error('Missing district routing in '+label);
+}
+if(!applicationWrite.includes('validTerritory(x.regionCode,x.districtCode)'))
+ throw Error('Public application district must be checked against authoritative region list');
+console.log('PASS: district staff can enter their workspaces and public applications reach their assigned district.');
