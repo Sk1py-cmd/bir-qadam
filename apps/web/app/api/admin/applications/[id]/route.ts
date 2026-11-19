@@ -33,9 +33,9 @@ export async function PATCH(request:NextRequest,ctx:Context){
     if(!owners.rowCount)throw Error('Owner not found');
     const ownerId=owners.rows[0].id;
     const partner=await db.query(`INSERT INTO partners
-     (owner_id,name,kind,service_category,city,address,description,public_phone,is_active,region_code)
-     VALUES($1,$2,$3,$4,$5,$6,$7,NULL,false,$8) RETURNING id`,
-     [ownerId,row.name,row.kind,row.service_category,row.city,row.address||null,row.description,row.region_code||null]);
+     (owner_id,name,kind,service_category,city,address,description,public_phone,is_active,region_code,district_code)
+     VALUES($1,$2,$3,$4,$5,$6,$7,NULL,false,$8,$9) RETURNING id`,
+     [ownerId,row.name,row.kind,row.service_category,row.city,row.address||null,row.description,row.region_code||null,row.district_code||null]);
     await db.query(`INSERT INTO partner_profile_photos(partner_id,content_type,body)
      SELECT $2,content_type,body FROM partner_application_photos WHERE application_id=$1
      ON CONFLICT(partner_id) DO NOTHING`,[id,partner.rows[0].id]);
