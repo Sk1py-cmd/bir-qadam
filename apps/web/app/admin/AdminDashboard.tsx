@@ -21,6 +21,7 @@ export type DashboardStats={
  orders:number|null;
  activePartners:number|null;
  openOrders:number|null;
+ pendingApplications?:number|null;
 };
 type AreaGrant={regionCode:string;districtCode:string|null};
 export type RecentDriver={
