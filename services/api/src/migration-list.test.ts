@@ -7,7 +7,7 @@ const before=(first:string,last:string)=>{
  assert.ok(a>=0&&b>=0&&a<b,`${first} must precede ${last}`);
 };
 test('canonical list: all files exist, no duplicate, actual runner imports it',async()=>{
- assert.equal(migrations.length,26);
+ assert.equal(migrations.length,27);
  assert.equal(new Set(migrations).size,migrations.length);
  for(const filename of migrations){
   assert.match(filename,/^\d{3}_[a-z_]+\.sql$/);
@@ -39,7 +39,8 @@ test('canonical SQL dependencies are in correct order',()=>{
   ['023_customer_classifieds_foundation.sql','024_classified_ad_photos.sql'],
   ['024_classified_ad_photos.sql','025_classified_ten_photos.sql'],
   ['025_classified_ten_photos.sql','026_regional_admin_username.sql'],
-  ['026_regional_admin_username.sql','027_admin_district_scopes.sql']
+  ['026_regional_admin_username.sql','027_admin_district_scopes.sql'],
+  ['027_admin_district_scopes.sql','028_admin_territory_revocation_audit.sql']
  ])before(a,b);
 });
 test('region and verified-session schema stays deny-by-default',async()=>{
@@ -51,4 +52,5 @@ test('region and verified-session schema stays deny-by-default',async()=>{
  assert.match(await read('022_courier_delivery_foundation.sql'),/CREATE TABLE IF NOT EXISTS courier_sessions/);
  assert.match(await read('026_regional_admin_username.sql'),/users_admin_identity_check/);
  assert.match(await read('027_admin_district_scopes.sql'),/partner_applications_district_code_valid/);
+ assert.match(await read('028_admin_territory_revocation_audit.sql'),/ADD COLUMN IF NOT EXISTS revoked_by/);
 });

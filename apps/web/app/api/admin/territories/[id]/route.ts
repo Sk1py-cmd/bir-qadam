@@ -18,12 +18,7 @@ export async function DELETE(request:NextRequest,ctx:C){
    await db.query('BEGIN');
    const before=await db.query('SELECT * FROM admin_territory_assignments WHERE id=$1 AND revoked_at IS NULL FOR UPDATE',[id]);
    if(!before.rowCount){await db.query('ROLLBACK');return fail(404,'Assignment not found')}
-   await db.query('UPDATE admin_territory_assignments SET revoked_at=now() WHERE id=$1',[id]);
-   const x=before.rows[0];
-   await db.query(`INSERT INTO billing_audit_events
-    (actor_id,action,target_type,target_id,before_value)
-    VALUES($1,'permission_revoked','admin_territory',$2,$3::jsonb)`,
-    [admin.id,id,JSON.stringify({adminId:x.admin_id,regionCode:x.region_code,districtCode:x.district_code,canReviewApplications:x.can_review_applications,canManagePartners:x.can_manage_partners,canManageLocalPrices:x.can_manage_local_prices})]);
+   await db.query('UPDATE admin_territory_assignments SET revoked_at=now(),revoked_by=$2 WHERE id=$1',[id,admin.id]);
    await db.query('COMMIT');
    return NextResponse.json({ok:true},{headers:{'Cache-Control':'no-store'}});
   }catch{await db.query('ROLLBACK').catch(()=>{});return fail(503,'Unable to revoke assignment')}

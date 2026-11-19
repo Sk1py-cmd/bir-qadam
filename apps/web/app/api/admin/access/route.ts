@@ -68,9 +68,9 @@ export async function POST(request:NextRequest){
        AND EXISTS(SELECT 1 FROM admin_credentials c WHERE c.user_id=u.id) FOR UPDATE`,[x.adminId]);
    if(!target.rowCount){await client.query('ROLLBACK');return fail(404,'Administrator not found');}
    // Revoke previous active whole-region grants, preserving assignment history.
-   await client.query(`UPDATE admin_territory_assignments SET revoked_at=now()
+   await client.query(`UPDATE admin_territory_assignments SET revoked_at=now(),revoked_by=$3
       WHERE admin_id=$1 AND region_code=$2 AND district_code IS NULL AND revoked_at IS NULL`,
-    [x.adminId,x.regionCode]);
+    [x.adminId,x.regionCode,admin.id]);
    await client.query(`INSERT INTO admin_territory_assignments
       (admin_id,region_code,district_code,can_manage_partners,can_review_applications,assigned_by)
       VALUES($1,$2,NULL,$3,$4,$5)`,
@@ -88,8 +88,8 @@ export async function PATCH(request:NextRequest){
  try{
   const admin=await superAdmin(request);if(!admin)return fail(403,'Super Admin only');
   const result=await pool().query(`UPDATE admin_territory_assignments
-    SET revoked_at=now()
-    WHERE id=$1 AND revoked_at IS NULL RETURNING id`,[parsed.data.assignmentId]);
+    SET revoked_at=now(),revoked_by=$2
+    WHERE id=$1 AND revoked_at IS NULL RETURNING id`,[parsed.data.assignmentId,admin.id]);
   if(!result.rowCount)return fail(404,'Assignment no longer active');
   return NextResponse.json({ok:true},{headers:{'Cache-Control':'no-store'}});
  }catch{return fail(503,'Permissions unavailable');}

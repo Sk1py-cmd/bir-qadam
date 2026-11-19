@@ -36,7 +36,8 @@ export async function POST(request:NextRequest){
  if(!parsed.success)return fail(400,'Invalid assignment');
  const x=parsed.data;
  if(!validTerritory(x.regionCode,x.districtCode))return fail(400,'Unknown region or district');
- if(!x.canReviewApplications&&!x.canManagePartners&&!x.canManageLocalPrices)return fail(400,'No permissions selected');
+ if(x.canManageLocalPrices)return fail(403,'Local pricing is not enabled');
+ if(!x.canReviewApplications&&!x.canManagePartners)return fail(400,'No permissions selected');
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
@@ -52,10 +53,8 @@ export async function POST(request:NextRequest){
     (admin_id,region_code,district_code,can_review_applications,can_manage_partners,can_manage_local_prices,assigned_by)
     VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
     [x.adminId,x.regionCode,x.districtCode,x.canReviewApplications,x.canManagePartners,x.canManageLocalPrices,admin.id]);
-   await db.query(`INSERT INTO billing_audit_events
-    (actor_id,action,target_type,target_id,after_value)
-    VALUES($1,'permission_granted','admin_territory',$2,$3::jsonb)`,
-    [admin.id,result.rows[0].id,JSON.stringify(x)]);
+   // The assignment itself records assigned_by, created_at and its immutable grant id.
+   // Billing audit tables are deliberately not used by the admin-only panel.
    await db.query('COMMIT');
    return NextResponse.json({id:result.rows[0].id},{status:201,headers:{'Cache-Control':'no-store'}});
   }catch(e){

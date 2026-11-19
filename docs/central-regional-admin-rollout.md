@@ -27,3 +27,12 @@ Status: **source ready for staging review, database migration not applied to pro
 
 ## Test database evidence
 An expiring production-derived Neon **clone** `br-soft-dawn-bbxy04ul` accepted the 026 identity/unique-index migration, 017 territorial-permission table, 020 application regions, and all five SQL statements of migration 027. These tests did not write to the primary production branch. No real administrator credentials were created and no real user was promoted. Full HTTP authentication remains pending a consented staging account and production migration authorization.
+
+## Production administrative schema rollout — 19 November 2026
+The default Neon database initially had eight recorded migrations, one platform owner, no regional admins, no partners or orders. A pre-change restore-point branch `backup-before-admin-rollout-2026-11-19` (`br-flat-surf-bbgi1wx9`) was created as a persistent snapshot without compute or expiry.
+
+A separate Neon production-derived branch (`br-divine-butterfly-bblurb7p`) successfully applied and tested the 11 selective migrations 009–014, 016, 017, 020, 026 and 027. The identical set was then applied atomically to production with a baseline guard and all 55 statements succeeded. Database records rose to 19 migrations; owner account and record counts were unchanged. Regional catalog and territory queries were verified with SQL EXPLAIN. A later additive audit migration 028 records who revokes admin grants, with no billing dependency; verify its presence before using the district-permissions screen.
+
+The primary owner signs in at `/admin/login`, creates username/password staff accounts and a region grant under `/admin/access`, and manages optional districts at `/admin/territories`. No administrator accounts were created automatically. Full UI login testing still requires a genuine owner session; the assistant never requests account passwords.
+
+**Remaining gates:** payments, tariff charging, customer ordering, partner OTP, courier operations and signed native mobile apps remain disabled or incomplete. Migrations 018, 019 and 021–025 have not been applied to production. Never run the unfiltered migration command without a separate schema review.
