@@ -14,7 +14,7 @@ assert.ok(!api.includes('contact_name'),'Internal business contact name must rem
 assert.ok(profile.includes('record.workingHours||t(\'hoursUnknown\')'),'Only fall back when hours not given');
 for(const field of ['district','record.landmark','website','telegram','record.address'])
  assert.ok(profile.includes(field),'Public profile omits '+field);
-for(const guard of ['rel="noopener noreferrer"','target="_blank"','/^https:','verifiedDistrict?.region===record?.regionCode'])
+for(const guard of ['rel="noopener noreferrer"','target="_blank"','/^https:','verifiedDistrict.region===record?.regionCode'])
  assert.ok(profile.includes(guard),'Link or district safety contract missing: '+guard);
 assert.ok(css.includes('.bq-public-partner-details'),'Public details layout missing');
 console.log('PASS: approved partner public details, actual hours, maps and external link guards.');
