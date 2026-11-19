@@ -6,8 +6,9 @@ const [api,profile,css]=await Promise.all([
  get('app/market/partners/PublicPartnerDetail.tsx'),
  get('app/market/market-public.css')
 ]);
-for(const entry of ['workingHours','landmark','websiteUrl','telegramUrl','districtCode'])
+for(const entry of ['workingHours','websiteUrl','telegramUrl','districtCode'])
  assert.ok(api.includes('"'+entry+'"'),'Approved-only public API omits '+entry);
+assert.ok(api.includes('p.landmark'),'Approved-only public API omits landmark');
 assert.ok(api.includes('p.is_active=true'),'No inactive partners may be exposed');
 assert.ok(!api.includes('contact_name'),'Internal business contact name must remain private');
 assert.ok(profile.includes('record.workingHours||t(\'hoursUnknown\')'),'Only fall back when hours not given');
