@@ -25,9 +25,13 @@ export async function GET(request:NextRequest){
   const schema=await pool().query(`SELECT
     (to_regclass('public.admin_territory_assignments') IS NOT NULL) AS grants_ready,
     EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.users'::regclass
-      AND conname='users_admin_identity_check') AS login_ready`);
+      AND conname='users_admin_identity_check') AS login_ready,
+    (SELECT count(*)=4 FROM information_schema.columns WHERE table_schema='public' AND
+      ((table_name='partners' AND column_name IN ('region_code','district_code')) OR
+       (table_name='partner_applications' AND column_name IN ('region_code','district_code')))) AS catalog_ready`);
   const grantsReady=schema.rows[0]?.grants_ready===true;
   const loginsReady=schema.rows[0]?.login_ready===true;
+  const catalogReady=schema.rows[0]?.catalog_ready===true;
   const [accounts,assignments]=await Promise.all([
    pool().query(`SELECT u.id,COALESCE(u.display_name,'Administrator') AS name,u.username,u.phone
       FROM users u
@@ -43,7 +47,7 @@ export async function GET(request:NextRequest){
       ORDER BY a.created_at DESC LIMIT 400`):Promise.resolve({rows:[]}))
   ]);
   return NextResponse.json({admins:accounts.rows,assignments:assignments.rows,
-   schemaReady:grantsReady&&loginsReady},
+   schemaReady:grantsReady&&loginsReady&&catalogReady},
    {headers:{'Cache-Control':'no-store'}});
  }catch{return fail(503,'Permissions unavailable');}
 }
