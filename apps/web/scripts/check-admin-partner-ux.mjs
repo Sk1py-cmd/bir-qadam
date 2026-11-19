@@ -10,8 +10,8 @@ const [dash,nav,navCss,settings,settingsPage,market,marketCss,validator,create,e
  'app/api/admin/partners/[id]/route.ts','app/api/market/partners/route.ts',
  'app/lib/uzbekistan-locations.ts'
  ].map(read),
- read('../../../services/api/sql/029_partner_profile_details.sql'),
- read('../../../services/api/src/migration-list.ts')
+ read('../../services/api/sql/029_partner_profile_details.sql'),
+ read('../../services/api/src/migration-list.ts')
 ]);
 const regions=locations.match(/UZ_REGIONS:Region\[\]=(\[[^;]+\]);/);
 const places=locations.match(/UZ_PLACES:UzbekistanPlace\[\]=(\[[^;]+\]);/);
