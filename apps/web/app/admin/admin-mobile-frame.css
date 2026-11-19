@@ -119,3 +119,12 @@
 @media(max-width:820px){.bq-admin-desktop-sidebar{display:none}
  .bq-admin-mobile-content.has-section-sidebar{display:block}
  .bq-admin-section-page{width:100%}}
+
+/* Match the main dashboard's left navigation footprint and avoid clipped controls. */
+@media(min-width:1001px){
+ .bq-admin-desktop-sidebar{flex-basis:253px;width:253px}
+}
+.bq-admin-mobile-content.has-section-sidebar{max-width:100%;overflow-x:clip}
+.bq-admin-desktop-sidebar{min-height:0}
+.bq-admin-desktop-nav{scrollbar-gutter:stable}
+.bq-admin-desktop-footer{padding-bottom:8px}

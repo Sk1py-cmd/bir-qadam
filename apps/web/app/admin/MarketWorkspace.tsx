@@ -69,6 +69,8 @@ const words={
  enterPlace:{ru:'Указать место вручную',uz:'Joy nomini qo‘lda kiritish',en:'Enter a place manually'},
  customLocality:{ru:'Город, посёлок или село',uz:'Shahar, shaharcha yoki qishloq',en:'City, town or village'},
  optionalDistrict:{ru:'Район (если есть в списке)',uz:'Tuman (ro‘yxatda bo‘lsa)',en:'District (when listed)'},
+ noPlaceFound:{ru:"В справочнике нет такого названия. Нажмите «Указать место вручную» — введённое название сохранится.",uz:"Bu joy ro‘yxatda yo‘q. «Joy nomini qo‘lda kiritish» tugmasini bosing — kiritilgan nom saqlanadi.",en:"No matching place in the directory. Choose “Enter a place manually”; your search will be kept."},
+ placeCoverage:{ru:"Городов и районов в выбранной области",uz:"Tanlangan viloyatdagi shahar va tumanlar",en:"Cities and districts in the selected region"},
  noDistrict:{ru:'Район не указан',uz:'Tuman ko‘rsatilmagan',en:'District not specified'},
  backToPlaces:{ru:'Выбрать из справочника',uz:'Ro‘yxatdan tanlash',en:'Select from directory'},
  customPlaceNote:{ru:'Населённый пункт будет привязан к выбранной области и проверен администратором до публикации.',uz:'Manzil tanlangan viloyatga biriktiriladi va e’lon qilishdan oldin tekshiriladi.',en:'The locality is linked to your chosen region and reviewed before publication.'},
@@ -153,6 +155,8 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
   .sort((a,b)=>Number(b.kind==='city')-Number(a.kind==='city')||placeLabel(a,locale).localeCompare(placeLabel(b,locale)));
  const areaChoices=regionPlaces.filter(p=>!placeQuery.trim()||p.id===partner.districtCode||
   [p.uz,p.en,placeLabel(p,locale)].join(' ').toLowerCase().includes(placeQuery.trim().toLowerCase()));
+ const noMatchingPlace=Boolean(partner.regionCode&&placeQuery.trim()&&!regionPlaces.some(p=>
+  [p.uz,p.en,placeLabel(p,locale)].join(' ').toLowerCase().includes(placeQuery.trim().toLowerCase())));
  const selectedKnownPlace=regionPlaces.find(p=>p.id===partner.districtCode&&p.uz===partner.city);
  const selectedPlaceValid=customLocality?
   partner.city.trim().length>=2&&partner.city.trim().length<=100:
@@ -369,11 +373,15 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
         </select></label>}
         <div className="bq-market-location-actions bq-market-full">
          <button type="button" disabled={!partner.regionCode} onClick={()=>{
+          const typedPlace=noMatchingPlace?placeQuery.trim().slice(0,100):'';
           setCustomLocality(!customLocality);
-          setPartner({...partner,city:'',districtCode:''});setPlaceQuery('');
+          setPartner({...partner,city:customLocality?'':typedPlace,districtCode:''});setPlaceQuery('');
          }}>{customLocality?t('backToPlaces'):t('enterPlace')}</button>
          {!customLocality&&<small>{t('missingPlace')}</small>}
         </div>
+        {!customLocality&&partner.regionCode&&<p className="bq-market-location-status bq-market-full" role="status">
+         {noMatchingPlace?t('noPlaceFound'):t('placeCoverage')} · {regionPlaces.length}
+        </p>}
         {customLocality&&<p className="bq-market-form-hint bq-market-full">{t('customPlaceNote')}</p>}
         <label className="bq-market-full">{t('address')}<input maxLength={250}
          value={partner.address} onChange={e=>setPartner({...partner,address:e.target.value})}/></label>

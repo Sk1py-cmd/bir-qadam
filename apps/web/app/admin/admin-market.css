@@ -198,3 +198,8 @@
  .bq-market-form .bq-market-store-departments>div{grid-template-columns:minmax(0,1fr)}
  .bq-market-location-actions button{width:100%}
 }
+
+.bq-market-location-status{font-size:12px;line-height:1.5;color:var(--mk-muted);margin:-4px 0 0;
+ background:var(--mk-bg);padding:11px 13px;border:1px dashed var(--mk-border);border-radius:11px}
+.bq-market-sheet{max-width:100%;min-width:0}
+.bq-market-form-grid{min-width:0}

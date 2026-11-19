@@ -170,10 +170,6 @@ const primary=[
  {id:'regions',icon:MapPinned,key:'regions',href:'/admin/territories'},
  {id:'categories',icon:ShoppingBag,key:'categories',href:'#bq-console-services'}
 ] as const;
-const upcoming=[
- {id:'finances',icon:Wallet,key:'finances'},
-
-] as const;
 const heroShowcase=[
  {id:'taxi',icon:CarFront,title:'showcaseTaxi',desc:'showcaseTaxiDesc',status:'showcaseDriverStatus',icons:[CarFront,MapPinned,UsersRound]},
  {id:'commerce',icon:ShoppingBag,title:'showcaseCommerce',desc:'showcaseCommerceDesc',status:'showcasePlannedStatus',icons:[ShoppingBag,UtensilsCrossed,PackageCheck]},
@@ -264,16 +260,7 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
   return()=>window.clearTimeout(timer);
  },[heroSlide,heroPause,heroVisible,heroReducedMotion]);
 
- useEffect(()=>{
-  if(!drawerOpen)return;
-  const previous=document.body.style.overflow;
-  document.body.style.overflow='hidden';
-  const closeOnEscape=(event:KeyboardEvent)=>{
-   if(event.key==='Escape'){setDrawerOpen(false);menuButtonRef.current?.focus()}
-  };
-  window.addEventListener('keydown',closeOnEscape);
-  return()=>{document.body.style.overflow=previous;window.removeEventListener('keydown',closeOnEscape)};
- },[drawerOpen]);
+
  const changeShowcase=(direction:number)=>setHeroSlide(current=>(current+direction+heroShowcase.length)%heroShowcase.length);
  const doLogout=async()=>{
   if(signingOut)return;
@@ -299,6 +286,9 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
     <button className="bq-console-close-menu" ref={closeMenuButtonRef} type="button" onClick={()=>{setDrawerOpen(false);menuButtonRef.current?.focus()}} aria-label={t('closeMenu')}><X size={19}/></button>
    </div>
    <div className="bq-console-sidebar-subbrand"><span className="bq-console-tiny-dot"/>{t('controlCenter')}</div>
+   {!preview&&<Link href="/admin/settings" className="bq-console-nav-link bq-console-quick-settings" onClick={()=>setDrawerOpen(false)}>
+    <Settings2 size={18} strokeWidth={1.75}/><span>{t('settings')}</span><ChevronRight size={15} aria-hidden="true"/>
+   </Link>}
    <nav className="bq-console-nav" aria-label={t('manage')}>
     <p className="bq-console-nav-caption">{t('workspace')}</p>
     {accessibleNav.map(({id,icon:Icon,key,href})=><Link key={id} href={preview?(id==='drivers'?'/admin/demo/drivers':id==='partners'?'/admin/demo/partners':id==='applications'?'/admin/demo/applications':id==='classifieds'?'/admin/demo/classifieds':id==='access'?'/admin/login':id==='categories'?'#bq-console-services':'/admin/demo'):href}
@@ -308,10 +298,7 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
       {id==='drivers'&&<ChevronRight size={15} className="bq-console-nav-chevron" aria-hidden="true"/>}
     </Link>)}
     <p className="bq-console-nav-caption bq-console-nav-caption-second">{t('manage')}</p>
-    {upcoming.filter(()=>isSuper).map(({id,icon:Icon,key})=><div className="bq-console-nav-link is-disabled" key={id}>
-      <Icon size={19} strokeWidth={1.6} aria-hidden="true"/><span>{t(key)}</span>
-      <small>{t('soon')}</small>
-    </div>)}
+
    </nav>
    <div className="bq-console-sidebar-bottom">
     <div className="bq-console-sidebar-security">
@@ -319,9 +306,7 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
      <span>{preview?t('previewLabel'):t('liveLabel')}</span>
     </div>
     {!preview&&adminId&&<button type="button" className="bq-console-nav-link bq-console-security-link" onClick={()=>{setDrawerOpen(false);setReplayWelcome(x=>x+1)}}><Compass size={18} strokeWidth={1.75}/><span>{t('guide')}</span></button>}
-    {!preview&&<Link href="/admin/settings" className="bq-console-nav-link bq-console-settings-link" onClick={()=>setDrawerOpen(false)}>
-     <Settings2 size={18} strokeWidth={1.75}/><span>{t('settings')}</span>
-    </Link>}
+
     {!preview&&<Link href="/admin/security" className="bq-console-nav-link bq-console-security-link" onClick={()=>setDrawerOpen(false)}>
      <LockKeyhole size={18} strokeWidth={1.75}/><span>{t('accountSecurity')}</span>
     </Link>}
