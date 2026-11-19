@@ -1,0 +1,91 @@
+/* Mobile admin web app shell: no privileged data cached, no fake role switcher. */
+.bq-admin-mobile-frame{min-height:100dvh}
+.bq-admin-mobile-dock,.bq-admin-mobile-backdrop,.bq-admin-mobile-sheet{display:none}
+@media(max-width:850px){
+ .bq-admin-mobile-frame.has-mobile-dock .bq-admin-mobile-content{
+  padding-bottom:calc(78px + env(safe-area-inset-bottom));
+ }
+ .bq-admin-mobile-dock{
+  --bar-surface:#fffefa;--bar-ink:#23302b;--bar-muted:#637268;--bar-line:#e6ece5;
+  position:fixed;bottom:0;left:0;right:0;z-index:170;
+  height:calc(68px + env(safe-area-inset-bottom));
+  padding:4px 7px max(7px, env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--bar-surface) 94%,transparent);
+  border-top:1px solid var(--bar-line);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  display:flex;align-items:stretch;
+  box-shadow:0 -8px 27px #172d210b;
+ }
+ .bq-admin-mobile-dock-scroll{
+  display:flex;align-items:stretch;justify-content:space-around;
+  width:100%;min-width:0;gap:0;overflow-x:auto;scrollbar-width:none;
+  overscroll-behavior-x:contain;scroll-snap-type:x proximity;
+ }
+ .bq-admin-mobile-dock-scroll::-webkit-scrollbar{display:none}
+ .bq-admin-mobile-item{
+  color:var(--bar-muted);font:inherit;font-size:10px;line-height:1.2;
+  flex:1 0 55px;max-width:88px;min-width:0;
+  border:0;background:transparent;
+  display:flex;align-items:center;justify-content:center;gap:4px;flex-direction:column;
+  text-decoration:none;cursor:pointer;border-radius:11px;scroll-snap-align:center;
+  white-space:nowrap;padding:3px 2px;
+ }
+ .bq-admin-mobile-symbol{width:44px;height:31px;display:grid;place-items:center;border-radius:12px}
+ .bq-admin-mobile-item.is-active{color:var(--bar-ink);font-weight:810}
+ .bq-admin-mobile-item.is-active .bq-admin-mobile-symbol{
+  background:var(--accent,#c9e873);color:var(--accent-on,#1e3120);
+ }
+ .bq-admin-mobile-item-label{display:block;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .bq-admin-mobile-item:focus-visible{outline:2px solid var(--accent-strong);outline-offset:-3px}
+ .bq-admin-mobile-backdrop{
+  display:block;position:fixed;inset:0;z-index:180;cursor:pointer;border:0;
+  background:#10191388;
+ }
+ .bq-admin-mobile-sheet{
+  display:block;position:fixed;z-index:190;bottom:0;left:0;right:0;
+  width:100%;max-width:560px;margin-inline:auto;
+  max-height:min(89dvh,780px);overflow-y:auto;overscroll-behavior:contain;
+  border-radius:25px 25px 0 0;
+  background:#fffefa;color:#26332b;
+  padding:23px 20px max(25px,env(safe-area-inset-bottom));
+  box-shadow:0 -20px 55px #0002;
+ }
+ .bq-admin-mobile-sheet-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+ .bq-admin-mobile-sheet-title{display:flex;align-items:center;gap:12px;min-width:0}
+ .bq-admin-mobile-sheet-mark{width:43px;height:43px;border-radius:14px;background:var(--accent);display:grid;place-items:center;flex:none}.bq-admin-mobile-sheet-mark img{display:block;max-width:29px;height:auto}
+ .bq-admin-mobile-sheet-title>div{min-width:0;display:flex;flex-direction:column;gap:3px}
+ .bq-admin-mobile-sheet-title strong{font-size:16px;font-weight:800}
+ .bq-admin-mobile-sheet-title small{font-size:12px;color:#65766b}
+ .bq-admin-mobile-close{width:37px;height:37px;background:#edf1e9;border:0;border-radius:13px;display:grid;place-items:center;color:inherit}
+ .bq-admin-mobile-protection{display:flex;align-items:center;gap:7px;font-size:12px;color:#58695e;margin:19px 0 8px}
+ .bq-admin-mobile-protection svg{color:#3c7957}
+ .bq-admin-mobile-section{margin:18px 0 0}
+ .bq-admin-mobile-section>strong{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.02em;font-weight:750}
+ .bq-admin-mobile-segments{display:flex;align-items:center;gap:6px;margin-top:10px}
+ .bq-admin-mobile-segments button{min-height:43px;flex:1;border:1px solid #e5ebe2;border-radius:12px;background:#f5f6f2;color:inherit;font-size:12px;font-weight:730;display:flex;align-items:center;justify-content:center;gap:5px}
+ .bq-admin-mobile-segments button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-on)}
+ .bq-admin-mobile-colors{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+ .bq-admin-mobile-colors button{width:37px;height:37px;border:2px solid #fff;border-radius:12px;box-shadow:0 0 0 1px #d5ddd1;display:grid;place-items:center;color:#172a21;cursor:pointer}
+ .bq-admin-mobile-colors button[aria-pressed=true]{box-shadow:0 0 0 2px #2a392e}
+ .bq-admin-mobile-extra{display:flex;align-items:center;gap:11px;min-height:46px;color:inherit;text-decoration:none;font-size:13px;font-weight:650;border-bottom:1px solid #e7ece5}
+ .bq-admin-mobile-install{display:flex;gap:12px;align-items:flex-start;background:#f3f6ee;border-radius:14px;padding:14px;margin-top:20px;flex-wrap:wrap}
+ .bq-admin-mobile-install>svg{flex:none;color:#4f775a}
+ .bq-admin-mobile-install>div{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+ .bq-admin-mobile-install strong{font-size:12px;font-weight:750}
+ .bq-admin-mobile-install small{font-size:11px;color:#657468;line-height:1.45}
+ .bq-admin-mobile-install button{background:var(--accent);border:0;border-radius:10px;padding:10px 12px;font-size:12px;font-weight:800}
+ .bq-admin-mobile-logout{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:47px;margin-top:13px;border:1px solid #f0d8d4;border-radius:13px;color:#9c3933;background:#fff3f1;font-weight:750;font-size:13px}
+ .bq-admin-mobile-error{color:#af3832;font-size:12px;margin:9px 0}
+ .bq-admin-mobile-sheet button:focus-visible,.bq-admin-mobile-sheet a:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+ :root[data-mode="dark"] .bq-admin-mobile-dock{--bar-surface:#252c29;--bar-ink:#eef4e9;--bar-muted:#b7c4bb;--bar-line:#3c4940}
+ :root[data-mode="dark"] .bq-admin-mobile-sheet{background:#232c25;color:#eff5e9}
+ :root[data-mode="dark"] .bq-admin-mobile-sheet-title small,:root[data-mode="dark"] .bq-admin-mobile-protection{color:#b2c0b5}
+ :root[data-mode="dark"] .bq-admin-mobile-close,:root[data-mode="dark"] .bq-admin-mobile-install,:root[data-mode="dark"] .bq-admin-mobile-segments button{background:#354138;color:#eef3e9;border-color:#46544a}
+ :root[data-mode="dark"] .bq-admin-mobile-segments button[aria-pressed=true]{background:var(--accent);color:var(--accent-on)}
+ :root[data-mode="dark"] .bq-admin-mobile-install small{color:#b4c1b5}
+ :root[data-mode="dark"] .bq-admin-mobile-extra{color:#eef4e9;border-color:#3e4c41}
+ :root[data-mode="dark"] .bq-admin-mobile-logout{background:#462f30;color:#ffcece;border-color:#664243}
+}
+@media(prefers-reduced-motion:reduce){
+ .bq-admin-mobile-dock,.bq-admin-mobile-sheet{scroll-behavior:auto!important}
+}

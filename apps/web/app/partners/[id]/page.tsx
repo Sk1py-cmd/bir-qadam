@@ -7,6 +7,7 @@ import MarketplaceChrome from '../../components/MarketplaceChrome';
 import {T,useLanguage} from '../../components/Language';
 import type {Partner,Product} from '../../lib/catalog-types';
 import {isStoreCategory} from '../../lib/store-categories';
+import ProductEstimate from './ProductEstimate';
 
 type State='loading'|'ready'|'notfound'|'unconfigured'|'error';
 const validId=(s:string)=>/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(s);
@@ -66,6 +67,7 @@ export default function PartnerPage(){
    <div className="bq-partner-head"><div className="bq-partner-mark">{partner.kind==='store'?<Store size={36}/>:<UtensilsCrossed size={36}/>}</div><div className="bq-partner-head-text"><span className="bq-cat-overline">{partner.kind==='store'?<T k="catalog.shopsItem"/>:<T k="catalog.restaurantsItem"/>} / BIR QADAM</span><h1>{partner.name}</h1><p><MapPin size={17}/>{partner.city}{partner.address?' · '+partner.address:''}</p>{partner.kind==='store'&&Array.isArray(partner.store_categories)&&partner.store_categories.length>0&&<div className="bq-partner-store-categories">{partner.store_categories.filter(isStoreCategory).map(category=><Link href={'/shops/'+category} key={category}><T k={('shops.category.'+category) as any}/></Link>)}</div>}</div></div>
    <div className="bq-partner-section-head"><div><span className="bq-cat-overline"><T k="partner.from"/></span><h2><T k={partner.kind==='store'?'shops.items':'restaurants.items'}/></h2></div></div>
    {productsError?<div className="bq-cat-inline-error"><AlertCircle size={20}/><T k="catalog.errorBody"/></div>:products.length===0?<div className="bq-cat-empty bq-partner-empty"><span className="bq-cat-empty-icon"><PackageOpen size={30}/></span><h3><T k="partner.noProductsTitle"/></h3><p><T k="partner.noProductsBody"/></p></div>:<div className="bq-product-grid">{products.map(product=><article key={product.id} className="bq-product"><span className="bq-product-icon"><PackageOpen size={25}/></span><div className="bq-product-body"><h3>{product.name}</h3>{product.description&&<p>{product.description}</p>}<strong>{formatPrice(product.price_uzs)} <T k="partner.price"/></strong></div></article>)}</div>}
+   {!productsError&&products.length>0&&<ProductEstimate partnerId={id} products={products}/>}
    <div className="bq-cat-info"><AlertCircle size={18}/><span><T k="partner.notReady"/></span></div>
   </>}
  </div></MarketplaceChrome>;

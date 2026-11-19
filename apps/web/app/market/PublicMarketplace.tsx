@@ -4,12 +4,15 @@ import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,ArrowRight,ArrowUpRight,Building2,Handshake,Image as ImageIcon,MapPin,Search,Store,UtensilsCrossed,Wrench,Megaphone,Phone,BriefcaseBusiness,CarFront,House,RefreshCw,ShieldCheck,SlidersHorizontal,ShoppingBag,Briefcase,Building,LayoutGrid,CheckCircle2,X} from 'lucide-react';
 import MarketplaceChrome from '../components/MarketplaceChrome';
+import SavePartnerButton from '../components/SavePartnerButton';
+import '../components/save-partner.css';
 import {useLanguage} from '../components/Language';
+import {UZ_REGIONS} from '../lib/uzbekistan-locations';
 import './market-public.css';
 
 type Kind='partners'|'classifieds';
 type Partner={id:string;name:string;kind:string;category:string;city:string;address:string|null;description:string;photoUrl:string|null;publicPhone:string|null};
-type Classified={id:string;title:string;description:string;category:string;city:string;phone:string;price:string|null;createdAt:string};
+type Classified={id:string;title:string;description:string;category:string;city:string;phone:string;price:string|null;createdAt:string;photos?:{id:string;url:string}[]};
 type Entry=Partner|Classified;
 const copy={
  headingPartners:{ru:'Партнёры рядом',uz:'Yaqin atrofdagi hamkorlar',en:'Local partners'},
@@ -19,6 +22,8 @@ const copy={
  back:{ru:'На главную',uz:'Bosh sahifaga',en:'Home'},
  search:{ru:'Что ищете?',uz:'Nima qidiryapsiz?',en:'What are you looking for?'},
  city:{ru:'Город или район',uz:'Shahar yoki tuman',en:'City or district'},
+ region:{ru:'Область / регион',uz:'Viloyat / hudud',en:'Region'},
+ allRegions:{ru:'Весь Узбекистан',uz:'Butun O‘zbekiston',en:'All Uzbekistan'},
  all:{ru:'Все направления',uz:'Barcha yo‘nalishlar',en:'All categories'},
  allPartners:{ru:'Все партнёры',uz:'Barcha hamkorlar',en:'All partners'},
  store:{ru:'Магазины',uz:'Do‘konlar',en:'Shops'},
@@ -66,6 +71,7 @@ export default function PublicMarketplace({kind}:{kind:Kind}){
  const {locale}=useLanguage(),t=(key:keyof typeof copy)=>copy[key][locale];
  const [query,setQuery]=useState('');
  const [city,setCity]=useState('');
+ const [region,setRegion]=useState('');
  const [category,setCategory]=useState('');
  const [items,setItems]=useState<Entry[]>([]);
  const [offset,setOffset]=useState(0);
@@ -83,6 +89,7 @@ export default function PublicMarketplace({kind}:{kind:Kind}){
     const params=new URLSearchParams({offset:String(offset)});
     if(query.trim())params.set('q',query.trim());
     if(city.trim())params.set('city',city.trim());
+    if(region)params.set('region',region);
     if(category)params.set(kind==='partners'?'kind':'category',category);
     const response=await fetch(api+'?'+params,{signal:controller.signal,cache:'no-store'});
     if(!response.ok)throw Error('Server unavailable');
@@ -94,12 +101,12 @@ export default function PublicMarketplace({kind}:{kind:Kind}){
    finally{if(!controller.signal.aborted)setLoading(false)}
   },query||city?240:0);
   return()=>{controller.abort();window.clearTimeout(timer)};
- },[api,offset,category,query,city,retry,kind]);
+ },[api,offset,category,query,city,region,retry,kind]);
  const updateFilters=()=>{setItems([]);setOffset(0);setMore(false)};
  const price=(value:string|null)=>value!==null?new Intl.NumberFormat(locale==='en'?'en-US':locale==='ru'?'ru-RU':'uz-UZ').format(Number(value))+' '+t('price'):null;
  const heading=kind==='partners'?t('headingPartners'):t('headingClassifieds');
- const filtering=Boolean(query.trim()||city.trim()||category);
- const reset=()=>{setQuery('');setCity('');setCategory('');updateFilters()};
+ const filtering=Boolean(query.trim()||city.trim()||category||region);
+ const reset=()=>{setQuery('');setCity('');setRegion('');setCategory('');updateFilters()};
  return <MarketplaceChrome active={kind==='classifieds'?'ads':'services'}>
   <div className="bq-public-market bq-public-market-v2">
    <div className="bq-public-market-top"><Link href="/"><ArrowLeft size={17}/>{t('back')}</Link></div>
@@ -123,6 +130,10 @@ export default function PublicMarketplace({kind}:{kind:Kind}){
     <div className="bq-public-controls">
      <label className="bq-public-query"><Search size={19}/><input value={query} placeholder={t(kind==='partners'?'searchPartners':'searchAds')} maxLength={100}
       onChange={event=>{updateFilters();setQuery(event.target.value)}} aria-label={t('search')}/></label>
+     <label className="bq-public-region"><MapPin size={18}/><select value={region} aria-label={t('region')} onChange={event=>{updateFilters();setRegion(event.target.value)}}>
+      <option value="">{t('allRegions')}</option>
+      {UZ_REGIONS.map(item=><option value={item.id} key={item.id}>{item[locale]}</option>)}
+     </select></label>
      <label className="bq-public-city"><MapPin size={18}/><input value={city} placeholder={t('city')} maxLength={100}
       onChange={event=>{updateFilters();setCity(event.target.value)}} aria-label={t('city')}/></label>
     </div>
@@ -142,15 +153,18 @@ export default function PublicMarketplace({kind}:{kind:Kind}){
     const partner=kind==='partners'?row as Partner:null;
     const ad=kind==='classifieds'?row as Classified:null;
     return partner?
-     <Link href={'/market/partners/'+partner.id} className="bq-public-card" key={partner.id}>
-      <SafePhoto src={partner.photoUrl} name={partner.name}/>
+     <article className="bq-public-card bq-public-partner-card" key={partner.id}>
+      <Link className="bq-public-partner-main" href={'/market/partners/'+partner.id}>
+       <SafePhoto src={partner.photoUrl} name={partner.name}/>
       <div className="bq-public-card-inner"><span className="bq-public-card-category">{t((partner.kind in copy?partner.kind:'other') as keyof typeof copy)}</span>
        <h2>{partner.name}</h2><p>{partner.description||partner.address||''}</p>
        <div className="bq-public-card-bottom"><span><MapPin size={15}/>{partner.city}</span><span>{t('open')}<ArrowUpRight size={16}/></span></div>
-      </div>
-     </Link>:
+       </div>
+      </Link>
+      <div className="bq-public-partner-save"><SavePartnerButton partner={{id:partner.id,name:partner.name,city:partner.city,kind:partner.kind}}/></div>
+     </article>:
      <article className="bq-public-card bq-public-ad-card" key={ad!.id}>
-      <div className="bq-public-ad-visual"><Megaphone size={29} strokeWidth={1.4}/></div>
+      {ad!.photos?.[0]?.url?<SafePhoto src={ad!.photos[0].url} name={ad!.title}/>:<div className="bq-public-ad-visual"><Megaphone size={29} strokeWidth={1.4}/></div>}
       <div className="bq-public-card-inner">
        <span className="bq-public-card-category">{t((ad!.category in copy?ad!.category:'other') as keyof typeof copy)}</span>
        <h2>{ad!.title}</h2><p>{ad!.description}</p>

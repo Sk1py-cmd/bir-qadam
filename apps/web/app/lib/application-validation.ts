@@ -7,6 +7,7 @@ export const applicationInput=z.object({
  phone:z.string().trim().regex(/^[+]998[0-9]{9}$/),
  kind:z.enum(partnerKinds),
  category:z.enum(partnerCategories),
+ regionCode:z.string().regex(/^UZB(?:00[1-9]|01[0-4])$/).optional(),
  city:z.string().trim().min(2).max(100),
  address:z.string().trim().max(250).default(''),
  description:z.string().trim().max(1500).default(''),

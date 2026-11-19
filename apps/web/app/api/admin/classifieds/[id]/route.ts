@@ -15,11 +15,13 @@ export async function PATCH(request:NextRequest,ctx:C){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
+  if(admin.role!=='super_admin')return fail(403,'Super Admin only');
   const db=await pool().connect();
   try{
    await db.query('BEGIN');
-   const locked=await db.query('SELECT id FROM classified_ads WHERE id=$1 FOR UPDATE',[id]);
+   const locked=await db.query('SELECT id,status FROM classified_ads WHERE id=$1 FOR UPDATE',[id]);
    if(!locked.rowCount){await db.query('ROLLBACK');return fail(404,'Not found');}
+   if(locked.rows[0].status==='closed'){await db.query('ROLLBACK');return fail(409,'Closed by owner');}
    const status=parsed.data.status;
    await db.query('UPDATE classified_ads SET status=$2,moderated_by=$3,moderated_at=now(),updated_at=now() WHERE id=$1',[id,status,admin.id]);
    await db.query('INSERT INTO classified_admin_events(ad_id,actor_id,action) VALUES($1,$2,$3)',[id,admin.id,status==='approved'?'approved':status==='rejected'?'rejected':'returned_to_review']);

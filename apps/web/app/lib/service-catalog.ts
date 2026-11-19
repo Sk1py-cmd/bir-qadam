@@ -6,7 +6,8 @@ export const SERVICE_GROUPS=[
  {id:'care',slugs:['barbers','beauty-salons','clinics','dentistry','pharmacies']},
  {id:'professionals',slugs:['auto-services','builders','daily-workers']},
  {id:'classifieds',slugs:['classifieds']},
- {id:'travel',slugs:['hotels']}
+ {id:'travel',slugs:['hotels']},
+ {id:'education',slugs:['education']}
 ] as const;
 
 export const SERVICE_LINKS={
@@ -16,13 +17,14 @@ export const SERVICE_LINKS={
  clinics:'/services/clinics',dentistry:'/services/dentistry',pharmacies:'/services/pharmacies',
  'auto-services':'/services/auto-services',builders:'/services/builders',
  'daily-workers':'/services/daily-workers',classifieds:'/services/classifieds',
- hotels:'/services/hotels'
+ hotels:'/services/hotels',education:'/services/education'
 } as const;
 export type ServiceSlug=keyof typeof SERVICE_LINKS;
 export const SERVICE_SUBCATEGORIES={
  'auto-services':['auto-electrician','oil-change','tires','towing'],
  builders:['concrete','brickwork','renovation','ceilings','roofing','electrician'],
- classifieds:['real-estate','cars','furniture','phones','other']
+ classifieds:['real-estate','cars','furniture','phones','other'],
+ education:['courses','tutors','private-schools']
 } as const;
 export type SubcategoryService=keyof typeof SERVICE_SUBCATEGORIES;
 export function isServiceSlug(value:string):value is ServiceSlug{return Object.prototype.hasOwnProperty.call(SERVICE_LINKS,value)}

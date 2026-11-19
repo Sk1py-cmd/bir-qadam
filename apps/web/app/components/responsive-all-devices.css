@@ -1,0 +1,105 @@
+/* BIR QADAM: one customer web UI, responsive on phones, tablets and desktop.
+   Keep the approved compact mobile appearance; expand layout only on wide screens.
+   Admin routes use their existing adaptive dashboard and are intentionally unaffected. */
+@media(min-width:768px){
+ .bq-figma-app{
+  max-width:none!important;
+  width:100%;margin:0;box-shadow:none;min-height:100dvh;
+ }
+ .bq-figma-app .bq-market-main{
+  max-width:1190px!important;
+  width:100%;margin-inline:auto;
+  padding:100px clamp(24px,3.5vw,54px) 75px;
+ }
+ .bq-figma-app .bq-figma-home{
+  width:100%;max-width:none!important;
+  margin:0;padding-top:5px;
+ }
+ .bq-figma-app .bq-market-tabbar{
+  position:fixed;
+  left:0;right:0;top:0;bottom:auto;
+  width:100%;max-width:none;
+  transform:none;
+  height:72px;
+  padding:10px max(28px,calc((100vw - 1135px)/2));
+  border-top:0;border-bottom:1px solid var(--figma-line);
+  background:var(--figma-nav);
+  justify-content:flex-start;align-items:center;gap:clamp(9px,2vw,25px);
+  box-shadow:0 2px 10px #00000008;
+ }
+ .bq-figma-app .bq-market-tabbar a{
+  flex-direction:row;
+  gap:8px;padding:6px 10px;
+  min-width:0;font-size:13px;font-weight:650;
+  border-radius:12px;
+ }
+ .bq-figma-app .bq-market-tabbar .bq-figma-tab-icon{
+  width:33px;height:33px;
+ }
+ .bq-figma-app .bq-figma-top{
+  min-height:56px;
+ }
+ .bq-figma-app .bq-figma-hero{
+  margin-top:30px;
+ }
+ .bq-figma-app .bq-figma-hero h1{
+  font-size:clamp(29px,3.6vw,40px);
+  line-height:1.14;margin-bottom:19px;
+ }
+ .bq-figma-app .bq-figma-hero .bq-home-search{
+  max-width:690px;
+ }
+ .bq-figma-app .bq-figma-category-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:13px;
+ }
+ .bq-figma-app .bq-figma-category{
+  min-height:125px;
+ }
+ .bq-figma-app .bq-figma-category span{
+  font-size:15px;
+ }
+ .bq-figma-app .bq-figma-section{
+  margin-top:32px;
+ }
+ .bq-figma-app .bq-figma-horizontal{
+  margin-right:0;scroll-padding-right:10px;
+ }
+ .bq-figma-app .bq-figma-place{
+  width:260px;
+ }
+ .bq-figma-app .bq-figma-place-image,
+ .bq-figma-app .bq-figma-place-image img{
+  width:260px;height:152px;
+ }
+ .bq-figma-app .bq-figma-news{
+  padding-bottom:35px;
+ }
+}
+@media(min-width:1080px){
+ .bq-figma-app .bq-figma-category-grid{
+  grid-template-columns:repeat(6,minmax(0,1fr));
+ }
+ .bq-figma-app .bq-figma-category{min-height:138px}
+ .bq-figma-app .bq-featured-slide{
+  min-height:262px;
+ }
+ .bq-figma-app .bq-featured-slide h2{
+  max-width:610px;
+ }
+}
+@media(max-width:389px){
+ .bq-figma-app .bq-figma-category-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+ .bq-figma-app .bq-figma-category{min-height:101px}
+ .bq-figma-app .bq-figma-home{
+  min-width:0;
+ }
+}
+@media(max-width:339px){
+ .bq-figma-app .bq-market-main{padding-left:12px;padding-right:12px}
+ .bq-figma-app .bq-figma-tabbar a{min-width:0}
+ .bq-figma-app .bq-market-tabbar{gap:0;padding-inline:2px}
+ .bq-figma-app .bq-figma-tabbar .bq-figma-tab-icon{width:40px}
+}

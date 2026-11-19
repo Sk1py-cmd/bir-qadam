@@ -11,13 +11,17 @@ export async function GET(request:NextRequest){
   return fail(400,'Invalid filters');
  if(category&&!['items','services','jobs','property','vehicles','other'].includes(category))return fail(400,'Invalid category');
  try{
-  const rows=await pool().query(`SELECT id,title,description,category,city,contact_phone AS phone,
-    price_uzs::text AS price,created_at AS "createdAt"
-    FROM classified_ads WHERE status='approved'
-    AND ($1::text='' OR category=$1)
-    AND ($2::text='' OR city ILIKE '%'||$2||'%')
-    AND ($3::text='' OR title ILIKE '%'||$3||'%' OR description ILIKE '%'||$3||'%')
-    ORDER BY created_at DESC,id DESC LIMIT 25 OFFSET $4::int`,[category,city,q,Number(offset)]);
+  const photoSelect=process.env.BQ_CUSTOMER_CLASSIFIEDS_ENABLED==='true' ? `COALESCE((SELECT json_agg(json_build_object('id',m.id::text,'url',
+     '/api/market/classifieds/'||a.id::text||'/media/'||m.id::text) ORDER BY m.position)
+      FROM classified_ad_media m WHERE m.ad_id=a.id),'[]'::json)` : "'[]'::json";
+  const rows=await pool().query(`SELECT a.id,a.title,a.description,a.category,a.city,a.contact_phone AS phone,
+    a.price_uzs::text AS price,a.created_at AS "createdAt",
+    ${photoSelect} AS photos
+    FROM classified_ads a WHERE a.status='approved'
+    AND ($1::text='' OR a.category=$1)
+    AND ($2::text='' OR a.city ILIKE '%'||$2||'%')
+    AND ($3::text='' OR a.title ILIKE '%'||$3||'%' OR a.description ILIKE '%'||$3||'%')
+    ORDER BY a.created_at DESC,a.id DESC LIMIT 25 OFFSET $4::int`,[category,city,q,Number(offset)]);
   return NextResponse.json({data:rows.rows.slice(0,24),has_more:rows.rows.length>24},
    {headers:{'Cache-Control':'no-store'}});
  }catch{return fail(503,'Catalog temporarily unavailable');}

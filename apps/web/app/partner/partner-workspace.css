@@ -1,0 +1,52 @@
+/* BIR QADAM existing brand: Onest, original SVG, shared surface/ink/accent variables. */
+.bq-partner-page{min-height:100dvh;background:var(--surface);color:var(--ink);font-family:var(--font-onest),Onest,Arial,sans-serif}
+.bq-partner-top{max-width:1100px;margin:auto;padding:20px clamp(18px,4vw,30px);display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--border)}
+.bq-partner-top img{display:block;max-width:100%;height:auto}
+.bq-partner-back{display:inline-flex;gap:8px;align-items:center;color:var(--ui-muted);font-size:12px;font-weight:750;text-decoration:none}
+.bq-partner-content{max-width:1050px;margin:auto;padding:clamp(28px,6vw,70px) clamp(18px,4vw,30px) 90px}
+.bq-partner-eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--ui-muted);font-size:10px;letter-spacing:.08em;font-weight:800}
+.bq-partner-eyebrow>span{width:8px;height:8px;border-radius:50%;background:var(--accent-strong)}
+.bq-partner-content h1{font-size:clamp(31px,4.5vw,50px);letter-spacing:-.05em;line-height:1.12;margin:16px 0 9px;font-weight:830}
+.bq-partner-subtitle{color:var(--ui-muted);font-size:14px;line-height:1.7;margin:0 0 32px}
+.bq-partner-empty{display:flex;align-items:center;flex-direction:column;justify-content:center;text-align:center;gap:12px;min-height:260px;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:28px 19px}
+.bq-partner-empty>svg{color:var(--ui-muted)}.bq-partner-empty h2{font-size:21px;margin:0;letter-spacing:-.03em}
+.bq-partner-empty p{max-width:475px;color:var(--ui-muted);font-size:13px;line-height:1.7;margin:0}
+.bq-partner-empty-actions{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.bq-partner-empty-actions button,.bq-partner-empty-actions a{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:12px;background:var(--accent);color:var(--accent-on);border:0;font-size:12px;font-weight:790;cursor:pointer;text-decoration:none}
+.bq-partner-sections{display:grid;gap:36px}
+.bq-partner-section-header{display:flex;align-items:center;gap:11px;margin-bottom:16px}
+.bq-partner-section-header h2{font-size:22px;letter-spacing:-.035em;margin:0;display:flex;align-items:center;gap:9px}
+.bq-partner-section-header>span{font-size:12px;font-weight:730;border-radius:9px;background:var(--tint);padding:5px 9px}
+.bq-partner-business-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bq-partner-business{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:19px;display:grid;gap:9px;min-width:0}
+.bq-partner-business-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:var(--tint)}
+.bq-partner-business>strong{font-size:16px;overflow-wrap:anywhere}.bq-partner-meta{font-size:12px;line-height:1.6;color:var(--ui-muted);display:flex;align-items:center;gap:5px}
+.bq-partner-business-footer{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;margin-top:8px;color:var(--ui-muted);font-size:11px}
+.bq-partner-active,.bq-partner-suspended{border-radius:9px;padding:5px 8px;font-weight:750}
+.bq-partner-active{background:var(--tint);color:var(--ink)}.bq-partner-suspended{background:#ffe7e2;color:#902e26}
+.bq-partner-orders{display:grid;gap:14px}.bq-partner-order{background:var(--card);border:1px solid var(--border);border-radius:19px;padding:20px;display:grid;gap:17px}
+.bq-partner-order-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.bq-partner-order-head h3{font-size:18px;margin:4px 0 5px;letter-spacing:-.03em}
+.bq-partner-status{border-radius:10px;background:var(--tint);font-size:11px;font-weight:760;white-space:nowrap;padding:7px 9px}
+.bq-partner-status-delivered{background:var(--accent);color:var(--accent-on)}
+.bq-partner-order-body{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:12px}
+.bq-partner-contact{display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere;line-height:1.6}
+.bq-partner-order-items{display:grid;align-content:start;gap:7px}
+.bq-partner-order-items>strong{display:flex;align-items:center;gap:7px}
+.bq-partner-order-items>div{display:flex;justify-content:space-between;gap:9px;color:var(--ui-muted)}
+.bq-partner-order-items>div span:last-child{white-space:nowrap}
+.bq-partner-order-footer{display:flex;justify-content:space-between;align-items:center;gap:15px;border-top:1px solid var(--border);padding-top:14px}
+.bq-partner-order-footer>strong{font-size:14px}
+.bq-partner-order-footer>div{display:flex;flex-wrap:wrap;gap:7px}
+.bq-partner-order-footer button{min-height:38px;padding:8px 12px;border-radius:10px;font:inherit;font-size:12px;font-weight:760;cursor:pointer}
+.bq-partner-action{background:var(--accent);color:var(--accent-on);border:0}
+.bq-partner-cancel{background:var(--card);border:1px solid var(--border);color:var(--ink)}
+.bq-partner-order-footer button:disabled{opacity:.5;cursor:wait}
+.bq-partner-placeholder{border:1px solid var(--border);background:var(--card);border-radius:14px;color:var(--ui-muted);padding:22px;font-size:13px}
+.bq-partner-error{padding:12px;background:#f8ece9;color:#902e26;border-radius:12px;font-size:12px}
+.bq-partner-security{display:flex;gap:8px;align-items:flex-start;margin-top:28px;color:var(--ui-muted);font-size:11px;line-height:1.6}
+.bq-partner-security svg{flex:none}
+.bq-partner-back:focus-visible,.bq-partner-empty-actions a:focus-visible,.bq-partner-empty-actions button:focus-visible,.bq-partner-order-footer button:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
+@keyframes bq-partner-spin{to{transform:rotate(360deg)}}.bq-partner-spin{animation:bq-partner-spin 1s linear infinite}
+@media(max-width:650px){.bq-partner-business-grid{grid-template-columns:1fr}.bq-partner-order-body{grid-template-columns:1fr}.bq-partner-order-footer{align-items:stretch;flex-direction:column}.bq-partner-order-footer>div button{flex:1}.bq-partner-content{padding-top:28px}}
+@media(prefers-reduced-motion:reduce){.bq-partner-spin{animation:none}}

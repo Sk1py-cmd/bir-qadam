@@ -20,6 +20,9 @@ import './components/taxi-elegant.css';
 import './components/trip-calendar.css';
 import './components/taxi-next.css';
 import './components/admin-drivers.css';
+import './components/responsive-all-devices.css';
+import './components/home-categories-first.css';
+import './components/home-education.css';
 import { LanguageProvider } from './components/Language';
 import { AppearanceProvider } from './components/AppearanceProvider';
 import { CityProvider } from './components/CityProvider';
@@ -27,7 +30,8 @@ const onest=Onest({subsets:['latin','cyrillic'],display:'swap',variable:'--font-
 export const metadata: Metadata = {
  title: 'BIR QADAM — Hammasi bir qadam narida',
  description: 'Transport, ovqat, do‘konlar va mahalliy xizmatlar — bir joyda.',
- icons:{icon:'/icon.svg'}
+ icons:{icon:'/icon.svg'},
+ manifest:'/manifest.webmanifest'
 };
 export default function RootLayout({children}:Readonly<{children:React.ReactNode}>){
  return <html lang="uz"><body className={onest.variable}><LanguageProvider><AppearanceProvider><CityProvider>{children}</CityProvider></AppearanceProvider></LanguageProvider></body></html>;

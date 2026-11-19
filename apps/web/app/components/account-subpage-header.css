@@ -1,0 +1,36 @@
+/* Shared, route-local back link and brand kicker for guest subpages.
+   Do not depend on profile.css: Next.js only loads that stylesheet on /profile. */
+.bq-figma-app .bq-subpage-back{
+ display:inline-flex;
+ align-items:center;
+ gap:9px;
+ width:fit-content;
+ max-width:100%;
+ padding:7px 0;
+ margin:0 0 25px;
+ color:var(--figma-muted);
+ font-size:12px;
+ font-weight:670;
+ line-height:1.5;
+ text-decoration:none;
+ overflow-wrap:anywhere;
+}
+.bq-figma-app .bq-subpage-back svg{flex:0 0 16px}
+.bq-figma-app .bq-subpage-back:hover{color:var(--figma-ink)}
+.bq-figma-app .bq-subpage-back:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px;border-radius:3px}
+.bq-figma-app .bq-subpage-eyebrow{
+ display:block;
+ width:fit-content;
+ margin:0 0 9px;
+ color:var(--figma-muted);
+ font-size:10px;
+ font-weight:790;
+ line-height:1.5;
+ letter-spacing:.115em;
+}
+.bq-figma-app .bq-saved-page>header,
+.bq-figma-app .bq-help-page>header{display:block;clear:both}
+@media(max-width:700px){
+ .bq-figma-app .bq-subpage-back{margin-bottom:20px;min-height:36px;padding:6px 0}
+ .bq-figma-app .bq-subpage-eyebrow{margin-bottom:7px}
+}

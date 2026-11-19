@@ -1,7 +1,8 @@
 import {z} from 'zod';
+import {STORE_CATEGORY_IDS} from './store-categories';
 
 export const partnerKinds=['restaurant','store','hotel','service'] as const;
-export const partnerCategories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services'] as const;
+export const partnerCategories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services','education_courses','education_tutors','education_schools'] as const;
 export const optionalPhoto=z.union([
  z.literal(''),
  z.string().url().max(2048).refine(value=>{
@@ -13,6 +14,8 @@ export const partnerData=z.object({
  ownerPhone:z.string().trim().regex(/^\+998\d{9}$/),
  kind:z.enum(partnerKinds),
  category:z.enum(partnerCategories),
+ storeCategories:z.array(z.enum(STORE_CATEGORY_IDS)).max(STORE_CATEGORY_IDS.length).refine(value=>new Set(value).size===value.length,'No duplicate store categories').default([]),
+ regionCode:z.union([z.literal(''),z.string().regex(/^UZB(?:00[1-9]|01[0-4])$/)]).optional().default(''),
  city:z.string().trim().min(2).max(100),
  address:z.string().trim().max(250).optional().default(''),
  description:z.string().trim().max(1500).optional().default(''),

@@ -1,0 +1,29 @@
+/* Direct, searchable-by-eye services directory: one tap to every category.
+   Home retains the compact 12-service shortcuts; this page is the full taxonomy. */
+.bq-all-services{display:grid;gap:28px;max-width:940px}
+.bq-all-services-section{min-width:0}
+.bq-all-services-section h2{margin:0 0 12px;color:var(--ink);font-size:15px;font-weight:800;line-height:1.35;letter-spacing:-.025em}
+.bq-all-services-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.bq-all-services-link{display:flex;align-items:center;gap:11px;min-width:0;min-height:72px;padding:12px 13px;background:var(--card);border:1px solid var(--border);border-radius:15px;color:var(--ink);text-decoration:none;transition:border-color .18s ease,background-color .18s ease}
+.bq-all-services-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:12px;flex:0 0 43px;background:var(--tint);color:var(--ink)}
+.bq-all-services-label{min-width:0;flex:1;overflow-wrap:anywhere;font-size:13px;font-weight:750;line-height:1.35}
+.bq-all-services-arrow{color:var(--ui-muted);flex-shrink:0}
+.bq-all-services-link:hover,.bq-all-services-education a:hover{background:var(--tint);border-color:var(--accent-strong)}
+.bq-all-services-link:focus-visible,.bq-all-services-education a:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
+.bq-all-services-education{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:9px}
+.bq-all-services-education a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card);text-align:center;font-size:12px;line-height:1.35;font-weight:720;color:var(--ink);text-decoration:none;transition:border-color .18s ease,background-color .18s ease}
+.bq-all-services-education svg{flex-shrink:0;color:var(--accent-strong)}
+@media(min-width:1050px){.bq-all-services-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){
+ .bq-all-services{gap:23px}
+ .bq-all-services-section h2{font-size:14px;margin-bottom:10px}
+ .bq-all-services-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .bq-all-services-link{min-height:66px;gap:9px;padding:10px}
+ .bq-all-services-icon{width:39px;height:39px;flex-basis:39px;border-radius:11px}
+ .bq-all-services-label{font-size:12px}
+ .bq-all-services-arrow{width:14px;height:14px}
+ .bq-all-services-education{grid-template-columns:1fr;gap:7px}
+ .bq-all-services-education a{justify-content:flex-start;padding:10px 14px}
+}
+@media(max-width:340px){.bq-all-services-link{gap:7px;padding:8px}.bq-all-services-icon{width:35px;height:35px;flex-basis:35px}.bq-all-services-label{font-size:11px}.bq-all-services-arrow{display:none}}
+@media(prefers-reduced-motion:reduce){.bq-all-services-link,.bq-all-services-education a{transition:none}}

@@ -1,0 +1,24 @@
+{
+  "id": "/admin",
+  "name": "BIR QADAM — Admin",
+  "short_name": "BQ Admin",
+  "description": "Secure administration of BIR QADAM across Uzbekistan",
+  "lang": "uz",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#F6F5F0",
+  "theme_color": "#F6F5F0",
+  "icons": [
+    {
+      "src": "/brand/bir-qadam-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+'use client';
+
+import {useCallback,useEffect,useRef,useState,type ReactNode} from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import {usePathname} from 'next/navigation';
+import {
+ ClipboardList,Home,Handshake,CarFront,ShieldCheck,LockKeyhole,MoreHorizontal,
+ LogOut,X,Smartphone,Check,Monitor,Sun,Moon,Palette as PaletteIcon, Megaphone
+} from 'lucide-react';
+import {useLanguage} from '../components/Language';
+import {useAppearance,PALETTES,type Palette,type AppearanceMode} from '../components/AppearanceProvider';
+import './admin-mobile-frame.css';
+
+type Capabilities={
+ role:'super_admin'|'admin';
+ canManagePartners:boolean;
+ canReviewApplications:boolean;
+ canManageDrivers:boolean;
+ canManageClassifieds:boolean;
+ canManageAccess:boolean;
+};
+type InstallPrompt=Event & {
+ prompt:()=>Promise<void>;
+ userChoice:Promise<{outcome:'accepted'|'dismissed'}>;
+};
+const words={
+ uz:{
+  orders:'Buyurtmalar',home:'Bosh sahifa',partners:'Hamkorlar',applications:'Arizalar',drivers:'Haydovchilar',
+  access:'Ruxsatlar',more:'Boshqa',classifieds:'E’lonlar',super:'Bosh administrator',
+  admin:'Administrator',menu:'BIR QADAM boshqaruvi',close:'Yopish',
+  languages:'Til',appearance:'Ko‘rinish',colors:'Rang',light:'Yorug‘',dark:'Tungi',system:'Avto',
+  logout:'Chiqish',logoutError:'Chiqish imkonsiz. Qayta urinib ko‘ring.',
+  install:'Telefonga o‘rnatish',installHelp:'Brauzerning ulashish yoki menyu tugmasini bosing va «Bosh ekranga qo‘shish»ni tanlang.',
+  installUnavailable:'Brauzerdan «Bosh ekranga qo‘shish»ni tanlang.',installed:'Ilova o‘rnatilgan.',
+  protected:'Xavfsiz sessiya, server tekshiruvi',goToSite:'Mijozlar saytiga',security:'Hisob xavfsizligi',
+ },
+ ru:{
+  orders:'Заказы',home:'Главная',partners:'Партнёры',applications:'Заявки',drivers:'Водители',
+  access:'Доступ',more:'Ещё',classifieds:'Объявления',super:'Super Admin',
+  admin:'Администратор',menu:'Управление BIR QADAM',close:'Закрыть',
+  languages:'Язык',appearance:'Оформление',colors:'Цвет',light:'Светлая',dark:'Тёмная',system:'Авто',
+  logout:'Выйти',logoutError:'Не удалось выйти. Повторите попытку.',
+  install:'Установить на телефон',installHelp:'Откройте меню браузера (или «Поделиться» на iPhone) и выберите «Добавить на экран Домой».',
+  installUnavailable:'В меню браузера выберите «Добавить на главный экран».',installed:'Приложение уже установлено.',
+  protected:'Защищённая сессия, проверка прав на сервере',goToSite:'Сайт для клиентов',security:'Безопасность аккаунта',
+ },
+ en:{
+  orders:'Orders',home:'Home',partners:'Partners',applications:'Requests',drivers:'Drivers',
+  access:'Access',more:'More',classifieds:'Classifieds',super:'Super Admin',
+  admin:'Administrator',menu:'BIR QADAM control',close:'Close',
+  languages:'Language',appearance:'Appearance',colors:'Color',light:'Light',dark:'Dark',system:'Auto',
+  logout:'Sign out',logoutError:'Could not sign out. Please try again.',
+  install:'Install on your phone',installHelp:'Open the browser menu (or Share on iPhone) and choose Add to Home Screen.',
+  installUnavailable:'Choose Add to Home Screen from the browser menu.',installed:'This app is already installed.',
+  protected:'Secure session, server-enforced access',goToSite:'Customer website',security:'Account security',
+ }
+} as const;
+
+export default function AdminMobileFrame({children}:{children:ReactNode}){
+ const pathname=usePathname()||'';
+ const {locale,setLocale}=useLanguage();
+ const {palette,setPalette,setCustomEnabled,mode,setMode}=useAppearance();
+ const t=words[locale];
+ const isPublic=pathname==='/admin/login'||pathname.startsWith('/admin/demo');
+ const [capabilities,setCapabilities]=useState<Capabilities|null>(null);
+ const [menu,setMenu]=useState(false);
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState(false);
+ const [installPrompt,setInstallPrompt]=useState<InstallPrompt|null>(null);
+ const [standalone,setStandalone]=useState(false);
+ const closeRef=useRef<HTMLButtonElement>(null);
+
+ useEffect(()=>{
+  if(isPublic){setCapabilities(null);setMenu(false);return;}
+  const controller=new AbortController();
+  setCapabilities(null);
+  fetch('/api/admin/capabilities',{credentials:'same-origin',cache:'no-store',signal:controller.signal})
+   .then(async response=>{
+    if(!response.ok)throw Error('Unauthorized');
+    const result=await response.json();
+    if(result?.role!=='super_admin'&&result?.role!=='admin')throw Error('Invalid session');
+    if(!controller.signal.aborted)setCapabilities(result as Capabilities);
+   })
+   .catch(()=>{if(!controller.signal.aborted)setCapabilities(null);});
+  return()=>controller.abort();
+ },[pathname,isPublic]);
+
+ useEffect(()=>{
+  const m=window.matchMedia('(display-mode: standalone)');
+  const detect=()=>setStandalone(m.matches||(window.navigator as Navigator&{standalone?:boolean}).standalone===true);
+  detect();
+  m.addEventListener('change',detect);
+  const onInstall=(event:Event)=>{
+   event.preventDefault();
+   setInstallPrompt(event as InstallPrompt);
+  };
+  window.addEventListener('beforeinstallprompt',onInstall);
+  return()=>{
+   m.removeEventListener('change',detect);
+   window.removeEventListener('beforeinstallprompt',onInstall);
+  };
+ },[]);
+
+ useEffect(()=>{
+  if(!menu)return;
+  const old=document.body.style.overflow;
+  document.body.style.overflow='hidden';
+  closeRef.current?.focus();
+  const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){setMenu(false);setError(false);}};
+  document.addEventListener('keydown',escape);
+  return()=>{document.body.style.overflow=old;document.removeEventListener('keydown',escape);};
+ },[menu]);
+
+ const logout=async()=>{
+  if(busy)return;
+  setBusy(true);setError(false);
+  try{
+   const response=await fetch('/api/admin/session',{
+    method:'DELETE',credentials:'same-origin',headers:{'X-BQ-Admin':'1'}
+   });
+   if(!response.ok)throw Error('Logout rejected');
+   setCapabilities(null);
+   window.location.replace('/admin/login');
+  }catch{
+   setError(true);setBusy(false);
+  }
+ };
+ const install=async()=>{
+  if(!installPrompt)return;
+  try{
+   await installPrompt.prompt();
+   await installPrompt.userChoice;
+   setInstallPrompt(null);
+  }catch{setInstallPrompt(null);}
+ };
+ const closeMenu=useCallback(()=>{setMenu(false);setError(false);},[]);
+ const tabs=capabilities?[
+  {id:'home',href:'/admin',label:t.home,Icon:Home,show:true},
+  {id:'partners',href:'/admin/partners',label:t.partners,Icon:Handshake,show:capabilities.canManagePartners},
+  {id:'applications',href:'/admin/applications',label:t.applications,Icon:ClipboardList,show:capabilities.canReviewApplications},
+  {id:'drivers',href:'/admin/drivers',label:t.drivers,Icon:CarFront,show:capabilities.canManageDrivers},
+  {id:'access',href:'/admin/access',label:t.access,Icon:ShieldCheck,show:capabilities.canManageAccess},
+ ].filter(tab=>tab.show):[];
+
+ const active=(href:string)=>pathname===href||(href!=='/admin'&&pathname.startsWith(href+'/'));
+ return <div className={'bq-admin-mobile-frame'+(capabilities&&!isPublic?' has-mobile-dock':'')}>
+  <div className="bq-admin-mobile-content">{children}</div>
+  {capabilities&&!isPublic&&<>
+   <nav className="bq-admin-mobile-dock" aria-label={t.menu}>
+    <div className="bq-admin-mobile-dock-scroll">
+     {tabs.map(({id,href,label,Icon})=><Link href={href} key={id}
+       className={'bq-admin-mobile-item'+(active(href)?' is-active':'')}
+       aria-current={active(href)?'page':undefined}>
+       <span className="bq-admin-mobile-symbol"><Icon size={20} strokeWidth={1.8}/></span>
+       <span className="bq-admin-mobile-item-label">{label}</span>
+      </Link>)}
+     <button type="button" className={'bq-admin-mobile-item'+(menu?' is-active':'')}
+       onClick={()=>{setMenu(true);setError(false);}} aria-label={t.more} aria-expanded={menu} aria-haspopup="dialog">
+      <span className="bq-admin-mobile-symbol"><MoreHorizontal size={21}/></span>
+      <span className="bq-admin-mobile-item-label">{t.more}</span>
+     </button>
+    </div>
+   </nav>
+   {menu&&<>
+    <button type="button" className="bq-admin-mobile-backdrop" aria-label={t.close} onClick={closeMenu}/>
+    <section className="bq-admin-mobile-sheet" role="dialog" aria-modal="true" aria-label={t.menu}>
+     <div className="bq-admin-mobile-sheet-top">
+      <div className="bq-admin-mobile-sheet-title">
+       <span className="bq-admin-mobile-sheet-mark" aria-hidden="true"><Image src="/brand/bir-qadam-mark.svg" alt="" width={29} height={23} unoptimized/></span>
+       <div><strong>{t.menu}</strong><small>{capabilities.role==='super_admin'?t.super:t.admin}</small></div>
+      </div>
+      <button type="button" className="bq-admin-mobile-close" aria-label={t.close} onClick={closeMenu} ref={closeRef}><X size={21}/></button>
+     </div>
+     <p className="bq-admin-mobile-protection"><ShieldCheck size={16}/>{t.protected}</p>
+     <div className="bq-admin-mobile-section"><strong>{t.languages}</strong>
+      <div className="bq-admin-mobile-segments" role="group" aria-label={t.languages}>
+       {(['uz','ru','en'] as const).map(l=><button key={l} aria-pressed={locale===l}
+        onClick={()=>setLocale(l)}>{l.toUpperCase()}</button>)}
+      </div>
+     </div>
+     <div className="bq-admin-mobile-section"><strong>{t.appearance}</strong>
+      <div className="bq-admin-mobile-segments" role="group" aria-label={t.appearance}>
+       {([{id:'light',label:t.light,Icon:Sun},{id:'dark',label:t.dark,Icon:Moon},{id:'system',label:t.system,Icon:Monitor}] as const).map(({id,label,Icon})=>
+        <button key={id} aria-pressed={mode===id} onClick={()=>setMode(id as AppearanceMode)}>
+         <Icon size={16}/>{label}
+        </button>)}
+      </div>
+     </div>
+     <div className="bq-admin-mobile-section"><strong><PaletteIcon size={16}/>{t.colors}</strong>
+      <div className="bq-admin-mobile-colors" role="group" aria-label={t.colors}>
+       {(Object.keys(PALETTES) as Palette[]).map(key=><button type="button" key={key}
+        style={{backgroundColor:PALETTES[key]}} aria-label={key}
+        aria-pressed={palette===key} onClick={()=>{setPalette(key);setCustomEnabled(false);}}>
+        {palette===key&&<Check size={17}/>}</button>)}
+      </div>
+     </div>
+     {capabilities.canManagePartners&&<Link className="bq-admin-mobile-extra" href="/admin/orders" onClick={closeMenu}><ClipboardList size={17}/>{t.orders}</Link>}
+     {capabilities.canManageClassifieds&&<Link className="bq-admin-mobile-extra" href="/admin/classifieds" onClick={closeMenu}>
+       <Megaphone size={18}/>{t.classifieds}</Link>}
+     {!standalone&&<div className="bq-admin-mobile-install">
+      <Smartphone size={20}/>
+      <div><strong>{t.install}</strong><small>{t.installHelp}</small></div>
+      {installPrompt&&<button type="button" onClick={()=>void install()}>{t.install}</button>}
+     </div>}
+     <Link className="bq-admin-mobile-extra" href="/admin/security" onClick={closeMenu}><LockKeyhole size={17}/>{t.security}</Link>
+     <Link className="bq-admin-mobile-extra" href="/" onClick={closeMenu}><Home size={17}/>{t.goToSite}</Link>
+     {error&&<p className="bq-admin-mobile-error" role="alert">{t.logoutError}</p>}
+     <button type="button" className="bq-admin-mobile-logout" onClick={()=>void logout()} disabled={busy}>
+      <LogOut size={19}/>{t.logout}</button>
+    </section>
+   </>}
+  </>}
+ </div>;
+}
