@@ -74,7 +74,8 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
  useEffect(()=>{
   if(isPublic){setCapabilities(null);setMenu(false);return;}
   const controller=new AbortController();
-  setCapabilities(null);
+  // Retain the previously verified menu across route changes to prevent sidebar
+  // flicker. Each protected page and API still validates the session itself.
   fetch('/api/admin/capabilities',{credentials:'same-origin',cache:'no-store',signal:controller.signal})
    .then(async response=>{
     if(!response.ok)throw Error('Unauthorized');
