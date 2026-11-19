@@ -38,7 +38,7 @@ const translations={
   schemaPending:"Administratorlar va hududlar bazasi hali tayyor emas. Boshqa sozlamalar saqlanadi; yangi hisoblar yaratish uchun bazani xavfsiz yangilash kerak.",
   loginExample:"masalan: namangan_admin",
   nameExample:"Masalan, Aziz Karimov",
-  tryAgain:'Qayta urinish',replacing:'Avvalgi ruxsat almashtiriladi.',
+  tryAgain:'Qayta urinish',replacing:'Faqat tanlangan hudud huquqi yangilanadi. Boshqa faol ruxsatlar saqlanadi.',
   districts:'Tuman / shahar',districtAll:'Butun viloyat',
  },
  ru:{
@@ -51,7 +51,7 @@ const translations={
   none:'Активных назначений пока нет.',noAccounts:'Учётных записей администраторов пока нет.',
   revoke:'Отозвать',cancel:'Отмена',confirm:'Отозвать доступ к этому региону?',
   success:'Права сохранены.',revoked:'Доступ отозван.',network:'Нет связи с сервером. Попробуйте ещё раз.',
-  invalid:'Выберите администратора, регион и хотя бы одно право.',secure:'Только Super Admin',
+  invalid:'Выберите администратора, регион и хотя бы одно право.',secure:'Только главный администратор',
   footer:'Изменения сохраняются в истории. Доступ к отдельным районам можно настроить отдельно.',
   createTitle:"Новый региональный администратор",
   createIntro:"Создайте логин и пароль, сразу назначив регион и права. Номер телефона не нужен.",
@@ -66,7 +66,7 @@ const translations={
   schemaPending:"База для администраторов ещё не обновлена. Для создания аккаунтов и назначения регионов требуется безопасное обновление базы.",
   loginExample:"например: namangan_admin",
   nameExample:"Например, Азиз Каримов",
-  tryAgain:'Повторить',replacing:'Предыдущее назначение для региона будет заменено.',
+  tryAgain:'Повторить',replacing:'Изменятся права только для выбранной территории. Остальные разрешения сохранятся.',
   districts:'Район / город',districtAll:'Вся область',
  },
  en:{
@@ -94,7 +94,7 @@ const translations={
   schemaPending:"The regional administration database has not been upgraded. Account creation and region grants require a reviewed schema update.",
   loginExample:"e.g. namangan_admin",
   nameExample:"e.g. Aziz Karimov",
-  tryAgain:'Try again',replacing:'This replaces the existing grant for this region.',
+  tryAgain:'Try again',replacing:'Only the selected territory grant is replaced. Other permissions remain active.',
   districts:'District / city',districtAll:'Entire region',
  }
 } as const;
