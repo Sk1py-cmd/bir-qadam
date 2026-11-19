@@ -1,0 +1,52 @@
+name: Database schema smoke test
+
+on:
+  pull_request:
+    paths:
+      - "services/api/**"
+      - ".github/workflows/db-schema-smoke.yml"
+  push:
+    branches:
+      - "feat/regional-admin-billing-foundation"
+    paths:
+      - "services/api/**"
+      - ".github/workflows/db-schema-smoke.yml"
+  workflow_dispatch:
+
+jobs:
+  postgres-schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: birqadam_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d birqadam_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/birqadam_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install workspace dependencies
+        run: npm install --no-audit --no-fund
+      - name: Verify ordered SQL migration files
+        run: npm run test:migrations
+      - name: Migrate a completely new ephemeral PostgreSQL database
+        run: npm run db:migrate
+      - name: Verify tables and columns needed by web app
+        run: npm run db:check
+      - name: Re-run migrations (idempotency)
+        run: npm run db:migrate
+      - name: Verify schema again
+        run: npm run db:check

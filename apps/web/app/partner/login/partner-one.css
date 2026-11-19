@@ -1,0 +1,259 @@
+/* BIR QADAM partner entry — one continuous composition, not two panels.
+   Scoped exclusively to /partner/login. */
+.bq-one{
+ --one-ink:#f5f5ef;
+ --one-bg:#171a1d;
+ --one-muted:#adb2b0;
+ --one-signal:#d1ed70;
+ --one-paper:#f1f1eb;
+ --one-line:rgba(227,235,220,.14);
+ min-height:100dvh;
+ background:
+  radial-gradient(ellipse at 73% 42%,rgba(97,112,105,.12),transparent 50%),
+  linear-gradient(126deg,#171a1d 5%,#202326 75%,#191e1d);
+ color:var(--one-ink);
+ font-family:var(--font-onest),Onest,system-ui,sans-serif;
+ isolation:isolate;
+}
+.bq-one *{box-sizing:border-box}
+.bq-one :is(input,button){font:inherit}
+.bq-one a{text-decoration:none}
+.bq-one-container{
+ width:min(100%,1352px);
+ min-height:100dvh;
+ margin:0 auto;
+ padding:0 clamp(18px,5vw,76px);
+ display:flex;flex-direction:column;
+}
+.bq-one-header{
+ min-height:100px;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:16px;border-bottom:1px solid var(--one-line);
+}
+.bq-one-logo{display:inline-flex;align-items:center}
+.bq-one-logo img{width:clamp(150px,13vw,184px);height:auto}
+.bq-one-home{
+ color:#b7bfba;font-size:12px;font-weight:700;
+ border-bottom:1px solid rgba(214,224,217,.5);padding:10px 0;
+ transition:color .2s,border-color .2s;
+}
+.bq-one-home:hover{color:var(--one-signal);border-color:var(--one-signal)}
+.bq-one-content{
+ display:flex;flex:1;flex-direction:column;
+ justify-content:center;
+ padding:clamp(22px,5vh,46px) 0 clamp(26px,4.5vh,48px);
+}
+.bq-one-story{
+ min-height:clamp(330px,42vh,480px);
+ display:flex;flex-direction:column;align-items:flex-start;
+ justify-content:center;
+ touch-action:pan-y;
+ position:relative;
+ padding:clamp(20px,3vh,38px) 0 clamp(28px,5vh,50px);
+ outline-offset:4px;
+}
+.bq-one-story:before{
+ content:"";
+ pointer-events:none;
+ position:absolute;
+ top:0;right:0;bottom:0;
+ width:min(35%,375px);
+ border-left:1px solid rgba(212,224,213,.11);
+ background:repeating-linear-gradient(90deg,transparent 0,transparent 55px,rgba(232,241,224,.045) 56px,transparent 57px);
+ mask-image:linear-gradient(90deg,transparent,black);
+ opacity:.55;
+}
+.bq-one-slide{
+ width:100%;max-width:1000px;
+ position:relative;z-index:1;
+ animation:bqOneReveal .6s cubic-bezier(.2,.7,.2,1) both;
+}
+.bq-one-eyebrow{
+ display:flex;gap:15px;align-items:center;
+ color:#b5bfb6;
+ font-size:11px;font-weight:750;letter-spacing:.18em;
+ line-height:1.45;
+ margin-bottom:clamp(20px,3.3vh,33px);
+}
+.bq-one-dash{width:29px;height:2px;background:var(--one-signal);flex:none}
+.bq-one-title{
+ font-size:clamp(46px,6.6vw,102px);
+ line-height:1.035;letter-spacing:-.075em;
+ font-weight:790;max-width:1040px;
+ margin:0;text-wrap:balance;
+}
+.bq-one-title span{display:block;color:#f6f6f1}
+.bq-one-title em{
+ display:block;color:var(--one-signal);
+ font-style:normal;
+ font-weight:790;
+}
+.bq-one-description{
+ color:#adb5b0;
+ font-size:clamp(13px,1.3vw,17px);
+ line-height:1.75;
+ max-width:570px;
+ margin:clamp(19px,3vh,32px) 0 0;
+}
+.bq-one-dock{
+ display:grid;
+ grid-template-columns:minmax(210px,285px) minmax(0,1fr);
+ gap:clamp(24px,3vw,48px);
+ background:var(--one-paper);
+ color:#272c2a;
+ padding:clamp(24px,3.2vw,43px);
+ border-radius:17px;
+ min-width:0;
+ box-shadow:0 24px 65px rgba(0,0,0,.15);
+ animation:bqOneDock .6s .12s ease-out both;
+}
+.bq-one-dock-intro{
+ border-right:1px solid #dadeD7;
+ padding-right:clamp(14px,2vw,28px);
+ min-width:0;
+}
+.bq-one-dock-overline{
+ display:block;font-size:9px;font-weight:790;
+ letter-spacing:.135em;color:#7a887b;
+ line-height:1.4;
+}
+.bq-one-dock-intro h2{
+ font-size:clamp(24px,2.6vw,34px);
+ line-height:1.16;letter-spacing:-.055em;
+ font-weight:770;color:#232926;
+ margin:18px 0 10px;
+}
+.bq-one-dock-intro p{
+ color:#888d88;font-size:12px;line-height:1.7;margin:0;
+}
+.bq-one-dock-auth{min-width:0;align-self:center}
+.bq-one-form{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ gap:15px 14px;
+}
+.bq-one-field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.bq-one-field label{
+ font-size:11px;font-weight:750;color:#515b53;
+}
+.bq-one-field>input,.bq-one-password input{
+ width:100%;height:49px;min-width:0;
+ padding:0 15px;border-radius:8px;
+ background:#fff;border:1px solid #d8ddd6;color:#2b302d;
+ font-size:13px;outline:none;
+ transition:border-color .2s,box-shadow .2s;
+}
+.bq-one-field input::placeholder{color:#a8aea8}
+.bq-one-field input:focus{
+ border-color:#8b9c7c;
+ box-shadow:0 0 0 3px rgba(159,185,131,.16);
+}
+.bq-one-password{position:relative;display:flex}
+.bq-one-password input{padding-right:91px}
+.bq-one-password button{
+ position:absolute;right:5px;top:5px;height:39px;
+ min-width:68px;
+ border:0;border-radius:6px;background:transparent;
+ color:#6d796d;font-size:11px;font-weight:700;
+ padding:0 8px;cursor:pointer;
+}
+.bq-one-password button:hover{background:#f0f3ed}
+.bq-one-invite{grid-column:1/-1}
+.bq-one-submit{
+ grid-column:1/-1;
+ display:flex;align-items:center;justify-content:space-between;gap:18px;
+ border:0;border-radius:8px;
+ padding:6px 7px 6px 18px;
+ min-height:50px;margin-top:2px;
+ background:#303a35;color:#f8faf6;
+ font-size:13px;font-weight:775;
+ cursor:pointer;
+ transition:background .2s,transform .2s;
+}
+.bq-one-submit:hover:not(:disabled){background:#475b4c;transform:translateY(-1px)}
+.bq-one-submit:disabled{opacity:.5;cursor:progress}
+.bq-one-submit-arrow{
+ display:grid;place-items:center;width:37px;height:37px;
+ background:var(--one-signal);color:#222d25;
+ border-radius:6px;font-size:23px;line-height:1;
+ font-weight:500;
+}
+.bq-one-error{
+ grid-column:1/-1;
+ background:#f9e6e4;color:#a13d3d;
+ border-radius:7px;padding:10px;margin:0;
+ font-size:12px;line-height:1.5;
+}
+.bq-one-after-form{
+ display:flex;justify-content:flex-start;
+ align-items:center;flex-wrap:wrap;gap:7px;
+ padding-top:14px;color:#808982;font-size:11px;
+}
+.bq-one-after-form button{
+ padding:4px 0;border:0;border-bottom:1px solid #859b78;
+ color:#4e6b52;background:transparent;
+ font-size:11px;font-weight:750;cursor:pointer;
+}
+.bq-one-after-form button:hover{color:#2f4b31}
+.bq-one-footer{
+ display:flex;align-items:center;justify-content:space-between;
+ min-height:52px;gap:16px;
+ border-top:1px solid var(--one-line);
+ color:#87908a;font-size:10px;line-height:1.5;
+}
+.bq-one :is(button,input,a):focus-visible{outline:2px solid #c0df90;outline-offset:3px}
+.bq-one-story:focus-visible{outline:2px solid #c0df90}
+@keyframes bqOneReveal{
+ from{opacity:0;transform:translateY(16px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@keyframes bqOneDock{
+ from{opacity:0;transform:translateY(11px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:920px){
+ .bq-one-content{justify-content:flex-start}
+ .bq-one-story{min-height:320px}
+ .bq-one-title{font-size:clamp(45px,7vw,71px)}
+ .bq-one-dock{grid-template-columns:minmax(170px,225px) minmax(0,1fr);gap:23px}
+}
+@media(max-width:720px){
+ .bq-one-container{padding:0 17px}
+ .bq-one-header{min-height:74px}
+ .bq-one-content{padding:0 0 24px}
+ .bq-one-story{
+  min-height:clamp(235px,34vh,335px);
+  padding:23px 0 32px;
+ }
+ .bq-one-story:before{width:42%}
+ .bq-one-eyebrow{font-size:9px;letter-spacing:.12em;margin-bottom:18px}
+ .bq-one-title{font-size:clamp(39px,9vw,62px);line-height:1.075;letter-spacing:-.065em}
+ .bq-one-description{font-size:12px;line-height:1.55;margin-top:16px}
+ .bq-one-dock{
+  display:block;border-radius:15px;padding:23px 21px;
+ }
+ .bq-one-dock-intro{
+  border:0;border-bottom:1px solid #dfe3da;
+  padding:0 0 16px;margin-bottom:20px;
+ }
+ .bq-one-dock-intro h2{font-size:26px;margin:11px 0 6px}
+ .bq-one-dock-intro p{font-size:11px}
+ .bq-one-form{grid-template-columns:1fr}
+ .bq-one-invite,.bq-one-submit,.bq-one-error{grid-column:1}
+ .bq-one-field>input,.bq-one-password input{height:50px}
+ .bq-one-footer{padding:15px 0;font-size:9px}
+}
+@media(max-width:390px){
+ .bq-one-container{padding:0 12px}
+ .bq-one-logo img{width:143px}
+ .bq-one-story{min-height:245px}
+ .bq-one-title{font-size:39px}
+ .bq-one-dock{padding:20px 17px}
+}
+@media(prefers-reduced-motion:reduce){
+ .bq-one *, .bq-one *::before,.bq-one *::after{
+  animation:none!important;
+  transition:none!important;
+  scroll-behavior:auto!important;
+ }
+}
