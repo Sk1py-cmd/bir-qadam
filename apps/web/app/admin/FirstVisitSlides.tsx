@@ -15,29 +15,21 @@ type Slide={heading:Localized;description:Localized;detail:Localized;icon:typeof
 const slides:Record<Role,Slide[]>={
  client:[
   {icon:Compass,
-   heading:{ru:'Всё нужное. В одном шаге.',uz:'Kerakli hammasi. Bir qadamda.',en:'Everything. One step away.'},
-   description:{ru:'Такси, рестораны, магазины и повседневные услуги в BIR QADAM.',uz:'Taksi, restoran, do‘konlar va kundalik xizmatlar BIR QADAM’da.',en:'Taxi, restaurants, shops and everyday services in BIR QADAM.'},
-   detail:{ru:'Выбирайте нужное направление — всё начинается с поиска.',uz:'Kerakli yo‘nalishni tanlang — hammasi qidiruvdan boshlanadi.',en:'Choose a service to start exploring.'}},
+   heading:{ru:'Всё нужное. В одном шаге.',uz:'Hammasi. Bir qadamda.',en:'Everything. One step away.'},
+   description:{ru:'Такси, еда, магазины и услуги — в одном приложении.',uz:'Taksi, taom, do‘konlar va xizmatlar — bitta ilovada.',en:'Rides, food, shops and everyday services in one app.'},
+   detail:{ru:'Откройте нужный раздел и начните пользоваться.',uz:'Kerakli bo‘limni oching va foydalaning.',en:'Explore a service to get started.'}},
   {icon:MapPinned,
-   heading:{ru:'Поездки по городу и между регионами',uz:'Shahar va viloyatlararo sayohatlar',en:'City and intercity travel'},
-   description:{ru:'Ищите подходящее направление и изучайте транспортные предложения.',uz:'Kerakli yo‘nalish va transport takliflarini qidiring.',en:'Explore routes and available transport options.'},
-   detail:{ru:'Оформление поездок появится после подключения перевозчиков.',uz:'Safar buyurtmalari tashuvchilar ulangach ishga tushadi.',en:'Booking becomes available after transport partners connect.'}},
+   heading:{ru:'Поездки по городу.',uz:'Shahar bo‘ylab sayohatlar.',en:'Rides around town.'},
+   description:{ru:'Находите такси и маршруты рядом с вами.',uz:'Yaqiningizdagi taksi va yo‘nalishlarni toping.',en:'Find nearby rides and routes.'},
+   detail:{ru:'Предложения появляются по мере подключения партнёров.',uz:'Takliflar hamkorlar qo‘shilishi bilan paydo bo‘ladi.',en:'Offers appear as transport partners join.'}},
   {icon:Building2,
-   heading:{ru:'Рестораны, кафе и магазины',uz:'Restoran, kafe va do‘konlar',en:'Restaurants, cafés and shops'},
-   description:{ru:'Находите местные заведения и предложения поблизости.',uz:'Yaqiningizdagi maskanlar va takliflarni toping.',en:'Find local places and nearby offers.'},
-   detail:{ru:'Каталог постепенно пополняется подтверждёнными партнёрами.',uz:'Katalog tasdiqlangan hamkorlar bilan to‘ldiriladi.',en:'Verified partners are added to the directory over time.'}},
-  {icon:UsersRound,
-   heading:{ru:'Услуги и специалисты рядом',uz:'Xizmatlar va mutaxassislar yaqin',en:'Local services and specialists'},
-   description:{ru:'Парикмахерские, мастера, образование и другие категории.',uz:'Sartaroshxonalar, ustalar, ta’lim va boshqa yo‘nalishlar.',en:'Barbers, repair pros, education and other services.'},
-   detail:{ru:'Выбирайте категорию, чтобы увидеть доступные предложения.',uz:'Mavjud takliflar uchun toifani tanlang.',en:'Choose a category to see available listings.'}},
-  {icon:ClipboardCheck,
-   heading:{ru:'Объявления',uz:'E’lonlar',en:'Classifieds'},
-   description:{ru:'Товары, услуги и предложения от людей и компаний.',uz:'Odamlar va kompaniyalarning mahsulot va xizmatlari.',en:'Goods, services and offers from people and companies.'},
-   detail:{ru:'Объявления проходят проверку перед публикацией.',uz:'E’lonlar chiqarilishidan oldin tekshiriladi.',en:'Listings are reviewed before publication.'}},
+   heading:{ru:'Рестораны и магазины.',uz:'Restoranlar va do‘konlar.',en:'Restaurants and shops.'},
+   description:{ru:'Выбирайте еду и находите нужные товары.',uz:'Taomlarni tanlang va kerakli mahsulotlarni toping.',en:'Discover food and find what you need.'},
+   detail:{ru:'Проверяйте предложения в своём регионе.',uz:'Hududingizdagi takliflarni ko‘rib chiqing.',en:'Explore offers in your region.'}},
   {icon:KeyRound,
-   heading:{ru:'Удобно именно вам',uz:'Siz uchun qulay',en:'Make it yours'},
-   description:{ru:'Выберите регион, русский, узбекский или английский язык и оформление.',uz:'Hudud, o‘zbek, rus yoki ingliz tilini hamda ko‘rinishni tanlang.',en:'Choose a region, language and appearance.'},
-   detail:{ru:'Язык и оформление можно изменить позже в настройках.',uz:'Til va ko‘rinishni keyin sozlamalardan o‘zgartirish mumkin.',en:'You can change these preferences later in settings.'}}
+   heading:{ru:'Начните с BIR QADAM.',uz:'BIR QADAM bilan boshlang.',en:'Get started with BIR QADAM.'},
+   description:{ru:'Откройте нужный сервис и пользуйтесь каждый день.',uz:'Kerakli xizmatni tanlang va har kuni foydalaning.',en:'Choose a service and make everyday life easier.'},
+   detail:{ru:'Регион, язык и оформление можно менять в настройках.',uz:'Hudud, til va ko‘rinishni sozlamalarda o‘zgartirish mumkin.',en:'You can change region, language and theme in settings.'}}
  ],
  admin:[
   {icon:MapPinned,
@@ -88,7 +80,7 @@ export default function FirstVisitSlides({role,accountId,replaySignal=0}:{role:R
  const closeRef=useRef<HTMLButtonElement>(null);
  const openedFrom=useRef<HTMLElement|null>(null);
  const dialogRef=useRef<HTMLElement>(null);
- const key='bq.firstVisit.v3.'+role+'.'+accountId;
+ const key='bq.firstVisit.v4.'+role+'.'+accountId;
  const setFinished=()=>{
   try{window.localStorage.setItem(key,'seen')}catch{/* Storage may be restricted. */}
   setOpen(false);setIndex(0);
