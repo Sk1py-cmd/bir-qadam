@@ -15,7 +15,7 @@ type Slide={heading:Localized;description:Localized;detail:Localized;icon:typeof
 const slides:Record<Role,Slide[]>={
  client:[
   {icon:Compass,
-   heading:{ru:'Всё нужное в одном месте',uz:'Kerakli hamma narsa bir joyda',en:'Everything in one place'},
+   heading:{ru:'Всё нужное. В одном шаге.',uz:'Kerakli hammasi. Bir qadamda.',en:'Everything. One step away.'},
    description:{ru:'Такси, рестораны, магазины и повседневные услуги в BIR QADAM.',uz:'Taksi, restoran, do‘konlar va kundalik xizmatlar BIR QADAM’da.',en:'Taxi, restaurants, shops and everyday services in BIR QADAM.'},
    detail:{ru:'Выбирайте нужное направление — всё начинается с поиска.',uz:'Kerakli yo‘nalishni tanlang — hammasi qidiruvdan boshlanadi.',en:'Choose a service to start exploring.'}},
   {icon:MapPinned,
@@ -118,7 +118,7 @@ export default function FirstVisitSlides({role,accountId,replaySignal=0}:{role:R
     style={{backgroundImage:`url("${onboardingPhotos[role][index]}")`}}/>
    <div className="bq-welcome-shade" aria-hidden="true"/>
    <header className="bq-welcome-top">
-    <Image src="/brand/bir-qadam-horizontal-inverse.svg" alt="BIR QADAM" width={173} height={27} unoptimized priority/>
+    <Image src="/brand/bir-qadam-horizontal.svg" alt="BIR QADAM" width={173} height={27} unoptimized priority/>
     <button ref={closeRef} type="button" aria-label={t(ui.skip)} onClick={setFinished} className="bq-welcome-close"><X size={20}/></button>
    </header>
    <div className="bq-welcome-main">
