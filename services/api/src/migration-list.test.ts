@@ -10,13 +10,13 @@ test('canonical list: all files exist, no duplicate, actual runner imports it',a
  assert.equal(migrations.length,24);
  assert.equal(new Set(migrations).size,migrations.length);
  for(const filename of migrations){
-  assert.match(filename,/^\\d{3}_[a-z_]+\\.sql$/);
+  assert.match(filename,/^\d{3}_[a-z_]+\.sql$/);
   const sql=await readFile(new URL('../sql/'+filename,import.meta.url),'utf8');
   assert.ok(sql.trim().length>100,`Empty: ${filename}`);
  }
  const actual=await readFile(new URL('migrate.ts',import.meta.url),'utf8');
- assert.match(actual,/import\\s*\\{migrations\\}\\s*from\\s*['\"]\\.\\/migration-list\\.js['\"]/);
- assert.ok(!/const migrations\\s*=/.test(actual),'A second migration list would allow silent drift');
+ assert.match(actual,/import\s*\{migrations\}\s*from\s*['\"]\.\/migration-list\.js['\"]/);
+ assert.ok(!/const migrations\s*=/.test(actual),'A second migration list would allow silent drift');
 });
 test('legacy partner and billing experiments stay excluded',()=>{
  assert.equal(legacyDraftMigrations.length,3);
