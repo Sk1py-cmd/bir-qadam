@@ -50,8 +50,11 @@ export async function POST(request:NextRequest){
    const ready=await db.query(`SELECT
      (to_regclass('public.admin_territory_assignments') IS NOT NULL) AS grants_ready,
      EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.users'::regclass
-       AND conname='users_admin_identity_check') AS login_ready`);
-   if(!ready.rows[0]?.grants_ready||!ready.rows[0]?.login_ready)
+       AND conname='users_admin_identity_check') AS login_ready,
+    (SELECT count(*)=4 FROM information_schema.columns WHERE table_schema='public' AND
+      ((table_name='partners' AND column_name IN ('region_code','district_code')) OR
+       (table_name='partner_applications' AND column_name IN ('region_code','district_code')))) AS catalog_ready`);
+   if(!ready.rows[0]?.grants_ready||!ready.rows[0]?.login_ready||!ready.rows[0]?.catalog_ready)
     return fail(503,'Regional admin database upgrade required');
    const salt=randomBytes(16);
    const hash=await hashPassword(x.password,salt,64) as Buffer;
