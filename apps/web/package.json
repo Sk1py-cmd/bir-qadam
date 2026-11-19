@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:api:schema && npm run test:figma-baseline && npm run test:order-quote && npm run test:offer-quote && npm run test:education && npm run test:mobile-parity && npm run test:customer-order && npm run test:customer-classifieds && npm run test:partner-portal && npm run test:delivery && npm run test:contrast && npm run test:admin-scope && npm run test:mobile:syntax && npm run test:onboarding && npm run test:release-safety && npm run test:admin-provisioning && npm run test:admin-partner-ux && npm run test:public-partner-details && next build",
+    "build": "npm run test:api:schema && npm run test:figma-baseline && npm run test:order-quote && npm run test:offer-quote && npm run test:education && npm run test:mobile-parity && npm run test:customer-order && npm run test:customer-classifieds && npm run test:partner-portal && npm run test:delivery && npm run test:contrast && npm run test:admin-scope && npm run test:mobile:syntax && npm run test:onboarding && npm run test:release-safety && npm run test:admin-provisioning && npm run test:admin-partner-ux && npm run test:public-partner-details && npm run test:admin:ci-syntax && next build",
     "start": "next start",
     "test:contrast": "node scripts/check-theme-contrast.mjs",
     "test:admin-scope": "node scripts/check-admin-scope.mjs",
@@ -23,7 +23,8 @@
     "test:admin-provisioning": "node scripts/check-admin-provisioning.mjs",
     "test:api:schema": "cd ../../services/api && npm install --workspaces=false --include=dev --no-audit --no-fund && npm run test:migrations && npm run typecheck",
     "test:admin-partner-ux": "node scripts/check-admin-partner-ux.mjs",
-    "test:public-partner-details": "node scripts/check-public-partner-details.mjs"
+    "test:public-partner-details": "node scripts/check-public-partner-details.mjs",
+    "test:admin:ci-syntax": "node --check scripts/test-regional-onboarding.mjs && node --check scripts/test-role-screens.mjs"
   },
   "dependencies": {
     "next": "^15.5.0",
