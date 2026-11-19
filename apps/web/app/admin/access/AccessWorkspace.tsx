@@ -107,6 +107,7 @@ export default function AccessWorkspace(){
  const [createLogin,setCreateLogin]=useState('');
  const [createPassword,setCreatePassword]=useState('');
  const [createRegion,setCreateRegion]=useState('');
+ const [createDistrict,setCreateDistrict]=useState('');
  const [createManage,setCreateManage]=useState(true);
  const [createReview,setCreateReview]=useState(true);
  const [createBusy,setCreateBusy]=useState(false);
@@ -156,7 +157,7 @@ export default function AccessWorkspace(){
     method:'POST',credentials:'same-origin',
     headers:{'Content-Type':'application/json','X-BQ-Admin':'1'},
     body:JSON.stringify({name:createName.trim(),login:createLogin.trim().toLowerCase(),
-     password:createPassword,regionCode:createRegion,
+     password:createPassword,regionCode:createRegion,districtCode:createDistrict||null,
      canManagePartners:createManage,canReviewApplications:createReview}),
    });
    if(!response.ok){
@@ -165,7 +166,7 @@ export default function AccessWorkspace(){
    }
    const result=await response.json() as {id:string};
    await load();
-   setAdminId(result.id);setRegionCode(createRegion);setDistrictCode('');
+   setAdminId(result.id);setRegionCode(createRegion);setDistrictCode(createDistrict);
    setCreateName('');setCreateLogin('');setCreatePassword('');
    setNotice(t.createSuccess);
   }catch{setError(t.network)}
@@ -218,10 +219,14 @@ export default function AccessWorkspace(){
       minLength={12} maxLength={256} value={createPassword}
       onChange={e=>setCreatePassword(e.target.value)} disabled={!schemaReady||createBusy}/></label>
      <label>{t.createRegion}<span className="bq-access-select">
-      <select required value={createRegion} onChange={e=>setCreateRegion(e.target.value)} disabled={!schemaReady||createBusy}>
+      <select required value={createRegion} onChange={e=>{setCreateRegion(e.target.value);setCreateDistrict('')}} disabled={!schemaReady||createBusy}>
        <option value="" disabled>{t.chooseRegion}</option>
        {UZ_REGIONS.map(region=><option key={region.id} value={region.id}>{region[locale]}</option>)}
       </select><ChevronDown size={16}/></span></label>
+     <label>{t.districts}<span className="bq-access-select"><select value={createDistrict} onChange={e=>setCreateDistrict(e.target.value)} disabled={!createRegion||!schemaReady||createBusy}>
+      <option value="">{t.districtAll}</option>
+      {UZ_PLACES.filter(p=>p.region===createRegion).map(p=><option key={p.id} value={p.id}>{placeLabel(p,locale)}</option>)}
+     </select><ChevronDown size={16}/></span></label>
      <div className="bq-access-create-permissions">
       <label><input type="checkbox" checked={createManage} onChange={e=>setCreateManage(e.target.checked)} disabled={!schemaReady||createBusy}/>{t.partners}</label>
       <label><input type="checkbox" checked={createReview} onChange={e=>setCreateReview(e.target.checked)} disabled={!schemaReady||createBusy}/>{t.applications}</label>
