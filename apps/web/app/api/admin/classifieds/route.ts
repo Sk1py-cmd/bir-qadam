@@ -10,7 +10,10 @@ export async function GET(request:NextRequest){
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
   if(admin.role!=='super_admin')return fail(403,'Super Admin only');
-  const photoSelect=process.env.BQ_CUSTOMER_CLASSIFIEDS_ENABLED==='true' ? `COALESCE((SELECT json_agg(json_build_object('id',m.id::text,'url',
+  // Admin media review is independent from the public customer launch flag.
+  // Older installations without the photo migration show an empty gallery safely.
+  const mediaSchema=await pool().query("SELECT to_regclass('public.classified_ad_media') IS NOT NULL AS ready");
+  const photoSelect=mediaSchema.rows[0]?.ready===true ? `COALESCE((SELECT json_agg(json_build_object('id',m.id::text,'url',
      '/api/admin/classifieds/'||a.id::text||'/media/'||m.id::text) ORDER BY m.position)
       FROM classified_ad_media m WHERE m.ad_id=a.id),'[]'::json)` : "'[]'::json";
   const data=await pool().query(`SELECT a.id,a.title,a.description,a.category,a.city,a.contact_phone AS phone,
