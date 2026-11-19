@@ -242,7 +242,7 @@ for(const key of ['catalog.place','catalog.allPlaces','catalog.chooseRegionFirst
  if(!translations.includes('"'+key+'":'))throw Error('District localization missing: '+key);
 }
 if(!directoryStyles.includes('padding:14px 16px 17px')||!directoryStyles.includes('min-height:56px'))throw Error('Expanded shop card alignment missing');
-console.log('PASS: 14 Uzbekistan regions, 199 district/city choices and evenly spaced shop cards.');
+console.log('PASS: 14 Uzbekistan regions, 206 verified district/city choices and evenly spaced shop cards.');
 
 // Partner onboarding must use canonical place names from the same regional hierarchy as public discovery.
 const adminPartnerWorkspace=readFileSync(fileURLToPath(new URL('../app/admin/MarketWorkspace.tsx',import.meta.url)),'utf8');
