@@ -75,3 +75,33 @@
  .bq-welcome-image,.bq-welcome-progress button{transition:none}
  .bq-welcome-overlay,.bq-welcome-secondary{backdrop-filter:none}
 }
+
+/* User-approved photo-first finish: four customer slides, three per staff role.
+   The approved photos are cropped without any generated logo/text. */
+.bq-welcome-image{height:79%;bottom:auto;background-position:center 38%;background-size:cover}
+.bq-welcome-shade{background:linear-gradient(180deg,rgba(245,243,236,.64) 0%,rgba(245,243,236,0) 20%,rgba(245,243,236,0) 43%,rgba(245,243,236,.72) 69%,#F5F3EC 88%,#F5F3EC 100%)}
+.bq-welcome-close{
+ width:auto;min-width:90px;height:38px;border:none;background:rgba(245,243,236,.74);color:#101014;
+ border-radius:100px;padding:0 12px;font-size:12px;font-weight:720
+}
+.bq-welcome-body h2{font-size:clamp(29px,4vw,34px);font-weight:790;letter-spacing:-.035em}
+.bq-welcome-body p{color:#606360;font-size:14px}
+.bq-welcome-role{margin-bottom:14px}
+.bq-welcome-main{padding-bottom:22px}
+.bq-welcome-progress{margin:20px 0 20px;gap:8px}
+.bq-welcome-progress button{
+ border:none;border-radius:15px;padding:0;min-height:5px;height:5px;width:12px;cursor:pointer;
+ background:#D2D1CD;transition:width .25s ease,background .25s ease
+}
+.bq-welcome-progress button.is-active{width:32px;background:#A8D900}
+.bq-welcome-actions{width:100%}
+.bq-welcome-next{min-height:57px!important;border-radius:17px!important;width:100%;background:#C8F31D;color:#101014!important;justify-content:center!important;font-weight:800!important}
+.bq-welcome-next svg{margin-left:6px}
+@media(max-width:540px){
+ .bq-welcome-top{padding-left:24px;padding-right:24px}
+ .bq-welcome-main{padding:0 24px calc(env(safe-area-inset-bottom) + 20px)}
+ .bq-welcome-body h2{font-size:clamp(27px,7.8vw,35px);line-height:1.16}
+ .bq-welcome-body p{font-size:14px;line-height:1.54}
+ .bq-welcome-progress{margin:18px 0 18px}
+}
+@media(max-height:650px){.bq-welcome-image{height:73%}.bq-welcome-body h2{font-size:26px}.bq-welcome-main{padding-bottom:13px}}

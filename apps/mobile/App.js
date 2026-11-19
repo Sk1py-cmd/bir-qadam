@@ -15,6 +15,7 @@ import {REGIONS, getRegionName, isValidRegion} from './regions';
 
 // Local photo crops come directly from the user's approved slider mockup.
 // Bundling the images means the welcome screen also works offline.
+const SLIDE_COUNT=4;
 const PHOTOS = [
   {id: 'cafe', source: require('./assets/onboarding/slide-1.webp')},
   {id: 'shop', source: require('./assets/onboarding/slide-2.webp')},
@@ -127,7 +128,7 @@ const HOME_CATEGORIES=[0,1,2,3,9,6,12,4,11,5,13,7];
 const ALL_CATEGORIES=[0,1,2,3,9,10,6,11,12,4,5,13,8];
 const EDUCATION_CHILDREN=[14,15,16];
 const NAV_TABS=[['home','home-outline'],['ads','megaphone-outline'],['news','newspaper-outline'],['profile','person-outline']];
-const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v3', 'bq.mobile.region'];
+const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v4', 'bq.mobile.region'];
 
 function Label({children, style, ...props}) {
   return <Text style={style} {...props}>{children}</Text>;
@@ -187,10 +188,10 @@ function CustomerApp() {
   }, []);
 
   useEffect(() => {
-    if (!ready || introDone || settingsOpen) return;
-    const timer = setInterval(() => setSlide(old => (old + 1) % PHOTOS.length), 5400);
-    return () => clearInterval(timer);
-  }, [ready, introDone, settingsOpen]);
+    if (!ready || introDone || settingsOpen || slide >= SLIDE_COUNT-1) return;
+    const timer = setTimeout(() => setSlide(old => Math.min(SLIDE_COUNT-1, old+1)), 6200);
+    return () => clearTimeout(timer);
+  }, [ready, introDone, settingsOpen, slide]);
 
   useEffect(() => {
     if (reduceMotion) {
