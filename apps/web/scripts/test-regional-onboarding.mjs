@@ -75,12 +75,12 @@ try {
    assert.equal(page.status,200,'District-only staff should open '+path);
   }
   await request(queue+'/'+popList[0].id,200,{method:'PATCH',cookie:pop,body:{status:'approved'}});
-  const approved=(await request(queue,200,{cookie:pop})).result.data.find(a=>a.id===popList[0].id);
-  assert.ok(approved.partnerId);
-  await request('/api/admin/partners/'+approved.partnerId,403,{method:'PATCH',cookie:neighbor,body:{active:true}});
-  await request('/api/admin/partners/'+approved.partnerId,200,{method:'PATCH',cookie:pop,body:{active:true}});
+  const popApproved=(await request(queue,200,{cookie:pop})).result.data.find(a=>a.id===popList[0].id);
+  assert.ok(popApproved.partnerId);
+  await request('/api/admin/partners/'+popApproved.partnerId,403,{method:'PATCH',cookie:neighbor,body:{active:true}});
+  await request('/api/admin/partners/'+popApproved.partnerId,200,{method:'PATCH',cookie:pop,body:{active:true}});
   const restricted=(await request('/api/admin/partners',200,{cookie:pop})).result.data;
-  assert.ok(restricted.some(p=>p.id===approved.partnerId));
+  assert.ok(restricted.some(p=>p.id===popApproved.partnerId));
   assert.ok(!restricted.some(p=>p.name===two.name));
   console.log('PASS: district routing, authenticated staff pages and cross-district API denial.');
 
