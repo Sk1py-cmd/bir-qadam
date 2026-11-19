@@ -4,7 +4,7 @@
 - Desktop control center had a disappearing/clipped left menu; the other sections opened standalone pages without the same sidebar.
 - Dashboard lacked a clear settings entry despite supported appearance/language providers.
 - Partner creation used a cramped 480px drawer, with only minimal business details.
-- Region selector had 14 administrative regions but the city/district list had 199 records; it never included every city, town, village and settlement.
+- Region selector had 14 administrative regions but the city/district list had 206 records after the 2026 official additions; it still does not include every city, town, village and settlement.
 
 ## Changes
 - Dashboard side navigation now scrolls independently while settings and account information stay visible. Real «Регионы» entry opens existing permission page; finances remain honestly marked as planned.
