@@ -2,18 +2,19 @@
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,ArrowRight,Check,ClipboardList,Handshake,LockKeyhole,Megaphone,Plus,Search,ShieldCheck,X} from 'lucide-react';
-import {useLanguage} from '../components/Language';
+import {useLanguage,translate} from '../components/Language';
+import {STORE_CATEGORY_IDS,type StoreCategory} from '../lib/store-categories';
 import {UZ_REGIONS,UZ_PLACES,placeLabel,regionLabel} from '../lib/uzbekistan-locations';
 import './admin-market.css';
 import PartnerOffers from './PartnerOffers';
 import PartnerMedia from './PartnerMedia';
 
-type Partner={id:string;name:string;kind:string;category:string;city:string;regionCode:string|null;address:string|null;active:boolean;ownerPhone:string;description:string;photoUrl:string|null;publicPhone:string|null;createdAt:string};
+type Partner={id:string;name:string;kind:string;category:string;storeCategories?:StoreCategory[];city:string;regionCode:string|null;address:string|null;active:boolean;ownerPhone:string;description:string;photoUrl:string|null;publicPhone:string|null;createdAt:string};
 type Ad={id:string;title:string;description:string;category:string;city:string;phone:string;price:string|null;status:'pending'|'approved'|'rejected'|'closed';createdAt:string;photos?:{id:string;url:string}[]};
 type Kind='partners'|'classifieds';
-type PForm={name:string;ownerPhone:string;kind:string;category:string;city:string;regionCode:string;address:string;description:string;photoUrl:string;publicPhone:string};
+type PForm={name:string;ownerPhone:string;kind:string;category:string;storeCategories:StoreCategory[];city:string;regionCode:string;address:string;description:string;photoUrl:string;publicPhone:string};
 type AForm={title:string;description:string;category:string;city:string;phone:string;price:string};
-const initialPartner:PForm={name:'',ownerPhone:'',kind:'store',category:'other',city:'',regionCode:'',address:'',description:'',photoUrl:'',publicPhone:''};
+const initialPartner:PForm={name:'',ownerPhone:'',kind:'store',category:'other',storeCategories:[],city:'',regionCode:'',address:'',description:'',photoUrl:'',publicPhone:''};
 const initialAd:AForm={title:'',description:'',category:'items',city:'',phone:'',price:''};
 const words={
  partners:{ru:'Партнёры',uz:'Hamkorlar',en:'Partners'},
@@ -57,6 +58,8 @@ const words={
  category:{ru:'Направление',uz:'Yo‘nalish',en:'Category'},
  city:{ru:'Город',uz:'Shahar',en:'City'},
  place:{ru:'Город или район',uz:'Shahar yoki tuman',en:'City or district'},
+ storeCategories:{ru:'Разделы магазина',uz:'Do‘kon bo‘limlari',en:'Store departments'},
+ chooseStoreCategory:{ru:'Выберите хотя бы один раздел, иначе магазин не появится в нужной категории.',uz:'Kamida bitta bo‘limni tanlang, aks holda do‘kon kerakli toifada ko‘rinmaydi.',en:'Select at least one department so shoppers can find this store.'},
  choosePlace:{ru:'Сначала выберите область, затем город или район',uz:'Avval viloyatni, keyin shahar yoki tumanni tanlang',en:'Choose a region, then a city or district'},
  region:{ru:'Область / регион',uz:'Viloyat / hudud',en:'Region'},
  chooseRegion:{ru:'Выберите регион',uz:'Hududni tanlang',en:'Choose a region'},
@@ -161,7 +164,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
   setEditing(null);setError('');setFormOpen(true);
  };
  const startEdit=(r:Partner)=>{
-  setPartner({name:r.name,ownerPhone:r.ownerPhone??'',kind:r.kind,category:r.category,city:r.city,regionCode:r.regionCode??'',address:r.address??'',description:r.description??'',photoUrl:r.photoUrl??'',publicPhone:r.publicPhone??''});
+  setPartner({name:r.name,ownerPhone:r.ownerPhone??'',kind:r.kind,category:r.category,storeCategories:(r.storeCategories??[]).filter(c=>STORE_CATEGORY_IDS.includes(c)),city:r.city,regionCode:r.regionCode??'',address:r.address??'',description:r.description??'',photoUrl:r.photoUrl??'',publicPhone:r.publicPhone??''});
   setEditing(r.id);setError('');setFormOpen(true);
  };
  const send=async(url:string,method:'POST'|'PUT'|'PATCH',payload:unknown)=>{
@@ -174,7 +177,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
   e.preventDefault();if(preview)return;
   let payload:unknown;
   if(isPartner){
-   if(partner.name.trim().length<2||!selectedPlaceValid||!UZ_REGIONS.some(region=>region.id===partner.regionCode)||!validPhone(partner.ownerPhone)||partner.description.length>1500||(partner.publicPhone!==''&&!validPhone(partner.publicPhone))||!validPhoto(partner.photoUrl)){setError('invalid');return}
+   if(partner.name.trim().length<2||!selectedPlaceValid||!UZ_REGIONS.some(region=>region.id===partner.regionCode)||(partner.kind==='store'&&!partner.storeCategories.length)||!validPhone(partner.ownerPhone)||partner.description.length>1500||(partner.publicPhone!==''&&!validPhone(partner.publicPhone))||!validPhoto(partner.photoUrl)){setError('invalid');return}
    payload=partner;
   }else{
    const price=safeNumber(ad.price);
@@ -262,8 +265,16 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
     <form onSubmit={submit} className="bq-market-form">
      {isPartner?<><label>{t('name')}<input autoFocus required minLength={2} maxLength={120} value={partner.name} onChange={e=>setPartner({...partner,name:e.target.value})}/></label>
       <label>{t('phone')}<input required type="tel" placeholder="+998901234567" pattern="[+]998[0-9]{9}" value={partner.ownerPhone} onChange={e=>setPartner({...partner,ownerPhone:e.target.value})}/></label>
-      <label>{t('kind')}<select value={partner.kind} onChange={e=>setPartner({...partner,kind:e.target.value})}>{kinds.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>
-      <label>{t('category')}<select value={partner.category} onChange={e=>setPartner({...partner,category:e.target.value})}>{categories.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>
+      <label>{t('kind')}<select value={partner.kind} onChange={e=>setPartner({...partner,kind:e.target.value,storeCategories:e.target.value==='store'?partner.storeCategories:[]})}>{kinds.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>
+      {partner.kind==='store'?<fieldset className="bq-market-store-departments">
+       <legend>{t('storeCategories')}</legend><p>{t('chooseStoreCategory')}</p>
+       <div>{STORE_CATEGORY_IDS.map(category=><label key={category}>
+        <input type="checkbox" checked={partner.storeCategories.includes(category)} onChange={e=>setPartner({
+         ...partner,storeCategories:e.target.checked?[...partner.storeCategories,category]:partner.storeCategories.filter(c=>c!==category)
+        })}/>
+        <span>{translate(('shops.category.'+category) as any,locale)}</span>
+       </label>)}</div>
+      </fieldset>:<label>{t('category')}<select value={partner.category} onChange={e=>setPartner({...partner,category:e.target.value})}>{categories.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>}
       <label>{t('region')}<select required value={partner.regionCode} onChange={e=>setPartner({...partner,regionCode:e.target.value,city:''})}>
        <option value="" disabled>{t('chooseRegion')}</option>
        {UZ_REGIONS.map(region=><option key={region.id} value={region.id}>{region[locale]}</option>)}
