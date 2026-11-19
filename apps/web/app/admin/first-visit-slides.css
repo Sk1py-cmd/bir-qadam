@@ -1,5 +1,5 @@
 /* BIR QADAM brand tokens: #101014, #F5F3EC and #C8F31D.
-   The exact inverse SVG logo is laid over photography; no marks are generated inside images. */
+   The exact original dark SVG logo is laid over photography; no marks are generated inside images. */
 .bq-welcome-overlay{
  position:fixed;z-index:10000;inset:0;display:flex;align-items:center;justify-content:center;
  padding:18px;background:rgba(16,16,20,.78);backdrop-filter:blur(9px)
@@ -8,16 +8,16 @@
  --welcome-lime:#C8F31D;--welcome-ink:#101014;--welcome-white:#F5F3EC;
  position:relative;isolation:isolate;display:flex;flex-direction:column;
  width:min(100%,455px);height:min(820px,calc(100dvh - 36px));min-height:min(530px,calc(100dvh - 36px));
- overflow:hidden;border-radius:26px;background:var(--welcome-ink);color:var(--welcome-white);
+ overflow:hidden;border-radius:26px;background:var(--welcome-white);color:var(--welcome-ink);
  box-shadow:0 25px 95px rgba(0,0,0,.35);font-family:var(--font-onest),Onest,Arial,sans-serif
 }
 .bq-welcome-image{
- position:absolute;inset:0;z-index:-2;background:#353c35 center center/cover no-repeat;
+ position:absolute;inset:0;z-index:-2;background:#e5e0d7 center 36%/cover no-repeat;
  transition:background-image .2s ease
 }
 .bq-welcome-shade{
  pointer-events:none;position:absolute;inset:0;z-index:-1;
- background:linear-gradient(180deg,rgba(16,16,20,.46) 0%,transparent 26%,rgba(16,16,20,.06) 38%,rgba(16,16,20,.68) 67%,rgba(16,16,20,.97) 100%)
+ background:linear-gradient(180deg,rgba(245,243,236,.82) 0%,rgba(245,243,236,0) 18%,rgba(245,243,236,0) 50%,rgba(245,243,236,.78) 75%,#F5F3EC 94%)
 }
 .bq-welcome-top{
  padding:29px 28px 0;display:flex;gap:15px;justify-content:space-between;align-items:center;
@@ -25,30 +25,30 @@
 }
 .bq-welcome-top img{display:block;width:173px;height:auto;max-width:65%}
 .bq-welcome-close{
- display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:14px;border:1px solid rgba(245,243,236,.3);
- color:var(--welcome-white);background:rgba(16,16,20,.25);backdrop-filter:blur(6px);cursor:pointer
+ display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:14px;border:1px solid rgba(16,16,20,.12);
+ color:var(--welcome-ink);background:rgba(245,243,236,.78);backdrop-filter:blur(6px);cursor:pointer
 }
 .bq-welcome-main{margin-top:auto;padding:0 29px 30px;display:flex;flex-direction:column;gap:0}
 .bq-welcome-role{
- align-self:flex-start;border-radius:100px;border:1px solid rgba(245,243,236,.24);
- background:rgba(16,16,20,.27);padding:8px 12px;
+ align-self:flex-start;border-radius:100px;border:1px solid rgba(16,16,20,.10);
+ background:rgba(245,243,236,.78);padding:8px 12px;
  font-size:11px;font-weight:740;line-height:1;letter-spacing:.01em;margin-bottom:19px
 }
 .bq-welcome-body h2{
- color:var(--welcome-white);font-size:clamp(30px,4vw,37px);line-height:1.10;
+ color:var(--welcome-ink);font-size:clamp(30px,4vw,37px);line-height:1.10;
  font-weight:820;letter-spacing:-.048em;text-wrap:balance;max-width:380px;margin:0 0 12px
 }
-.bq-welcome-body p{color:rgba(245,243,236,.90);font-size:14px;line-height:1.55;margin:0;max-width:365px;text-wrap:pretty}
-.bq-welcome-progress{display:flex;justify-content:flex-start;gap:7px;align-items:center;margin:26px 0 23px}
-.bq-welcome-progress span{width:9px;height:5px;background:rgba(245,243,236,.46);border-radius:9px;transition:width .18s ease,background .18s ease}
-.bq-welcome-progress span.is-active{width:33px;background:var(--welcome-lime)}
+.bq-welcome-body p{color:#5B5D5A;font-size:14px;line-height:1.55;margin:0;max-width:365px;text-wrap:pretty}
+.bq-welcome-progress{display:flex;justify-content:center;gap:7px;align-items:center;margin:26px 0 23px}
+.bq-welcome-progress span{width:9px;height:5px;background:rgba(16,16,20,.20);border-radius:9px;transition:width .18s ease,background .18s ease}
+.bq-welcome-progress span.is-active{width:33px;background:var(--welcome-ink)}
 .bq-welcome-actions{display:flex;align-items:center;gap:12px}
 .bq-welcome-actions button{
  border:0;border-radius:15px;min-height:54px;padding:10px 17px;
  cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;
  font-family:inherit;font-weight:750;font-size:14px
 }
-.bq-welcome-secondary{color:var(--welcome-white);background:rgba(245,243,236,.16);backdrop-filter:blur(5px);min-width:112px}
+.bq-welcome-secondary{color:#505450;background:rgba(16,16,20,.06);backdrop-filter:blur(5px);min-width:112px}
 .bq-welcome-next{background:var(--welcome-lime);color:var(--welcome-ink);margin-left:auto;flex:1}
 .bq-welcome-dialog :is(button):focus-visible{outline:3px solid var(--welcome-lime);outline-offset:3px}
 @media(max-width:540px){
