@@ -56,4 +56,32 @@ try {
   await request(route,200,{method:'PATCH',cookie:namangan,body:{active:false}});
   assert.equal((await list('UZB006')).length,0);
   console.log('Approval, separate publication, correct catalog placement and withdrawal passed.');
+  const pop=await manager('qa_pop','UZB006','UZB006D001');
+  const neighbor=await manager('qa_neighbor','UZB006','UZB006D002');
+  const one={name:'QA Pop worker',contactName:'QA Owner',phone:'+998000000014',
+   kind:'service',category:'electrician',regionCode:'UZB006',
+   districtCode:'UZB006D001',city:'Pop',address:'QA',description:'TEST',consent:true};
+  const two={...one,name:'QA Elsewhere worker',phone:'+998000000015',districtCode:'UZB006D002',city:'Namangan'};
+  await request('/api/partner-applications',201,{method:'POST',body:one});
+  await request('/api/partner-applications',201,{method:'POST',body:two});
+  const popList=(await request(queue,200,{cookie:pop})).result.data;
+  assert.equal(popList.length,1,'Pop administrator sees only Pop district');
+  assert.equal(popList[0].name,one.name);
+  const otherList=(await request(queue,200,{cookie:neighbor})).result.data;
+  assert.equal(otherList.length,1,'Neighbor administrator sees only their district');
+  await request(queue+'/'+otherList[0].id,403,{method:'PATCH',cookie:pop,body:{status:'approved'}});
+  for(const path of ['/admin/applications','/admin/partners']){
+   const page=await fetch(base+path,{headers:{Cookie:pop},redirect:'manual'});
+   assert.equal(page.status,200,'District-only staff should open '+path);
+  }
+  await request(queue+'/'+popList[0].id,200,{method:'PATCH',cookie:pop,body:{status:'approved'}});
+  const approved=(await request(queue,200,{cookie:pop})).result.data.find(a=>a.id===popList[0].id);
+  assert.ok(approved.partnerId);
+  await request('/api/admin/partners/'+approved.partnerId,403,{method:'PATCH',cookie:neighbor,body:{active:true}});
+  await request('/api/admin/partners/'+approved.partnerId,200,{method:'PATCH',cookie:pop,body:{active:true}});
+  const restricted=(await request('/api/admin/partners',200,{cookie:pop})).result.data;
+  assert.ok(restricted.some(p=>p.id===approved.partnerId));
+  assert.ok(!restricted.some(p=>p.name===two.name));
+  console.log('PASS: district routing, authenticated staff pages and cross-district API denial.');
+
 } finally {await db.end();}
