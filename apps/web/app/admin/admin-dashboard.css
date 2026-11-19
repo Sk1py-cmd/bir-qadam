@@ -16,7 +16,7 @@
 .bq-console-sidebar{
  position:sticky;top:0;height:100dvh;flex:0 0 253px;min-width:253px;
  display:flex;flex-direction:column;
- overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ overflow:hidden;
  background:var(--cq-paper);
  border-right:1px solid var(--cq-line);
  padding:31px 18px 22px;
@@ -33,7 +33,9 @@
  margin:21px 9px 32px;font-size:10px;letter-spacing:.16em;font-weight:820;color:var(--cq-muted)
 }
 .bq-console-tiny-dot{width:7px;height:7px;border-radius:50%;background:var(--cq-lime)}
-.bq-console-nav{display:flex;flex-direction:column;gap:4px}
+.bq-console-nav{display:flex;flex-direction:column;gap:4px;flex:1 1 auto;min-height:0;
+ overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--cq-line) transparent;
+ overscroll-behavior:contain;padding-right:4px;padding-bottom:12px}
 .bq-console-nav-caption{
  font-size:10px;color:var(--cq-muted);letter-spacing:.11em;
  text-transform:uppercase;font-weight:790;margin:0 11px 12px;
@@ -65,7 +67,7 @@
  color:var(--cq-muted);opacity:.8;
 }
 .bq-console-nav-chevron{margin-left:auto;opacity:.5}
-.bq-console-sidebar-bottom{margin-top:auto;padding:20px 2px 0}
+.bq-console-sidebar-bottom{margin-top:auto;flex:0 0 auto;padding:13px 2px 0;border-top:1px solid var(--cq-line)}
 .bq-console-sidebar-security{
  display:flex;align-items:flex-start;gap:11px;padding:12px 13px;
  margin-bottom:15px;border-radius:12px;
@@ -341,7 +343,7 @@
  .bq-console-roadmap-item{min-height:106px}
  .bq-console-hero-copy{max-width:77%}
 }
-@media(max-width:900px){
+@media(max-width:820px){
  .bq-console-sidebar{
   position:fixed;left:0;top:0;bottom:0;height:100dvh;
   width:min(310px,86vw);min-width:0;max-width:86vw;
@@ -814,3 +816,18 @@
 @media(max-width:450px){.bq-console-region-assignments{padding:16px;margin-bottom:13px}.bq-console-region-pills span{font-size:11px}}
 
 .bq-console-avatar img{display:block;max-width:25px;height:auto}
+
+/* A single stable navigation surface: the list scrolls, while account/settings stay visible. */
+.bq-console-sidebar{overflow-x:hidden}
+.bq-console-nav-link{min-width:0}
+.bq-console-nav-link>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bq-console-top-settings{display:grid;place-items:center;text-decoration:none}
+.bq-console-sidebar-bottom .bq-console-nav-link{min-height:39px;white-space:normal}
+.bq-console-sidebar-bottom .bq-console-nav-link>span{white-space:normal;font-size:12px;line-height:1.35}
+@media(max-height:650px){.bq-console-sidebar{padding-top:15px;padding-bottom:10px}
+ .bq-console-sidebar-subbrand{margin-top:12px;margin-bottom:16px}
+ .bq-console-sidebar-security{display:none}
+ .bq-console-profile{padding-top:9px}}
+@media(max-width:820px){.bq-console-sidebar{overflow:hidden}
+ .bq-console-nav{overscroll-behavior:contain}
+ .bq-console-sidebar-bottom{padding-bottom:max(6px,env(safe-area-inset-bottom))}}

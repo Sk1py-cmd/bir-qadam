@@ -6,7 +6,7 @@ import Image from 'next/image';
 import {usePathname} from 'next/navigation';
 import {
  ClipboardList,Home,Handshake,CarFront,ShieldCheck,LockKeyhole,MoreHorizontal,
- LogOut,X,Smartphone,Check,Monitor,Sun,Moon,Palette as PaletteIcon, Megaphone
+ LogOut,X,Smartphone,Check,Monitor,Sun,Moon,Palette as PaletteIcon, Megaphone,Settings2,MapPinned,ArrowLeft
 } from 'lucide-react';
 import {useLanguage} from '../components/Language';
 import {useAppearance,PALETTES,type Palette,type AppearanceMode} from '../components/AppearanceProvider';
@@ -33,7 +33,7 @@ const words={
   logout:'Chiqish',logoutError:'Chiqish imkonsiz. Qayta urinib ko‘ring.',
   install:'Telefonga o‘rnatish',installHelp:'Brauzerning ulashish yoki menyu tugmasini bosing va «Bosh ekranga qo‘shish»ni tanlang.',
   installUnavailable:'Brauzerdan «Bosh ekranga qo‘shish»ni tanlang.',installed:'Ilova o‘rnatilgan.',
-  protected:'Xavfsiz sessiya, server tekshiruvi',goToSite:'Mijozlar saytiga',security:'Hisob xavfsizligi',
+  protected:'Xavfsiz sessiya, server tekshiruvi',goToSite:'Mijozlar saytiga',security:'Hisob xavfsizligi',settings:'Sozlamalar',territories:'Hududlar',workspace:'Ish bo‘limlari',
  },
  ru:{
   orders:'Заказы',home:'Главная',partners:'Партнёры',applications:'Заявки',drivers:'Водители',
@@ -43,7 +43,7 @@ const words={
   logout:'Выйти',logoutError:'Не удалось выйти. Повторите попытку.',
   install:'Установить на телефон',installHelp:'Откройте меню браузера (или «Поделиться» на iPhone) и выберите «Добавить на экран Домой».',
   installUnavailable:'В меню браузера выберите «Добавить на главный экран».',installed:'Приложение уже установлено.',
-  protected:'Защищённая сессия, проверка прав на сервере',goToSite:'Сайт для клиентов',security:'Безопасность аккаунта',
+  protected:'Защищённая сессия, проверка прав на сервере',goToSite:'Сайт для клиентов',security:'Безопасность аккаунта',settings:'Настройки',territories:'Регионы и доступ',workspace:'Рабочие разделы',
  },
  en:{
   orders:'Orders',home:'Home',partners:'Partners',applications:'Requests',drivers:'Drivers',
@@ -53,7 +53,7 @@ const words={
   logout:'Sign out',logoutError:'Could not sign out. Please try again.',
   install:'Install on your phone',installHelp:'Open the browser menu (or Share on iPhone) and choose Add to Home Screen.',
   installUnavailable:'Choose Add to Home Screen from the browser menu.',installed:'This app is already installed.',
-  protected:'Secure session, server-enforced access',goToSite:'Customer website',security:'Account security',
+  protected:'Secure session, server-enforced access',goToSite:'Customer website',security:'Account security',settings:'Settings',territories:'Regions & access',workspace:'Workspaces',
  }
 } as const;
 
@@ -143,9 +143,43 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
   {id:'access',href:'/admin/access',label:t.access,Icon:ShieldCheck,show:capabilities.canManageAccess},
  ].filter(tab=>tab.show):[];
 
+
  const active=(href:string)=>pathname===href||(href!=='/admin'&&pathname.startsWith(href+'/'));
+ // Dashboard owns its own sidebar. Every other authenticated admin page gets
+ // this same persistent navigation so switching sections never "loses" the menu.
+ const sectionPage=!isPublic&&pathname!=='/admin';
+ const sideLinks=capabilities?[
+  {href:'/admin',label:t.home,Icon:Home,show:true},
+  {href:'/admin/partners',label:t.partners,Icon:Handshake,show:capabilities.canManagePartners},
+  {href:'/admin/applications',label:t.applications,Icon:ClipboardList,show:capabilities.canReviewApplications},
+  {href:'/admin/drivers',label:t.drivers,Icon:CarFront,show:capabilities.canManageDrivers},
+  {href:'/admin/classifieds',label:t.classifieds,Icon:Megaphone,show:capabilities.canManageClassifieds},
+  {href:'/admin/access',label:t.access,Icon:ShieldCheck,show:capabilities.canManageAccess},
+  {href:'/admin/territories',label:t.territories,Icon:MapPinned,show:capabilities.role==='super_admin'},
+  {href:'/admin/settings',label:t.settings,Icon:Settings2,show:true}
+ ].filter(item=>item.show):[];
  return <div className={'bq-admin-mobile-frame'+(capabilities&&!isPublic?' has-mobile-dock':'')}>
-  <div className="bq-admin-mobile-content">{children}</div>
+  <div className={'bq-admin-mobile-content'+(sectionPage&&capabilities?' has-section-sidebar':'')}>
+   {sectionPage&&capabilities&&<aside className="bq-admin-desktop-sidebar" aria-label={t.menu}>
+    <Link href="/admin" className="bq-admin-desktop-brand">
+     <Image src="/brand/bir-qadam-horizontal-inverse.svg" alt="BIR QADAM" width={164} height={28} unoptimized/>
+    </Link>
+    <span className="bq-admin-desktop-caption"><ShieldCheck size={14}/>{capabilities.role==='super_admin'?t.super:t.admin}</span>
+    <p className="bq-admin-desktop-heading">{t.workspace}</p>
+    <nav className="bq-admin-desktop-nav" aria-label={t.workspace}>
+     {sideLinks.map(({href,label,Icon})=><Link href={href} key={href}
+      className={'bq-admin-desktop-link'+(active(href)?' is-active':'')}
+      aria-current={active(href)?'page':undefined}>
+      <Icon size={18} strokeWidth={1.75}/><span>{label}</span>
+     </Link>)}
+    </nav>
+    <div className="bq-admin-desktop-footer">
+     <Link href="/admin/security" className="bq-admin-desktop-link"><LockKeyhole size={18}/><span>{t.security}</span></Link>
+     <Link href="/admin" className="bq-admin-desktop-back"><ArrowLeft size={16}/>{t.home}</Link>
+    </div>
+   </aside>}
+   <div className={sectionPage&&capabilities?'bq-admin-section-page':'bq-admin-page-plain'}>{children}</div>
+  </div>
   {capabilities&&!isPublic&&<>
    <nav className="bq-admin-mobile-dock" aria-label={t.menu}>
     <div className="bq-admin-mobile-dock-scroll">
@@ -203,6 +237,8 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
       <div><strong>{t.install}</strong><small>{t.installHelp}</small></div>
       {installPrompt&&<button type="button" onClick={()=>void install()}>{t.install}</button>}
      </div>}
+     <Link className="bq-admin-mobile-extra" href="/admin/settings" onClick={closeMenu}><Settings2 size={17}/>{t.settings}</Link>
+     {capabilities.role==='super_admin'&&<Link className="bq-admin-mobile-extra" href="/admin/territories" onClick={closeMenu}><MapPinned size={17}/>{t.territories}</Link>}
      <Link className="bq-admin-mobile-extra" href="/admin/security" onClick={closeMenu}><LockKeyhole size={17}/>{t.security}</Link>
      <Link className="bq-admin-mobile-extra" href="/" onClick={closeMenu}><Home size={17}/>{t.goToSite}</Link>
      {error&&<p className="bq-admin-mobile-error" role="alert">{t.logoutError}</p>}

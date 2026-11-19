@@ -15,7 +15,9 @@ export async function GET(request:NextRequest){
   const regions=await allowedAdminRegions(admin,'partners');
   // Super Admin may read legacy partners before a region migration. Regional
   // administrators never see an unassigned legacy partner record.
-  const data=await pool().query(`SELECT p.id,p.name,p.kind,p.service_category AS category,p.city,(to_jsonb(p)->>'region_code') AS "regionCode",p.address,p.description,p.store_categories AS "storeCategories",p.photo_url AS "photoUrl",p.public_phone AS "publicPhone",p.is_active AS active,
+  const data=await pool().query(`SELECT p.id,p.name,p.kind,p.service_category AS category,p.city,(to_jsonb(p)->>'region_code') AS "regionCode",p.address,p.description,p.district_code AS "districtCode",
+    p.contact_name AS "contactName",p.working_hours AS "workingHours",p.landmark,
+    p.website_url AS "websiteUrl",p.telegram_url AS "telegramUrl",p.store_categories AS "storeCategories",p.photo_url AS "photoUrl",p.public_phone AS "publicPhone",p.is_active AS active,
     u.phone AS "ownerPhone",p.created_at AS "createdAt"
     FROM partners p JOIN users u ON u.id=p.owner_id
     WHERE ($1::boolean OR (to_jsonb(p)->>'region_code')=ANY($2::text[]))
@@ -34,7 +36,15 @@ export async function POST(request:NextRequest){
   if(!admin)return fail(401,'Unauthorized');
   const x=parsed.data;
   if(!x.regionCode)return fail(400,'A verified region is required');
-  if(!UZ_PLACES.some(place=>place.region===x.regionCode&&place.uz===x.city))return fail(400,'Choose a valid city or district for the region');
+  if(x.districtCode&&!UZ_PLACES.some(place=>place.id===x.districtCode&&place.region===x.regionCode))
+   return fail(400,'Invalid district for selected region');
+  // Never silently assign a known city/district to the wrong region.
+  if(!x.districtCode&&!UZ_PLACES.some(p=>p.region===x.regionCode&&p.uz===x.city)
+   &&UZ_PLACES.some(p=>p.region!==x.regionCode&&p.uz===x.city))
+   return fail(400,'This locality belongs to another region');
+  // The list contains administrative places, not every settlement. Accept a
+  // manually entered locality inside a verified region and optionally a district.
+  // The partner remains inactive until an authorized administrator approves it.
   if(x.kind==='store'&&!x.storeCategories.length)return fail(400,'Choose a store category');
   if(x.kind!=='store'&&x.storeCategories.length)return fail(400,'Non-store partner cannot have store categories');
   const regions=await allowedAdminRegions(admin,'partners');
@@ -45,9 +55,9 @@ export async function POST(request:NextRequest){
    // Never overwrite the role or credentials of an existing account.
    let owner=await db.query('SELECT id FROM users WHERE phone=$1 FOR UPDATE',[x.ownerPhone]);
    if(!owner.rowCount)owner=await db.query("INSERT INTO users(phone,role) VALUES($1,'partner') RETURNING id",[x.ownerPhone]);
-   const result=await db.query(`INSERT INTO partners(owner_id,name,kind,service_category,city,address,description,photo_url,public_phone,region_code,store_categories,is_active)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::text[],false) RETURNING id`,
-    [owner.rows[0].id,x.name,x.kind,x.category,x.city,x.address||null,x.description,x.photoUrl||null,x.publicPhone||null,x.regionCode,x.storeCategories]);
+   const result=await db.query(`INSERT INTO partners(owner_id,name,kind,service_category,city,address,description,photo_url,public_phone,region_code,district_code,store_categories,is_active,contact_name,working_hours,landmark,website_url,telegram_url)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::text[],false,$13,$14,$15,$16,$17) RETURNING id`,
+    [owner.rows[0].id,x.name,x.kind,x.category,x.city,x.address||null,x.description,x.photoUrl||null,x.publicPhone||null,x.regionCode,x.districtCode||null,x.storeCategories,x.contactName||null,x.workingHours||null,x.landmark||null,x.websiteUrl||null,x.telegramUrl||null]);
    await db.query("INSERT INTO partner_admin_events(partner_id,actor_id,action) VALUES($1,$2,'created')",[result.rows[0].id,admin.id]);
    await db.query('COMMIT');
    return NextResponse.json({id:result.rows[0].id},{status:201,headers:{'Cache-Control':'no-store'}});

@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
+const [dash,nav,navCss,settings,settingsPage,market,marketCss,validator,create,edit,publicApi,locations,migration,manifest]=await Promise.all([
+ ...[
+ 'app/admin/AdminDashboard.tsx','app/admin/AdminMobileFrame.tsx','app/admin/admin-mobile-frame.css',
+ 'app/admin/settings/AdminSettings.tsx','app/admin/settings/page.tsx',
+ 'app/admin/MarketWorkspace.tsx','app/admin/admin-market.css',
+ 'app/lib/marketplace-validation.ts','app/api/admin/partners/route.ts',
+ 'app/api/admin/partners/[id]/route.ts','app/api/market/partners/route.ts',
+ 'app/lib/uzbekistan-locations.ts'
+ ].map(read),
+ read('../../../services/api/sql/029_partner_profile_details.sql'),
+ read('../../../services/api/src/migration-list.ts')
+]);
+const regions=locations.match(/UZ_REGIONS:Region\[\]=(\[[^;]+\]);/);
+const places=locations.match(/UZ_PLACES:UzbekistanPlace\[\]=(\[[^;]+\]);/);
+assert.ok(regions&&places,'Location lists missing');
+assert.equal(JSON.parse(regions[1]).length,14,'All 14 regions including Tashkent city and Karakalpakstan');
+assert.ok(JSON.parse(places[1]).length>=199,'District/city source must not silently shrink');
+assert.match(dash,/href="\/admin\/settings"/,'Owner dashboard must link to real settings');
+assert.match(dash,/href:'\/admin\/territories'/,'Regions link must be real, not planned');
+assert.match(nav,/has-section-sidebar/,'All authenticated subpages must retain navigation');
+assert.match(nav,/href:'\/admin\/settings'/,'Subpage menu exposes settings');
+assert.match(navCss,/bq-admin-desktop-sidebar/);
+assert.match(settings,/useAppearance/);
+assert.match(settings,/useLanguage/);
+assert.match(settings,/setLocale/);
+assert.match(settings,/setMode/);
+assert.match(settings,/setPalette/);
+assert.match(settingsPage,/adminFromCookies/,'Settings must require login');
+for(const marker of ['bq-market-form-section','customLocality','workingHours','contactName',
+ 'websiteUrl','telegramUrl','landmark','districtCode','photoHelp']){
+ assert.ok(market.includes(marker),'Missing partner form field: '+marker);
+}
+assert.match(marketCss,/width:min\(820px,100%\)/,'Modal must be appropriately wide');
+assert.match(marketCss,/position:sticky;bottom:0/,'Save buttons must remain visible');
+for(const field of ['contactName','workingHours','landmark','websiteUrl','telegramUrl','districtCode']){
+ assert.ok(validator.includes(field),'API validation missing '+field);
+}
+assert.match(create,/This locality belongs to another region/);
+assert.match(edit,/This locality belongs to another region/);
+assert.match(create,/region===x.regionCode/);
+assert.match(edit,/region===nextRegion/);
+assert.ok(create.includes('$12::text[],false,$13'),'New partners must start inactive');
+assert.match(publicApi,/p\.district_code=\$9/,'Public district filter must include custom settlements');
+assert.match(migration,/partners_contact_details_valid/);
+assert.ok(manifest.includes('029_partner_profile_details.sql'));
+console.log('PASS: stable admin navigation, settings, 14 regions and custom localities, wide partner dossier, guarded region and moderation contracts.');
