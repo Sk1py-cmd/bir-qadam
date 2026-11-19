@@ -1,0 +1,91 @@
+/* Partner sign-in reuses the same visual system as the established
+   BIR QADAM administrator login. Scope its theme to this route only. */
+.bq-flow-login.bq-partner-classic{
+ --bq-bg:#17181c;
+ --bq-paper:#25262c;
+ --bq-ink:#f5f3ec;
+ --bq-muted:#b1b2b8;
+ --bq-field:#303139;
+ --bq-border:#3b3d46;
+ --accent:#c4ee1b;
+ --accent-on:#17181c;
+ --accent-strong:#c4ee1b;
+ background:#17181c;
+ color:#f5f3ec;
+}
+.bq-partner-classic .bq-flow-layout{
+ background:var(--bq-paper);
+ box-shadow:none;
+}
+.bq-partner-classic .bq-flow-portal{
+ background:var(--bq-paper);
+ color:var(--bq-ink);
+}
+.bq-partner-classic .bq-flow-left{background:#17181c}
+.bq-partner-classic .bq-flow-slide{
+ background:#17181c;
+ color:#f5f3ec;
+}
+.bq-partner-classic .bq-flow-slide-glow{
+ background:radial-gradient(circle at center,rgba(184,227,39,.17),transparent 64%);
+}
+.bq-partner-classic .bq-flow-route-path{stroke:#c4ee1b}
+.bq-partner-classic .bq-flow-route-node{fill:#c4ee1b}
+.bq-partner-classic .bq-flow-slide-night h2 em:after{background:#c4ee1b}
+.bq-partner-classic .bq-flow-form-role .bq-flow-form-role-mark{
+ font-size:11px;
+ font-weight:830;
+ letter-spacing:-.04em;
+ background:rgba(194,236,40,.13);
+ border:1px solid rgba(194,236,40,.15);
+ color:#d9f19d;
+}
+.bq-partner-classic .bq-partner-switch{
+ display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;
+ margin:16px 0 0;color:#b1b2b8;font-size:11px;
+}
+.bq-partner-classic .bq-partner-switch button{
+ background:none;border:0;border-bottom:1px solid rgba(196,238,27,.6);
+ padding:4px 0;color:#ddf49b;font-size:11px;font-weight:730;cursor:pointer;
+}
+.bq-partner-classic .bq-partner-switch button:hover{color:#f0ffb9}
+.bq-partner-classic .bq-flow-form-shell{
+ padding:30px 0;
+}
+.bq-partner-classic .bq-flow-form h1{
+ margin-top:22px;
+}
+.bq-partner-classic .bq-flow-subtitle{margin-bottom:24px}
+.bq-partner-classic .bq-flow-slide h2{max-width:560px}
+.bq-partner-classic .bq-flow-slide h2 em{overflow-wrap:break-word}
+.bq-partner-classic .bq-flow-slide-header .bq-flow-slide-hq{opacity:.65}
+.bq-partner-classic .bq-flow-submit{
+ background:#f5f3ec;
+ color:#17181c;
+}
+.bq-partner-classic .bq-flow-submit-arrow{background:#c4ee1b;color:#17181c}
+.bq-partner-classic .bq-flow-security-mark{
+ background:rgba(196,238,27,.1);
+ color:#c4ee1b;
+}
+.bq-partner-classic .bq-flow-portal-footer{margin-top:auto}
+@media(max-width:700px){
+ .bq-partner-classic .bq-flow-layout{min-height:100dvh}
+ .bq-partner-classic .bq-flow-left{height:265px}
+ .bq-partner-classic .bq-flow-portal{padding-top:15px;padding-bottom:calc(17px + env(safe-area-inset-bottom))}
+ .bq-partner-classic .bq-flow-form-shell{padding:20px 0 25px}
+ .bq-partner-classic .bq-flow-subtitle{margin-bottom:17px}
+ .bq-partner-classic .bq-flow-slide h2{font-size:clamp(28px,7.4vw,38px)}
+ .bq-partner-classic .bq-flow-portal-footer{padding-top:17px}
+}
+@media(max-width:390px){
+ .bq-partner-classic .bq-flow-left{height:247px}
+ .bq-partner-classic .bq-flow-form-shell{padding:13px 0 20px}
+ .bq-partner-classic .bq-partner-switch{margin-top:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .bq-partner-classic *,.bq-partner-classic *::before,.bq-partner-classic *::after{
+  animation:none!important;
+  transition:none!important;
+ }
+}
