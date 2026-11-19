@@ -75,3 +75,10 @@
 
 .bq-access-district-link{display:inline-flex;align-items:center;color:inherit;font-weight:800;text-underline-offset:3px;margin-left:auto;white-space:nowrap}
 @media(max-width:540px){.bq-access-footer{flex-wrap:wrap}.bq-access-district-link{margin-left:0}}
+
+
+/* OS-native select popup must retain contrast on Windows dark themes. */
+.bq-access select option{background:#fff;color:#172821}
+:root[data-mode="dark"] .bq-access select option{background:#243228;color:#f1f6ee}
+.bq-access :is(input,select){color-scheme:light}
+:root[data-mode="dark"] .bq-access :is(input,select){color-scheme:dark}
