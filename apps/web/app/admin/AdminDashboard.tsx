@@ -501,7 +501,7 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
       {ecosystem.map(({id,icon:Icon,key,desc})=><article key={id} className="bq-console-service-card">
        <span className="bq-console-service-icon"><Icon size={21} strokeWidth={1.65} aria-hidden="true"/></span>
        <div className="bq-console-service-copy"><strong>{t(key)}</strong><p>{t(desc)}</p></div>
-       {['taxi','classifieds','shops','food','beauty','masters','hotels','medical','auto'].includes(id)?
+       {((id==='taxi'||id==='classifieds')?isSuper:hasPartnerRights&&['shops','food','beauty','masters','hotels','medical','auto'].includes(id))?
         <Link className="bq-console-service-status" href={id==='taxi'?'/admin/drivers':id==='classifieds'?'/admin/classifieds':'/admin/partners'}>{t('serviceAdmin')} <ArrowRight size={12}/></Link>:
         <span className="bq-console-service-status">{t('servicePlanned')}</span>}
       </article>)}
