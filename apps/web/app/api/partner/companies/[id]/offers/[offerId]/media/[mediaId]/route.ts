@@ -1,11 +1,12 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {pool} from '../../../../../../../../lib/admin-server';
 import {recordId} from '../../../../../../../../lib/marketplace-validation';
-import {PARTNER_COOKIE,partnerFromToken} from '../../../../../../../../lib/partner-portal';
+import {legacyPartnerPortalEnabled,PARTNER_COOKIE,partnerFromToken} from '../../../../../../../../lib/partner-portal';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 type Context={params:Promise<{id:string;offerId:string;mediaId:string}>};
 export async function GET(request:NextRequest,ctx:Context){
+ if(!legacyPartnerPortalEnabled())return NextResponse.json({error:'legacy_partner_flow_disabled'},{status:503,headers:{'Cache-Control':'no-store'}});
  const {id,offerId,mediaId}=await ctx.params;
  if(![id,offerId,mediaId].every(value=>recordId.safeParse(value).success))
   return new NextResponse(null,{status:404});

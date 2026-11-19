@@ -1,12 +1,13 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {pool} from '../../../../../../lib/admin-server';
 import {partnerOfferData,recordId} from '../../../../../../lib/marketplace-validation';
-import {PARTNER_COOKIE,csrfPartner,partnerFromToken,partnerOwnership} from '../../../../../../lib/partner-portal';
+import {legacyPartnerPortalEnabled,PARTNER_COOKIE,csrfPartner,partnerFromToken,partnerOwnership} from '../../../../../../lib/partner-portal';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 type Context={params:Promise<{id:string;offerId:string}>};
 const fail=(code:number,error:string)=>NextResponse.json({error},{status:code,headers:{'Cache-Control':'no-store'}});
 export async function PUT(request:NextRequest,ctx:Context){
+ if(!legacyPartnerPortalEnabled())return NextResponse.json({error:'legacy_partner_flow_disabled'},{status:503,headers:{'Cache-Control':'no-store'}});
  if(!csrfPartner(request))return fail(403,'Invalid origin');
  const {id,offerId}=await ctx.params;
  if(!recordId.safeParse(id).success||!recordId.safeParse(offerId).success)return fail(404,'Not found');

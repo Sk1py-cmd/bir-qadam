@@ -1,9 +1,10 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {pool} from '../../../lib/admin-server';
-import {PARTNER_COOKIE,partnerFromToken} from '../../../lib/partner-portal';
+import {legacyPartnerPortalEnabled,PARTNER_COOKIE,partnerFromToken} from '../../../lib/partner-portal';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 export async function GET(request:NextRequest){
+ if(!legacyPartnerPortalEnabled())return NextResponse.json({error:'legacy_partner_flow_disabled'},{status:503,headers:{'Cache-Control':'no-store'}});
  try{
   const user=await partnerFromToken(request.cookies.get(PARTNER_COOKIE)?.value);
   if(!user)return NextResponse.json({error:'Unauthorized'},{status:401});

@@ -46,7 +46,7 @@ async function handle(request: NextRequest, context: Context) {
       if (!title.success || !amount.success || !(photo instanceof File)) return reply({error:'invalid_product'},400);
       const image = await validateImage(photo).catch(()=>null);
       if (!image) return reply({error:'invalid_image'},400);
-      const result = await client.query('INSERT INTO partner_offers(partner_id,title,price_uzs,is_active) VALUES($1,$2,$3,true) RETURNING id',[id,title.data,amount.data]);
+      const result = await client.query('INSERT INTO partner_offers(partner_id,title,price_uzs,is_active) VALUES($1,$2,$3,false) RETURNING id',[id,title.data,amount.data]);
       offerId = result.rows[0].id;
       await client.query('INSERT INTO partner_offer_media(offer_id,position,content_type,body) VALUES($1,0,$2,$3)',[offerId,image.mime,image.body]);
       event = 'created';
@@ -55,7 +55,7 @@ async function handle(request: NextRequest, context: Context) {
       if (!parsed.success) return reply({error:'invalid_action'},400);
       const x=parsed.data;
       const result = x.action==='price'
-        ? await client.query('UPDATE partner_offers SET price_uzs=$3,updated_at=now() WHERE id=$1 AND partner_id=$2',[x.id,id,x.price])
+        ? await client.query('UPDATE partner_offers SET price_uzs=$3,is_active=false,updated_at=now() WHERE id=$1 AND partner_id=$2',[x.id,id,x.price])
         : await client.query('UPDATE partner_offers SET is_active=false,updated_at=now() WHERE id=$1 AND partner_id=$2',[x.id,id]);
       if (!result.rowCount) return reply({error:'product_unavailable'},404);
       offerId=x.id;

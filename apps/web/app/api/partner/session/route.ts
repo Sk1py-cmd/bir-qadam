@@ -1,18 +1,20 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {z} from 'zod';
 import {pool} from '../../../lib/admin-server';
-import {PARTNER_COOKIE,clearPartnerCookie,csrfPartner,inviteDigest,makePartnerSession,partnerCookie,partnerFromToken,verifyPassword} from '../../../lib/partner-portal';
+import {legacyPartnerPortalEnabled,PARTNER_COOKIE,clearPartnerCookie,csrfPartner,inviteDigest,makePartnerSession,partnerCookie,partnerFromToken,verifyPassword} from '../../../lib/partner-portal';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const credentials=z.object({phone:z.string().regex(/^\+998[0-9]{9}$/),password:z.string().min(1).max(256)}).strict();
 const fail=(status:number,error:string)=>NextResponse.json({error},{status,headers:{'Cache-Control':'no-store'}});
 export async function GET(request:NextRequest){
+ if(!legacyPartnerPortalEnabled())return NextResponse.json({error:'legacy_partner_flow_disabled'},{status:503,headers:{'Cache-Control':'no-store'}});
  try{
   const partner=await partnerFromToken(request.cookies.get(PARTNER_COOKIE)?.value);
   return partner?NextResponse.json({partner},{headers:{'Cache-Control':'no-store'}}):fail(401,'Unauthorized');
  }catch{return fail(503,'Service unavailable')}
 }
 export async function POST(request:NextRequest){
+ if(!legacyPartnerPortalEnabled())return NextResponse.json({error:'legacy_partner_flow_disabled'},{status:503,headers:{'Cache-Control':'no-store'}});
  if(!csrfPartner(request))return fail(403,'Invalid origin');
  const parsed=credentials.safeParse(await request.json().catch(()=>null));
  if(!parsed.success)return fail(400,'Invalid credentials');
@@ -42,6 +44,7 @@ export async function POST(request:NextRequest){
  }catch{return fail(503,'Service unavailable')}
 }
 export async function DELETE(request:NextRequest){
+ if(!legacyPartnerPortalEnabled())return NextResponse.json({error:'legacy_partner_flow_disabled'},{status:503,headers:{'Cache-Control':'no-store'}});
  if(!csrfPartner(request))return fail(403,'Invalid origin');
  try{
   const token=request.cookies.get(PARTNER_COOKIE)?.value;
