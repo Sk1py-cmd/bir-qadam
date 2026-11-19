@@ -19,12 +19,12 @@ const words={
  limit:{ru:'Предел новых фото — 3,2 МБ всего.',uz:'Yangi suratlar jami 3,2 MB gacha.',en:'New photos max 3.2 MB total.'},
  empty:{ru:'Фото пока нет',uz:'Hozircha surat yo‘q',en:'No photos yet'}
 } as const;
-export default function PartnerMedia({id,name,onClose,onSaved}:{id:string;name:string;onClose:()=>void;onSaved:()=>void}){
+export default function PartnerMedia({id,name,onClose,onSaved,initialFiles}:{id:string;name:string;onClose:()=>void;onSaved:()=>void;initialFiles?:{logo:File[];cover:File[];gallery:File[]}}){
  const {locale}=useLanguage(),t=(k:keyof typeof words)=>words[k][locale];
  const [existing,setExisting]=useState<Entry[]>([]);
- const [logo,setLogo]=useState<File[]>([]);
- const [cover,setCover]=useState<File[]>([]);
- const [gallery,setGallery]=useState<File[]>([]);
+ const [logo,setLogo]=useState<File[]>(initialFiles?.logo??[]);
+ const [cover,setCover]=useState<File[]>(initialFiles?.cover??[]);
+ const [gallery,setGallery]=useState<File[]>(initialFiles?.gallery??[]);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const endpoint='/api/admin/partners/'+id+'/media';
  const load=useCallback(async()=>{
