@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import {useLanguage} from '../components/Language';
 import FirstVisitSlides from './FirstVisitSlides';
-import {UZ_REGIONS} from '../lib/uzbekistan-locations';
+import {UZ_REGIONS,UZ_PLACES,placeLabel} from '../lib/uzbekistan-locations';
 import './admin-dashboard.css';
 
 export type DashboardStats={
@@ -22,6 +22,7 @@ export type DashboardStats={
  activePartners:number|null;
  openOrders:number|null;
 };
+type AreaGrant={regionCode:string;districtCode:string|null};
 export type RecentDriver={
  id:string;first:string;last:string;region:string;active:boolean;
 };
@@ -32,6 +33,8 @@ type Props={
  adminRole?:'super_admin'|'admin';
  managedRegions?:string[];
  reviewRegions?:string[];
+ managedTerritories?:AreaGrant[];
+ reviewTerritories?:AreaGrant[];
  stats:DashboardStats;
  recentDrivers?:RecentDriver[];
  updatedAt?:string|null;
@@ -141,7 +144,15 @@ const textByLocale={
  regionPartners:{ru:'Управление партнёрами',uz:'Hamkorlarni boshqarish',en:'Manage partners'},
  regionApplications:{ru:'Заявки на рассмотрение',uz:'Ko‘rib chiqiladigan arizalar',en:'Review applications'},
  regionWorkspace:{ru:'Рабочее пространство региона',uz:'Hududiy ish maydoni',en:'Regional workspace'},
- regionScopeNote:{ru:'Показаны только данные назначенных вам регионов.',uz:'Faqat sizga biriktirilgan hududlarning ma’lumotlari ko‘rsatiladi.',en:'Only data from your assigned regions is shown.'},
+ regionScopeNote:{ru:'Доступ ограничен вашей областью или конкретным районом — на сервере.',uz:'Ruxsat serverda viloyat yoki belgilangan tuman bilan cheklanadi.',en:'Access is enforced on the server for each assigned region or district.'},
+ regionWhole:{ru:'Вся область',uz:'Butun viloyat',en:'Entire region'},
+ regionWorkTitle:{ru:'Рабочие задачи',uz:'Ish vazifalari',en:'Your work queue'},
+ regionWorkHint:{ru:'Начните с заявок на проверке, затем управляйте подключёнными партнёрами.',uz:'Avval tekshirilayotgan arizalar, so‘ng hamkorlarni boshqaring.',en:'Review new applications, then manage approved partner listings.'},
+ reviewPending:{ru:'Заявок ожидают проверки',uz:'Ko‘rib chiqiladigan arizalar',en:'Applications awaiting review'},
+ manageTerritory:{ru:'Управление партнёрами',uz:'Hamkorlarni boshqarish',en:'Manage partners'},
+ reviewTerritory:{ru:'Проверка заявок',uz:'Arizalarni tekshirish',en:'Review applications'},
+ regionAdd:{ru:'Открыть партнёров',uz:'Hamkorlarni ochish',en:'Open partners'},
+ regionCheck:{ru:'Открыть заявки',uz:'Arizalarni ochish',en:'Open applications'},
  active:{ru:'Активен',uz:'Faol',en:'Active'},
  inactive:{ru:'Отключён',uz:'O‘chirilgan',en:'Disabled'},
  foundationTitle:{ru:'Всё начинается с первого шага',uz:'Hammasi birinchi qadamdan boshlanadi',en:'Everything starts with one step'},
@@ -188,7 +199,7 @@ const ecosystem=[
  {id:'auto',icon:CarFront,key:'catAuto',desc:'catAutoDesc'},
  {id:'transport',icon:BusFront,key:'catTransport',desc:'catTransportDesc'}
 ] as const;
-export default function AdminDashboard({preview=false,adminName,adminId,adminRole='super_admin',stats,recentDrivers=[],updatedAt,managedRegions=[],reviewRegions=[]}:Props){
+export default function AdminDashboard({preview=false,adminName,adminId,adminRole='super_admin',stats,recentDrivers=[],updatedAt,managedRegions=[],reviewRegions=[],managedTerritories=[],reviewTerritories=[]}:Props){
  const {locale}=useLanguage();
  const router=useRouter();
  const [drawerOpen,setDrawerOpen]=useState(false);
@@ -220,6 +231,14 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
   (!['orders','partners'].includes(item.id)||hasPartnerRights) &&
   (item.id!=='applications'||hasReviewRights)));
  const assignedRegions=Array.from(new Set([...managedRegions,...reviewRegions])).sort();
+ const assignedGrants=[...managedTerritories.map(g=>({...g,right:'manageTerritory' as const})),
+  ...reviewTerritories.map(g=>({...g,right:'reviewTerritory' as const}))];
+ const regionTerritoryName=(g:AreaGrant)=>{
+  const region=UZ_REGIONS.find(r=>r.id===g.regionCode)?.[locale]??g.regionCode;
+  if(!g.districtCode)return region+' · '+t('regionWhole');
+  const place=UZ_PLACES.find(p=>p.id===g.districtCode);
+  return region+' · '+(place?placeLabel(place,locale):g.districtCode);
+ };
  const fmt=(n:number|null)=>n===null?'—':new Intl.NumberFormat(locale==='en'?'en-US':locale==='ru'?'ru-RU':'uz-UZ').format(n);
  const loginHref='/admin/login';
  const regionName=(id:string)=>UZ_REGIONS.find(region=>region.id===id)?.[locale]??id;
@@ -231,8 +250,9 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
   {id:'drivers',icon:CarFront,label:'totalDrivers' as const,count:stats.drivers,detail:null},
   {id:'active',icon:ShieldCheck,label:'activeDrivers' as const,count:stats.activeDrivers,detail:!preview&&ratio!==null?ratio+'% '+t('activeRatio'):null},
   {id:'partners',icon:Handshake,label:'partnerCount' as const,count:stats.partners,detail:!preview&&stats.activePartners!==null?fmt(stats.activePartners)+' '+t('activePartnersNote'):null},
-  {id:'orders',icon:PackageCheck,label:'orderCount' as const,count:stats.orders,detail:!preview&&stats.openOrders!==null?fmt(stats.openOrders)+' '+t('openOrdersNote'):null}
- ].filter(card=>isSuper||!['drivers','active'].includes(card.id));
+  {id:'orders',icon:PackageCheck,label:'orderCount' as const,count:stats.orders,detail:!preview&&stats.openOrders!==null?fmt(stats.openOrders)+' '+t('openOrdersNote'):null},
+  {id:'pending',icon:ClipboardList,label:'reviewPending' as const,count:stats.pendingApplications??null,detail:null}
+ ].filter(card=>isSuper?card.id!=='pending':(card.id==='pending'?hasReviewRights:!['drivers','active'].includes(card.id)));
  useEffect(()=>{
   if(!drawerOpen)return;
   const old=document.body.style.overflow;
@@ -274,7 +294,7 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
   }catch{setError(t('logoutError'));setSigningOut(false)}
  };
 
- return <main className="bq-console">
+ return <main className={"bq-console"+(isSuper?"":" is-regional")}>
   {!preview&&adminId&&<FirstVisitSlides role={adminRole} accountId={adminId} replaySignal={replayWelcome}/>}
   {drawerOpen&&<button type="button" className="bq-console-mobile-shade" onClick={()=>setDrawerOpen(false)} aria-label={t('closeMenu')}/>}
   <aside className={'bq-console-sidebar'+(drawerOpen?' is-open':'')} aria-label={t('manage')}>
@@ -343,6 +363,18 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
     </div>
     {error&&<p role="alert" className="bq-console-error">{error}</p>}
 
+    {!isSuper&&<section className="bq-region-ops" aria-label={t('regionWorkTitle')}>
+     <div className="bq-region-ops-heading"><span><ShieldCheck size={16}/> BIR QADAM / ADMIN</span><h2>{t('regionWorkTitle')}</h2><p>{t('regionWorkHint')}</p></div>
+     <div className="bq-region-ops-links">
+      {hasReviewRights&&<Link href="/admin/applications" className="bq-region-ops-link">
+       <span className="bq-region-ops-symbol"><ClipboardList size={22}/></span>
+       <strong>{t('regionApplications')}</strong><small>{stats.pendingApplications!==null&&stats.pendingApplications!==undefined?fmt(stats.pendingApplications)+' · ':''}{t('regionCheck')}</small><ArrowRight size={19}/></Link>}
+      {hasPartnerRights&&<Link href="/admin/partners" className="bq-region-ops-link">
+       <span className="bq-region-ops-symbol"><Handshake size={22}/></span><strong>{t('regionPartners')}</strong><small>{t('regionAdd')}</small><ArrowRight size={19}/></Link>}
+      <Link href="/admin/settings" className="bq-region-ops-link">
+       <span className="bq-region-ops-symbol"><Settings2 size={22}/></span><strong>{t('settings')}</strong><small>{t('accountSecurity')}</small><ArrowRight size={19}/></Link>
+     </div>
+    </section>}
     <section className="bq-console-hero bq-console-hero-v3" aria-label={t('heroTag')}>
      <div className="bq-console-hero-copy">
       <span className="bq-console-hero-kicker"><Compass size={16} strokeWidth={1.8}/>{t('heroTag')}</span>
@@ -442,8 +474,12 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
 
     {!isSuper&&<section className="bq-console-region-assignments" aria-label={t('assignedRegions')}>
       <div className="bq-console-region-title"><MapPinned size={20}/><div><strong>{t('assignedRegions')}</strong><small>{t('regionScopeNote')}</small></div></div>
-      {assignedRegions.length?
-       <div className="bq-console-region-pills">{assignedRegions.map(code=><span key={code}>{regionName(code)}</span>)}</div>:
+      {assignedGrants.length?
+       <div className="bq-region-grants">{assignedGrants.map((grant,index)=>
+        <div className="bq-region-grant" key={grant.regionCode+'-'+grant.districtCode+'-'+grant.right+'-'+index}>
+         <span><MapPinned size={15}/>{regionTerritoryName(grant)}</span>
+         <small>{t(grant.right)}</small>
+        </div>)}</div>:
        <p className="bq-console-region-empty">{t('noAssignedRegions')}</p>}
      </section>}
     {isSuper?<div className="bq-console-two-col">
