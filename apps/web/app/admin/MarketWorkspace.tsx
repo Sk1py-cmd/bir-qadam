@@ -78,6 +78,9 @@ const words={
  customPlaceNote:{ru:'Населённый пункт будет привязан к выбранной области и проверен администратором до публикации.',uz:'Manzil tanlangan viloyatga biriktiriladi va e’lon qilishdan oldin tekshiriladi.',en:'The locality is linked to your chosen region and reviewed before publication.'},
  verifiedPlacesNote:{ru:'14 регионов и города/районы из справочника. Небольшие населённые пункты можно указать вручную.',uz:'14 hudud va ro‘yxatdagi shahar/tumanlar. Boshqa joylarni qo‘lda kiriting.',en:'14 regions and catalogued cities/districts. Smaller settlements can be entered manually.'},
  photoHelp:{ru:'Сохраните анкету — окно загрузки логотипа, обложки и галереи откроется автоматически.',uz:'Anketani saqlang — logotip, muqova va suratlar oynasi avtomatik ochiladi.',en:'Save the profile to open logo, cover and gallery upload automatically.'},
+ partnerPhotoLogo:{ru:'Логотип',uz:'Logotip',en:'Logo'},
+ partnerPhotoCover:{ru:'Обложка',uz:'Muqova',en:'Cover'},
+ partnerPhotoGallery:{ru:'Фотографии заведения — до 6',uz:'Muassasa suratlari — 6 tagacha',en:'Business gallery — up to 6'},
  photoUpload:{ru:'Фото объявления — до 6',uz:'E’lon rasmlari — 6 tagacha',en:'Listing photos — up to 6'},
  photoUploadHint:{ru:'Выберите до 6 фотографий. После создания объявления они будут готовы к загрузке в безопасном окне. До одобрения покупатели их не увидят.',uz:'6 tagacha foto tanlang. E’lon yaratilgach xavfsiz yuklash oynasi ochiladi. Tekshiruvdan avval hech kim ko‘rmaydi.',en:'Select up to 6 photos. A secure upload window opens after creating the listing. They stay private until approval.'},
 
@@ -152,6 +155,10 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
  const [placeQuery,setPlaceQuery]=useState('');
  const [ad,setAd]=useState<AForm>(initialAd);
  const [adPhotos,setAdPhotos]=useState<File[]>([]);
+ const [partnerLogo,setPartnerLogo]=useState<File[]>([]);
+ const [partnerCover,setPartnerCover]=useState<File[]>([]);
+ const [partnerGallery,setPartnerGallery]=useState<File[]>([]);
+ const [partnerMediaDraft,setPartnerMediaDraft]=useState<{logo:File[];cover:File[];gallery:File[]}|undefined>();
  const [selectedAdMedia,setSelectedAdMedia]=useState<{id:string;title:string;files:File[]}|null>(null);
  const [busy,setBusy]=useState(false);
  const [selectedOffers,setSelectedOffers]=useState<Partner|null>(null);
@@ -202,7 +209,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
  const options=isPartner?['all','active','inactive']:['all','pending','approved','rejected','closed'];
  const close=()=>{if(!busy){setFormOpen(false);setEditing(null);setError('')}};
  const startNew=()=>{
-  setPartner({...initialPartner});setAd({...initialAd});setAdPhotos([]);setCustomLocality(false);setPlaceQuery('');
+  setPartner({...initialPartner});setAd({...initialAd});setAdPhotos([]);setPartnerLogo([]);setPartnerCover([]);setPartnerGallery([]);setCustomLocality(false);setPlaceQuery('');
   setEditing(null);setError('');setFormOpen(true);
  };
  const startEdit=(r:Partner)=>{
@@ -232,7 +239,8 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
    if(partner.name.trim().length<2||!selectedPlaceValid||!UZ_REGIONS.some(region=>region.id===partner.regionCode)||
     (partner.districtCode&&!regionPlaces.some(place=>place.id===partner.districtCode))||
     (partner.kind==='store'&&!partner.storeCategories.length)||!validPhone(partner.ownerPhone)||
-    partner.description.length>1500||(partner.publicPhone!==''&&!validPhone(partner.publicPhone))||
+    partner.description.length>1500||[...partnerLogo,...partnerCover,...partnerGallery].reduce((n,file)=>n+file.size,0)>3355443||
+    (partner.publicPhone!==''&&!validPhone(partner.publicPhone))||
     !validPhoto(partner.photoUrl)||!validPhoto(partner.websiteUrl)||
     (partner.telegramUrl!==''&&!/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\/?$/.test(partner.telegramUrl))){setError('invalid');return}
    payload=partner;
@@ -246,6 +254,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
    const saved=await send(editing?base+'/'+editing:base,editing?'PUT':'POST',payload);
    setFormOpen(false);
    if(isPartner&&!editing&&saved?.id){
+    setPartnerMediaDraft({logo:partnerLogo,cover:partnerCover,gallery:partnerGallery});
     setSelectedMedia({...(partner as Omit<Partner,'id'|'active'|'createdAt'>),id:saved.id,active:false,createdAt:new Date().toISOString()});
    }
    if(!isPartner&&!editing&&saved?.id){
@@ -329,7 +338,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
      })}</div>}
    </section>
   </div>
-  {selectedMedia&&!preview&&<PartnerMedia id={selectedMedia.id} name={selectedMedia.name} onClose={()=>setSelectedMedia(null)} onSaved={()=>{load().catch(()=>setError('network'))}}/>}
+  {selectedMedia&&!preview&&<PartnerMedia id={selectedMedia.id} name={selectedMedia.name} initialFiles={partnerMediaDraft} onClose={()=>{setSelectedMedia(null);setPartnerMediaDraft(undefined)}} onSaved={()=>{load().catch(()=>setError('network'))}}/>}
   {selectedAdMedia&&!preview&&<AdminAdMedia id={selectedAdMedia.id} title={selectedAdMedia.title} initialFiles={selectedAdMedia.files} onClose={()=>{setSelectedAdMedia(null);void load().catch(()=>setError('network'))}} onSaved={()=>{void load().catch(()=>setError('network'))}}/>}
   {selectedOffers&&!preview&&<PartnerOffers partnerId={selectedOffers.id} partnerName={selectedOffers.name} onClose={()=>setSelectedOffers(null)}/>}
   {formOpen&&!preview&&<div className="bq-market-overlay" onPointerDown={e=>{if(e.target===e.currentTarget)close()}}>
@@ -433,6 +442,11 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
         <label className="bq-market-full">{t('profileDesc')}<textarea rows={4}
          maxLength={1500} value={partner.description}
          onChange={e=>setPartner({...partner,description:e.target.value})}/></label>
+        {!editing&&<div className="bq-market-full bq-market-staged-photos">
+         <MediaPicker title={t('partnerPhotoLogo')} max={1} files={partnerLogo} onChange={setPartnerLogo} locale={locale}/>
+         <MediaPicker title={t('partnerPhotoCover')} max={1} files={partnerCover} onChange={setPartnerCover} locale={locale}/>
+         <MediaPicker title={t('partnerPhotoGallery')} max={6} files={partnerGallery} onChange={setPartnerGallery} locale={locale}/>
+        </div>}
         <label className="bq-market-full">{t('photoUrl')}<input type="url"
          placeholder="https://…" maxLength={2048} value={partner.photoUrl}
          onChange={e=>setPartner({...partner,photoUrl:e.target.value})}/></label>
