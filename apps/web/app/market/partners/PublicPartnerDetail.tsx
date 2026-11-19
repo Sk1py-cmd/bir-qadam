@@ -1,16 +1,17 @@
 'use client';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import {ArrowLeft,ArrowUpRight,Building2,MapPin,Phone,ShieldCheck,Image as ImageIcon,PackageOpen} from 'lucide-react';
+import {ArrowLeft,ArrowUpRight,Building2,MapPin,Phone,ShieldCheck,Image as ImageIcon,PackageOpen,ExternalLink,Clock3} from 'lucide-react';
 import MarketplaceChrome from '../../components/MarketplaceChrome';
 import {useLanguage} from '../../components/Language';
+import {regionLabel,UZ_PLACES,placeLabel} from '../../lib/uzbekistan-locations';
 import {SafePhoto} from '../PublicMarketplace';
 import ProductEstimate from '../../partners/[id]/ProductEstimate';
 import SavePartnerButton from '../../components/SavePartnerButton';
 import '../../components/save-partner.css';
 import '../market-public.css';
 
-type Partner={id:string;name:string;kind:string;category:string;city:string;address:string|null;description:string;photoUrl:string|null;logoUrl:string|null;publicPhone:string|null};
+type Partner={id:string;name:string;kind:string;category:string;city:string;regionCode?:string|null;address:string|null;description:string;photoUrl:string|null;logoUrl:string|null;publicPhone:string|null};
 type ImageItem={role:'logo'|'cover'|'gallery';url:string;position:number};
 type Offer={id:string;title:string;description:string;price:string|null;photoUrl:string|null;images:string[]};
 const words={
@@ -20,6 +21,8 @@ const words={
  gallery:{ru:'Фотографии',uz:'Suratlar',en:'Photos'},
  empty:{ru:'Пока нет опубликованных предложений',uz:'Hozircha e’lon qilingan takliflar yo‘q',en:'No published offers yet'},
  contact:{ru:'Позвонить',uz:'Qo‘ng‘iroq qilish',en:'Call'},
+ directions:{ru:'Найти адрес на карте',uz:'Manzilni xaritada qidirish',en:'Find address on map'},
+ hoursUnknown:{ru:'Часы работы уточняйте у партнёра',uz:'Ish vaqtini hamkordan aniqlang',en:'Ask the business for opening hours'},
  price:{ru:'сум',uz:'so‘m',en:'UZS'},
  notFound:{ru:'Партнёр пока недоступен',uz:'Hamkor hozircha mavjud emas',en:'Partner unavailable'},
  unavailable:{ru:'Не удалось загрузить профиль',uz:'Profilni yuklab bo‘lmadi',en:'Could not load profile'},
@@ -48,6 +51,11 @@ export default function PublicPartnerDetail({id,orderingEnabled=false}:{id:strin
   return()=>ac.abort();
  },[id]);
  const fmt=(s:string|null)=>s===null?'':new Intl.NumberFormat(locale==='en'?'en-US':locale==='ru'?'ru-RU':'uz-UZ').format(Number(s))+' '+t('price');
+ const matchingPlace=record?UZ_PLACES.find(place=>place.region===record.regionCode&&place.uz===record.city):undefined;
+ const locality=record?(matchingPlace?placeLabel(matchingPlace,locale):record.city):'';
+ const area=record?.regionCode?regionLabel(record.regionCode,locale):'';
+ const mapSearch=record&&record.address?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([record.address,record.city,area,'Uzbekistan'].filter(Boolean).join(', ')):'';
+
  return <MarketplaceChrome active="services">
   <main className="bq-public-market bq-public-detail">
    <div className="bq-public-market-top"><Link href="/market/partners"><ArrowLeft size={17}/>{t('back')}</Link></div>
@@ -58,10 +66,14 @@ export default function PublicPartnerDetail({id,orderingEnabled=false}:{id:strin
        <span className="bq-public-partner-verified"><ShieldCheck size={16}/>{t('official')}</span>
        <span className="bq-public-partner-kind">{t((record.kind in words?record.kind:'service') as keyof typeof words)}</span>
        <div className="bq-public-partner-brand">{record.logoUrl&&<img src={record.logoUrl} alt=""/>}<h1>{record.name}</h1></div>
-       <p className="bq-public-partner-description">{record.description}</p>
-       <p className="bq-public-partner-location"><MapPin size={18}/>{record.city}{record.address?' · '+record.address:''}</p>
+       {record.description&&<p className="bq-public-partner-description">{record.description}</p>}
+       <p className="bq-public-partner-location"><MapPin size={18}/><span>{area&&<>{area} · </>}{locality}{record.address?' · '+record.address:''}</span></p>
+       <div className="bq-public-partner-contact">
+        {record.publicPhone&&<a className="bq-public-call" href={'tel:'+record.publicPhone}><Phone size={17}/>{t('contact')}</a>}
+        {mapSearch&&<a className="bq-public-directions" href={mapSearch} target="_blank" rel="noopener noreferrer"><MapPin size={17}/>{t('directions')}<ExternalLink size={14}/></a>}
+       </div>
+       <p className="bq-public-partner-hours"><Clock3 size={15}/>{t('hoursUnknown')}</p>
        <SavePartnerButton partner={{id:record.id,name:record.name,city:record.city,kind:record.kind}}/>
-       {record.publicPhone&&<a className="bq-public-call" href={'tel:'+record.publicPhone}><Phone size={18}/>{t('contact')}</a>}
       </div>
      </section>
      {gallery.some(image=>image.role==='gallery')&&<section className="bq-public-gallery">
