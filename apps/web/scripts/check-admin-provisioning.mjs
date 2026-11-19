@@ -16,7 +16,7 @@ assert.match(migration,/users_admin_identity_check/);
 assert.match(migration,/users_admin_username_unique/);
 assert.match(districtMigration,/partners_district_code_valid/);
 assert.match(districtMigration,/partner_applications_district_code_valid/);
-assert.match(manifest,/027_admin_district_scopes\\.sql/);
+assert.ok(manifest.includes('027_admin_district_scopes.sql'));
 assert.match(migration,/role='admin'/);
 assert.match(migration,/phone IS NULL AND username IS NOT NULL/);
 assert.match(manifest,/026_regional_admin_username\.sql/);
