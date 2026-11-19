@@ -24,3 +24,10 @@ This is an audit, **not a release sign-off**. Never automatically run the produc
 3. Verify a trusted Uzbekistan SMS OTP provider, safe native token issuance, payment callbacks, refunds and verified delivery proof.
 4. Complete Expo Metro Android+iOS bundles and signed device tests; fix GitHub Actions runner scheduling.
 5. Approve a controlled, backed-up production migration and progressive feature rollout separately.
+
+## Verification executed on 19 Nov (additional evidence)
+- **Temporary database clone** from primary Neon branch: `br-soft-dawn-bbxy04ul`, scheduled to expire 21 Nov 2026 (UTC). Initially `partners.region_code` was absent; an additive `ADD COLUMN` was executed **only on the clone**, then a representative production public-partner query passed PostgreSQL EXPLAIN. The default production branch still has no `partners.region_code`.
+- **Temporary authentication QA clone** of empty `birqadam_preview`: `br-restless-cloud-bb55ke2d`, expires 21 Nov 2026 (UTC). Two purely synthetic partner owners were created on the clone. SQL matching the verified-session predicate accepted their valid sessions, returned exactly one own company each, and rejected revoked, expired, mismatched-phone-verification and unknown tokens. This is **SQL-level verification**, not a real OTP login or HTTP test.
+- Verified original isolated preview database stayed empty after the clone-only QA: `users=0`, `partners=0`, `partner_sessions=0`.
+- Expo Metro JavaScript bundling passed in a **separate test-only Vercel branch**: Android exported successfully (789 modules), iOS exported successfully (791 modules) on commit `b774813`. This is not Gradle APK signing, Xcode simulator testing, or physical-device QA. The test-only build command is deliberately not in the production build.
+- Release-safety preview on branch `fix/birqadam-release-safety-2026-11-19` compiled with static checks and no production DB writes. GitHub-hosted native and PostgreSQL jobs remain blocked before job steps; a rerun of `postgres-schema` also failed with zero executed steps.
