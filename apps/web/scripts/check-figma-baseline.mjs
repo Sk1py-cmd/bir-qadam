@@ -274,3 +274,21 @@ for(const marker of ['regionLabel(record.regionCode,locale)','https://www.google
 }
 if(!cardStyles.includes('.bq-cat-grid-profiles')||!cardStyles.includes('grid-template-columns:minmax(0,1fr)'))throw Error('Mobile partner cards missing');
 console.log('PASS: real partner cover/logo, approved offers, region, call and truthful map search are connected.');
+
+
+// A published store must be discoverable in its selected department and official district.
+const validation=readFileSync(fileURLToPath(new URL('../app/lib/marketplace-validation.ts',import.meta.url)),'utf8');
+const newStaffStore=readFileSync(fileURLToPath(new URL('../app/api/admin/partners/route.ts',import.meta.url)),'utf8');
+const editStaffStore=readFileSync(fileURLToPath(new URL('../app/api/admin/partners/[id]/route.ts',import.meta.url)),'utf8');
+const storeForm=readFileSync(fileURLToPath(new URL('../app/admin/MarketWorkspace.tsx',import.meta.url)),'utf8');
+const stagedCatalogFlow=readFileSync(fileURLToPath(new URL('./test-partner-catalog-flow.mjs',import.meta.url)),'utf8');
+for(const marker of ["STORE_CATEGORY_IDS","storeCategories:z.array(z.enum(STORE_CATEGORY_IDS))","new Set(value).size===value.length"]){
+ if(!validation.includes(marker))throw Error('Store taxonomy schema missing '+marker);
+}
+for(const [name,source,guards] of [
+ ['create',newStaffStore,["store_categories,is_active","x.storeCategories","Choose a store category"]],
+ ['edit',editStaffStore,["store_categories=$12::text[]","x.storeCategories","Choose a store category"]],
+ ['admin form',storeForm,["STORE_CATEGORY_IDS.map","bq-market-store-departments","partner.storeCategories","selectedPlaceValid"]],
+ ['disposable browser scenario',stagedCatalogFlow,["/onboarding_test","QA district groceries","QA district restaurant","UZB006D006","/shops/groceries","/restaurants","await chromium.launch()","/api/admin/partners","/media","QA approved groceries"]]
+])for(const marker of guards){if(!source.includes(marker))throw Error(name+' missing partner catalog end-to-end contract: '+marker);}
+console.log('PASS: admin store categories and disposable full partner-to-customer browser test are wired in.');
