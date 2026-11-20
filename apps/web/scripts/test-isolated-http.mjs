@@ -34,12 +34,12 @@ async function login(login,password){
  assert.ok(r.cookie?.startsWith('bq_admin_session='));
  return r.cookie;
 }
-async function createStaff(cookie,login,districtCode){
+async function createStaff(cookie,username,districtCode){
  const password=randomBytes(24).toString('hex');
  const r=await request('/api/admin/admin-accounts',201,{method:'POST',cookie,body:{
-  name:'QA '+login,login,password,regionCode:'UZB006',districtCode,
+  name:'QA '+username,login:username,password,regionCode:'UZB006',districtCode,
   canManagePartners:true,canReviewApplications:true}});
- return {cookie:await login(login,password),id:r.data.id};
+ return {cookie:await login(username,password),id:r.data.id};
 }
 async function main(){
  assert.equal(new URL(dbUrl).hostname,'127.0.0.1');
