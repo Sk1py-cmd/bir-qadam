@@ -1,83 +1,137 @@
-// In-memory PostgreSQL (WASM) integration smoke: a separate database created
-// for this process. It never connects to the Vercel project's DATABASE_URL.
-// PGlite is a compatibility check, not a replacement for PostgreSQL 16 CI.
+// Real Next.js HTTP flows against a disposable in-memory PostgreSQL instance.
+// The database never uses any preview or production credentials.
 import assert from 'node:assert/strict';
 import {readdir,readFile} from 'node:fs/promises';
-import {fileURLToPath} from 'node:url';
-import {dirname,join,resolve} from 'node:path';
+import {randomBytes,scryptSync} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import {dirname,join,resolve} from 'node:path';
 import {PGlite} from '@electric-sql/pglite';
-import pg from 'pg';
 import {PGLiteSocketServer} from '@electric-sql/pglite-socket';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
-const web=join(root,'apps/web');
-const sqlDir=join(root,'services/api/sql');
+const web=join(root,'apps/web'),sqlDir=join(root,'services/api/sql');
 const base='http://localhost:3076';
-const url='postgres://postgres:postgres@127.0.0.1:55499/postgres';
-let database,server,site;
-const sleep=ms=>new Promise(done=>setTimeout(done,ms));
-try {
- database=await PGlite.create();
+const dbUrl='postgres://postgres:postgres@127.0.0.1:55499/postgres';
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+let db,server,site;
+async function request(path,status,{method='GET',cookie,body}={}){
+ const response=await fetch(base+path,{
+  method,redirect:'manual',
+  headers:{Origin:base,'X-BQ-Admin':'1',
+   ...(cookie?{Cookie:cookie}:{}),
+   ...(body!==undefined?{'Content-Type':'application/json'}:{})},
+  ...(body!==undefined?{body:JSON.stringify(body)}:{})
+ });
+ const data=await response.json().catch(()=>null);
+ if(response.status!==status)console.error('TEST HTTP FAILED',method,path,'expected',status,'actual',response.status,'error',data?.error);
+ assert.equal(response.status,status,method+' '+path+' '+JSON.stringify(data));
+ return {data,cookie:response.headers.get('set-cookie')?.split(';')[0]};
+}
+async function login(login,password){
+ const r=await request('/api/admin/session',200,{method:'POST',body:{login,password}});
+ assert.ok(r.cookie?.startsWith('bq_admin_session='));
+ return r.cookie;
+}
+async function createStaff(cookie,login,districtCode){
+ const password=randomBytes(24).toString('hex');
+ const r=await request('/api/admin/admin-accounts',201,{method:'POST',cookie,body:{
+  name:'QA '+login,login,password,regionCode:'UZB006',districtCode,
+  canManagePartners:true,canReviewApplications:true}});
+ return {cookie:await login(login,password),id:r.data.id};
+}
+async function main(){
+ assert.equal(new URL(dbUrl).hostname,'127.0.0.1');
+ db=await PGlite.create();
  const manifest=await readFile(join(root,'services/api/src/migration-list.ts'),'utf8');
  const canonical=manifest.split('export const legacyDraftMigrations=')[0];
  const names=[...canonical.matchAll(/'(\d{3}_[^']+\.sql)'/g)].map(match=>match[1]);
- assert.ok(names.length>=28,'Canonical migration list is incomplete');
+ assert.ok(names.length>=28);
  const known=new Set(await readdir(sqlDir));
- for(const name of names)assert.ok(known.has(name),'Missing migration file '+name);
  for(const name of names){
-  try{
-   // The built-in gen_random_uuid() works in PostgreSQL 18/PGlite without
-   // the optional pgcrypto extension, which PGlite intentionally omits.
-   const source=await readFile(join(sqlDir,name),'utf8');
-   await database.exec(source.replace('CREATE EXTENSION IF NOT EXISTS pgcrypto;',''));
-  }
-  catch(error){throw new Error('Migration '+name+' failed: '+String(error?.message??error))}
+  assert.ok(known.has(name));
+  const sql=(await readFile(join(sqlDir,name),'utf8'))
+   .replace('CREATE EXTENSION IF NOT EXISTS pgcrypto;','');
+  await db.exec(sql);
  }
- console.log('Isolated DB: applied '+names.length+' migrations to in-memory PostgreSQL.');
- server=new PGLiteSocketServer({db:database,host:'127.0.0.1',port:55499});
+ console.log('PASS: '+names.length+' canonical schema migrations in disposable HTTP database.');
+ const salt=randomBytes(16),password=randomBytes(24).toString('hex');
+ const digest='scrypt-v1:'+salt.toString('hex')+':'+scryptSync(password,salt,64).toString('hex');
+ const {rows:[superAdmin]}=await db.query(
+  "INSERT INTO users(username,phone,display_name,role) VALUES('qa_owner',NULL,'QA Owner','super_admin') RETURNING id");
+ await db.query('INSERT INTO admin_credentials(user_id,password_hash) VALUES($1,$2)',[superAdmin.id,digest]);
+ server=new PGLiteSocketServer({db,host:'127.0.0.1',port:55499});
  await server.start();
- // Confirm that the same node-postgres protocol used by Next.js can query
- // the disposable database over TCP before launching the app.
- const probe=new pg.Client({connectionString:url,connectionTimeoutMillis:5000});
- try{
-  await probe.connect();
-  const count=await probe.query("SELECT count(*)::int AS n FROM super_admin_login_failures WHERE username=$1 AND attempted_at>now()-interval '15 minutes'",['qa_namangan']);
-  assert.equal(count.rows[0].n,0);
-  console.log('PASS: loopback SQL driver can query the isolated staff authentication table.');
- }finally{await probe.end().catch(()=>{})}
- // The parent process may have a real DATABASE_URL. Always overwrite it in
- // child environments and assert the strict loopback destination in the test.
- const env={...process.env,DATABASE_URL:url,BQ_DATABASE_NAME:'postgres',
-  BQ_TEST_BASE_URL:base,BQ_ISOLATED_E2E:'1',NODE_ENV:'development'};
- site=spawn(process.execPath,[createRequire(import.meta.url).resolve('next/dist/bin/next'),'dev','--hostname','localhost','--port','3076'],
-  {cwd:web,env,stdio:['ignore','pipe','pipe']});
+ const env={...process.env,DATABASE_URL:dbUrl,BQ_DATABASE_NAME:'postgres',
+  BQ_ISOLATED_E2E:'1',BQ_TEST_BASE_URL:base,NODE_ENV:'development',
+  NEXT_TELEMETRY_DISABLED:'1'};
+ delete env.PGSSLMODE;delete env.PGSSLROOTCERT;
+ site=spawn(process.execPath,[createRequire(import.meta.url).resolve('next/dist/bin/next'),
+  'dev','--hostname','localhost','--port','3076'],{
+   cwd:web,env,stdio:['ignore','pipe','pipe']});
  let recent='';
  for(const stream of [site.stdout,site.stderr])stream.on('data',chunk=>{
-  recent=(recent+chunk.toString()).slice(-3600);
+  recent=(recent+chunk.toString()).slice(-5000);
  });
- let ready=false;
- for(let attempt=0;attempt<75;attempt++){
-  if(site.exitCode!==null)throw Error('Next dev exited early: '+recent);
-  try{
-   const r=await fetch(base+'/apply',{signal:AbortSignal.timeout(1500)});
-   if(r.ok){ready=true;break}
-  }catch{}
+ let started=false;
+ for(let i=0;i<75;i++){
+  if(site.exitCode!==null)throw Error('Next server stopped: '+recent);
+  try{if((await fetch(base+'/apply',{signal:AbortSignal.timeout(1500)})).ok){started=true;break}}catch{}
   await sleep(1000);
  }
- if(!ready)throw Error('Next dev failed to start: '+recent);
- const test=spawn(process.execPath,['scripts/test-regional-onboarding.mjs'],
-  {cwd:web,env,stdio:'inherit'});
- const exit=await new Promise((done,reject)=>{
-  test.once('error',reject);
-  test.once('exit',(code,signal)=>done(code??(signal?1:0)));
- });
- if(exit!==0)console.log('NEXT DEV DIAGNOSTIC:',recent);
- assert.equal(exit,0,'Regional administrator integration suite failed');
- console.log('PASS: isolated DB regional administrator HTTP workflow.');
-}finally{
- if(site){site.kill('SIGTERM');await sleep(250)}
+ if(!started)throw Error('Next dev not responding: '+recent);
+ try{
+  const ownerCookie=await login('qa_owner',password);
+  const pop=await createStaff(ownerCookie,'qa_pop_admin','UZB006D001');
+  const neighbor=await createStaff(ownerCookie,'qa_neighbor_admin','UZB006D002');
+  const form=(name,phone,districtCode)=>({
+   name,contactName:'QA Owner',phone,kind:'service',category:'electrician',
+   regionCode:'UZB006',districtCode,city:'Namangan',address:'',description:'Disposable test',
+   consent:true
+  });
+  await request('/api/partner-applications',400,{method:'POST',
+   body:form('QA bad district','+998000000041','UZB002D001')});
+  await request('/api/partner-applications',201,{method:'POST',
+   body:form('QA Pop electrician','+998000000042','UZB006D001')});
+  await request('/api/partner-applications',201,{method:'POST',
+   body:form('QA Neighbor electrician','+998000000043','UZB006D002')});
+  const popRows=(await request('/api/admin/applications',200,{cookie:pop.cookie})).data.data;
+  const nearRows=(await request('/api/admin/applications',200,{cookie:neighbor.cookie})).data.data;
+  assert.equal(popRows.length,1);assert.equal(popRows[0].name,'QA Pop electrician');
+  assert.equal(nearRows.length,1);assert.equal(nearRows[0].name,'QA Neighbor electrician');
+  const neighborId=nearRows[0].id,popId=popRows[0].id;
+  await request('/api/admin/applications/'+neighborId,403,
+   {method:'PATCH',cookie:pop.cookie,body:{status:'approved'}});
+  for(const path of ['/admin','/admin/partners','/admin/applications']){
+   const r=await fetch(base+path,{redirect:'manual',headers:{Cookie:pop.cookie}});
+   assert.equal(r.status,200,'Regional staff page denied: '+path);
+  }
+  await request('/api/admin/applications/'+popId,200,
+   {method:'PATCH',cookie:pop.cookie,body:{status:'approved'}});
+  const processed=(await request('/api/admin/applications',200,{cookie:pop.cookie})).data.data;
+  const partnerId=processed.find(x=>x.id===popId)?.partnerId;
+  assert.ok(partnerId);
+  await request('/api/admin/partners/'+partnerId,403,
+   {method:'PATCH',cookie:neighbor.cookie,body:{active:true}});
+  await request('/api/admin/partners/'+partnerId,200,
+   {method:'PATCH',cookie:pop.cookie,body:{active:true}});
+  const partner=(await request('/api/admin/partners',200,{cookie:pop.cookie})).data.data;
+  assert.ok(partner.some(x=>x.id===partnerId));
+  const access=(await request('/api/admin/access',200,{cookie:ownerCookie})).data;
+  const grant=access.assignments.find(x=>x.adminId===pop.id);
+  assert.ok(grant?.id,'Pop assignment missing');
+  await request('/api/admin/access',200,
+   {method:'PATCH',cookie:ownerCookie,body:{assignmentId:grant.id}});
+  const revoked=(await request('/api/admin/applications',200,{cookie:pop.cookie})).data.data;
+  assert.deepEqual(revoked,[]);
+  await request('/api/admin/partners/'+partnerId,403,
+   {method:'PATCH',cookie:pop.cookie,body:{active:false}});
+  console.log('PASS: HTTP login, admin creation, public application district, approvals, partner publication, cross-district denial, permission revocation.');
+ }catch(e){console.error('NEXT TEST SERVER DIAGNOSTIC:',recent);throw e;}
+}
+try{await main()}finally{
+ if(site){site.kill('SIGTERM');await sleep(300)}
  if(server)await server.stop().catch(()=>{});
- if(database)await database.close().catch(()=>{});
+ if(db)await db.close().catch(()=>{});
 }
