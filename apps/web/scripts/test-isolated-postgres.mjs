@@ -41,7 +41,7 @@ try {
  // child environments and assert the strict loopback destination in the test.
  const env={...process.env,DATABASE_URL:url,BQ_DATABASE_NAME:'postgres',
   BQ_TEST_BASE_URL:base,BQ_ISOLATED_E2E:'1',NODE_ENV:'development'};
- site=spawn(process.execPath,[createRequire(import.meta.url).resolve('next/dist/bin/next'),'dev','--hostname','127.0.0.1','--port','3076'],
+ site=spawn(process.execPath,[createRequire(import.meta.url).resolve('next/dist/bin/next'),'dev','--hostname','localhost','--port','3076'],
   {cwd:web,env,stdio:['ignore','pipe','pipe']});
  let recent='';
  for(const stream of [site.stdout,site.stderr])stream.on('data',chunk=>{
