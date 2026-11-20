@@ -135,3 +135,5 @@ Executed controlled, cleanup-on-success PL/pgSQL tests directly on *real Neon Po
 **Production cross-check:** original Neon `neondb` on default branch still has 21 migration history rows and no `driver_vehicle_media` table. Production app domain and `main` remain unchanged. Existing manual Neon snapshot retained.
 
 **Release gate:** complete real-PG authenticated HTTP and browser workflow in a secure execution environment, restore CI, then obtain explicit controlled production migration/deploy approval. Do not copy synthetic credentials into a production project/environment or turn on payments.
+
+**Cross-database privilege verification:** The scoped QA app role can connect to the older clone database via PostgreSQL's default CONNECT permission, but it has **no SELECT privilege** on the clone's `users`, `admin_sessions` or `admin_credentials` tables. Its write permissions were verified only on the clean synthetic database.
