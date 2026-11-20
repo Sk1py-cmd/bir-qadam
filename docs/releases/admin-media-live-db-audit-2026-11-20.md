@@ -98,3 +98,19 @@ The existing Neon organization plan was confirmed **Free** in the Neon Console U
 **Production remains unchanged:** live `neondb` still reports **21** migration records and no `driver_vehicle_media` table. No rows, passwords, application runtime flags, payments, or `main` GitHub branch were modified.
 
 **Still needed before production release:** the snapshot has not yet been restored as a complete application running with a browser and Postgres-backed super-admin sign-in; GitHub-hosted CI is blocked by billing. Independently verify the production database connection endpoint without revealing its secret. Obtain explicit authorization for a controlled application/database release, with a restore drill and rollback plan. Maintain the snapshot; do not delete it during cleanup.
+
+
+## PostgreSQL 18 runtime contract exercises (20 November 2026)
+
+**Target: Neon restored QA branch only** (`br-gentle-frog-bbte15c2`, `neondb`); not a production release.
+
+Executed controlled, cleanup-on-success PL/pgSQL tests directly on *real Neon PostgreSQL 18* (not PGlite):
+- **Driver vehicle media PASS:** insert disabled test driver with a genuine small PNG, verify byte storage and unchanged disabled status, verify the database rejects `application/pdf` and a file larger than 1 MiB, update the image and confirm FK cascade on deletion.
+- **Admin session database contract PASS:** insert a temporary session record for an existing Super Admin, confirm the active-session query is true, then confirm revoked and expired sessions are not usable, and remove the temporary record. The database correctly disallowed setting expiry before creation; the test was corrected to use a valid historical creation time.
+- **Partner image database contract PASS:** insert temporary owner and partner, store one logo, one cover and six gallery images, check new partner inactive, duplicate logo position rejected and invalid MIME rejected, then delete all temporary records.
+- **Regional permission database contract PASS:** create temporary review-only district administrator and grant, check review permission in the assigned district; publishing and neighboring-district access denied; after revocation access denied. Remove the temporary account/grant.
+- **Clean state verified afterward:** QA remained at 29 migrations, one original user, zero partners, zero drivers, zero vehicle images, zero grants. Existing `admin_sessions` count **14**, inherited from source snapshot (all QA test-created sessions removed). Production remains at 21 migrations with no driver media table.
+
+**Boundary of evidence:** These are SQL-backed authorization/constraint tests, *not an actual browser/HTTP login using a real PG18 connection*. Next.js route-level HTTP tests still only run against disposable PGlite. GitHub Actions hosted PostgreSQL/browser jobs remain blocked by account billing controls.
+
+**Security requirement for any subsequent online QA deployment:** This restored copy includes production-origin credential hashes and 14 cloned session records. Do **not** expose this copied database to a publicly accessible Vercel preview or share privileged connection strings. Build a clean synthetic-data QA database/branch with separate temporary test credentials and no cloned valid sessions, plus deployment protection, before doing real HTTP/browser tests. The branch is not currently wired to preview Vercel and no secret was copied into Vercel.
