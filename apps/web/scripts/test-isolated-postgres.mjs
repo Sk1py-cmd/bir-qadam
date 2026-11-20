@@ -8,6 +8,7 @@ import {dirname,join,resolve} from 'node:path';
 import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {PGlite} from '@electric-sql/pglite';
+import pg from 'pg';
 import {PGLiteSocketServer} from '@electric-sql/pglite-socket';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
@@ -37,6 +38,15 @@ try {
  console.log('Isolated DB: applied '+names.length+' migrations to in-memory PostgreSQL.');
  server=new PGLiteSocketServer({db:database,host:'127.0.0.1',port:55499});
  await server.start();
+ // Confirm that the same node-postgres protocol used by Next.js can query
+ // the disposable database over TCP before launching the app.
+ const probe=new pg.Client({connectionString:url,connectionTimeoutMillis:5000});
+ try{
+  await probe.connect();
+  const count=await probe.query("SELECT count(*)::int AS n FROM super_admin_login_failures WHERE username=$1 AND attempted_at>now()-interval '15 minutes'",['qa_namangan']);
+  assert.equal(count.rows[0].n,0);
+  console.log('PASS: loopback SQL driver can query the isolated staff authentication table.');
+ }finally{await probe.end().catch(()=>{})}
  // The parent process may have a real DATABASE_URL. Always overwrite it in
  // child environments and assert the strict loopback destination in the test.
  const env={...process.env,DATABASE_URL:url,BQ_DATABASE_NAME:'postgres',
@@ -63,6 +73,7 @@ try {
   test.once('error',reject);
   test.once('exit',(code,signal)=>done(code??(signal?1:0)));
  });
+ if(exit!==0)console.log('NEXT DEV DIAGNOSTIC:',recent);
  assert.equal(exit,0,'Regional administrator integration suite failed');
  console.log('PASS: isolated DB regional administrator HTTP workflow.');
 }finally{
