@@ -150,7 +150,7 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
  // this same persistent navigation so switching sections never "loses" the menu.
  // Driver workspace already renders its own desktop/mobile sidebar.
  // Do not nest a second frame navigation around it.
- const sectionPage=!isPublic&&pathname!=='/admin'&&pathname!=='/admin/drivers';
+ const sectionPage=!isPublic&&pathname!=='/admin'&&!pathname.startsWith('/admin/drivers');
  const sideLinks=capabilities?[
   {href:'/admin',label:t.home,Icon:Home,show:true},
   {href:'/admin/partners',label:t.partners,Icon:Handshake,show:capabilities.canManagePartners},
