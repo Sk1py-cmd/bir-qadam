@@ -19,8 +19,12 @@ let database,server,site;
 const sleep=ms=>new Promise(done=>setTimeout(done,ms));
 try {
  database=await PGlite.create();
- const names=(await readdir(sqlDir)).filter(name=>/^\d{3}_.*\.sql$/.test(name)).sort();
- assert.ok(names.length>=29,'Migration set is incomplete');
+ const manifest=await readFile(join(root,'services/api/src/migration-list.ts'),'utf8');
+ const canonical=manifest.split('export const legacyDraftMigrations=')[0];
+ const names=[...canonical.matchAll(/'(\d{3}_[^']+\.sql)'/g)].map(match=>match[1]);
+ assert.ok(names.length>=28,'Canonical migration list is incomplete');
+ const known=new Set(await readdir(sqlDir));
+ for(const name of names)assert.ok(known.has(name),'Missing migration file '+name);
  for(const name of names){
   try{
    // The built-in gen_random_uuid() works in PostgreSQL 18/PGlite without
