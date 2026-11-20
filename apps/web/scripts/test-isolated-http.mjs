@@ -160,6 +160,51 @@ async function main(){
    method:'PUT',headers:{Origin:base,'X-BQ-Admin':'1',Cookie:pop.cookie},body:excessive
   });
   assert.equal(seventh.status,400,'Partner editor must reject more than 6 gallery photos');
+  // One private vehicle photo is uploaded from a device, not an external URL.
+  // Driver activity must stay disabled until the administrator enables it.
+  const driverInput={
+   first:'QA',last:'Vehicle',phone:'+998000000066',region:'UZB006',
+   make:'Chevrolet',model:'Cobalt',plate:'01 A 777 BC',city:true,intercity:false
+  };
+  await request('/api/admin/drivers',403,{cookie:pop.cookie,method:'POST',body:driverInput});
+  const createdDriver=await request('/api/admin/drivers',201,
+   {cookie:ownerCookie,method:'POST',body:driverInput});
+  const driverId=createdDriver.data.id;
+  assert.ok(driverId);
+  const initialDriver=(await request('/api/admin/drivers',200,
+   {cookie:ownerCookie})).data.data.find(row=>row.id===driverId);
+  assert.equal(initialDriver.active,false,'New driver must start disabled');
+  assert.equal(initialDriver.vehiclePhotoUrl,null);
+  const driverPhotoPath='/api/admin/drivers/'+driverId+'/photo';
+  const imageForm=new FormData();
+  imageForm.append('photo',new File([png],'cobalt.png',{type:'image/png'}));
+  const imageUpload=await fetch(base+driverPhotoPath,{method:'PUT',
+   headers:{Origin:base,'X-BQ-Admin':'1',Cookie:ownerCookie},body:imageForm});
+  assert.equal(imageUpload.status,200,'Authenticated vehicle photo upload must work');
+  const withVehicle=(await request('/api/admin/drivers',200,
+   {cookie:ownerCookie})).data.data.find(row=>row.id===driverId);
+  assert.equal(withVehicle.vehiclePhotoUrl,driverPhotoPath);
+  assert.equal(withVehicle.active,false,'Vehicle image must not auto-activate driver');
+  const ownerVehicle=await fetch(base+driverPhotoPath,{headers:{Cookie:ownerCookie}});
+  assert.equal(ownerVehicle.status,200);
+  assert.equal(ownerVehicle.headers.get('content-type'),'image/png');
+  const otherVehicle=await fetch(base+driverPhotoPath,{headers:{Cookie:pop.cookie}});
+  assert.equal(otherVehicle.status,403,'Regional partner admin must not read private vehicle photo');
+  const noVehicle=await fetch(base+driverPhotoPath);
+  assert.equal(noVehicle.status,401,'Anonymous visitor must not read vehicle photo');
+  const invalidImageForm=new FormData();
+  invalidImageForm.append('photo',new File([Buffer.from('invalid pixels')],'fake.png',{type:'image/png'}));
+  const invalidVehicle=await fetch(base+driverPhotoPath,{method:'PUT',
+   headers:{Origin:base,'X-BQ-Admin':'1',Cookie:ownerCookie},body:invalidImageForm});
+  assert.equal(invalidVehicle.status,400,'Fake image bytes must be rejected');
+  await request(driverPhotoPath,200,{cookie:ownerCookie,method:'DELETE'});
+  const afterRemoval=(await request('/api/admin/drivers',200,
+   {cookie:ownerCookie})).data.data.find(row=>row.id===driverId);
+  assert.equal(afterRemoval.vehiclePhotoUrl,null);
+  await request(driverPhotoPath,404,{cookie:ownerCookie});
+  const driverAfterDeletion=(await request('/api/admin/drivers',200,
+   {cookie:ownerCookie})).data.data.find(row=>row.id===driverId);
+  assert.equal(driverAfterDeletion.active,false);
   // Classifier staff operations are Super Admin only, and customer-facing
   // visibility is never enabled by these disposable HTTP tests.
   const listing={
@@ -234,7 +279,7 @@ async function main(){
   const reviewerAfter=(await request('/api/admin/applications',200,{cookie:reviewer.cookie})).data.data;
   assert.equal(reviewerAfter.length,1);
   assert.equal(reviewerAfter[0].canPublish,false);
-  console.log('PASS: HTTP admin role separation, partner publishing/private gallery, classified edits, approved no-op preservation, renewed moderation, 6-photo uploads/removals, forbidden seventh photo and district access revocation.');
+  console.log('PASS: HTTP admin role separation, partner gallery, vehicle photo upload/private read/delete, image validation, classified edits, six-photo moderation and district access revocation.');
  }catch(e){console.error('NEXT TEST SERVER DIAGNOSTIC:',recent);throw e;}
 }
 try{await main()}finally{
