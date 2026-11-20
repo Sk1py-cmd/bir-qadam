@@ -5,11 +5,12 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {CarFront,Check,ChevronRight,Edit3,Plus,Search,Trash2,UsersRound,X,Menu,LayoutDashboard,ShoppingBag,Handshake,MapPinned,Wallet,PackageCheck,ShieldCheck,LogOut,LockKeyhole,RefreshCw,Megaphone,ClipboardList} from 'lucide-react';
 import {useLanguage} from '../../components/Language';
+import MediaPicker from '../../components/MediaPicker';
 import {UZ_REGIONS} from '../../lib/uzbekistan-locations';
 import '../admin-dashboard.css';
 
-type Driver={id:string;first:string;last:string;phone:string;region:string;make:string;model:string;plate:string;city:boolean;intercity:boolean;active:boolean};
-type Draft=Omit<Driver,'id'|'active'>;
+type Driver={id:string;first:string;last:string;phone:string;region:string;make:string;model:string;plate:string;city:boolean;intercity:boolean;active:boolean;vehiclePhotoUrl?:string|null};
+type Draft=Omit<Driver,'id'|'active'|'vehiclePhotoUrl'>;
 const blank:Draft={first:'',last:'',phone:'',region:'',make:'',model:'',plate:'',city:true,intercity:false};
 const copy={
  title:{ru:'Водители',uz:'Haydovchilar',en:'Drivers'},
@@ -34,6 +35,11 @@ const copy={
  city:{ru:'По городу',uz:'Shahar ichida',en:'City'},
  intercity:{ru:'Междугородние',uz:'Shaharlararo',en:'Intercity'},
  newTitle:{ru:'Новый водитель',uz:'Yangi haydovchi',en:'New driver'},
+ carPhoto:{ru:'Фото автомобиля',uz:'Avtomobil surati',en:'Vehicle photo'},
+ carPhotoHint:{ru:'Выберите одну фотографию машины с телефона или компьютера. До 1 МБ после оптимизации. Фото доступно только администраторам.',uz:'Telefon yoki kompyuterdan avtomobilning bitta rasmini tanlang. Hajmi 1 MB gacha. Suratni faqat administratorlar ko‘radi.',en:'Select one vehicle photo from your phone or computer, up to 1 MB after optimization. Only admins can view it.'},
+ carPhotoRemove:{ru:'Удалить фото машины',uz:'Mashina suratini o‘chirish',en:'Remove vehicle photo'},
+ photoSaveError:{ru:'Данные водителя сохранены, но фото загрузить не удалось. Вы можете повторить попытку.',uz:'Haydovchi ma’lumotlari saqlandi, ammo surat yuklanmadi. Qayta urinib ko‘ring.',en:'Driver saved, but the photo upload failed. You can retry.'},
+ photoDeleteError:{ru:'Не удалось удалить фото машины.',uz:'Avtomobil suratini o‘chirib bo‘lmadi.',en:'Could not remove vehicle photo.'},
  editTitle:{ru:'Редактировать водителя',uz:'Haydovchini tahrirlash',en:'Edit driver'},
  save:{ru:'Сохранить',uz:'Saqlash',en:'Save'},
  cancel:{ru:'Отмена',uz:'Bekor qilish',en:'Cancel'},
@@ -98,6 +104,8 @@ export default function AdminDrivers({preview=false}:{preview?:boolean}){
  const [editing,setEditing]=useState<string|null>(null);
  const [open,setOpen]=useState(false);
  const [draft,setDraft]=useState<Draft>(blank);
+ const [vehicleFiles,setVehicleFiles]=useState<File[]>([]);
+ const [existingVehiclePhotoUrl,setExistingVehiclePhotoUrl]=useState<string|null>(null);
  const [error,setError]=useState('');
  const [networkError,setNetworkError]=useState('');
  const [removing,setRemoving]=useState<string|null>(null);
@@ -139,14 +147,16 @@ export default function AdminDrivers({preview=false}:{preview?:boolean}){
  const activeCount=drivers.filter(driver=>driver.active).length;
  const regionName=(id:string)=>UZ_REGIONS.find(region=>region.id===id)?.[locale]||'—';
  const update=(key:keyof Draft,value:string|boolean)=>{setDraft(current=>({...current,[key]:value}));setError('');};
- const startAdd=()=>{setDraft({...blank});setEditing(null);setError('');setOpen(true);setRemoving(null);};
- const startEdit=(driver:Driver)=>{const {id,active,...rest}=driver;setDraft({...rest});setEditing(id);setError('');setOpen(true);setRemoving(null);};
+ const startAdd=()=>{setDraft({...blank});setVehicleFiles([]);setExistingVehiclePhotoUrl(null);setEditing(null);setError('');setOpen(true);setRemoving(null);};
+ const startEdit=(driver:Driver)=>{const {id,active,vehiclePhotoUrl,...rest}=driver;setDraft({...rest});setVehicleFiles([]);setExistingVehiclePhotoUrl(vehiclePhotoUrl??null);setEditing(id);setError('');setOpen(true);setRemoving(null);};
  async function mutate(url:string,method:'POST'|'PUT'|'PATCH'|'DELETE',data?:object){
   const response=await fetch(url,{method,credentials:'same-origin',headers:{'Content-Type':'application/json','X-BQ-Admin':'1'},...(data?{body:JSON.stringify(data)}:{})});
   if(response.status===401){window.location.assign('/admin/login');throw new Error('Unauthorized');}
   if(response.status===409)throw new Error('duplicate');
   if(!response.ok)throw new Error('server');
+  const payload=await response.json().catch(()=>({})) as {id?:string};
   await reload();
+  return payload;
  }
  const submit=async(event:FormEvent<HTMLFormElement>)=>{
   event.preventDefault();
@@ -155,9 +165,35 @@ export default function AdminDrivers({preview=false}:{preview?:boolean}){
   if(draft.first.trim().length<2||draft.last.trim().length<2||!phoneValid||!UZ_REGIONS.some(r=>r.id===draft.region)||draft.make.trim().length<2||!draft.model.trim()||draft.plate.replace(/[\s-]/g,'').length<6||!draft.city&&!draft.intercity){setError(t('error'));return;}
   const normalized:Draft={...draft,first:draft.first.trim(),last:draft.last.trim(),phone:'+998'+digits.slice(-9),make:draft.make.trim(),model:draft.model.trim(),plate:draft.plate.trim().toUpperCase()};
   setBusy(true);setError('');
-  try{await mutate(editing?'/api/admin/drivers/'+editing:'/api/admin/drivers',editing?'PUT':'POST',normalized);setOpen(false);setEditing(null);}
-  catch(e){setError(e instanceof Error&&e.message==='duplicate'?t('duplicate'):t('network'));}
+  try{
+   const result=await mutate(editing?'/api/admin/drivers/'+editing:'/api/admin/drivers',editing?'PUT':'POST',normalized);
+   const id=editing||result.id;
+   if(!id)throw Error('server');
+   setEditing(id);setDraft(normalized);
+   if(vehicleFiles.length){
+    const form=new FormData();form.append('photo',vehicleFiles[0],vehicleFiles[0].name);
+    const photo=await fetch('/api/admin/drivers/'+id+'/photo',{
+     method:'PUT',credentials:'same-origin',headers:{'X-BQ-Admin':'1'},body:form
+    });
+    if(!photo.ok)throw Error('photo');
+    await reload();
+   }
+   setVehicleFiles([]);setOpen(false);setEditing(null);
+  }catch(e){setError(e instanceof Error&&e.message==='duplicate'?t('duplicate'):
+   e instanceof Error&&e.message==='photo'?t('photoSaveError'):t('network'));}
   finally{setBusy(false);}
+ };
+ const removeVehiclePhoto=async()=>{
+  if(!editing||busy)return;
+  setBusy(true);setError('');
+  try{
+   const response=await fetch('/api/admin/drivers/'+editing+'/photo',{
+    method:'DELETE',credentials:'same-origin',headers:{'X-BQ-Admin':'1'}
+   });
+   if(!response.ok)throw Error('remove');
+   setExistingVehiclePhotoUrl(null);setVehicleFiles([]);
+   await reload();
+  }catch{setError(t('photoDeleteError'))}finally{setBusy(false)}
  };
  const changeStatus=async(driver:Driver)=>{
   setBusy(true);setNetworkError('');
@@ -247,7 +283,7 @@ export default function AdminDrivers({preview=false}:{preview?:boolean}){
     <div className="bq-admin-drivers-toolbar"><span className="bq-admin-drivers-count">{t('searchLabel')}</span><label className="bq-admin-drivers-search"><Search size={17} aria-hidden="true"/><input value={search} onChange={event=>setSearch(event.target.value)} placeholder={t('search')} aria-label={t('search')}/></label></div>
     <div className="bq-admin-drivers-filters" aria-label={t('state')}>{([['all','all',drivers.length],['active','activeFilter',activeCount],['inactive','inactiveFilter',drivers.length-activeCount]] as const).map(([value,label,count])=><button type="button" key={value} aria-pressed={filter===value} onClick={()=>setFilter(value)}>{t(label)} <span>{count}</span></button>)}</div>
     {loading?<div className="bq-admin-drivers-empty"><strong>{t('loading')}</strong></div>:visible.length===0?<div className="bq-admin-drivers-empty"><CarFront size={27} aria-hidden="true"/><strong>{preview?t('demoEmpty'):search||filter!=='all'?t('nothing'):t('empty')}</strong>{!preview&&(search||filter!=='all'?<p>{t('noResultsHint')}</p>:<p>{t('emptyHint')}</p>)}</div>:<div className="bq-admin-drivers-rows">{visible.map(driver=><div className="bq-admin-drivers-row" key={driver.id}>
-     <div className="bq-admin-drivers-avatar"><CarFront size={20} aria-hidden="true"/></div>
+     <div className="bq-admin-drivers-avatar">{driver.vehiclePhotoUrl?<img src={driver.vehiclePhotoUrl} alt={t('carPhoto')+' · '+driver.make+' '+driver.model} loading="lazy"/>:<CarFront size={20} aria-hidden="true"/>}</div>
      <div className="bq-admin-drivers-person"><strong>{driver.first} {driver.last}</strong><span>{driver.phone} · {regionName(driver.region)}</span><small>{driver.make} {driver.model} · {driver.plate}</small></div>
      <div className="bq-admin-drivers-tags"><span className={'bq-admin-drivers-status '+(driver.active?'is-active':'is-disabled')}>{driver.active?t('active'):t('inactive')}</span>{driver.city&&<span>{t('city')}</span>}{driver.intercity&&<span>{t('intercity')}</span>}</div>
      <div className="bq-admin-drivers-row-actions">
@@ -275,6 +311,14 @@ export default function AdminDrivers({preview=false}:{preview?:boolean}){
      </div>
      <label>{t('plate')}<input required value={draft.plate} onChange={e=>update('plate',e.target.value)} placeholder="01 A 123 BC" maxLength={16}/></label>
      <fieldset><legend>{t('rides')}</legend><label><input type="checkbox" checked={draft.city} onChange={e=>update('city',e.target.checked)}/>{t('city')}</label><label><input type="checkbox" checked={draft.intercity} onChange={e=>update('intercity',e.target.checked)}/>{t('intercity')}</label></fieldset>
+     <section className="bq-driver-device-photo">
+      <h3>{t('carPhoto')}</h3><p>{t('carPhotoHint')}</p>
+      {existingVehiclePhotoUrl&&<div className="bq-driver-existing-photo">
+       <img src={existingVehiclePhotoUrl} alt={draft.make+' '+draft.model}/>
+       <button type="button" disabled={busy} onClick={()=>void removeVehiclePhoto()}>{t('carPhotoRemove')}</button>
+      </div>}
+      <MediaPicker title={t('carPhoto')} max={1} files={vehicleFiles} onChange={setVehicleFiles} locale={locale} compact/>
+     </section>
      {!editing&&<p className="bq-admin-drivers-access-note">{t('statusHint')}</p>}
      {error&&<p className="bq-admin-drivers-error" role="alert">{error}</p>}
      <div className="bq-admin-drivers-dialog-actions"><button type="button" disabled={busy} onClick={()=>setOpen(false)}>{t('cancel')}</button><button type="submit" disabled={busy}><Check size={17} aria-hidden="true"/>{t('save')}</button></div>
