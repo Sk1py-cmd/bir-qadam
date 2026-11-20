@@ -18,7 +18,7 @@ let database,server,site;
 const sleep=ms=>new Promise(done=>setTimeout(done,ms));
 try {
  database=await PGlite.create();
- const names=(await readdir(sqlDir)).filter(name=>/^\\d{3}_.*\\.sql$/.test(name)).sort();
+ const names=(await readdir(sqlDir)).filter(name=>/^\d{3}_.*\.sql$/.test(name)).sort();
  assert.ok(names.length>=29,'Migration set is incomplete');
  for(const name of names){
   try{await database.exec(await readFile(join(sqlDir,name),'utf8'))}
