@@ -88,7 +88,9 @@ const words={
  backToPlaces:{ru:'Выбрать из справочника',uz:'Ro‘yxatdan tanlash',en:'Select from directory'},
  customPlaceNote:{ru:'Населённый пункт будет привязан к выбранной области и проверен администратором до публикации.',uz:'Manzil tanlangan viloyatga biriktiriladi va e’lon qilishdan oldin tekshiriladi.',en:'The locality is linked to your chosen region and reviewed before publication.'},
  verifiedPlacesNote:{ru:'14 регионов и города/районы из справочника. Небольшие населённые пункты можно указать вручную.',uz:'14 hudud va ro‘yxatdagi shahar/tumanlar. Boshqa joylarni qo‘lda kiriting.',en:'14 regions and catalogued cities/districts. Smaller settlements can be entered manually.'},
- photoHelp:{ru:'Сохраните анкету — окно загрузки логотипа, обложки и галереи откроется автоматически.',uz:'Anketani saqlang — logotip, muqova va suratlar oynasi avtomatik ochiladi.',en:'Save the profile to open logo, cover and gallery upload automatically.'},
+ photoHelp:{ru:'Выберите фотографии с телефона или компьютера. После сохранения карточки откроется галерея для подтверждения загрузки.',uz:'Telefon yoki kompyuterdan rasmlarni tanlang. Saqlagach suratlarni yuklash uchun galereya ochiladi.',en:'Choose photos from your phone or computer. After saving, confirm them in the gallery.'},
+ photoFromDevice:{ru:'Фото с телефона или компьютера',uz:'Telefon yoki kompyuterdan rasmlar',en:'Photos from phone or computer'},
+ galleryOnEdit:{ru:'Уже загруженные фото сохранятся. Чтобы их удалить или заменить, откройте «Фотографии» у партнёра.',uz:'Yuklangan suratlar saqlanadi. Ularni almashtirish yoki o‘chirish uchun «Suratlar»ni oching.',en:'Existing photos stay saved. To replace or remove them, open Photos on the partner card.'},
  partnerPhotoLogo:{ru:'Логотип',uz:'Logotip',en:'Logo'},
  partnerPhotoCover:{ru:'Обложка',uz:'Muqova',en:'Cover'},
  partnerPhotoGallery:{ru:'Фотографии заведения — до 6',uz:'Muassasa suratlari — 6 tagacha',en:'Business gallery — up to 6'},
@@ -249,6 +251,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
    publicPhone:r.publicPhone??'',contactName:r.contactName??'',
    workingHours:r.workingHours??'',landmark:r.landmark??'',
    websiteUrl:r.websiteUrl??'',telegramUrl:r.telegramUrl??''});
+  setPartnerLogo([]);setPartnerCover([]);setPartnerGallery([]);
   setEditing(r.id);setError('');setFormOpen(true);
  };
  const send=async(url:string,method:'POST'|'PUT'|'PATCH',payload:unknown)=>{
@@ -280,9 +283,13 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
   try{
    const saved=await send(editing?base+'/'+editing:base,editing?'PUT':'POST',payload);
    setFormOpen(false);
-   if(isPartner&&!editing&&saved?.id){
-    setPartnerMediaDraft({logo:partnerLogo,cover:partnerCover,gallery:partnerGallery});
-    setSelectedMedia({...(partner as Omit<Partner,'id'|'active'|'createdAt'>),id:saved.id,active:false,createdAt:new Date().toISOString()});
+   if(isPartner&&(!editing&&saved?.id||editing)){
+    const partnerId=editing||saved?.id;
+    if(partnerId&&(!editing||partnerLogo.length>0||partnerCover.length>0||partnerGallery.length>0)){
+     setPartnerMediaDraft({logo:partnerLogo,cover:partnerCover,gallery:partnerGallery});
+     setSelectedMedia({...(partner as Omit<Partner,'id'|'active'|'createdAt'>),id:partnerId,active:false,createdAt:new Date().toISOString()});
+    }
+    setPartnerLogo([]);setPartnerCover([]);setPartnerGallery([]);
    }
    if(!isPartner&&!editing&&saved?.id){
     setSelectedAdMedia({id:saved.id,title:ad.title,files:adPhotos});
@@ -502,15 +509,13 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
         <label className="bq-market-full">{t('profileDesc')}<textarea rows={4}
          maxLength={1500} value={partner.description}
          onChange={e=>setPartner({...partner,description:e.target.value})}/></label>
-        {!editing&&<div className="bq-market-full bq-market-staged-photos">
+        <p className="bq-market-form-hint bq-market-full">{t('photoHelp')}</p>
+        {editing&&<p className="bq-market-form-hint bq-market-full">{t('galleryOnEdit')}</p>}
+        <div className="bq-market-full bq-market-staged-photos" aria-label={t('photoFromDevice')}>
          <MediaPicker title={t('partnerPhotoLogo')} max={1} files={partnerLogo} onChange={setPartnerLogo} locale={locale}/>
          <MediaPicker title={t('partnerPhotoCover')} max={1} files={partnerCover} onChange={setPartnerCover} locale={locale}/>
          <MediaPicker title={t('partnerPhotoGallery')} max={6} files={partnerGallery} onChange={setPartnerGallery} locale={locale}/>
-        </div>}
-        <label className="bq-market-full">{t('photoUrl')}<input type="url"
-         placeholder="https://…" maxLength={2048} value={partner.photoUrl}
-         onChange={e=>setPartner({...partner,photoUrl:e.target.value})}/></label>
-        <p className="bq-market-form-hint bq-market-full">{t('photoHelp')}</p>
+        </div>
        </div>
       </fieldset>
      </>:
