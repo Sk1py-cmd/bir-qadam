@@ -5,8 +5,8 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 
 const cases={
- 'api/admin/partners/route.ts':["allowedAdminTerritories(admin,'partners')","territoryAllows(grants,x.regionCode","t.district_code=p.district_code"],
- 'api/admin/partners/[id]/route.ts':['canManagePartner(admin,id)',"allowedAdminTerritories(admin,'partners')","territoryAllows(grants,nextRegion"],
+ 'api/admin/partners/route.ts':["allowedAdminTerritories(admin,'partners')","territoryAllows(grants,x.regionCode","t.district_code=p.district_code","holdAdminTerritoryPermission(db,admin,'partners'"],
+ 'api/admin/partners/[id]/route.ts':['canManagePartner(admin,id)',"allowedAdminTerritories(admin,'partners')","territoryAllows(grants,nextRegion","holdAdminTerritoryPermission(db,admin,'partners'"],
  'api/admin/partners/[id]/media/route.ts':['canManagePartner(admin,id)'],
  'api/admin/partners/[id]/media/[mediaId]/route.ts':['canManagePartner(admin,id)'],
  'api/admin/partners/[id]/offers/route.ts':['canManagePartner(admin,id)'],
@@ -14,7 +14,7 @@ const cases={
  'api/admin/partners/[id]/offers/[offerId]/media/route.ts':['canManagePartner(admin,id)'],
  'api/admin/partners/[id]/offers/[offerId]/media/[mediaId]/route.ts':['canManagePartner(admin,id)'],
  'api/admin/applications/route.ts':["t.district_code=a.district_code","t.can_review_applications=true"],
- 'api/admin/applications/[id]/route.ts':['canReviewApplication(admin,id)'],
+ 'api/admin/applications/[id]/route.ts':["holdAdminTerritoryPermission(db,admin,'applications'","FOR UPDATE"],
  'api/admin/applications/[id]/photo/route.ts':['canReviewApplication(admin,id)'],
  'api/admin/applications/[id]/media/[mediaId]/route.ts':['canReviewApplication(admin,id)'],
  'api/admin/drivers/route.ts':["admin.role!=='super_admin'"],
@@ -36,6 +36,13 @@ const regionScope=readFileSync(fileURLToPath(new URL('../app/lib/admin-access.ts
 for(const token of ['revoked_at IS NULL','district_code IS NULL','t.district_code=p.district_code','t.district_code=a.district_code','can_manage_partners=true','can_review_applications=true']){
  if(!regionScope.includes(token))throw Error('Missing permission predicate: '+token);
 }
+const heldScope=readFileSync(fileURLToPath(new URL('../app/lib/admin-access.ts',import.meta.url)),'utf8');
+for(const token of ['export async function holdAdminTerritoryPermission(', 'FOR SHARE','revoked_at IS NULL']){
+ if(!heldScope.includes(token))throw Error('Missing transactional grant protection: '+token);
+}
+const applicationList=readFileSync(fileURLToPath(new URL('../app/api/admin/applications/route.ts',import.meta.url)),'utf8');
+if(!applicationList.includes('AS "canPublish"')||!applicationList.includes('publication.can_manage_partners=true'))
+ throw Error('Review-only admins must not be offered publication permissions');
 console.log('PASS: '+checked+' admin routes have explicit role/territory guards (structural check).');
 
 const adminLayout=readFileSync(fileURLToPath(new URL('../app/admin/layout.tsx',import.meta.url)),'utf8');
