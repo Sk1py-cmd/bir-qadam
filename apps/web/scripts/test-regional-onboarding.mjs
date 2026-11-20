@@ -13,6 +13,7 @@ async function request(path, status, {method='GET', body, cookie}={}) {
     Origin:base, 'X-BQ-Admin':'1','Content-Type':'application/json', ...(cookie ? {Cookie:cookie} : {})
   },body:body && JSON.stringify(body)});
   const result = await response.json();
+  if(response.status!==status)console.error('ISOLATED TEST HTTP FAILURE',method,path,{expected:status,actual:response.status,error:result?.error,requestUrl:response.url});
   assert.equal(response.status,status,method+' '+path+' '+JSON.stringify(result));
   return {result,cookie:response.headers.get('set-cookie')?.split(';')[0]};
 }
