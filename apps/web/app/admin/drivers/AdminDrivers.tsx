@@ -37,6 +37,7 @@ const copy={
  newTitle:{ru:'Новый водитель',uz:'Yangi haydovchi',en:'New driver'},
  carPhoto:{ru:'Фото автомобиля',uz:'Avtomobil surati',en:'Vehicle photo'},
  carPhotoHint:{ru:'Выберите одну фотографию машины с телефона или компьютера. До 1 МБ после оптимизации. Фото доступно только администраторам.',uz:'Telefon yoki kompyuterdan avtomobilning bitta rasmini tanlang. Hajmi 1 MB gacha. Suratni faqat administratorlar ko‘radi.',en:'Select one vehicle photo from your phone or computer, up to 1 MB after optimization. Only admins can view it.'},
+ carPhotoUnavailable:{ru:'Загрузка фотографий включится после безопасного обновления базы данных. Пока можно сохранить водителя без фото.',uz:'Rasm yuklash maʼlumotlar bazasi yangilangach yoqiladi. Haydovchini hozircha rasmsiz saqlash mumkin.',en:'Photo uploads will be enabled after the database update. You can still save the driver without a photo.'},
  carPhotoRemove:{ru:'Удалить фото машины',uz:'Mashina suratini o‘chirish',en:'Remove vehicle photo'},
  photoSaveError:{ru:'Данные водителя сохранены, но фото загрузить не удалось. Вы можете повторить попытку.',uz:'Haydovchi ma’lumotlari saqlandi, ammo surat yuklanmadi. Qayta urinib ko‘ring.',en:'Driver saved, but the photo upload failed. You can retry.'},
  photoDeleteError:{ru:'Не удалось удалить фото машины.',uz:'Avtomobil suratini o‘chirib bo‘lmadi.',en:'Could not remove vehicle photo.'},
@@ -99,6 +100,7 @@ export default function AdminDrivers({preview=false}:{preview?:boolean}){
  const {locale}=useLanguage();
  const t=(key:Key)=>copy[key][locale];
  const [drivers,setDrivers]=useState<Driver[]>([]);
+ const [vehiclePhotosEnabled,setVehiclePhotosEnabled]=useState(false);
  const [search,setSearch]=useState('');
  const [filter,setFilter]=useState<'all'|'active'|'inactive'>('all');
  const [editing,setEditing]=useState<string|null>(null);
@@ -119,16 +121,16 @@ export default function AdminDrivers({preview=false}:{preview?:boolean}){
   const response=await fetch('/api/admin/drivers',{cache:'no-store',credentials:'same-origin'});
   if(response.status===401){window.location.assign('/admin/login');return;}
   if(!response.ok)throw new Error('Server unavailable');
-  const result=await response.json() as {data:Driver[]};
-  setDrivers(result.data);
+  const result=await response.json() as {data:Driver[];vehiclePhotosEnabled?:boolean};
+  setDrivers(result.data);setVehiclePhotosEnabled(result.vehiclePhotosEnabled===true);
   setNetworkError('');
  }
  useEffect(()=>{
   if(preview)return;
   let cancelled=false;
   fetch('/api/admin/drivers',{cache:'no-store',credentials:'same-origin'})
-   .then(async response=>{if(response.status===401){window.location.assign('/admin/login');return null;}if(!response.ok)throw new Error('Server unavailable');return response.json() as Promise<{data:Driver[]}>;})
-   .then(result=>{if(!cancelled&&result)setDrivers(result.data);})
+   .then(async response=>{if(response.status===401){window.location.assign('/admin/login');return null;}if(!response.ok)throw new Error('Server unavailable');return response.json() as Promise<{data:Driver[];vehiclePhotosEnabled?:boolean}>;})
+   .then(result=>{if(!cancelled&&result){setDrivers(result.data);setVehiclePhotosEnabled(result.vehiclePhotosEnabled===true)}})
    .catch(()=>{if(!cancelled)setNetworkError('connection');})
    .finally(()=>{if(!cancelled)setLoading(false);});
   return()=>{cancelled=true;};
@@ -171,6 +173,7 @@ export default function AdminDrivers({preview=false}:{preview?:boolean}){
    if(!id)throw Error('server');
    setEditing(id);setDraft(normalized);
    if(vehicleFiles.length){
+    if(!vehiclePhotosEnabled)throw Error('photo');
     const form=new FormData();form.append('photo',vehicleFiles[0],vehicleFiles[0].name);
     const photo=await fetch('/api/admin/drivers/'+id+'/photo',{
      method:'PUT',credentials:'same-origin',headers:{'X-BQ-Admin':'1'},body:form
@@ -317,7 +320,8 @@ export default function AdminDrivers({preview=false}:{preview?:boolean}){
        <img src={existingVehiclePhotoUrl} alt={draft.make+' '+draft.model}/>
        <button type="button" disabled={busy} onClick={()=>void removeVehiclePhoto()}>{t('carPhotoRemove')}</button>
       </div>}
-      <MediaPicker title={t('carPhoto')} max={1} files={vehicleFiles} onChange={setVehicleFiles} locale={locale} compact/>
+      {vehiclePhotosEnabled?<MediaPicker title={t('carPhoto')} max={1} files={vehicleFiles} onChange={setVehicleFiles} locale={locale} compact/>:
+       <p role="note">{t('carPhotoUnavailable')}</p>}
      </section>
      {!editing&&<p className="bq-admin-drivers-access-note">{t('statusHint')}</p>}
      {error&&<p className="bq-admin-drivers-error" role="alert">{error}</p>}
