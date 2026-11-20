@@ -3,9 +3,11 @@ import {randomBytes,scryptSync} from 'node:crypto';
 import pg from 'pg';
 
 const dbUrl = new URL(process.env.DATABASE_URL);
-assert.ok(['localhost','127.0.0.1'].includes(dbUrl.hostname) && dbUrl.pathname === '/onboarding_test');
+assert.ok(['localhost','127.0.0.1'].includes(dbUrl.hostname) &&
+ (dbUrl.pathname==='/onboarding_test'||process.env.BQ_ISOLATED_E2E==='1'&&dbUrl.pathname==='/postgres'),
+ 'Integration tests must NEVER connect to a remote or production database');
 const db = new pg.Client({connectionString:dbUrl.href});
-const base = 'http://localhost:3000';
+const base = process.env.BQ_TEST_BASE_URL||'http://localhost:3000';
 async function request(path, status, {method='GET', body, cookie}={}) {
   const response = await fetch(base+path, {method, headers:{
     Origin:base, 'X-BQ-Admin':'1','Content-Type':'application/json', ...(cookie ? {Cookie:cookie} : {})
