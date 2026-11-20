@@ -64,14 +64,14 @@ for(const token of ['logoUrl','coverUrl','galleryCount']){
 assert.match(market,/bq-market-location-filters/);
 assert.match(market,/regionFilter/);
 assert.match(market,/districtFilter/);
-assert.match(market,/t\\('galleryCount'\\)/);
+assert.ok(market.includes("t('galleryCount')"));
 assert.match(marketCss,/bq-market-partner-visual/);
 assert.match(partnerMediaUi,/gallery:.*до 6/,'Editor must show 6-photo limit');
-assert.match(partnerMediaUi,/ordered\\.gallery\\.length>6/,'Editor must prevent seventh photo');
+assert.ok(partnerMediaUi.includes('ordered.gallery.length>6'),'Editor must prevent seventh photo');
 assert.match(partnerMediaUi,/!changed/,'No-op Save must not suspend active partners');
-assert.match(partnerMediaApi,/order\\.gallery\\.length>6/,'API must reject seventh photo');
+assert.ok(partnerMediaApi.includes('order.gallery.length>6'),'API must reject seventh photo');
 assert.match(partnerMediaApi,/holdAdminTerritoryPermission/,'Media writes must respect concurrent revocation');
-assert.match(privateImageApi,/canManagePartner\\(admin,id\\)/,'Partner media must not leak to other districts');
+assert.ok(privateImageApi.includes('canManagePartner(admin,id)'),'Partner media must not leak to other districts');
 console.log('PASS: real logo/cover previews, 14-region district filters, six-photo media contract and no-op editor safety.');
 
 const dashboardCss=await read('app/admin/admin-dashboard.css');
