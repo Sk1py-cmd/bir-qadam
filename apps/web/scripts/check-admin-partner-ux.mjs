@@ -79,6 +79,25 @@ for(const [name,source] of [['MarketWorkspace.tsx',market],['PartnerMedia.tsx',p
 }
 console.log('PASS: real logo/cover previews, 14-region district filters, six-photo media contract and no-op editor safety.');
 
+// No static preview may claim an editable ad when the server lacks the write path.
+const [classifiedEditor,classifiedAdmin,classifiedMedia]=await Promise.all([
+ read('app/api/admin/classifieds/[id]/route.ts'),
+ read('app/api/admin/classifieds/route.ts'),
+ read('app/admin/AdminAdMedia.tsx')
+]);
+for(const term of ["export async function PUT","classifiedData.safeParse","admin.role!=='super_admin'","FOR UPDATE","status='pending'","'edited'","edited.rowCount"]){
+ assert.ok(classifiedEditor.includes(term),'Missing secure classified editing behavior: '+term);
+}
+for(const term of ['startAdEdit','adCategoryFilter','bq-market-ad-visual','editedAdReview','editingPhotosHint',"method:'PUT'"]){
+ assert.ok(market.includes(term)||term==="method:'PUT'"&&market.includes("editing?'PUT':'POST'"),'Missing classified UI feature: '+term);
+}
+assert.ok(classifiedAdmin.includes('classified_ad_media'),'Classified list must include private images');
+assert.ok(classifiedMedia.includes("files.length+existing.length>6"),'Classified photo UI must enforce six images');
+assert.match(marketCss,/bq-market-ad-visual/);
+const classifiedAST=ts.createSourceFile('classified-edits.ts',classifiedEditor,ts.ScriptTarget.Latest,true,ts.ScriptKind.TS);
+assert.equal(classifiedAST.parseDiagnostics.length,0,'Classified edit API syntax invalid');
+console.log('PASS: editable classified dossiers, six-photo moderation and protected staff-only audit.');
+
 const dashboardCss=await read('app/admin/admin-dashboard.css');
 const territoryFrameCss=await read('app/admin/admin-mobile-frame.css');
 assert.match(dash,/bq-console-quick-settings/,'Settings must remain visible at the top of dashboard sidebar');
