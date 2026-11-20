@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../lib/admin-server';
 import {partnerData} from '../../../lib/marketplace-validation';
 import {UZ_PLACES} from '../../../lib/uzbekistan-locations';
-import {allowedAdminTerritories,territoryAllows} from '../../../lib/admin-access';
+import {allowedAdminTerritories,territoryAllows,holdAdminTerritoryPermission} from '../../../lib/admin-access';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -54,6 +54,11 @@ export async function POST(request:NextRequest){
   const db=await pool().connect();
   try{
    await db.query('BEGIN');
+   // Hold the exact scope until COMMIT so a revoked admin cannot create a
+   // partner after Super Admin has withdrawn the grant.
+   if(!await holdAdminTerritoryPermission(db,admin,'partners',x.regionCode,x.districtCode||null)){
+    await db.query('ROLLBACK');return fail(403,'Territory not assigned');
+   }
    // Never overwrite the role or credentials of an existing account.
    let owner=await db.query('SELECT id FROM users WHERE phone=$1 FOR UPDATE',[x.ownerPhone]);
    if(!owner.rowCount)owner=await db.query("INSERT INTO users(phone,role) VALUES($1,'partner') RETURNING id",[x.ownerPhone]);
