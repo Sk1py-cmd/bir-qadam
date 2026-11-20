@@ -6,6 +6,7 @@ import {readdir,readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {dirname,join,resolve} from 'node:path';
 import {spawn} from 'node:child_process';
+import {createRequire} from 'node:module';
 import {PGlite} from '@electric-sql/pglite';
 import {PGLiteSocketServer} from '@electric-sql/pglite-socket';
 
@@ -21,7 +22,12 @@ try {
  const names=(await readdir(sqlDir)).filter(name=>/^\d{3}_.*\.sql$/.test(name)).sort();
  assert.ok(names.length>=29,'Migration set is incomplete');
  for(const name of names){
-  try{await database.exec(await readFile(join(sqlDir,name),'utf8'))}
+  try{
+   // The built-in gen_random_uuid() works in PostgreSQL 18/PGlite without
+   // the optional pgcrypto extension, which PGlite intentionally omits.
+   const source=await readFile(join(sqlDir,name),'utf8');
+   await database.exec(source.replace('CREATE EXTENSION IF NOT EXISTS pgcrypto;',''));
+  }
   catch(error){throw new Error('Migration '+name+' failed: '+String(error?.message??error))}
  }
  console.log('Isolated DB: applied '+names.length+' migrations to in-memory PostgreSQL.');
@@ -31,7 +37,7 @@ try {
  // child environments and assert the strict loopback destination in the test.
  const env={...process.env,DATABASE_URL:url,BQ_DATABASE_NAME:'postgres',
   BQ_TEST_BASE_URL:base,BQ_ISOLATED_E2E:'1',NODE_ENV:'development'};
- site=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port','3076'],
+ site=spawn(process.execPath,[createRequire(import.meta.url).resolve('next/dist/bin/next'),'dev','--hostname','127.0.0.1','--port','3076'],
   {cwd:web,env,stdio:['ignore','pipe','pipe']});
  let recent='';
  for(const stream of [site.stdout,site.stderr])stream.on('data',chunk=>{
