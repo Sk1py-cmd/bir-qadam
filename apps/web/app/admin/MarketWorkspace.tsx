@@ -351,7 +351,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
          {(row as Partner).address&&<span>{(row as Partner).address}</span>}
          {(row as Partner).publicPhone&&<span>{(row as Partner).publicPhone}</span>}
          <span>{t('galleryCount')}: {Math.max(0,(row as Partner).galleryCount??0)}/6</span>
-        </div>
+        </div>}
        </div>
        <div className="bq-market-row-actions">
         <span className={'bq-market-status is-'+status}>{label(status)}</span>
