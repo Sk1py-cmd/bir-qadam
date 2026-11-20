@@ -13,7 +13,7 @@ import {PGLiteSocketServer} from '@electric-sql/pglite-socket';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
 const web=join(root,'apps/web');
 const sqlDir=join(root,'services/api/sql');
-const base='http://127.0.0.1:3076';
+const base='http://localhost:3076';
 const url='postgres://postgres:postgres@127.0.0.1:55499/postgres';
 let database,server,site;
 const sleep=ms=>new Promise(done=>setTimeout(done,ms));
