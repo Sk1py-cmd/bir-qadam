@@ -13,6 +13,12 @@ export async function GET(request:NextRequest){
     a.kind,a.service_category AS category,a.city,(to_jsonb(a)->>'region_code') AS "regionCode",a.district_code AS "districtCode",a.address,a.description,a.status,a.review_note AS note,
     a.created_at AS "createdAt",a.reviewed_at AS "reviewedAt",a.partner_id AS "partnerId",
     COALESCE(p.is_active,false) AS "isPublished",
+    (p.id IS NOT NULL AND ($1::boolean OR EXISTS(
+      SELECT 1 FROM admin_territory_assignments publication
+      WHERE publication.admin_id=$2 AND publication.revoked_at IS NULL
+        AND publication.can_manage_partners=true AND publication.region_code=p.region_code
+        AND (publication.district_code IS NULL OR publication.district_code=p.district_code)
+    ))) AS "canPublish",
     (ph.application_id IS NOT NULL OR EXISTS(SELECT 1 FROM partner_application_media mx WHERE mx.application_id=a.id)) AS "hasPhoto",
     COALESCE((SELECT json_agg(json_build_object('id',m.id,'role',m.role,'position',m.position) ORDER BY m.role,m.position)
       FROM partner_application_media m WHERE m.application_id=a.id),'[]'::json) AS media
