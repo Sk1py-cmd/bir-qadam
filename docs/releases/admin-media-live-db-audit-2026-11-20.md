@@ -48,3 +48,19 @@ Also `driver_vehicle_media` is absent and migration `030_driver_vehicle_media.sq
 
 ## Changes made during the audit
 **None** to production Neon data/schema, credentials, payment flags, app deployment, domain, or GitHub `main`. Inspection was read-only. Report and any safety improvements may be committed only to the PR's feature branch.
+
+
+## Further read-only inventory and Neon backup costs
+
+Read-only schema checks confirmed that `orders`, `order_items`, `drivers`, `classified_ads`, `classified_admin_events`, and `delivery_assignments` exist. Their dependent objects from missing canonical migrations are still absent. In the inspected database, counts were:
+- 0 order items / 0 orders
+- 0 drivers
+- 0 classifieds / 0 classified moderation events
+- 0 delivery assignments
+- 0 records conflicting with the proposed classified status/action checks.
+
+This reduces existing-data constraint risk, **but does not prove migration success**: each migration must still run on an isolated clone of the actual branch and be checked for compatibility.
+
+Neon metadata: default database branch `br-tiny-wave-bby1b8yw` and eight existing branches overall. In November 2026, the public [Neon pricing page](https://neon.com/pricing) indicates Free includes 10 branches and one snapshot, while Launch/Scale charge snapshot storage approximately $0.09 per GB-month. Main branch reported logical size approximately 41.5 MB (not necessarily the exact billable snapshot size). The account-specific organization plan could **not** be retrieved via the available provider actions, so a precise dollar charge cannot be guaranteed. No new snapshot or branch was created by this follow-up review.
+
+**Next action when plan/cost is approved:** Create one named recovery snapshot of default branch before schema tests. Restore it into one isolated, explicitly named QA branch, run 018/019/021/022/023/024/025 and 030 there in canonical order, and inspect the schema and protected app flows. Do not apply changes to `main`. Verify snapshot restore and expiry details before declaring backup complete.
