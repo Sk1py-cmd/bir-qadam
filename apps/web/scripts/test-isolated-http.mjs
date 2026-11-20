@@ -34,11 +34,11 @@ async function login(login,password){
  assert.ok(r.cookie?.startsWith('bq_admin_session='));
  return r.cookie;
 }
-async function createStaff(cookie,username,districtCode){
+async function createStaff(cookie,username,districtCode,{canManagePartners=true,canReviewApplications=true}={}){
  const password=randomBytes(24).toString('hex');
  const r=await request('/api/admin/admin-accounts',201,{method:'POST',cookie,body:{
   name:'QA '+username,login:username,password,regionCode:'UZB006',districtCode,
-  canManagePartners:true,canReviewApplications:true}});
+  canManagePartners,canReviewApplications}});
  return {cookie:await login(username,password),id:r.data.id};
 }
 async function main(){
@@ -85,6 +85,7 @@ async function main(){
   const ownerCookie=await login('qa_owner',password);
   const pop=await createStaff(ownerCookie,'qa_pop_admin','UZB006D001');
   const neighbor=await createStaff(ownerCookie,'qa_neighbor_admin','UZB006D002');
+  const reviewer=await createStaff(ownerCookie,'qa_review_only','UZB006D001',{canManagePartners:false});
   const form=(name,phone,districtCode)=>({
    name,contactName:'QA Owner',phone,kind:'service',category:'electrician',
    regionCode:'UZB006',districtCode,city:'Namangan',address:'',description:'Disposable test',
@@ -98,8 +99,12 @@ async function main(){
    body:form('QA Neighbor electrician','+998000000043','UZB006D002')});
   const popRows=(await request('/api/admin/applications',200,{cookie:pop.cookie})).data.data;
   const nearRows=(await request('/api/admin/applications',200,{cookie:neighbor.cookie})).data.data;
+  const reviewerRows=(await request('/api/admin/applications',200,{cookie:reviewer.cookie})).data.data;
   assert.equal(popRows.length,1);assert.equal(popRows[0].name,'QA Pop electrician');
   assert.equal(nearRows.length,1);assert.equal(nearRows[0].name,'QA Neighbor electrician');
+  assert.equal(reviewerRows.length,1);
+  assert.equal(reviewerRows[0].canPublish,false);
+  assert.equal(popRows[0].canPublish,false,'Unapproved application cannot be published');
   const neighborId=nearRows[0].id,popId=popRows[0].id;
   await request('/api/admin/applications/'+neighborId,403,
    {method:'PATCH',cookie:pop.cookie,body:{status:'approved'}});
@@ -112,6 +117,11 @@ async function main(){
   const processed=(await request('/api/admin/applications',200,{cookie:pop.cookie})).data.data;
   const partnerId=processed.find(x=>x.id===popId)?.partnerId;
   assert.ok(partnerId);
+  assert.equal(processed.find(x=>x.id===popId)?.canPublish,true);
+  const limited=(await request('/api/admin/applications',200,{cookie:reviewer.cookie})).data.data;
+  assert.equal(limited.find(x=>x.id===popId)?.canPublish,false,'Review-only staff cannot publish');
+  await request('/api/admin/partners/'+partnerId,403,
+   {method:'PATCH',cookie:reviewer.cookie,body:{active:true}});
   await request('/api/admin/partners/'+partnerId,403,
    {method:'PATCH',cookie:neighbor.cookie,body:{active:true}});
   await request('/api/admin/partners/'+partnerId,200,
@@ -127,7 +137,10 @@ async function main(){
   assert.deepEqual(revoked,[]);
   await request('/api/admin/partners/'+partnerId,403,
    {method:'PATCH',cookie:pop.cookie,body:{active:false}});
-  console.log('PASS: HTTP login, admin creation, public application district, approvals, partner publication, cross-district denial, permission revocation.');
+  const reviewerAfter=(await request('/api/admin/applications',200,{cookie:reviewer.cookie})).data.data;
+  assert.equal(reviewerAfter.length,1);
+  assert.equal(reviewerAfter[0].canPublish,false);
+  console.log('PASS: HTTP login, admin creation, distinct review/publish permissions, public application district, approvals, partner publication, cross-district denial, permission revocation.');
  }catch(e){console.error('NEXT TEST SERVER DIAGNOSTIC:',recent);throw e;}
 }
 try{await main()}finally{
