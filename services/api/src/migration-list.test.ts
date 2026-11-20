@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {migrations,legacyDraftMigrations} from './migration-list.js';
+import {resolvedDatabaseUrl} from './db.js';
 const before=(first:string,last:string)=>{
  const a=migrations.indexOf(first as typeof migrations[number]),b=migrations.indexOf(last as typeof migrations[number]);
  assert.ok(a>=0&&b>=0&&a<b,`${first} must precede ${last}`);
@@ -57,4 +58,24 @@ test('region and verified-session schema stays deny-by-default',async()=>{
  assert.match(await read('028_admin_territory_revocation_audit.sql'),/ADD COLUMN IF NOT EXISTS revoked_by/);
  assert.match(await read('029_partner_profile_details.sql'),/partners_contact_details_valid/);
  assert.match(await read('030_driver_vehicle_media.sql'),/CREATE TABLE IF NOT EXISTS driver_vehicle_media/);
+});
+
+test('migrations and web admin target the same named database without leaking credentials',()=>{
+ const originalUrl=process.env.DATABASE_URL;
+ const originalName=process.env.BQ_DATABASE_NAME;
+ try {
+  process.env.DATABASE_URL='postgresql://user:private-secret@db.example.test:5432/neondb?sslmode=require';
+  process.env.BQ_DATABASE_NAME='birqadam';
+  const target=new URL(resolvedDatabaseUrl());
+  assert.equal(target.pathname,'/birqadam');
+  assert.equal(target.host,'db.example.test:5432');
+  assert.equal(target.searchParams.get('sslmode'),'require');
+  process.env.BQ_DATABASE_NAME='invalid/name';
+  assert.throws(()=>resolvedDatabaseUrl(),/Invalid BQ_DATABASE_NAME/);
+  delete process.env.BQ_DATABASE_NAME;
+  assert.equal(new URL(resolvedDatabaseUrl()).pathname,'/neondb');
+ } finally {
+  if(originalUrl===undefined)delete process.env.DATABASE_URL;else process.env.DATABASE_URL=originalUrl;
+  if(originalName===undefined)delete process.env.BQ_DATABASE_NAME;else process.env.BQ_DATABASE_NAME=originalName;
+ }
 });
