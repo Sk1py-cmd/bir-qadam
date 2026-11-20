@@ -17,7 +17,15 @@ export async function GET(request:NextRequest){
   const data=await pool().query(`SELECT p.id,p.name,p.kind,p.service_category AS category,p.city,(to_jsonb(p)->>'region_code') AS "regionCode",p.address,p.description,p.district_code AS "districtCode",
     p.contact_name AS "contactName",p.working_hours AS "workingHours",p.landmark,
     p.website_url AS "websiteUrl",p.telegram_url AS "telegramUrl",p.store_categories AS "storeCategories",p.photo_url AS "photoUrl",p.public_phone AS "publicPhone",p.is_active AS active,
-    u.phone AS "ownerPhone",p.created_at AS "createdAt"
+    u.phone AS "ownerPhone",p.created_at AS "createdAt",
+    (SELECT '/api/admin/partners/'||p.id::text||'/media/'||m.id::text
+     FROM partner_media m WHERE m.partner_id=p.id AND m.role='logo'
+     ORDER BY m.position LIMIT 1) AS "logoUrl",
+    (SELECT '/api/admin/partners/'||p.id::text||'/media/'||m.id::text
+     FROM partner_media m WHERE m.partner_id=p.id AND m.role='cover'
+     ORDER BY m.position LIMIT 1) AS "coverUrl",
+    (SELECT count(*)::int FROM partner_media m
+     WHERE m.partner_id=p.id AND m.role='gallery') AS "galleryCount"
     FROM partners p JOIN users u ON u.id=p.owner_id
     WHERE ($1::boolean OR EXISTS(SELECT 1 FROM admin_territory_assignments t
      WHERE t.admin_id=$2 AND t.revoked_at IS NULL AND t.can_manage_partners=true
