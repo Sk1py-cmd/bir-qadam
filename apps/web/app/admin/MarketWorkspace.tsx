@@ -353,7 +353,11 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
          <span className="bq-market-partner-logo">
           {(row as Partner).logoUrl?<img src={(row as Partner).logoUrl!} alt="" loading="lazy"/>:<Handshake size={19}/>}
          </span>
-        </div>:<div className="bq-market-row-icon"><Megaphone size={21}/></div>}
+        </div>:<div className="bq-market-ad-visual">
+         {(row as Ad).photos?.[0]?.url?<img src={(row as Ad).photos![0].url} alt="" loading="lazy"/>:
+          <Megaphone size={25}/>}
+         <span className="bq-market-ad-count">{(row as Ad).photos?.length??0}/6</span>
+        </div>}
        <div className="bq-market-row-copy"><strong>{title}</strong>
         <small>{isPartner?(()=>{const record=row as Partner;const place=UZ_PLACES.find(p=>p.region===record.regionCode&&p.uz===record.city);
          return (record.regionCode?regionLabel(record.regionCode,locale)+' · ':'')+(place?placeLabel(place,locale):record.city);
@@ -365,8 +369,8 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
          <span>{(row as Ad).photos?.length??0}/6 {t('photos')}</span>
         </div>}
         {!isPartner&&Boolean((row as Ad).photos?.length)&&<div className="bq-admin-ad-photos" aria-label={t('photos')}>
-         {(row as Ad).photos!.map(photo=><a href={photo.url} key={photo.id} target="_blank" rel="noopener noreferrer" aria-label={t('photos')}>
-          <img src={photo.url} alt={t('photos')} loading="lazy"/>
+         {(row as Ad).photos!.slice(1).map((photo,i)=><a href={photo.url} key={photo.id} target="_blank" rel="noopener noreferrer" aria-label={t('photos')+' '+(i+2)}>
+          <img src={photo.url} alt={title+' · '+(i+2)} loading="lazy"/>
          </a>)}
         </div>}
         {isPartner&&<small>{label((row as Partner).category)} · {(row as Partner).ownerPhone}</small>}
