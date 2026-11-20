@@ -35,6 +35,23 @@ export async function allowedAdminRegions(
  return result.rows.map((row:{region_code:string})=>row.region_code);
 }
 
+// Keep a shared lock on the exact active assignment until the caller commits.
+// A concurrent Super Admin revocation cannot slip between authorization and
+// a privileged write. This helper MUST be called inside a DB transaction.
+export async function holdAdminTerritoryPermission(
+ db:DB,admin:AdminIdentity,permission:AdminScopePermission,region:string|null,district:string|null
+):Promise<boolean>{
+ if(admin.role==='super_admin')return true;
+ if(!region)return false;
+ const column=permission==='partners'?'can_manage_partners':'can_review_applications';
+ const granted=await db.query(
+  `SELECT 1 FROM admin_territory_assignments
+    WHERE admin_id=$1 AND revoked_at IS NULL AND ${column}=true
+      AND region_code=$2 AND (district_code IS NULL OR district_code=$3)
+    FOR SHARE`,[admin.id,region,district]);
+ return Boolean(granted.rowCount);
+}
+
 export async function canManagePartner(admin:AdminIdentity,partnerId:string,db:DB=pool()):Promise<boolean>{
  if(admin.role==='super_admin')return true;
  const result=await db.query(
