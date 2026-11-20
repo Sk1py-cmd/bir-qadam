@@ -160,6 +160,68 @@ async function main(){
    method:'PUT',headers:{Origin:base,'X-BQ-Admin':'1',Cookie:pop.cookie},body:excessive
   });
   assert.equal(seventh.status,400,'Partner editor must reject more than 6 gallery photos');
+  // Classifier staff operations are Super Admin only, and customer-facing
+  // visibility is never enabled by these disposable HTTP tests.
+  const listing={
+   title:'QA gently used furniture',description:'A genuine sample item for private review only.',
+   category:'items',city:'Namangan',phone:'+998000000055',price:185000
+  };
+  await request('/api/admin/classifieds',403,{cookie:pop.cookie,method:'POST',body:listing});
+  const createdAd=await request('/api/admin/classifieds',201,
+   {cookie:ownerCookie,method:'POST',body:listing});
+  const adId=createdAd.data.id;
+  assert.ok(adId);
+  const beforeAd=(await request('/api/admin/classifieds',200,{cookie:ownerCookie})).data.data;
+  assert.equal(beforeAd.find(x=>x.id===adId)?.status,'pending');
+  await request('/api/admin/classifieds/'+adId,403,
+   {cookie:pop.cookie,method:'PUT',body:listing});
+  await request('/api/admin/classifieds/'+adId,200,
+   {cookie:ownerCookie,method:'PATCH',body:{status:'approved'}});
+  const unchangedAd=await request('/api/admin/classifieds/'+adId,200,
+   {cookie:ownerCookie,method:'PUT',body:listing});
+  assert.equal(unchangedAd.data.unchanged,true);
+  assert.equal(unchangedAd.data.status,'approved','No-op save should keep approval');
+  const updatedAd=await request('/api/admin/classifieds/'+adId,200,
+   {cookie:ownerCookie,method:'PUT',body:{...listing,price:210000}});
+  assert.equal(updatedAd.data.unchanged,false);
+  assert.equal(updatedAd.data.status,'pending','Edited listing must return to review');
+  await request('/api/admin/classifieds/'+adId,200,
+   {cookie:ownerCookie,method:'PATCH',body:{status:'approved'}});
+  // Admin image uploads go one file at a time and do not grant publication.
+  const addAdImage=async()=>{
+   const form=new FormData();
+   form.append('photo',new File([png],'listing.png',{type:'image/png'}));
+   return fetch(base+'/api/admin/classifieds/'+adId+'/media',{
+    method:'POST',headers:{Origin:base,'X-BQ-Admin':'1',Cookie:ownerCookie},body:form});
+  };
+  for(let i=0;i<6;i++){
+   const response=await addAdImage();
+   const data=await response.json().catch(()=>null);
+   assert.equal(response.status,200,'Add private ad photo '+i+': '+JSON.stringify(data));
+  }
+  const photos=(await request('/api/admin/classifieds/'+adId+'/media',200,
+   {cookie:ownerCookie})).data.data;
+  assert.equal(photos.length,6);
+  const photoBytes=await fetch(base+photos[0].url,{headers:{Cookie:ownerCookie}});
+  assert.equal(photoBytes.status,200);
+  assert.equal(photoBytes.headers.get('content-type'),'image/png');
+  const noDistrictAccess=await fetch(base+photos[0].url,{headers:{Cookie:pop.cookie}});
+  assert.equal(noDistrictAccess.status,403,'Regional admin must never view central classifieds photos');
+  const seventhAd=await addAdImage();
+  assert.equal(seventhAd.status,409,'More than six admin photos must be rejected');
+  const unreviewedAd=(await request('/api/admin/classifieds',200,
+   {cookie:ownerCookie})).data.data.find(x=>x.id===adId);
+  assert.equal(unreviewedAd.status,'pending');
+  assert.equal(unreviewedAd.photos.length,6);
+  await request('/api/admin/classifieds/'+adId+'/media/'+photos[2].id,200,
+   {cookie:ownerCookie,method:'DELETE'});
+  const reduced=(await request('/api/admin/classifieds/'+adId+'/media',200,
+   {cookie:ownerCookie})).data.data;
+  assert.deepEqual(reduced.map(p=>p.position),[0,1,2,3,4]);
+  assert.equal((await addAdImage()).status,200,'Readding sixth photo after delete should work');
+  const fullAgain=(await request('/api/admin/classifieds/'+adId+'/media',200,
+   {cookie:ownerCookie})).data.data;
+  assert.equal(fullAgain.length,6);
   const access=(await request('/api/admin/access',200,{cookie:ownerCookie})).data;
   const grant=access.assignments.find(x=>x.adminId===pop.id);
   assert.ok(grant?.id,'Pop assignment missing');
@@ -172,7 +234,7 @@ async function main(){
   const reviewerAfter=(await request('/api/admin/applications',200,{cookie:reviewer.cookie})).data.data;
   assert.equal(reviewerAfter.length,1);
   assert.equal(reviewerAfter[0].canPublish,false);
-  console.log('PASS: HTTP login, role separation, public applications, partner publishing, 6 uploaded gallery images, private media isolation, cross-district denial and permission revocation.');
+  console.log('PASS: HTTP admin role separation, partner publishing/private gallery, classified edits, approved no-op preservation, renewed moderation, 6-photo uploads/removals, forbidden seventh photo and district access revocation.');
  }catch(e){console.error('NEXT TEST SERVER DIAGNOSTIC:',recent);throw e;}
 }
 try{await main()}finally{
