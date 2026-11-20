@@ -98,6 +98,32 @@ const classifiedAST=ts.createSourceFile('classified-edits.ts',classifiedEditor,t
 assert.equal(classifiedAST.parseDiagnostics.length,0,'Classified edit API syntax invalid');
 console.log('PASS: editable classified dossiers, six-photo moderation and protected staff-only audit.');
 
+// Real photo selection is available on phones and desktop, without URL fields.
+const [driverUi,driverPhotoRoute,driverListRoute,driverMigration,driverManifest]=await Promise.all([
+ read('app/admin/drivers/AdminDrivers.tsx'),
+ read('app/api/admin/drivers/[id]/photo/route.ts'),
+ read('app/api/admin/drivers/route.ts'),
+ read('../../services/api/sql/030_driver_vehicle_media.sql'),
+ read('../../services/api/src/migration-list.ts')
+]);
+assert.ok(!market.includes("type=\"url\" placeholder=\"https://…\""),'Partner editor must not require pasted image URLs');
+assert.ok(market.includes('MediaPicker title={t(\'partnerPhotoLogo\')}'),'Partner form needs direct device logo picker');
+assert.ok(!market.includes("{!editing&&<div className=\"bq-market-full bq-market-staged-photos\""),'Editing partners must also allow local photo selection');
+assert.ok(driverManifest.includes('030_driver_vehicle_media.sql'),'Car photo migration not registered');
+assert.ok(driverMigration.includes('driver_vehicle_media')&&driverMigration.includes('REFERENCES drivers(id)'),'Vehicle photo storage missing');
+for(const token of ['MediaPicker','vehicleFiles','existingVehiclePhotoUrl','carPhoto','removeVehiclePhoto','vehiclePhotoUrl']){
+ assert.ok(driverUi.includes(token),'Driver device photo UI missing '+token);
+}
+for(const token of ['adminFromToken(','admin.role!==\'super_admin\'','csrfSafe','validateImage','FOR UPDATE','driver_audit_events','export async function GET','export async function PUT','export async function DELETE']){
+ assert.ok(driverPhotoRoute.includes(token),'Private vehicle photo endpoint missing '+token);
+}
+assert.ok(driverListRoute.includes("to_regclass('public.driver_vehicle_media')"),'Driver listing must remain readable until media migration');
+for(const [name,source] of [['AdminDrivers.tsx',driverUi],['vehicle-photo-route.ts',driverPhotoRoute]]){
+ const ast=ts.createSourceFile(name,source,ts.ScriptTarget.Latest,true,name.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
+ assert.equal(ast.parseDiagnostics.length,0,name+' syntax errors');
+}
+console.log('PASS: direct partner device upload, driver photo form, secure private storage and migration compatibility.');
+
 const dashboardCss=await read('app/admin/admin-dashboard.css');
 const territoryFrameCss=await read('app/admin/admin-mobile-frame.css');
 assert.match(dash,/bq-console-quick-settings/,'Settings must remain visible at the top of dashboard sidebar');
