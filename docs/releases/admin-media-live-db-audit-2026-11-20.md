@@ -114,3 +114,24 @@ Executed controlled, cleanup-on-success PL/pgSQL tests directly on *real Neon Po
 **Boundary of evidence:** These are SQL-backed authorization/constraint tests, *not an actual browser/HTTP login using a real PG18 connection*. Next.js route-level HTTP tests still only run against disposable PGlite. GitHub Actions hosted PostgreSQL/browser jobs remain blocked by account billing controls.
 
 **Security requirement for any subsequent online QA deployment:** This restored copy includes production-origin credential hashes and 14 cloned session records. Do **not** expose this copied database to a publicly accessible Vercel preview or share privileged connection strings. Build a clean synthetic-data QA database/branch with separate temporary test credentials and no cloned valid sessions, plus deployment protection, before doing real HTTP/browser tests. The branch is not currently wired to preview Vercel and no secret was copied into Vercel.
+
+
+## Synthetic QA database and protected preview smoke (20 November 2026)
+
+**New, fully isolated synthetic database created and migrated:**
+- Parent Neon project: `bir-qadam-db` (`soft-forest-15001658`), non-default QA branch `br-gentle-frog-bbte15c2`, not production `main`.
+- **Database:** `bq_pr18_synthetic_qa` (new/empty before migration). All **29 canonical SQL migrations** applied transactionally from migration 001 onward. This database is separate from the snapshot-restored `neondb` and does **not** contain its users/sessions.
+- **Seed:** one *synthetic* test Super Admin `qa_pr18_owner` with independently generated salted scrypt password hash, no other users, no admin sessions, zero partners/drivers. Password is intentionally **not recorded in GitHub**.
+- **Least privilege:** dedicated `bq_pr18_qa_app` Postgres role with `read_write` restricted to `bq_pr18_synthetic_qa`; verified CONNECT, public schema USAGE and DML on users, admin sessions and driver vehicle media.
+- **Secrets:** branch-specific Vercel Preview `DATABASE_URL` stored as encrypted variable, and `BQ_DATABASE_NAME=bq_pr18_synthetic_qa`; both **only** for Git ref `fix/admin-unified-access-market-media`. Neither production environment variables nor `main` were altered.
+
+**Protected Vercel smoke:**
+- New READY preview at `https://bir-qadam-ihqtrecbe-sk1py-cmds-projects.vercel.app` (PR commit `92d7e8ea0c487c29e784f37a8c1e940f88a705c2`).
+- Vercel project has SSO deployment protection enabled on previews (`ssoProtection.enabled=true`, `deploymentType=all_except_custom_domains`).
+- Protected preview `GET /admin/login` returned **200 HTML**. Authenticated preview fetch `GET /api/market/partners?kind=store` returned **200 JSON** `{"data":[],"has_more":false}`. This confirms Next.js can query the real isolated PostgreSQL through its deployment connection.
+- Full **POST /api/admin/session**, vehicle create/photo upload via HTTP, and real mobile-browser interactions remain **NOT EXECUTED** with this live PG connection; the available remote execution pathway rejected an attempt requiring credential-bearing web requests. The ephemeral sandbox session was immediately **stopped** to avoid extra resource usage. SQL-level real PG18 security/media tests and disposable-PGlite HTTP tests remain green and distinct.
+- GitHub Actions still fails before executing jobs due to account billing controls; no release authorization or merge.
+
+**Production cross-check:** original Neon `neondb` on default branch still has 21 migration history rows and no `driver_vehicle_media` table. Production app domain and `main` remain unchanged. Existing manual Neon snapshot retained.
+
+**Release gate:** complete real-PG authenticated HTTP and browser workflow in a secure execution environment, restore CI, then obtain explicit controlled production migration/deploy approval. Do not copy synthetic credentials into a production project/environment or turn on payments.
