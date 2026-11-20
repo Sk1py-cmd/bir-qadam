@@ -18,6 +18,7 @@ const words={
  error:{ru:'Не удалось сохранить. Попробуйте ещё раз.',uz:'Saqlab bo‘lmadi. Qayta urinib ko‘ring.',en:'Could not save. Try again.'},
  limit:{ru:'Предел новых фото — 3,2 МБ всего.',uz:'Yangi suratlar jami 3,2 MB gacha.',en:'New photos max 3.2 MB total.'},
  empty:{ru:'Фото пока нет',uz:'Hozircha surat yo‘q',en:'No photos yet'},
+ replaceNote:{ru:'Новый логотип или обложка заменит старую фотографию.',uz:'Yangi logotip yoki muqova avvalgi suratni almashtiradi.',en:'Uploading a new logo or cover replaces the previous photo.'},
  unchanged:{ru:'Нет изменений для сохранения.',uz:'Saqlash uchun o‘zgarish yo‘q.',en:'No changes to save.'}
 } as const;
 export default function PartnerMedia({id,name,onClose,onSaved,initialFiles}:{id:string;name:string;onClose:()=>void;onSaved:()=>void;initialFiles?:{logo:File[];cover:File[];gallery:File[]}}){
@@ -53,8 +54,8 @@ export default function PartnerMedia({id,name,onClose,onSaved,initialFiles}:{id:
    if([...logo,...cover,...gallery].reduce((n,f)=>n+f.size,0)>3355443)throw Error('limit');
    const data=new FormData();
    const ordered={
-    logo:[...existing.filter(x=>x.role==='logo').map(x=>x.id),...logo.map((_,i)=>'new:logo:'+i)],
-    cover:[...existing.filter(x=>x.role==='cover').map(x=>x.id),...cover.map((_,i)=>'new:cover:'+i)],
+    logo:[...(logo.length?[]:existing.filter(x=>x.role==='logo').map(x=>x.id)),...logo.map((_,i)=>'new:logo:'+i)],
+    cover:[...(cover.length?[]:existing.filter(x=>x.role==='cover').map(x=>x.id)),...cover.map((_,i)=>'new:cover:'+i)],
     gallery:[...existing.filter(x=>x.role==='gallery').map(x=>x.id),...gallery.map((_,i)=>'new:gallery:'+i)]
    };
    if(ordered.logo.length>1||ordered.cover.length>1||ordered.gallery.length>6)throw Error('limit');
@@ -80,7 +81,7 @@ export default function PartnerMedia({id,name,onClose,onSaved,initialFiles}:{id:
      <button type="button" aria-label={t('remove')} onClick={()=>remove(p.id)}><Trash2 size={15}/></button>
     </div>
    </div>)}</div>}
-   <MediaPicker title={t(role)} max={Math.max(0,max-current.length)} files={files} onChange={onChange} locale={locale} compact/>
+   <MediaPicker title={t(role)} max={role==='gallery'?Math.max(0,max-current.length):1} files={files} onChange={onChange} locale={locale} compact/>
   </div>;
  };
  return <div className="bq-market-overlay" onPointerDown={e=>{if(e.target===e.currentTarget&&!busy)onClose()}}>
@@ -89,6 +90,7 @@ export default function PartnerMedia({id,name,onClose,onSaved,initialFiles}:{id:
     <button type="button" onClick={onClose} disabled={busy} aria-label={t('cancel')}><X size={19}/></button></div>
    <div className="bq-offers-body">
     <p className="bq-market-notice"><ShieldCheck size={18}/>{t('warning')}</p>
+    <p className="bq-market-form-hint">{t('replaceNote')}</p>
     {loading?<p>…</p>:<>
      {photoGroup('logo',logo,setLogo,1)}
      {photoGroup('cover',cover,setCover,1)}
