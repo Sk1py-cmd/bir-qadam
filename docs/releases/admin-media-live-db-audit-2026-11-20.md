@@ -64,3 +64,37 @@ This reduces existing-data constraint risk, **but does not prove migration succe
 Neon metadata: default database branch `br-tiny-wave-bby1b8yw` and eight existing branches overall. In November 2026, the public [Neon pricing page](https://neon.com/pricing) indicates Free includes 10 branches and one snapshot, while Launch/Scale charge snapshot storage approximately $0.09 per GB-month. Main branch reported logical size approximately 41.5 MB (not necessarily the exact billable snapshot size). The account-specific organization plan could **not** be retrieved via the available provider actions, so a precise dollar charge cannot be guaranteed. No new snapshot or branch was created by this follow-up review.
 
 **Next action when plan/cost is approved:** Create one named recovery snapshot of default branch before schema tests. Restore it into one isolated, explicitly named QA branch, run 018/019/021/022/023/024/025 and 030 there in canonical order, and inspect the schema and protected app flows. Do not apply changes to `main`. Verify snapshot restore and expiry details before declaring backup complete.
+
+
+## Snapshot and restored-branch schema exercise (20 November 2026)
+
+The existing Neon organization plan was confirmed **Free** in the Neon Console UI. The [Neon pricing table](https://neon.com/pricing) includes one snapshot and up to 10 branches per project on Free. There had been no snapshots, and the original project had eight branches before this exercise.
+
+**Backup snapshot created and verified in Neon:**
+- Snapshot name: `bir-qadam-pre-pr18-backup-2026-11-20`
+- Snapshot ID: `snap-sweet-sky-bblcrxdg`
+- Original production branch: `main` (`br-tiny-wave-bby1b8yw`)
+- Created at 2026-11-20T15:53:11Z.
+- Neon snapshot listing confirms the snapshot exists.
+
+**Isolated snapshot restoration (never finalized onto production):**
+- QA branch name: `qa-pr18-from-snapshot-2026-11-20`
+- QA branch ID: `br-gentle-frog-bbte15c2`.
+- Created by `restore_snapshot(finalize=false)`, so the production branch was not replaced.
+- Initial QA migration count was 21, matching the original source branch.
+
+**Missing migration trial: PASS, isolated QA branch only.** Used Neon transactional SQL execution in canonical order; each migration and its history entry was committed as a single transaction:
+1. `018_customer_checkout_foundation.sql` — PASS (16 SQL statements + history record)
+2. `019_partner_portal_sessions.sql` — PASS
+3. `021_city_rides.sql` — PASS
+4. `022_courier_delivery_foundation.sql` — PASS
+5. `023_customer_classifieds_foundation.sql` — PASS
+6. `024_classified_ad_photos.sql` — PASS
+7. `025_classified_ten_photos.sql` — PASS
+8. `030_driver_vehicle_media.sql` — PASS
+
+**Post-test verification:** QA reports **29** applied migration records; tables `customer_sessions`, `partner_sessions`, `city_rides`, `courier_accounts`, `classified_ad_media`, `driver_vehicle_media` exist. Both the classifieds status check and order-item source check are installed and validated.
+
+**Production remains unchanged:** live `neondb` still reports **21** migration records and no `driver_vehicle_media` table. No rows, passwords, application runtime flags, payments, or `main` GitHub branch were modified.
+
+**Still needed before production release:** the snapshot has not yet been restored as a complete application running with a browser and Postgres-backed super-admin sign-in; GitHub-hosted CI is blocked by billing. Independently verify the production database connection endpoint without revealing its secret. Obtain explicit authorization for a controlled application/database release, with a restore drill and rollback plan. Maintain the snapshot; do not delete it during cleanup.
