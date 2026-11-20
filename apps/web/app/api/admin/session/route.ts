@@ -78,7 +78,13 @@ export async function POST(request:NextRequest){
   const response=NextResponse.json({ok:true},{headers:{'Cache-Control':'no-store'}});
   response.cookies.set(sessionCookie(token));
   return response;
- }catch{return problem(503,'Database unavailable');}
+ }catch(error){
+  if(process.env.BQ_ISOLATED_E2E==='1'&&process.env.NODE_ENV!=='production'){
+   const detail=error as {name?:string;code?:string;message?:string};
+   console.error('ISOLATED_ADMIN_AUTH_DB_FAILURE',{name:detail.name,code:detail.code,message:detail.message});
+  }
+  return problem(503,'Database unavailable');
+ }
 }
 
 export async function DELETE(request:NextRequest){
