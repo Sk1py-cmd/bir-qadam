@@ -147,7 +147,8 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
  const active=(href:string)=>pathname===href||(href!=='/admin'&&pathname.startsWith(href+'/'));
  // Dashboard owns its own sidebar. Every other authenticated admin page gets
  // this same persistent navigation so switching sections never "loses" the menu.
- const sectionPage=!isPublic&&pathname!=='/admin';
+ // The drivers workspace renders its own full-height sidebar; avoid nesting a second one.
+ const sectionPage=!isPublic&&pathname!=='/admin'&&!pathname.startsWith('/admin/drivers');
  const sideLinks=capabilities?[
   {href:'/admin',label:t.home,Icon:Home,show:true},
   {href:'/admin/partners',label:t.partners,Icon:Handshake,show:capabilities.canManagePartners},
