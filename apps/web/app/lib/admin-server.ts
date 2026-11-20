@@ -30,7 +30,7 @@ export function pool(){
    connectionString=connectionUrl.toString();
   }
   globalDb.bqAdminPool=new Pool({
-   connectionString,max:5,
+   connectionString,max:process.env.BQ_ISOLATED_E2E==='1'?1:5,
    idleTimeoutMillis:30000,connectionTimeoutMillis:7000
   });
  }
