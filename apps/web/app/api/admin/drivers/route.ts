@@ -23,7 +23,7 @@ export async function GET(request:NextRequest){
    "CASE WHEN EXISTS (SELECT 1 FROM driver_vehicle_media m WHERE m.driver_id=d.id) THEN '/api/admin/drivers/'||d.id::text||'/photo' ELSE NULL END":
    'NULL::text';
   const result=await pool().query(select(photo)+' ORDER BY created_at DESC LIMIT 200');
-  return NextResponse.json({data:result.rows},{headers:{'Cache-Control':'no-store'}});
+  return NextResponse.json({data:result.rows,vehiclePhotosEnabled:mediaReady.rows[0]?.ready===true},{headers:{'Cache-Control':'no-store'}});
  }catch{return fail(503,'Database unavailable');}
 }
 export async function POST(request:NextRequest){
