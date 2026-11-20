@@ -174,6 +174,8 @@ async function main(){
   const initialDriver=(await request('/api/admin/drivers',200,
    {cookie:ownerCookie})).data.data.find(row=>row.id===driverId);
   assert.equal(initialDriver.active,false,'New driver must start disabled');
+  const mediaCapability=(await request('/api/admin/drivers',200,{cookie:ownerCookie})).data;
+  assert.equal(mediaCapability.vehiclePhotosEnabled,true,'Schema migration must enable vehicle uploads');
   assert.equal(initialDriver.vehiclePhotoUrl,null);
   const driverPhotoPath='/api/admin/drivers/'+driverId+'/photo';
   const imageForm=new FormData();
@@ -205,6 +207,12 @@ async function main(){
   const driverAfterDeletion=(await request('/api/admin/drivers',200,
    {cookie:ownerCookie})).data.data.find(row=>row.id===driverId);
   assert.equal(driverAfterDeletion.active,false);
+  // Simulate an older production database on this disposable instance only.
+  // Driver pages must remain operational, with uploads disabled, until migration.
+  await db.exec('DROP TABLE driver_vehicle_media');
+  const legacyDrivers=(await request('/api/admin/drivers',200,{cookie:ownerCookie})).data;
+  assert.equal(legacyDrivers.vehiclePhotosEnabled,false,'Pre-migration UI must hide vehicle photo upload');
+  assert.equal(legacyDrivers.data.find(row=>row.id===driverId)?.vehiclePhotoUrl,null);
   // Classifier staff operations are Super Admin only, and customer-facing
   // visibility is never enabled by these disposable HTTP tests.
   const listing={
