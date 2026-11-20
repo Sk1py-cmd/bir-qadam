@@ -6,7 +6,7 @@ import {useLanguage} from '../components/Language';
 import {UZ_REGIONS,UZ_PLACES,placeLabel} from '../lib/uzbekistan-locations';
 import './applications.css';
 
-type Application={id:string;name:string;contactName:string;phone:string;kind:string;category:string;city:string;regionCode:string|null;districtCode:string|null;address:string;description:string;status:'pending'|'approved'|'rejected';note:string|null;createdAt:string;reviewedAt:string|null;partnerId:string|null;isPublished:boolean;hasPhoto:boolean;media:{id:string;role:'logo'|'cover'|'gallery';position:number}[]};
+type Application={id:string;name:string;contactName:string;phone:string;kind:string;category:string;city:string;regionCode:string|null;districtCode:string|null;address:string;description:string;status:'pending'|'approved'|'rejected';note:string|null;createdAt:string;reviewedAt:string|null;partnerId:string|null;isPublished:boolean;canPublish:boolean;hasPhoto:boolean;media:{id:string;role:'logo'|'cover'|'gallery';position:number}[]};
 const copy={
  title:{ru:'Заявки партнёров',uz:'Hamkorlik arizalari',en:'Partner applications'},
  subtitle:{ru:'Проверяйте новые заявки перед подключением компаний и специалистов.',uz:'Korxona va mutaxassislarni ulashdan oldin arizalarni tekshiring.',en:'Review new applications before onboarding businesses and professionals.'},
@@ -56,6 +56,7 @@ const copy={
  cafe:{ru:'Кафе',uz:'Kafe',en:'Café'},
  search:{ru:'Поиск по названию, городу или телефону',uz:'Nomi, shahar yoki telefon bo‘yicha qidirish',en:'Search by name, city or phone'},
  publish:{ru:'Опубликовать партнёра',uz:'Hamkorni e’lon qilish',en:'Publish partner'},
+ publishRestricted:{ru:'Публикация доступна только администратору с правом управления партнёрами в этом районе.',uz:'Nashr qilish huquqi faqat shu tumandagi hamkorlarni boshqaruvchi administratorga berilgan.',en:'Publishing requires permission to manage partners in this district.'},
  published:{ru:'Опубликован в каталоге',uz:'Katalogda e’lon qilingan',en:'Published in catalog'},
  unpublished:{ru:'Ожидает публикации',uz:'E’lon qilinishini kutmoqda',en:'Awaiting publication'},
  publishConfirm:{ru:'Опубликовать этого партнёра в открытом каталоге BIR QADAM?',uz:'Bu hamkorni BIR QADAM ochiq katalogida e’lon qilasizmi?',en:'Publish this partner in the public BIR QADAM catalog?'},
@@ -102,7 +103,7 @@ export default function ApplicationsBoard({preview=false}:{preview?:boolean}){
   [x.name,x.contactName,x.phone,x.city,x.category].join(' ').toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())),[rows,filter,search]);
  const fmt=(d:string)=>new Intl.DateTimeFormat(locale==='ru'?'ru-RU':locale==='en'?'en-US':'uz-UZ',{timeZone:'Asia/Tashkent',day:'2-digit',month:'short',year:'numeric'}).format(new Date(d));
  const publish=async()=>{
-  if(!selected?.partnerId||selected.status!=='approved'||selected.isPublished||busy||preview)return;
+  if(!selected?.partnerId||selected.status!=='approved'||selected.isPublished||!selected.canPublish||busy||preview)return;
   if(!window.confirm(t('publishConfirm')))return;
   setBusy(true);setError('');
   try{
@@ -167,8 +168,9 @@ export default function ApplicationsBoard({preview=false}:{preview?:boolean}){
      {selected.status==='approved'&&selected.partnerId&&<div className="bq-appreview-publication">
       <p><ShieldCheck size={17}/>{t(selected.isPublished?'published':'unpublished')}</p>
       {selected.isPublished?<Link href={'/market/partners/'+selected.partnerId} target="_blank" rel="noopener noreferrer"><ExternalLink size={16}/>{t('viewPublic')}</Link>:
-       <button type="button" disabled={busy} onClick={publish}><Check size={16}/>{t('publish')}</button>}
-      <Link href="/admin/partners"><Handshake size={16}/>{t('managePartner')}</Link>
+       selected.canPublish?<button type="button" disabled={busy} onClick={publish}><Check size={16}/>{t('publish')}</button>:
+       <p role="note">{t('publishRestricted')}</p>}
+      {selected.canPublish&&<Link href="/admin/partners"><Handshake size={16}/>{t('managePartner')}</Link>}
      </div>}
      {error&&<p role="alert" className="bq-appreview-error">{t('error')}</p>}
      <p className="bq-appreview-reminder"><ShieldCheck size={16}/>{t('important')}</p>
