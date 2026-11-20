@@ -11,7 +11,7 @@ import PartnerMedia from './PartnerMedia';
 import AdminAdMedia from './AdminAdMedia';
 import MediaPicker from '../components/MediaPicker';
 
-type Partner={id:string;name:string;kind:string;category:string;storeCategories?:StoreCategory[];city:string;regionCode:string|null;districtCode:string|null;address:string|null;active:boolean;ownerPhone:string;description:string;photoUrl:string|null;publicPhone:string|null;contactName:string|null;workingHours:string|null;landmark:string|null;websiteUrl:string|null;telegramUrl:string|null;createdAt:string};
+type Partner={id:string;name:string;kind:string;category:string;logoUrl?:string|null;coverUrl?:string|null;galleryCount?:number;storeCategories?:StoreCategory[];city:string;regionCode:string|null;districtCode:string|null;address:string|null;active:boolean;ownerPhone:string;description:string;photoUrl:string|null;publicPhone:string|null;contactName:string|null;workingHours:string|null;landmark:string|null;websiteUrl:string|null;telegramUrl:string|null;createdAt:string};
 type Ad={id:string;title:string;description:string;category:string;city:string;phone:string;price:string|null;status:'pending'|'approved'|'rejected'|'closed';createdAt:string;photos?:{id:string;url:string}[]};
 type Kind='partners'|'classifieds';
 type PForm={name:string;ownerPhone:string;kind:string;category:string;storeCategories:StoreCategory[];city:string;regionCode:string;districtCode:string;address:string;description:string;photoUrl:string;publicPhone:string;contactName:string;workingHours:string;landmark:string;websiteUrl:string;telegramUrl:string};
@@ -34,7 +34,11 @@ const words={
  edit:{ru:'Редактировать',uz:'Tahrirlash',en:'Edit'},
  save:{ru:'Сохранить',uz:'Saqlash',en:'Save'},
  cancel:{ru:'Отмена',uz:'Bekor qilish',en:'Cancel'},
- search:{ru:'Поиск по названию или городу',uz:'Nomi yoki shahar bo‘yicha qidirish',en:'Search name or city'},
+ search:{ru:'Поиск по названию, телефону или городу',uz:'Nom, telefon yoki shahar bo‘yicha qidirish',en:'Search name, phone or city'},
+ allRegions:{ru:'Все области',uz:'Barcha viloyatlar',en:'All regions'},
+ allDistricts:{ru:'Все районы и города',uz:'Barcha tuman va shaharlar',en:'All districts and cities'},
+ districts:{ru:'Район / город',uz:'Tuman / shahar',en:'District / city'},
+ galleryCount:{ru:'Фото заведения',uz:'Muassasa suratlari',en:'Business photos'},
  all:{ru:'Все',uz:'Barchasi',en:'All'},
  active:{ru:'Активные',uz:'Faollar',en:'Active'},
  inactive:{ru:'Неактивные',uz:'Nofaollar',en:'Inactive'},
@@ -148,6 +152,8 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
  const [error,setError]=useState('');
  const [search,setSearch]=useState('');
  const [filter,setFilter]=useState('all');
+ const [regionFilter,setRegionFilter]=useState('');
+ const [districtFilter,setDistrictFilter]=useState('');
  const [formOpen,setFormOpen]=useState(false);
  const [editing,setEditing]=useState<string|null>(null);
  const [partner,setPartner]=useState<PForm>(initialPartner);
@@ -201,9 +207,16 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
 
  const filtered=useMemo(()=>records.filter(r=>{
   const status=isPartner?((r as Partner).active?'active':'inactive'):(r as Ad).status;
-  return(filter==='all'||filter===status)&&
-   [isPartner?(r as Partner).name:(r as Ad).title,r.city].join(' ').toLowerCase().includes(search.trim().toLowerCase());
- }),[records,filter,search,isPartner]);
+  if(filter!=='all'&&filter!==status)return false;
+  if(isPartner&&regionFilter&&(r as Partner).regionCode!==regionFilter)return false;
+  if(isPartner&&districtFilter&&(r as Partner).districtCode!==districtFilter)return false;
+  const p=r as Partner;
+  const place=UZ_PLACES.find(item=>item.id===p.districtCode);
+  const searchable=isPartner?[p.name,p.city,p.ownerPhone,p.publicPhone,p.contactName,p.address,
+   p.regionCode?regionLabel(p.regionCode,locale):'',place?placeLabel(place,locale):'']:
+   [(r as Ad).title,r.city,(r as Ad).phone,(r as Ad).category];
+  return searchable.filter(Boolean).join(' ').toLocaleLowerCase().includes(search.trim().toLocaleLowerCase());
+ }),[records,filter,search,isPartner,regionFilter,districtFilter,locale]);
  const approved=records.filter(r=>isPartner?(r as Partner).active:(r as Ad).status==='approved').length;
  const pending=records.filter(r=>isPartner?!(r as Partner).active:(r as Ad).status==='pending').length;
  const options=isPartner?['all','active','inactive']:['all','pending','approved','rejected','closed'];
@@ -294,7 +307,17 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
      <label><Search size={18}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t('search')} aria-label={t('search')}/></label>
      <button className="bq-market-refresh" type="button" disabled={preview||busy||loading} onClick={()=>{setLoading(true);load().catch(()=>setError('network')).finally(()=>setLoading(false))}}><ArrowRight size={17}/>{t('refresh')}</button>
     </div>
-    <div className="bq-market-filters" role="group" aria-label={t('category')}>
+    {isPartner&&<div className="bq-market-location-filters" role="group" aria-label={t('region')}>
+      <label>{t('region')}<select value={regionFilter} onChange={e=>{setRegionFilter(e.target.value);setDistrictFilter('')}}>
+       <option value="">{t('allRegions')}</option>
+       {UZ_REGIONS.map(region=><option key={region.id} value={region.id}>{region[locale]}</option>)}
+      </select></label>
+      <label>{t('districts')}<select value={districtFilter} disabled={!regionFilter} onChange={e=>setDistrictFilter(e.target.value)}>
+       <option value="">{t('allDistricts')}</option>
+       {UZ_PLACES.filter(place=>place.region===regionFilter).map(place=><option key={place.id} value={place.id}>{placeLabel(place,locale)}</option>)}
+      </select></label>
+     </div>}
+     <div className="bq-market-filters" role="group" aria-label={t('category')}>
      {options.map(f=><button type="button" key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{label(f)}</button>)}
     </div>
     {error&&!formOpen&&<p role="alert" className="bq-market-error">{t(error==='invalid'?'invalid':'network')}</p>}
@@ -304,7 +327,13 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
       const status=isPartner?(row as Partner).active?'active':'inactive':(row as Ad).status;
       const title=isPartner?(row as Partner).name:(row as Ad).title;
       return <article className="bq-market-row" key={row.id}>
-       <div className="bq-market-row-icon">{isPartner?<Handshake size={21}/>:<Megaphone size={21}/>}</div>
+       {isPartner?<div className="bq-market-partner-visual" aria-hidden="true">
+         {(row as Partner).coverUrl?<img className="bq-market-partner-cover" src={(row as Partner).coverUrl!} alt="" loading="lazy"/>:
+          <div className="bq-market-partner-cover-empty"><Handshake size={22}/></div>}
+         <span className="bq-market-partner-logo">
+          {(row as Partner).logoUrl?<img src={(row as Partner).logoUrl!} alt="" loading="lazy"/>:<Handshake size={19}/>}
+         </span>
+        </div>:<div className="bq-market-row-icon"><Megaphone size={21}/></div>}
        <div className="bq-market-row-copy"><strong>{title}</strong>
         <small>{isPartner?(()=>{const record=row as Partner;const place=UZ_PLACES.find(p=>p.region===record.regionCode&&p.uz===record.city);
          return (record.regionCode?regionLabel(record.regionCode,locale)+' · ':'')+(place?placeLabel(place,locale):record.city);
@@ -321,7 +350,8 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
          {(row as Partner).workingHours&&<span>{(row as Partner).workingHours}</span>}
          {(row as Partner).address&&<span>{(row as Partner).address}</span>}
          {(row as Partner).publicPhone&&<span>{(row as Partner).publicPhone}</span>}
-        </div>}
+         <span>{t('galleryCount')}: {Math.max(0,(row as Partner).galleryCount??0)}/6</span>
+        </div>
        </div>
        <div className="bq-market-row-actions">
         <span className={'bq-market-status is-'+status}>{label(status)}</span>
