@@ -203,3 +203,7 @@
  background:var(--mk-bg);padding:11px 13px;border:1px dashed var(--mk-border);border-radius:11px}
 .bq-market-sheet{max-width:100%;min-width:0}
 .bq-market-form-grid{min-width:0}
+
+/* Native option popups must remain readable in the dark admin theme. */
+.bq-market-form select{color-scheme:dark}
+.bq-market-form select option{background:#202529;color:#f4f7f8}
