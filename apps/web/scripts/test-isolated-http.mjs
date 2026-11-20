@@ -128,6 +128,38 @@ async function main(){
    {method:'PATCH',cookie:pop.cookie,body:{active:true}});
   const partner=(await request('/api/admin/partners',200,{cookie:pop.cookie})).data.data;
   assert.ok(partner.some(x=>x.id===partnerId));
+  // Upload six real gallery entries plus a logo and a cover through Next.js.
+  // All bytes live in the disposable database and must remain district-private.
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/HRAAAAAASUVORK5CYII=','base64');
+  const mediaForm=new FormData();
+  mediaForm.set('order',JSON.stringify({
+   logo:['new:logo:0'],cover:['new:cover:0'],
+   gallery:Array.from({length:6},(_,i)=>'new:gallery:'+i)
+  }));
+  for(const role of ['logo','cover'])mediaForm.append(role,new File([png],role+'.png',{type:'image/png'}));
+  for(let i=0;i<6;i++)mediaForm.append('gallery',new File([png],'gallery-'+i+'.png',{type:'image/png'}));
+  const upload=await fetch(base+'/api/admin/partners/'+partnerId+'/media',{
+   method:'PUT',headers:{Origin:base,'X-BQ-Admin':'1',Cookie:pop.cookie},body:mediaForm
+  });
+  const uploadData=await upload.json().catch(()=>null);
+  assert.equal(upload.status,200,'Partner image upload failed: '+JSON.stringify(uploadData));
+  const withImages=(await request('/api/admin/partners',200,{cookie:pop.cookie})).data.data.find(x=>x.id===partnerId);
+  assert.equal(withImages.galleryCount,6);
+  assert.ok(withImages.logoUrl?.endsWith('/media/'+withImages.logoUrl.split('/').at(-1)));
+  assert.ok(withImages.coverUrl?.includes('/media/'));
+  assert.equal(withImages.active,false,'Editing photos must return partner to moderation');
+  const ownerLogo=await fetch(base+withImages.logoUrl,{headers:{Cookie:pop.cookie}});
+  assert.equal(ownerLogo.status,200);
+  assert.equal(ownerLogo.headers.get('content-type'),'image/png');
+  const foreignLogo=await fetch(base+withImages.logoUrl,{headers:{Cookie:neighbor.cookie}});
+  assert.equal(foreignLogo.status,403,'Other district must not see private partner photos');
+  const excessive=new FormData();
+  excessive.set('order',JSON.stringify({logo:[],cover:[],gallery:Array.from({length:7},(_,i)=>'new:gallery:'+i)}));
+  for(let i=0;i<7;i++)excessive.append('gallery',new File([png],'gallery-'+i+'.png',{type:'image/png'}));
+  const seventh=await fetch(base+'/api/admin/partners/'+partnerId+'/media',{
+   method:'PUT',headers:{Origin:base,'X-BQ-Admin':'1',Cookie:pop.cookie},body:excessive
+  });
+  assert.equal(seventh.status,400,'Partner editor must reject more than 6 gallery photos');
   const access=(await request('/api/admin/access',200,{cookie:ownerCookie})).data;
   const grant=access.assignments.find(x=>x.adminId===pop.id);
   assert.ok(grant?.id,'Pop assignment missing');
@@ -140,7 +172,7 @@ async function main(){
   const reviewerAfter=(await request('/api/admin/applications',200,{cookie:reviewer.cookie})).data.data;
   assert.equal(reviewerAfter.length,1);
   assert.equal(reviewerAfter[0].canPublish,false);
-  console.log('PASS: HTTP login, admin creation, distinct review/publish permissions, public application district, approvals, partner publication, cross-district denial, permission revocation.');
+  console.log('PASS: HTTP login, role separation, public applications, partner publishing, 6 uploaded gallery images, private media isolation, cross-district denial and permission revocation.');
  }catch(e){console.error('NEXT TEST SERVER DIAGNOSTIC:',recent);throw e;}
 }
 try{await main()}finally{
