@@ -234,3 +234,16 @@
 .bq-market-staged-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
 .bq-market-staged-photos>.bq-media-picker:last-child{grid-column:1/-1}
 @media(max-width:680px){.bq-market-staged-photos{grid-template-columns:1fr}}
+
+/* The partner directory uses actual uploaded media, not generic icon cards. */
+.bq-market-location-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:13px 18px;border-bottom:1px solid var(--mk-border)}
+.bq-market-location-filters label{display:flex;flex-direction:column;gap:7px;min-width:0;font-size:11px;font-weight:750;color:var(--mk-muted)}
+.bq-market-location-filters select{width:100%;min-width:0;min-height:44px;padding:9px 35px 9px 12px;border:1px solid var(--mk-border);border-radius:11px;background:var(--mk-bg);color:var(--mk-text);font-size:12px;cursor:pointer}
+.bq-market-location-filters select:disabled{opacity:.56;cursor:not-allowed}
+.bq-market-partner-visual{position:relative;flex:0 0 132px;width:132px;height:96px;border-radius:14px;overflow:hidden;border:1px solid var(--mk-border);background:var(--mk-bg)}
+.bq-market-partner-cover,.bq-market-partner-cover-empty{display:block;width:100%;height:100%;object-fit:cover}
+.bq-market-partner-cover-empty{display:grid;place-items:center;background:linear-gradient(130deg,color-mix(in srgb,var(--accent) 15%,var(--mk-card)),var(--mk-bg));color:var(--mk-muted)}
+.bq-market-partner-logo{position:absolute;left:9px;bottom:8px;width:40px;height:40px;display:grid;place-items:center;border-radius:11px;border:2px solid var(--mk-card);background:var(--mk-card);color:var(--mk-muted);overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.13)}
+.bq-market-partner-logo img{width:100%;height:100%;object-fit:contain;background:var(--mk-card)}
+@media(max-width:760px){.bq-market-location-filters{padding:12px 13px}.bq-market-partner-visual{flex-basis:116px;width:116px;height:89px}}
+@media(max-width:420px){.bq-market-location-filters{grid-template-columns:minmax(0,1fr)}.bq-market-partner-visual{flex-basis:100px;width:100px;height:86px}.bq-market-partner-logo{width:34px;height:34px}}
