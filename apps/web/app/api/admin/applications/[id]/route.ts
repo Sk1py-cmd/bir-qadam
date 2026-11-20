@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../../lib/admin-server';
 import {applicationReview} from '../../../../lib/application-validation';
 import {recordId} from '../../../../lib/marketplace-validation';
-import {canReviewApplication} from '../../../../lib/admin-access';
+import {holdAdminTerritoryPermission} from '../../../../lib/admin-access';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -17,13 +17,17 @@ export async function PATCH(request:NextRequest,ctx:Context){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
-  if(!await canReviewApplication(admin,id))return fail(403,'Region not assigned');
   const db=await pool().connect();
   try{
    await db.query('BEGIN');
    const result=await db.query(`SELECT * FROM partner_applications WHERE id=$1 FOR UPDATE`,[id]);
    if(!result.rowCount){await db.query('ROLLBACK');return fail(404,'Not found')}
    const row=result.rows[0];
+   // Check inside the transaction while holding the active region/district
+   // assignment. A concurrent revoke must wait for this review to finish.
+   if(!await holdAdminTerritoryPermission(db,admin,'applications',row.region_code,row.district_code)){
+    await db.query('ROLLBACK');return fail(403,'Region not assigned');
+   }
    if(row.status!=='pending'){await db.query('ROLLBACK');return fail(409,'Already reviewed')}
    const x=parsed.data;
    if(x.status==='approved'){
