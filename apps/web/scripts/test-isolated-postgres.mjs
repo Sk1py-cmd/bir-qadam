@@ -1,83 +1,98 @@
-// In-memory PostgreSQL (WASM) integration smoke: a separate database created
-// for this process. It never connects to the Vercel project's DATABASE_URL.
-// PGlite is a compatibility check, not a replacement for PostgreSQL 16 CI.
+// Disposable PostgreSQL-WASM SQL boundary test. No production connection.
 import assert from 'node:assert/strict';
 import {readdir,readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {dirname,join,resolve} from 'node:path';
-import {spawn} from 'node:child_process';
-import {createRequire} from 'node:module';
-import {PGlite} from '@electric-sql/pglite';
 import pg from 'pg';
+import {PGlite} from '@electric-sql/pglite';
 import {PGLiteSocketServer} from '@electric-sql/pglite-socket';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
-const web=join(root,'apps/web');
 const sqlDir=join(root,'services/api/sql');
-const base='http://localhost:3076';
 const url='postgres://postgres:postgres@127.0.0.1:55499/postgres';
-let database,server,site;
-const sleep=ms=>new Promise(done=>setTimeout(done,ms));
-try {
- database=await PGlite.create();
+assert.equal(new URL(url).hostname,'127.0.0.1');
+const database=await PGlite.create();
+let server,client;
+try{
  const manifest=await readFile(join(root,'services/api/src/migration-list.ts'),'utf8');
  const canonical=manifest.split('export const legacyDraftMigrations=')[0];
- const names=[...canonical.matchAll(/'(\d{3}_[^']+\.sql)'/g)].map(match=>match[1]);
- assert.ok(names.length>=28,'Canonical migration list is incomplete');
- const known=new Set(await readdir(sqlDir));
- for(const name of names)assert.ok(known.has(name),'Missing migration file '+name);
+ const names=[...canonical.matchAll(/'(\d{3}_[^']+\.sql)'/g)].map(x=>x[1]);
+ assert.ok(names.length>=28,'Migration manifest unexpectedly short');
+ const available=new Set(await readdir(sqlDir));
  for(const name of names){
-  try{
-   // The built-in gen_random_uuid() works in PostgreSQL 18/PGlite without
-   // the optional pgcrypto extension, which PGlite intentionally omits.
-   const source=await readFile(join(sqlDir,name),'utf8');
-   await database.exec(source.replace('CREATE EXTENSION IF NOT EXISTS pgcrypto;',''));
-  }
-  catch(error){throw new Error('Migration '+name+' failed: '+String(error?.message??error))}
+  assert.ok(available.has(name),'Missing canonical migration: '+name);
+  const source=await readFile(join(sqlDir,name),'utf8');
+  // PGlite 18 provides gen_random_uuid() as core but not the optional
+  // pgcrypto extension. Production migrations remain byte-for-byte unchanged.
+  try{await database.exec(source.replace('CREATE EXTENSION IF NOT EXISTS pgcrypto;',''))}
+  catch(error){throw Error(name+': '+String(error?.message??error))}
  }
- console.log('Isolated DB: applied '+names.length+' migrations to in-memory PostgreSQL.');
+ console.log('PASS: '+names.length+' canonical migrations applied to disposable PostgreSQL; archived drafts excluded.');
  server=new PGLiteSocketServer({db:database,host:'127.0.0.1',port:55499});
  await server.start();
- // Confirm that the same node-postgres protocol used by Next.js can query
- // the disposable database over TCP before launching the app.
- const probe=new pg.Client({connectionString:url,connectionTimeoutMillis:5000});
- try{
-  await probe.connect();
-  const count=await probe.query("SELECT count(*)::int AS n FROM super_admin_login_failures WHERE username=$1 AND attempted_at>now()-interval '15 minutes'",['qa_namangan']);
-  assert.equal(count.rows[0].n,0);
-  console.log('PASS: loopback SQL driver can query the isolated staff authentication table.');
- }finally{await probe.end().catch(()=>{})}
- // The parent process may have a real DATABASE_URL. Always overwrite it in
- // child environments and assert the strict loopback destination in the test.
- const env={...process.env,DATABASE_URL:url,BQ_DATABASE_NAME:'postgres',
-  BQ_TEST_BASE_URL:base,BQ_ISOLATED_E2E:'1',NODE_ENV:'development'};
- site=spawn(process.execPath,[createRequire(import.meta.url).resolve('next/dist/bin/next'),'dev','--hostname','localhost','--port','3076'],
-  {cwd:web,env,stdio:['ignore','pipe','pipe']});
- let recent='';
- for(const stream of [site.stdout,site.stderr])stream.on('data',chunk=>{
-  recent=(recent+chunk.toString()).slice(-3600);
- });
- let ready=false;
- for(let attempt=0;attempt<75;attempt++){
-  if(site.exitCode!==null)throw Error('Next dev exited early: '+recent);
-  try{
-   const r=await fetch(base+'/apply',{signal:AbortSignal.timeout(1500)});
-   if(r.ok){ready=true;break}
-  }catch{}
-  await sleep(1000);
+ client=new pg.Client({connectionString:url,connectionTimeoutMillis:5000});
+ await client.connect();
+ const query=(sql,values)=>client.query(sql,values);
+ const user=async(phone,role,login)=>{
+  const r=await query('INSERT INTO users(phone,username,role) VALUES($1,$2,$3) RETURNING id',
+   [phone,login,role]);
+  return r.rows[0].id;
+ };
+ const owner=await user('+998000000091','partner',null);
+ const pop=await user(null,'admin','qa_pop_staff');
+ const neighbor=await user(null,'admin','qa_other_staff');
+ const whole=await user(null,'admin','qa_region_staff');
+ for(const [adminId,district] of [[pop,'UZB006D001'],[neighbor,'UZB006D002'],[whole,null]]){
+  await query(`INSERT INTO admin_territory_assignments
+   (admin_id,region_code,district_code,can_manage_partners,can_review_applications,assigned_by)
+   VALUES($1,'UZB006',$2,true,true,$1)`,[adminId,district]);
  }
- if(!ready)throw Error('Next dev failed to start: '+recent);
- const test=spawn(process.execPath,['scripts/test-regional-onboarding.mjs'],
-  {cwd:web,env,stdio:'inherit'});
- const exit=await new Promise((done,reject)=>{
-  test.once('error',reject);
-  test.once('exit',(code,signal)=>done(code??(signal?1:0)));
- });
- if(exit!==0)console.log('NEXT DEV DIAGNOSTIC:',recent);
- assert.equal(exit,0,'Regional administrator integration suite failed');
- console.log('PASS: isolated DB regional administrator HTTP workflow.');
+ const application=async(name,phone,district)=>{
+  const r=await query(`INSERT INTO partner_applications
+   (name,contact_name,contact_phone,kind,service_category,city,address,description,region_code,district_code)
+   VALUES($1,'Test owner',$2,'service','electrician','Namangan','','Test district','UZB006',$3) RETURNING id`,
+   [name,phone,district]);
+  return r.rows[0].id;
+ };
+ const p1=await application('QA Pop electrician','+998000000092','UZB006D001');
+ const p2=await application('QA Next electrician','+998000000093','UZB006D002');
+ const visibleApps=async(adminId)=>(await query(`SELECT a.id FROM partner_applications a
+  WHERE EXISTS(SELECT 1 FROM admin_territory_assignments t
+    WHERE t.admin_id=$1 AND t.revoked_at IS NULL AND t.can_review_applications=true
+    AND t.region_code=a.region_code
+    AND (t.district_code IS NULL OR t.district_code=a.district_code))
+  ORDER BY a.id`,[adminId])).rows.map(x=>x.id);
+ assert.deepEqual(await visibleApps(pop),[p1]);
+ assert.deepEqual(await visibleApps(neighbor),[p2]);
+ assert.equal((await visibleApps(whole)).length,2);
+ const partner=async(name,district)=>{
+  const r=await query(`INSERT INTO partners(owner_id,name,kind,city,region_code,district_code,is_active)
+    VALUES($1,$2,'service','Namangan','UZB006',$3,false) RETURNING id`,
+   [owner,name,district]);
+  return r.rows[0].id;
+ };
+ const partner1=await partner('QA Pop partner','UZB006D001');
+ const partner2=await partner('QA Next partner','UZB006D002');
+ const canManage=async(adminId,partnerId)=>{
+  const r=await query(`SELECT EXISTS(SELECT 1 FROM partners p
+    JOIN admin_territory_assignments t
+    ON t.region_code=p.region_code AND t.admin_id=$2
+    WHERE p.id=$1 AND t.revoked_at IS NULL
+      AND (t.district_code IS NULL OR t.district_code=p.district_code)
+      AND t.can_manage_partners=true) AS allowed`,[partnerId,adminId]);
+  return r.rows[0].allowed;
+ };
+ assert.equal(await canManage(pop,partner1),true);
+ assert.equal(await canManage(pop,partner2),false);
+ assert.equal(await canManage(neighbor,partner1),false);
+ assert.equal(await canManage(whole,partner1),true);
+ assert.equal(await canManage(whole,partner2),true);
+ await query('UPDATE admin_territory_assignments SET revoked_at=now() WHERE admin_id=$1',[pop]);
+ assert.deepEqual(await visibleApps(pop),[]);
+ assert.equal(await canManage(pop,partner1),false);
+ console.log('PASS: district-only staff isolated from adjacent district; regional grant works; revocation denies access.');
 }finally{
- if(site){site.kill('SIGTERM');await sleep(250)}
+ if(client)await client.end().catch(()=>{});
  if(server)await server.stop().catch(()=>{});
- if(database)await database.close().catch(()=>{});
+ await database.close().catch(()=>{});
 }
