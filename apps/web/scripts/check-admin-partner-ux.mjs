@@ -51,6 +51,29 @@ assert.match(migration,/partners_contact_details_valid/);
 assert.ok(manifest.includes('029_partner_profile_details.sql'));
 console.log('PASS: stable admin navigation, settings, 14 regions and custom localities, wide partner dossier, guarded region and moderation contracts.');
 
+// Protected directory cards and the media editor share one six-photo contract.
+const [partnerMediaUi,partnerMediaApi,privateImageApi]=await Promise.all([
+ read('app/admin/PartnerMedia.tsx'),
+ read('app/api/admin/partners/[id]/media/route.ts'),
+ read('app/api/admin/partners/[id]/media/[mediaId]/route.ts')
+]);
+for(const token of ['logoUrl','coverUrl','galleryCount']){
+ assert.ok(create.includes('AS "'+token+'"'),'Partner listing is missing '+token);
+ assert.ok(market.includes(token),'Admin partner cards are missing '+token);
+}
+assert.match(market,/bq-market-location-filters/);
+assert.match(market,/regionFilter/);
+assert.match(market,/districtFilter/);
+assert.match(market,/t\\('galleryCount'\\)/);
+assert.match(marketCss,/bq-market-partner-visual/);
+assert.match(partnerMediaUi,/gallery:.*до 6/,'Editor must show 6-photo limit');
+assert.match(partnerMediaUi,/ordered\\.gallery\\.length>6/,'Editor must prevent seventh photo');
+assert.match(partnerMediaUi,/!changed/,'No-op Save must not suspend active partners');
+assert.match(partnerMediaApi,/order\\.gallery\\.length>6/,'API must reject seventh photo');
+assert.match(partnerMediaApi,/holdAdminTerritoryPermission/,'Media writes must respect concurrent revocation');
+assert.match(privateImageApi,/canManagePartner\\(admin,id\\)/,'Partner media must not leak to other districts');
+console.log('PASS: real logo/cover previews, 14-region district filters, six-photo media contract and no-op editor safety.');
+
 const dashboardCss=await read('app/admin/admin-dashboard.css');
 const territoryFrameCss=await read('app/admin/admin-mobile-frame.css');
 assert.match(dash,/bq-console-quick-settings/,'Settings must remain visible at the top of dashboard sidebar');
