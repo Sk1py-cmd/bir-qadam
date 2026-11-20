@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import ts from 'typescript';
 import {readFile} from 'node:fs/promises';
 const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
 const [dash,nav,navCss,settings,settingsPage,market,marketCss,validator,create,edit,publicApi,locations,migration,manifest]=await Promise.all([
@@ -72,6 +73,10 @@ assert.match(partnerMediaUi,/!changed/,'No-op Save must not suspend active partn
 assert.ok(partnerMediaApi.includes('order.gallery.length>6'),'API must reject seventh photo');
 assert.match(partnerMediaApi,/holdAdminTerritoryPermission/,'Media writes must respect concurrent revocation');
 assert.ok(privateImageApi.includes('canManagePartner(admin,id)'),'Partner media must not leak to other districts');
+for(const [name,source] of [['MarketWorkspace.tsx',market],['PartnerMedia.tsx',partnerMediaUi]]){
+ const file=ts.createSourceFile(name,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+ assert.equal(file.parseDiagnostics.length,0,name+' contains invalid JSX/TSX: '+file.parseDiagnostics.map(d=>ts.flattenDiagnosticMessageText(d.messageText,' ')).join('; '));
+}
 console.log('PASS: real logo/cover previews, 14-region district filters, six-photo media contract and no-op editor safety.');
 
 const dashboardCss=await read('app/admin/admin-dashboard.css');
