@@ -49,11 +49,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Apply schema to disposable database
+      - name: Install migration runner
+        working-directory: services/api
+        run: npm install --workspaces=false --include=dev --no-audit --no-fund
+      - name: Apply only the reviewed migration manifest to disposable database
+        working-directory: services/api
         run: |
-          for migration in services/api/sql/[0-9][0-9][0-9]_*.sql; do
-            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration"
-          done
+          npm run test:migrations
+          npm run db:migrate
+          npm run db:check
       - name: Install web dependencies
         working-directory: apps/web
         run: npm install --workspaces=false
