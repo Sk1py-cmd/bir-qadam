@@ -1,0 +1,143 @@
+/* Tablet / desktop refinement for the BIR QADAM customer site and admin panels.
+   The original phone experience (<=650px customer, <=760px admin cards) stays intact. */
+.bq-market .bq-market-tabbar > a.bq-desktop-brand{display:none}
+
+/* One consistent, branded navigation across public customer pages. */
+@media(min-width:651px){
+ .bq-market:not(.bq-figma-app) .bq-market-header{display:none}
+ .bq-market:not(.bq-figma-app) .bq-market-main{
+  padding-top:100px;
+  padding-bottom:72px;
+ }
+ .bq-market.bq-figma-app .bq-market-tabbar,
+ .bq-market:not(.bq-figma-app) .bq-market-tabbar{
+  display:flex;
+  position:fixed;
+  top:0;left:0;right:0;bottom:auto;
+  transform:none;
+  width:100%;max-width:none;
+  height:72px;min-height:0;
+  padding:10px max(22px,calc((100vw - 1190px)/2));
+  align-items:center;justify-content:flex-start;gap:clamp(7px,1.3vw,18px);
+  background:var(--figma-nav,var(--card));
+  border:0;border-bottom:1px solid var(--figma-line,var(--border));
+  box-shadow:0 4px 18px rgba(15,23,18,.045);
+  z-index:105;
+ }
+ .bq-market .bq-market-tabbar > a.bq-desktop-brand{
+  display:inline-flex;
+  flex:0 0 auto;align-items:center;justify-content:flex-start;
+  padding:0;margin-right:auto;
+  border-radius:0;min-width:0;text-decoration:none;
+  background:transparent;color:inherit;
+ }
+ .bq-market .bq-market-tabbar .bq-desktop-brand img{
+  display:block;width:clamp(110px,12vw,162px);height:auto;
+ }
+ .bq-market .bq-market-tabbar > a:not(.bq-desktop-brand){
+  display:inline-flex;flex-direction:row;
+  flex:0 0 auto;align-items:center;justify-content:center;
+  gap:7px;min-width:0;min-height:41px;
+  padding:6px 11px;border-radius:12px;
+  color:var(--figma-ink,var(--ink));font-size:12px;font-weight:690;
+  text-decoration:none;white-space:nowrap;
+ }
+ .bq-market .bq-market-tabbar > a:not(.bq-desktop-brand):hover{
+  background:var(--figma-surface,var(--surface));
+ }
+ .bq-market .bq-market-tabbar > a:not(.bq-desktop-brand).is-active{
+  background:color-mix(in srgb,var(--accent) 18%,var(--figma-nav,var(--card)));
+  color:var(--figma-ink,var(--ink));
+ }
+ .bq-market .bq-market-tabbar .bq-figma-tab-icon{
+  width:30px;height:30px;flex:none;
+ }
+ .bq-market .bq-market-tabbar .bq-figma-tab-icon svg{width:18px;height:18px}
+ .bq-market .bq-market-tabbar > a:focus-visible{
+  outline:2px solid var(--accent-strong);outline-offset:3px;
+ }
+ .bq-market .bq-market-main{min-width:0}
+ .bq-figma-app .bq-figma-home{min-width:0}
+ .bq-figma-app .bq-home-education-strip{min-width:0}
+ .bq-figma-app .bq-figma-section-heading{flex-wrap:wrap}
+}
+@media(min-width:651px) and (max-width:767px){
+ .bq-market.bq-figma-app .bq-market-tabbar,
+ .bq-market:not(.bq-figma-app) .bq-market-tabbar{
+  height:64px;min-height:64px;padding-inline:17px;gap:5px;
+ }
+ .bq-market .bq-market-tabbar > a:not(.bq-desktop-brand){font-size:11px;gap:5px;padding:5px 7px}
+ .bq-market .bq-market-tabbar .bq-desktop-brand img{width:112px}
+ .bq-figma-app .bq-market-main{padding:82px 21px 50px}
+ .bq-market:not(.bq-figma-app) .bq-market-main{padding-top:84px}
+ .bq-figma-app .bq-figma-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:651px) and (max-width:959px){
+ .bq-figma-app .bq-home-education-strip{
+  grid-template-columns:minmax(0,1fr);gap:13px;
+ }
+ .bq-figma-app .bq-home-education-links{justify-content:flex-start}
+ .bq-figma-app .bq-home-services-first .bq-figma-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .bq-figma-app .bq-figma-category{min-width:0}
+ .bq-figma-app .bq-figma-category span{overflow-wrap:anywhere}
+}
+@media(min-width:960px){
+ .bq-market .bq-market-tabbar > a:not(.bq-desktop-brand){font-size:13px}
+ .bq-figma-app .bq-figma-category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:1180px){
+ .bq-figma-app .bq-figma-category-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .bq-market.bq-figma-app .bq-market-main{max-width:1280px!important}
+ .bq-market:not(.bq-figma-app) .bq-market-main{max-width:1280px}
+}
+
+/* Latest administration branch: tablet navigation without squeezing the 202px sidebar.
+   Existing operational metrics and real partner information are preserved. */
+.bq-admin-mobile-content.has-section-sidebar{width:100%;min-width:0}
+.bq-admin-section-page{min-width:0;overflow-wrap:anywhere}
+.bq-admin-section-page :is(.bq-market-inner,.bq-access-inner,.bq-admin-drivers-shell){
+ min-width:0;max-width:100%;
+}
+.bq-console-main{min-width:0}
+.bq-console .bq-console-mobile-metric,
+.bq-console .bq-console-mobile-action,
+.bq-console .bq-console-panel{min-width:0}
+@media(max-width:960px){
+ .bq-admin-section-page{width:100%;max-width:none}
+ .bq-admin-section-page .bq-market-sheet{min-width:0;max-width:100%}
+ .bq-admin-section-page .bq-market-form-grid{min-width:0}
+ .bq-console .bq-console-topbar{min-width:0}
+ .bq-console .bq-console-sidebar{
+  flex:0 0 auto;min-width:0;
+  width:min(310px,86vw);max-width:86vw;
+ }
+}
+@media(min-width:680px) and (max-width:960px){
+ .bq-console .bq-console-mobile-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .bq-console .bq-console-mobile-metric{min-height:137px;padding:16px 19px}
+ .bq-console .bq-console-mobile-metric>small{font-size:11px}
+ .bq-console .bq-console-mobile-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .bq-console .bq-console-services .bq-console-service-grid.is-mobile-open{
+  grid-template-columns:repeat(2,minmax(0,1fr))
+ }
+}
+@media(min-width:761px) and (max-width:960px){
+ .bq-admin-section-page .bq-market-inner{padding:30px 22px 110px}
+ .bq-admin-section-page .bq-market-heading{flex-wrap:wrap;align-items:flex-start}
+ .bq-admin-section-page .bq-market-row{display:flex;flex-wrap:wrap}
+ .bq-admin-section-page .bq-market-row-actions{
+  width:100%;max-width:none;justify-content:flex-start;
+ }
+ .bq-admin-section-page .bq-access-grid{grid-template-columns:minmax(0,1fr)}
+ .bq-admin-section-page .bq-access{padding:27px 22px 110px}
+}
+@media(min-width:961px) and (max-width:1199px){
+ .bq-admin-section-page .bq-market-inner{padding-inline:clamp(18px,2vw,30px)}
+ .bq-admin-section-page .bq-market-heading{flex-wrap:wrap;align-items:flex-start}
+ .bq-admin-section-page .bq-market-row-actions{max-width:none}
+ .bq-admin-section-page .bq-access-grid{grid-template-columns:minmax(0,1fr)}
+ .bq-admin-section-page .bq-access{padding-inline:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ .bq-market .bq-market-tabbar a{transition:none}
+}
