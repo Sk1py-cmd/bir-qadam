@@ -146,6 +146,27 @@ for(const [name,source] of [['AdminDashboard.tsx',dash],['AdminMobileFrame.tsx',
 console.log('PASS: mobile admin live work queue, compact preference menu and accessible classified category tiles.');
 const dashboardCss=await read('app/admin/admin-dashboard.css');
 const territoryFrameCss=await read('app/admin/admin-mobile-frame.css');
+// Responsive desktop/tablet layouts must show the operational dashboard, not
+// old marketing hero/roadmap, and preserve the phone version untouched.
+const [settingsCss,driverCss]=await Promise.all([
+ read('app/admin/settings/admin-settings.css'),
+ read('app/components/admin-drivers.css')
+]);
+assert.match(dashboardCss,/Tablet and desktop workbench/);
+assert.match(dashboardCss,/\.bq-console-mobile-workspace\{display:block/);
+assert.match(dashboardCss,/\.bq-console-hero,\.bq-console-stats,\.bq-console-roadmap\{display:none\}/);
+assert.match(dashboardCss,/max-width:1199px/);
+assert.match(dashboardCss,/\.bq-console-mobile-metrics\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+assert.match(dashboardCss,/\.bq-console-mobile-actions\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+assert.match(territoryFrameCss,/Unified tablet\/desktop administration navigation/);
+assert.match(territoryFrameCss,/flex:0 0 202px/);
+assert.match(marketCss,/Desktop and tablet partner\/announcement directories/);
+assert.match(marketCss,/grid-template-columns:116px minmax\(0,1fr\)/);
+assert.match(marketCss,/grid-template-columns:132px minmax\(0,1fr\) minmax\(195px,238px\)/);
+assert.match(settingsCss,/Administration settings remain readable/);
+assert.match(driverCss,/Driver workspace on tablets and desktop/);
+console.log('PASS: desktop 4-column workbench, tablet 2-column metrics, shared sidebars and responsive admin forms.');
+
 assert.match(dash,/bq-console-quick-settings/,'Settings must remain visible at the top of dashboard sidebar');
 assert.match(dashboardCss,/scrollbar-gutter:stable/,'Sidebar scroll must be stable');
 assert.match(territoryFrameCss,/flex-basis:253px/,'Subpages use the same desktop sidebar width');
