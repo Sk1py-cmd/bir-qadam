@@ -33,7 +33,7 @@
 
 ## 3. Первое тестовое APK без подключения к серверу
 
-Для проверки **дизайна, навигации, первого входа и адаптивности** Android-приложения не нужен даже тестовый сайт. После установки Node.js, JDK и Android SDK:
+Для проверки **дизайна, навигации, первого входа и адаптивности** Android-приложения не нужен даже тестовый сайт. Используйте свежую папку без файлов .env/.env.local в корне или apps/mobile: они запрещены, чтобы не встроить случайно рабочие адреса и ключи. После установки Node.js, JDK и Android SDK:
 
     cd D:\bir-qadam-qa
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-android-local.ps1 -OfflinePreview
