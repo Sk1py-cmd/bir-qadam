@@ -124,6 +124,26 @@ for(const [name,source] of [['AdminDrivers.tsx',driverUi],['vehicle-photo-route.
 }
 console.log('PASS: direct partner device upload, driver photo form, secure private storage and migration compatibility.');
 
+// Mobile admin must prioritize real numbers and working actions; complex controls
+// remain accessible without showing an unbounded system picker or fake metrics.
+assert.ok(dash.includes('bq-console-mobile-workspace'),'Mobile operational dashboard missing');
+assert.ok(dash.includes('stats.pendingClassifieds??null'),'Pending listing counter must use server data');
+assert.ok(dash.includes('/admin/partners?create=1'),'Add-partner action must deep-link into the form');
+assert.ok(dash.includes('/admin/drivers?create=1'),'Add-driver action must deep-link into the form');
+assert.ok(dash.includes('/admin/classifieds?create=1'),'New listing action must deep-link into the form');
+assert.ok(dash.includes('bq-console-mobile-services-toggle'),'Long service directory needs a compact mobile toggle');
+assert.ok(nav.includes('bq-admin-mobile-profile-card'),'More menu should show a separate admin profile');
+assert.ok(nav.includes('bq-admin-mobile-management'),'More menu should prioritize management links');
+assert.ok(nav.includes('<details className="bq-admin-mobile-preferences">'),'Appearance should expand on demand');
+assert.ok(market.includes('name="ad-category"'),'Classified creation should use touch-friendly radio buttons');
+assert.ok(market.includes('role="radiogroup"'),'Classified radio group must be accessible');
+assert.ok(!market.includes("<label>{t('category')}<select value={ad.category}"),'The oversized native classified category selector returned');
+assert.ok(market.includes("editing?'editedAdReview':'newAdReview'"),'Create and edit moderation notices must differ');
+for(const [name,source] of [['AdminDashboard.tsx',dash],['AdminMobileFrame.tsx',nav],['MarketWorkspace.tsx',market]]){
+ const syntax=ts.createSourceFile(name,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+ assert.equal(syntax.parseDiagnostics.length,0,name+' invalid JSX syntax');
+}
+console.log('PASS: mobile admin live work queue, compact preference menu and accessible classified category tiles.');
 const dashboardCss=await read('app/admin/admin-dashboard.css');
 const territoryFrameCss=await read('app/admin/admin-mobile-frame.css');
 assert.match(dash,/bq-console-quick-settings/,'Settings must remain visible at the top of dashboard sidebar');
