@@ -6,7 +6,8 @@ import AdminDashboard,{type DashboardStats,type RecentDriver} from './AdminDashb
 export const dynamic='force-dynamic';
 
 const unavailable:DashboardStats={
- drivers:null,activeDrivers:null,partners:null,orders:null,activePartners:null,openOrders:null
+ drivers:null,activeDrivers:null,partners:null,orders:null,activePartners:null,openOrders:null,
+ classifieds:null,pendingClassifieds:null,pendingApplications:null
 };
 
 export default async function AdminHome(){
@@ -30,7 +31,10 @@ export default async function AdminHome(){
       (SELECT count(*)::int FROM partners) AS partners,
       (SELECT count(*)::int FROM partners WHERE is_active) AS "activePartners",
       (SELECT count(*)::int FROM orders) AS orders,
-      (SELECT count(*)::int FROM orders WHERE status NOT IN ('delivered','cancelled')) AS "openOrders"`),
+      (SELECT count(*)::int FROM orders WHERE status NOT IN ('delivered','cancelled')) AS "openOrders",
+      (SELECT count(*)::int FROM classified_ads) AS classifieds,
+      (SELECT count(*)::int FROM classified_ads WHERE status='pending') AS "pendingClassifieds",
+      (SELECT count(*)::int FROM partner_applications WHERE status='pending') AS "pendingApplications"`),
     db.query(`SELECT id,first_name AS first,last_name AS last,
       region_code AS region,(status='active') AS active
       FROM drivers WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT 4`)
@@ -40,7 +44,8 @@ export default async function AdminHome(){
     stats={
      drivers:Number(row.drivers),activeDrivers:Number(row.activeDrivers),
      partners:Number(row.partners),orders:Number(row.orders),
-     activePartners:Number(row.activePartners),openOrders:Number(row.openOrders)
+     activePartners:Number(row.activePartners),openOrders:Number(row.openOrders),
+     classifieds:Number(row.classifieds),pendingClassifieds:Number(row.pendingClassifieds),pendingApplications:Number(row.pendingApplications)
     };
    }
    recentDrivers=recent.rows.map(row=>({
