@@ -22,6 +22,8 @@ export type DashboardStats={
  activePartners:number|null;
  openOrders:number|null;
  pendingApplications?:number|null;
+ classifieds?:number|null;
+ pendingClassifieds?:number|null;
 };
 type AreaGrant={regionCode:string;districtCode:string|null};
 export type RecentDriver={
@@ -124,6 +126,15 @@ const textByLocale={
  orderCount:{ru:'Заказов',uz:'Buyurtmalar',en:'Orders'},
  noData:{ru:'Недоступно',uz:'Mavjud emas',en:'Unavailable'},
  quickTitle:{ru:'Быстрый доступ',uz:'Tezkor kirish',en:'Quick access'},
+ workToday:{ru:'Рабочий день',uz:'Bugungi ishlar',en:'Daily workspace'},
+ workTodayDesc:{ru:'Реальные данные и действия — без лишних экранов.',uz:'Haqiqiy ma’lumotlar va kerakli amallar bir joyda.',en:'Real figures and key actions in one place.'},
+ urgentAds:{ru:'Объявления на проверке',uz:'Tekshiruvdagi e’lonlar',en:'Listings to review'},
+ newPartner:{ru:'Добавить партнёра',uz:'Hamkor qo‘shish',en:'Add partner'},
+ newDriver:{ru:'Добавить водителя',uz:'Haydovchi qo‘shish',en:'Add driver'},
+ newAd:{ru:'Создать объявление',uz:'E’lon yaratish',en:'Create listing'},
+ reviewApplications:{ru:'Проверить заявки',uz:'Arizalarni tekshirish',en:'Review applications'},
+ showAllServices:{ru:'Показать все направления',uz:'Barcha yo‘nalishlarni ko‘rsatish',en:'Show all services'},
+ hideAllServices:{ru:'Свернуть направления',uz:'Yo‘nalishlarni yopish',en:'Hide services'},
  quickSubtitle:{ru:'Начните с того, что уже работает',uz:'Ishlayotgan bo‘limlardan boshlang',en:'Start with what already works'},
  openDrivers:{ru:'Управлять водителями',uz:'Haydovchilarni boshqarish',en:'Manage drivers'},
  driversDescription:{ru:'Добавляйте, редактируйте и активируйте водителей. Самостоятельной регистрации нет.',uz:'Haydovchilarni qo‘shing, tahrirlang va faollashtiring. Mustaqil ro‘yxatdan o‘tish yo‘q.',en:'Add, edit and activate drivers. No driver self-registration.'},
@@ -204,6 +215,7 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
  const {locale}=useLanguage();
  const router=useRouter();
  const [drawerOpen,setDrawerOpen]=useState(false);
+ const [mobileServicesOpen,setMobileServicesOpen]=useState(false);
  const [replayWelcome,setReplayWelcome]=useState(0);
  const [signingOut,setSigningOut]=useState(false);
  const [error,setError]=useState('');
@@ -247,6 +259,25 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
  const snapshotTime=updatedAt?new Intl.DateTimeFormat(locale==='uz'?'uz-UZ':locale==='ru'?'ru-RU':'en-US',{timeZone:'Asia/Tashkent',hour:'2-digit',minute:'2-digit'}).format(new Date(updatedAt)):null;
  const showcased=heroShowcase[heroSlide];
  const ShowcaseIcon=showcased.icon;
+ const mobileMetrics=isSuper?[
+  {id:'partner',title:t('partnerCount'),count:stats.partners,Icon:Handshake,href:'/admin/partners'},
+  {id:'applications',title:t('reviewPending'),count:stats.pendingApplications??null,Icon:ClipboardList,href:'/admin/applications'},
+  {id:'ads',title:t('urgentAds'),count:stats.pendingClassifieds??null,Icon:Megaphone,href:'/admin/classifieds'},
+  {id:'driver',title:t('totalDrivers'),count:stats.drivers,Icon:CarFront,href:'/admin/drivers'}
+ ]:[
+  ...(hasPartnerRights?[{id:'partner',title:t('partnerCount'),count:stats.partners,Icon:Handshake,href:'/admin/partners'}]:[]),
+  ...(hasReviewRights?[{id:'applications',title:t('reviewPending'),count:stats.pendingApplications??null,Icon:ClipboardList,href:'/admin/applications'}]:[]),
+  ...(hasPartnerRights?[{id:'orders',title:t('orderCount'),count:stats.orders,Icon:PackageCheck,href:'/admin/orders'}]:[])
+ ];
+ const mobileActions=isSuper?[
+  {href:'/admin/partners?create=1',label:t('newPartner'),Icon:Handshake},
+  {href:'/admin/drivers?create=1',label:t('newDriver'),Icon:CarFront},
+  {href:'/admin/classifieds?create=1',label:t('newAd'),Icon:Megaphone},
+  {href:'/admin/applications',label:t('reviewApplications'),Icon:ClipboardList}
+ ]:[
+  ...(hasPartnerRights?[{href:'/admin/partners?create=1',label:t('newPartner'),Icon:Handshake}]:[]),
+  ...(hasReviewRights?[{href:'/admin/applications',label:t('reviewApplications'),Icon:ClipboardList}]:[])
+ ];
  const statCards=[
   {id:'drivers',icon:CarFront,label:'totalDrivers' as const,count:stats.drivers,detail:null},
   {id:'active',icon:ShieldCheck,label:'activeDrivers' as const,count:stats.activeDrivers,detail:!preview&&ratio!==null?ratio+'% '+t('activeRatio'):null},
@@ -363,6 +394,25 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
      <span className="bq-console-page-role"><ShieldCheck size={16} strokeWidth={1.75}/>{roleLabel}</span>
     </div>
     {error&&<p role="alert" className="bq-console-error">{error}</p>}
+    <section className="bq-console-mobile-workspace" aria-labelledby="bq-mobile-workspace-title">
+     <div className="bq-console-mobile-workspace-heading">
+      <div><h2 id="bq-mobile-workspace-title">{t('workToday')}</h2><p>{t('workTodayDesc')}</p></div>
+      {!preview&&<button type="button" onClick={()=>startRefresh(()=>router.refresh())} disabled={refreshing} aria-label={t('reload')}><RefreshCw size={17}/></button>}
+     </div>
+     <div className="bq-console-mobile-metrics">
+      {mobileMetrics.map(({id,title,count,Icon,href})=><Link href={preview?'/admin/login':href} key={id} className="bq-console-mobile-metric">
+       <span className="bq-console-mobile-metric-top"><Icon size={19}/><ArrowUpRight size={15}/></span>
+       <strong>{preview?'—':fmt(count)}</strong><small>{title}</small>
+      </Link>)}
+     </div>
+     <div className="bq-console-mobile-action-title">{t('quickTitle')}</div>
+     <div className="bq-console-mobile-actions">
+      {mobileActions.map(({href,label,Icon})=><Link key={href} href={preview?'/admin/login':href} className="bq-console-mobile-action">
+       <Icon size={18}/><span>{label}</span><ArrowRight size={15}/>
+      </Link>)}
+      <Link href="/admin/settings" className="bq-console-mobile-action"><Settings2 size={18}/><span>{t('settings')}</span><ArrowRight size={15}/></Link>
+     </div>
+    </section>
 
     {!isSuper&&<section className="bq-region-ops" aria-label={t('regionWorkTitle')}>
      <div className="bq-region-ops-heading"><span><ShieldCheck size={16}/> BIR QADAM / ADMIN</span><h2>{t('regionWorkTitle')}</h2><p>{t('regionWorkHint')}</p></div>
@@ -534,7 +584,10 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
      <div className="bq-console-section-heading">
       <div><h2 id="bq-console-services-title">{t('categoriesCaption')}</h2><p>{t('categoriesDesc')}</p></div>
      </div>
-     <div className="bq-console-service-grid">
+     <button className="bq-console-mobile-services-toggle" type="button" aria-expanded={mobileServicesOpen} onClick={()=>setMobileServicesOpen(v=>!v)}>
+      <span>{t(mobileServicesOpen?'hideAllServices':'showAllServices')}</span><ChevronRight size={18} aria-hidden="true"/>
+     </button>
+     <div className={'bq-console-service-grid'+(mobileServicesOpen?' is-mobile-open':'')}>
       {ecosystem.map(({id,icon:Icon,key,desc})=><article key={id} className="bq-console-service-card">
        <span className="bq-console-service-icon"><Icon size={21} strokeWidth={1.65} aria-hidden="true"/></span>
        <div className="bq-console-service-copy"><strong>{t(key)}</strong><p>{t(desc)}</p></div>
