@@ -37,3 +37,16 @@ for(const marker of ['/api/market/partners/','/api/checkout/offer-quote','orderC
 }
 assert.ok(!offers.includes("'/api/orders'")&&!offers.includes('AsyncStorage')&&!offers.includes('SecureStore'), 'Public preview must not create orders or persist PII');
 console.log('PASS: mobile store/restaurant offers use server-authoritative read-only estimates and ephemeral draft review.');
+
+// Release safety: Android and iOS must never ship with divergent, obsolete
+// staging origins. The mobile URL preflight must run before native builds.
+for(const file of ['android-preview.yml','ios-simulator.yml']){
+ const workflow=readFileSync(fileURLToPath(new URL('../../../.github/workflows/'+file,import.meta.url)),'utf8');
+ assert.ok(workflow.includes('vars.BQ_MOBILE_STAGING_URL'),'Missing configured staging GitHub variable in '+file);
+ assert.ok(workflow.includes('node apps/mobile/scripts/verify-staging-url.mjs'),'Missing early HTTPS/API preflight in '+file);
+ assert.ok(!workflow.includes('bir-qadam-catalog-staging.vercel.app')&&!workflow.includes('bir-qadam-git-feature-mobile-regiona-400628'),'Stale hardcoded staging URL in '+file);
+}
+const urlPreflight=load('scripts/verify-staging-url.mjs');
+assert.ok(urlPreflight.includes('/api/market/partners?kind=service')&&urlPreflight.includes('EXPO_PUBLIC_BIR_QADAM_STAFF_URL'),'Mobile preflight must exercise public service API and staff origin');
+console.log('PASS: Android and iOS preview builds require the same reachable synthetic staging origin.');
+

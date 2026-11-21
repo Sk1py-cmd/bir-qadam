@@ -18,6 +18,9 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      EXPO_PUBLIC_BIR_QADAM_WEB_URL: ${{ vars.BQ_MOBILE_STAGING_URL }}
+      EXPO_PUBLIC_BIR_QADAM_STAFF_URL: ${{ vars.BQ_MOBILE_STAGING_URL }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,6 +34,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Verify reachable synthetic staging before native build
+        run: node apps/mobile/scripts/verify-staging-url.mjs
       - name: Install mobile dependencies
         working-directory: apps/mobile
         run: npm install --workspaces=false
@@ -41,8 +46,6 @@ jobs:
         working-directory: apps/mobile/android
         env:
           NODE_ENV: production
-          EXPO_PUBLIC_BIR_QADAM_WEB_URL: https://bir-qadam-catalog-staging.vercel.app
-          EXPO_PUBLIC_BIR_QADAM_STAFF_URL: https://bir-qadam-git-feature-mobile-regiona-400628-sk1py-cmds-projects.vercel.app
         run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
       - uses: actions/upload-artifact@v4
         with:
