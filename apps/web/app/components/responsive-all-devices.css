@@ -1,7 +1,7 @@
 /* BIR QADAM: one customer web UI, responsive on phones, tablets and desktop.
    Keep the approved compact mobile appearance; expand layout only on wide screens.
    Admin routes use their existing adaptive dashboard and are intentionally unaffected. */
-@media(min-width:768px){
+@media(min-width:651px){
  .bq-figma-app{
   max-width:none!important;
   width:100%;margin:0;box-shadow:none;min-height:100dvh;
