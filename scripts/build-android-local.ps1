@@ -1,10 +1,12 @@
 # Windows local preview APK: no GitHub Actions, EAS account, cloud payment or bank card.
 # Example: .\scripts\build-android-local.ps1 -StagingUrl "https://public-qa-host.example.com"
 # Prerequisites only: .\scripts\build-android-local.ps1 -CheckOnly
+# UI preview without any server: .\scripts\build-android-local.ps1 -OfflinePreview
 [CmdletBinding()]
 param(
     [string]$StagingUrl = "",
-    [switch]$CheckOnly
+    [switch]$CheckOnly,
+    [switch]$OfflinePreview
 )
 
 Set-StrictMode -Version Latest
@@ -77,20 +79,33 @@ try {
         Write-Host 'PASS: prerequisites installed. No files were built or modified.'
         return
     }
-    if ([string]::IsNullOrWhiteSpace($StagingUrl)) {
-        throw 'StagingUrl is required: use a public HTTPS site with synthetic test data, not a protected Vercel preview or real customer data.'
+    if ($OfflinePreview -and -not [string]::IsNullOrWhiteSpace($StagingUrl)) {
+        throw 'Choose either OfflinePreview (no remote data) or StagingUrl (safe public synthetic QA site), not both.'
     }
-    $StagingUrl = $StagingUrl.Trim().TrimEnd('/')
-    $env:EXPO_PUBLIC_BIR_QADAM_WEB_URL = $StagingUrl
-    $env:EXPO_PUBLIC_BIR_QADAM_STAFF_URL = $StagingUrl
+    if ($OfflinePreview) {
+        # The Expo app already supports a deliberate unconfigured/empty state.
+        # No remote URL is embedded; all provider, offers and classifieds requests remain disabled.
+        $env:EXPO_PUBLIC_BIR_QADAM_WEB_URL = ''
+        $env:EXPO_PUBLIC_BIR_QADAM_STAFF_URL = ''
+        Write-Host '[BIR QADAM] OFFLINE UI PREVIEW: no partner data, administrator sign-in or remote catalogue.'
+    } else {
+        if ([string]::IsNullOrWhiteSpace($StagingUrl)) {
+            throw 'Use -OfflinePreview for UI-only APK, or -StagingUrl with a public synthetic-data HTTPS endpoint.'
+        }
+        $StagingUrl = $StagingUrl.Trim().TrimEnd('/')
+        $env:EXPO_PUBLIC_BIR_QADAM_WEB_URL = $StagingUrl
+        $env:EXPO_PUBLIC_BIR_QADAM_STAFF_URL = $StagingUrl
+    }
     Push-Location $root
     try {
         Write-Host '[BIR QADAM] Installing workspace dependencies...'
         Invoke-Checked $npm @('install','--no-audit','--no-fund')
         Push-Location $mobile
         try {
-            Write-Host '[BIR QADAM] Checking safe public staging API...'
-            Invoke-Checked $node @('scripts/verify-staging-url.mjs')
+            if (-not $OfflinePreview) {
+                Write-Host '[BIR QADAM] Checking safe public staging API...'
+                Invoke-Checked $node @('scripts/verify-staging-url.mjs')
+            }
             Write-Host '[BIR QADAM] Generating Android project...'
             Invoke-Checked $npx @('--no-install','expo','prebuild','--platform','android','--no-install')
             $gradle = Join-Path $mobile 'android\gradlew.bat'
