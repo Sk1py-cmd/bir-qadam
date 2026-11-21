@@ -911,3 +911,55 @@
  .bq-console-mobile-metric{padding:12px;min-height:119px}
  .bq-console-mobile-actions{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Tablet and desktop workbench: replace the showcase/roadmap with real admin data.
+   Phones keep the existing already-tested layout unchanged. */
+@media(min-width:821px){
+ .bq-console-content{max-width:1520px;padding:clamp(28px,2.8vw,42px) clamp(24px,3vw,46px) 34px}
+ .bq-console-page-heading{margin-bottom:26px}
+ .bq-console-page-heading h1{font-size:clamp(27px,2.8vw,38px)}
+ .bq-console-mobile-workspace{display:block;margin-bottom:27px}
+ .bq-console-mobile-workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+ .bq-console-mobile-workspace-heading h2{font-size:clamp(21px,2vw,26px);margin:0;letter-spacing:-.04em;font-weight:800;color:var(--cq-ink)}
+ .bq-console-mobile-workspace-heading p{font-size:12px;line-height:1.5;color:var(--cq-muted);margin:6px 0 0}
+ .bq-console-mobile-workspace-heading button{display:grid;place-items:center;flex:none;width:39px;height:39px;cursor:pointer;color:var(--cq-ink);background:var(--cq-paper);border:1px solid var(--cq-line);border-radius:12px}
+ .bq-console-mobile-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+ .bq-console-mobile-metric{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:153px;padding:20px 21px 18px;border-radius:17px;border:1px solid var(--cq-line);background:var(--cq-paper);text-decoration:none;color:var(--cq-ink);transition:border-color .17s,transform .17s}
+ .bq-console-mobile-metric:hover{border-color:var(--cq-strong);transform:translateY(-2px)}
+ .bq-console-mobile-metric-top{display:flex;align-items:center;justify-content:space-between;color:var(--cq-muted)}
+ .bq-console-mobile-metric-top svg:first-child{width:40px;height:40px;padding:10px;border-radius:11px;background:var(--cq-well);color:var(--cq-ink)}
+ .bq-console-mobile-metric>strong{font-size:clamp(29px,3vw,37px);font-weight:840;line-height:1;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+ .bq-console-mobile-metric>small{font-size:12px;line-height:1.4;font-weight:670;color:var(--cq-muted)}
+ .bq-console-mobile-action-title{margin:23px 0 12px;font-size:14px;font-weight:800;color:var(--cq-ink);letter-spacing:-.02em}
+ .bq-console-mobile-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+ .bq-console-mobile-action{display:flex;align-items:center;gap:12px;min-height:62px;min-width:0;padding:13px 17px;background:var(--cq-paper);border:1px solid var(--cq-line);border-radius:13px;color:var(--cq-ink);font-size:12px;font-weight:760;transition:border-color .17s,transform .17s}
+ .bq-console-mobile-action:hover{border-color:var(--cq-strong);transform:translateY(-2px)}
+ .bq-console-mobile-action>svg:first-child{width:36px;height:36px;padding:9px;background:var(--cq-well);border-radius:10px;flex:none}
+ .bq-console-mobile-action>span{min-width:0;flex:1}
+ .bq-console-mobile-action>svg:last-child{margin-left:auto;color:var(--cq-muted);flex:none}
+ .bq-console-hero,.bq-console-stats,.bq-console-roadmap{display:none}
+ .bq-console:not(.is-regional) .bq-console-two-col{display:block;margin-bottom:28px}
+ .bq-console:not(.is-regional) .bq-console-two-col>.bq-console-panel:first-child{display:none}
+ .bq-console:not(.is-regional) .bq-console-two-col>.bq-console-panel:last-child{min-height:190px}
+ .bq-console-mobile-services-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:14px 17px;border:1px solid var(--cq-line);border-radius:13px;background:var(--cq-paper);color:var(--cq-ink);font:inherit;font-size:12px;font-weight:760;cursor:pointer}
+ .bq-console-mobile-services-toggle[aria-expanded="true"] svg{transform:rotate(90deg)}
+ .bq-console-services .bq-console-service-grid{display:none}
+ .bq-console-services .bq-console-service-grid.is-mobile-open{display:grid;margin-top:13px}
+ .bq-console-mobile-metric:focus-visible,.bq-console-mobile-action:focus-visible,.bq-console-mobile-services-toggle:focus-visible{outline:2px solid var(--cq-strong);outline-offset:3px}
+}
+@media(min-width:821px) and (max-width:1199px){
+ .bq-console-sidebar{flex-basis:202px;min-width:202px;padding-left:11px;padding-right:11px}
+ .bq-console-sidebar .bq-console-logo img{width:145px}
+ .bq-console-nav-link{gap:10px;padding-inline:10px;font-size:12px}
+ .bq-console-content{padding:29px 23px 27px}
+ .bq-console-mobile-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bq-console-mobile-metric{min-height:135px;padding:18px}
+ .bq-console-mobile-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bq-console-page-heading{gap:12px}
+}
+@media(min-width:1200px) and (max-width:1439px){
+ .bq-console-mobile-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+ .bq-console-mobile-metric,.bq-console-mobile-action{transition:none;transform:none!important}
+}
