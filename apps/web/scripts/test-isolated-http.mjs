@@ -105,6 +105,10 @@ async function main(){
   assert.equal(reviewerRows.length,1);
   assert.equal(reviewerRows[0].canPublish,false);
   assert.equal(popRows[0].canPublish,false,'Unapproved application cannot be published');
+  // A submitted request must never appear in public search until reviewed
+  // AND separately published by an authorized district administrator.
+  const privateElectrician=(await request('/api/market/partners?kind=service&category=electrician&region=UZB006',200)).data;
+  assert.deepEqual(privateElectrician.data,[],'Unreviewed electrician must not be visible');
   const neighborId=nearRows[0].id,popId=popRows[0].id;
   await request('/api/admin/applications/'+neighborId,403,
    {method:'PATCH',cookie:pop.cookie,body:{status:'approved'}});
@@ -128,6 +132,66 @@ async function main(){
    {method:'PATCH',cookie:pop.cookie,body:{active:true}});
   const partner=(await request('/api/admin/partners',200,{cookie:pop.cookie})).data.data;
   assert.ok(partner.some(x=>x.id===partnerId));
+  // Complete the real public HTTP cycle for each newly added service.
+  // Each new request uses a unique disposable number; no production data is touched.
+  const newCategories=['plumber','electrician','repairs','cleaning','car_wash','laundry','veterinary','fitness'];
+  for(const [index,category] of newCategories.entries()){
+   if(category==='electrician'){
+    const published=(await request('/api/market/partners?kind=service&category=electrician&region=UZB006',200)).data;
+    assert.equal(published.data.length,1,'Approved and published electrician must be searchable');
+    assert.equal(published.data[0].id,partnerId);
+    continue;
+   }
+   const phone='+9980000001'+String(index).padStart(2,'0');
+   const title='QA '+category+' service';
+   const submission={...form(title,phone,'UZB006D001'),category};
+   await request('/api/partner-applications',201,{method:'POST',body:submission});
+   const pending=(await request('/api/admin/applications',200,{cookie:pop.cookie})).data.data
+    .find(x=>x.name===title&&x.status==='pending');
+   assert.ok(pending?.id,'Submitted '+category+' must be in the correct district review queue');
+   const before=(await request('/api/market/partners?kind=service&category='+category+'&region=UZB006',200)).data;
+   assert.deepEqual(before.data,[],'Pending '+category+' must be invisible publicly');
+   await request('/api/admin/applications/'+pending.id,403,
+    {method:'PATCH',cookie:neighbor.cookie,body:{status:'approved'}});
+   await request('/api/admin/applications/'+pending.id,200,
+    {method:'PATCH',cookie:pop.cookie,body:{status:'approved'}});
+   const reviewed=(await request('/api/admin/applications',200,{cookie:pop.cookie})).data.data
+    .find(x=>x.id===pending.id);
+   assert.ok(reviewed?.partnerId,'Approved '+category+' must create a partner');
+   const notYetPublished=(await request('/api/market/partners?kind=service&category='+category+'&region=UZB006',200)).data;
+   assert.deepEqual(notYetPublished.data,[],'Reviewed but unpublished '+category+' must remain private');
+   await request('/api/admin/partners/'+reviewed.partnerId,403,
+    {method:'PATCH',cookie:reviewer.cookie,body:{active:true}});
+   await request('/api/admin/partners/'+reviewed.partnerId,403,
+    {method:'PATCH',cookie:neighbor.cookie,body:{active:true}});
+   await request('/api/admin/partners/'+reviewed.partnerId,200,
+    {method:'PATCH',cookie:pop.cookie,body:{active:true}});
+   const published=(await request('/api/market/partners?kind=service&category='+category+'&region=UZB006',200)).data;
+   assert.equal(published.data.length,1,'Published '+category+' must appear in the matching public category');
+   assert.equal(published.data[0].id,reviewed.partnerId);
+   assert.equal(published.data[0].category,category);
+   const search=(await request('/api/market/partners?kind=service&category='+category+'&q='+encodeURIComponent(title)+'&region=UZB006',200)).data;
+   assert.equal(search.data.length,1,'Published '+category+' must be discoverable by name');
+   const foreignRegion=(await request('/api/market/partners?kind=service&category='+category+'&region=UZB005',200)).data;
+   assert.deepEqual(foreignRegion.data,[],'Published '+category+' must not leak across region filters');
+  }
+  // Directly-created partner also starts inactive, even for a valid new category.
+  const direct=await request('/api/admin/partners',201,{
+   method:'POST',cookie:pop.cookie,body:{
+    name:'QA manually added cleaning',ownerPhone:'+998000000199',kind:'service',category:'cleaning',
+    storeCategories:[],regionCode:'UZB006',districtCode:'UZB006D001',city:'Namangan',
+    address:'',description:'Disposable admin-only test partner',photoUrl:'',publicPhone:''
+   }
+  });
+  const directId=direct.data.id;
+  assert.ok(directId);
+  const beforeDirect=(await request('/api/market/partners?kind=service&category=cleaning&region=UZB006',200)).data;
+  assert.equal(beforeDirect.data.length,1,'Direct admin creation must not publish the new cleaning partner');
+  await request('/api/admin/partners/'+directId,200,{method:'PATCH',cookie:pop.cookie,body:{active:true}});
+  const afterDirect=(await request('/api/market/partners?kind=service&category=cleaning&region=UZB006',200)).data;
+  assert.equal(afterDirect.data.length,2,'Explicit approval must publish the direct admin partner');
+  console.log('PASS: Eight service categories traverse application, district review, activation and filtered public HTTP search; direct admin creation remains private.');
+
   // Upload six real gallery entries plus a logo and a cover through Next.js.
   // All bytes live in the disposable database and must remain district-private.
   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/HRAAAAAASUVORK5CYII=','base64');
@@ -148,6 +212,9 @@ async function main(){
   assert.ok(withImages.logoUrl?.endsWith('/media/'+withImages.logoUrl.split('/').at(-1)));
   assert.ok(withImages.coverUrl?.includes('/media/'));
   assert.equal(withImages.active,false,'Editing photos must return partner to moderation');
+  const hiddenAfterPhoto=(await request('/api/market/partners?kind=service&category=electrician&region=UZB006',200)).data;
+  assert.deepEqual(hiddenAfterPhoto.data,[],'Changing partner images must unpublish from new service directory');
+
   const ownerLogo=await fetch(base+withImages.logoUrl,{headers:{Cookie:pop.cookie}});
   assert.equal(ownerLogo.status,200);
   assert.equal(ownerLogo.headers.get('content-type'),'image/png');
