@@ -42,10 +42,10 @@ function Find-AndroidSdk {
     $sdk = $candidates[0]
     $platforms = Join-Path $sdk 'platforms'
     $buildTools = Join-Path $sdk 'build-tools'
-    if (-not (Test-Path $platforms) -or -not (Test-Path $buildTools) -or
+    if (-not (Test-Path (Join-Path $platforms 'android-36')) -or -not (Test-Path $buildTools) -or
         -not (Get-ChildItem $platforms -Directory -ErrorAction SilentlyContinue) -or
         -not (Get-ChildItem $buildTools -Directory -ErrorAction SilentlyContinue)) {
-        throw 'Android SDK is incomplete. Install Android SDK Platform and Android SDK Build-Tools in Android Studio.'
+        throw 'Android SDK is incomplete. Install Android SDK Platform 36 (Android 16) and Android SDK Build-Tools in Android Studio.'
     }
     return (Resolve-Path $sdk).Path
 }
@@ -59,7 +59,7 @@ try {
     $nodeVersion = (& $node --version).Trim()
     if ($LASTEXITCODE -ne 0) { throw 'Node.js could not start.' }
     $major = [int]($nodeVersion -replace '^v(\d+).*$', '$1')
-    if ($major -lt 20) { throw "Node $nodeVersion is too old. Use Node.js 22 LTS or later." }
+    if ($major -lt 22) { throw "Node $nodeVersion is too old. Use Node.js 22 LTS or later." }
     if (-not $env:JAVA_HOME -or -not (Test-Path $env:JAVA_HOME)) {
         throw 'Set JAVA_HOME to the installed JDK 17 directory (not its bin folder).'
     }
