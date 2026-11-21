@@ -158,3 +158,36 @@
  :root[data-mode="dark"] .bq-admin-mobile-account-links,:root[data-mode="dark"] .bq-admin-mobile-preferences,:root[data-mode="dark"] .bq-admin-mobile-install-details{border-color:#445349}
  :root[data-mode="dark"] .bq-admin-mobile-management .bq-admin-mobile-extra>svg:last-child{color:#abbcad}
 }
+
+/* Unified tablet/desktop administration navigation; keep mobile dock untouched. */
+@media(min-width:821px){
+ .bq-admin-desktop-sidebar{background:#fffefa;border-color:#e6e7e1;color:#1c2123}
+ .bq-admin-desktop-caption,.bq-admin-desktop-heading{color:#707b76}
+ .bq-admin-desktop-link{color:#5b6761}
+ .bq-admin-desktop-link svg{color:#495750}
+ .bq-admin-desktop-link:hover,.bq-admin-desktop-link.is-active{background:color-mix(in srgb,var(--accent) 21%,#fffefa);color:#1c2123}
+ .bq-admin-desktop-link.is-active{font-weight:810}
+ .bq-admin-desktop-link.is-active svg{color:#1c2123}
+ .bq-admin-desktop-footer{border-color:#e6e7e1}
+ .bq-admin-desktop-back{color:#65746a}
+ .bq-admin-desktop-nav{padding-bottom:12px}
+ :root[data-mode="dark"] .bq-admin-desktop-sidebar{background:#24292d;border-color:#394248;color:#f5f5f0}
+ :root[data-mode="dark"] .bq-admin-desktop-caption,:root[data-mode="dark"] .bq-admin-desktop-heading{color:#bac5bd}
+ :root[data-mode="dark"] .bq-admin-desktop-link{color:#d1d8d3}
+ :root[data-mode="dark"] .bq-admin-desktop-link svg{color:#b5c6b9}
+ :root[data-mode="dark"] .bq-admin-desktop-link:hover,:root[data-mode="dark"] .bq-admin-desktop-link.is-active{color:#f8faf5;background:#455532}
+ :root[data-mode="dark"] .bq-admin-desktop-link.is-active svg{color:var(--accent)}
+ :root[data-mode="dark"] .bq-admin-desktop-footer{border-color:#394248}
+ :root[data-mode="dark"] .bq-admin-desktop-back{color:#b7c3bc}
+}
+@media(min-width:821px) and (max-width:1199px){
+ .bq-admin-desktop-sidebar{flex:0 0 202px;width:202px;padding:22px 10px 14px}
+ .bq-admin-desktop-brand{padding:4px 8px 13px}
+ .bq-admin-desktop-brand img{width:143px}
+ .bq-admin-desktop-caption{padding:7px 8px 15px;font-size:10px}
+ .bq-admin-desktop-link{min-height:42px;padding:10px;gap:9px;font-size:11px}
+ .bq-admin-desktop-heading{padding:0 8px}
+}
+@media(min-width:1200px){
+ .bq-admin-section-page{min-width:0}
+}
