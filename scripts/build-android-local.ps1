@@ -79,6 +79,15 @@ try {
         Write-Host 'PASS: prerequisites installed. No files were built or modified.'
         return
     }
+    # Expo automatically loads .env files. Do not let local production URLs
+    # override an offline preview or leak into a distributable APK.
+    foreach ($directory in @($root, $mobile)) {
+        $unsafe = @(Get-ChildItem -Path $directory -Force -File -Filter '.env*' -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -ne '.env.example' })
+        if ($unsafe.Count -gt 0) {
+            throw ('Do not bundle local .env credentials. Use a clean test clone without .env files in: ' + $directory)
+        }
+    }
     if ($OfflinePreview -and -not [string]::IsNullOrWhiteSpace($StagingUrl)) {
         throw 'Choose either OfflinePreview (no remote data) or StagingUrl (safe public synthetic QA site), not both.'
     }
