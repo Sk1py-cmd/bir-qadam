@@ -2,7 +2,7 @@
 
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import {BusFront,CarFront,ChevronDown,Grid3X3,HeartPulse,Hotel,Scissors,Settings2,ShoppingBag,Truck,UtensilsCrossed,Wrench,Pill,Sparkles,UsersRound,PlugZap,Shirt,SoapDispenser,Dumbbell,Dog,House,Laptop,GraduationCap,Hammer} from 'lucide-react';
+import {BusFront,CarFront,ChevronDown,Grid3X3,HeartPulse,Hotel,Scissors,Settings2,ShoppingBag,Truck,UtensilsCrossed,Wrench,Pill,Sparkles,UsersRound,PlugZap,Shirt,Dumbbell,Dog,House,Laptop,GraduationCap,Hammer} from 'lucide-react';
 import {T} from './Language';
 import './home-more-services.css';
 
@@ -29,7 +29,7 @@ const extras=[
  {href:'/services/plumbers',label:'service.plumbers',Icon:Wrench},
  {href:'/services/electricians',label:'service.electricians',Icon:PlugZap},
  {href:'/services/repairs',label:'service.repairs',Icon:Hammer},
- {href:'/services/cleaning',label:'service.cleaning',Icon:SoapDispenser},
+ {href:'/services/cleaning',label:'service.cleaning',Icon:Sparkles},
  {href:'/services/car-wash',label:'service.car-wash',Icon:CarFront},
  {href:'/services/laundry',label:'service.laundry',Icon:Shirt},
  {href:'/services/veterinary',label:'service.veterinary',Icon:Dog},
