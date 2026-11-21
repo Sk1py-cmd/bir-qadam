@@ -1,6 +1,6 @@
 /* Tablet / desktop refinement for the BIR QADAM customer site and admin panels.
    The original phone experience (<=650px customer, <=760px admin cards) stays intact. */
-.bq-market .bq-desktop-brand{display:none}
+.bq-market .bq-market-tabbar > a.bq-desktop-brand{display:none}
 
 /* One consistent, branded navigation across public customer pages. */
 @media(min-width:651px){
