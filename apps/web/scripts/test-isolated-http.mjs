@@ -352,8 +352,8 @@ async function main(){
   await request('/api/admin/partners/'+partnerId,403,
    {method:'PATCH',cookie:pop.cookie,body:{active:false}});
   const reviewerAfter=(await request('/api/admin/applications',200,{cookie:reviewer.cookie})).data.data;
-  assert.equal(reviewerAfter.length,1);
-  assert.equal(reviewerAfter[0].canPublish,false);
+  assert.equal(reviewerAfter.length,newCategories.length,'Review-only staff sees all applications in their assigned district');
+  assert.ok(reviewerAfter.every(entry=>entry.canPublish===false),'Review-only staff must not publish any service');
   console.log('PASS: HTTP admin role separation, partner gallery, vehicle photo upload/private read/delete, image validation, classified edits, six-photo moderation and district access revocation.');
  }catch(e){console.error('NEXT TEST SERVER DIAGNOSTIC:',recent);throw e;}
 }
