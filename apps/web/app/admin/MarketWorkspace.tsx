@@ -1,7 +1,7 @@
 'use client';
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
 import Link from 'next/link';
-import {ArrowLeft,ArrowRight,Check,ClipboardList,Handshake,LockKeyhole,Megaphone,Plus,Search,ShieldCheck,X} from 'lucide-react';
+import {ArrowLeft,ArrowRight,BriefcaseBusiness,CarFront,Check,ClipboardList,Grid2X2,Handshake,House,LockKeyhole,Megaphone,Plus,Search,ShieldCheck,ShoppingBag,Wrench,X} from 'lucide-react';
 import {useLanguage,translate} from '../components/Language';
 import {STORE_CATEGORY_IDS,type StoreCategory} from '../lib/store-categories';
 import {UZ_REGIONS,UZ_PLACES,placeLabel,regionLabel} from '../lib/uzbekistan-locations';
@@ -38,6 +38,7 @@ const words={
  adPrice:{ru:'Цена и фотографии',uz:'Narx va suratlar',en:'Price and photos'},
  editingPhotosHint:{ru:'Фотографии можно изменить кнопкой «Фото для проверки» в карточке объявления.',uz:'Rasmlarni e’lon kartasidagi «Tekshiruv uchun rasmlar» tugmasi orqali o‘zgartirish mumkin.',en:'Edit photos from the listing card using the Photos button.'},
  editedAdReview:{ru:'После изменения объявления оно вернётся на ручную проверку.',uz:'E’lon tahrirlangach, qayta qo‘lda tekshiriladi.',en:'Editing a listing sends it back to manual review.'},
+ newAdReview:{ru:'После сохранения объявление попадёт на проверку перед публикацией.',uz:'Saqlangan e’lon chop etilishidan avval tekshiriladi.',en:'New listings are reviewed before publication.'},
  edit:{ru:'Редактировать',uz:'Tahrirlash',en:'Edit'},
  save:{ru:'Сохранить',uz:'Saqlash',en:'Save'},
  cancel:{ru:'Отмена',uz:'Bekor qilish',en:'Cancel'},
@@ -149,6 +150,7 @@ const kinds=['store','restaurant','hotel','service'] as const;
 const categories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services','education_courses','education_tutors','education_schools'] as const;
 const serviceCategories=categories.filter(k=>k!=='cafe');
 const adCats=['items','services','jobs','property','vehicles','other'] as const;
+const adCategoryIcons={items:ShoppingBag,services:Wrench,jobs:BriefcaseBusiness,property:House,vehicles:CarFront,other:Grid2X2} as const;
 const validPhone=(v:string)=>/^\+998\d{9}$/.test(v);
 const safeNumber=(n:string)=>n.trim()===''?null:Number(n);
 const validPhoto=(s:string)=>{if(!s)return true;try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password&&u.hostname.includes('.')&&!u.hostname.endsWith('.local')&&s.length<=2048}catch{return false}};
@@ -232,6 +234,11 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
  const pending=records.filter(r=>isPartner?!(r as Partner).active:(r as Ad).status==='pending').length;
  const options=isPartner?['all','active','inactive']:['all','pending','approved','rejected','closed'];
  const close=()=>{if(!busy){setFormOpen(false);setEditing(null);setError('')}};
+ useEffect(()=>{
+  if(!preview&&new URLSearchParams(window.location.search).get('create')==='1'){
+   setPartner({...initialPartner});setAd({...initialAd});setEditing(null);setError('');setFormOpen(true);
+  }
+ },[preview]);
  const startNew=()=>{
   setPartner({...initialPartner});setAd({...initialAd});setAdPhotos([]);setPartnerLogo([]);setPartnerCover([]);setPartnerGallery([]);setCustomLocality(false);setPlaceQuery('');
   setEditing(null);setError('');setFormOpen(true);
@@ -521,12 +528,23 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
      </>:
 
       <>
-       <p className="bq-market-form-hint bq-market-ad-review-hint"><ShieldCheck size={17}/>{t('editedAdReview')}</p>
+       <p className="bq-market-form-hint bq-market-ad-review-hint"><ShieldCheck size={17}/>{t(editing?'editedAdReview':'newAdReview')}</p>
        <fieldset className="bq-market-form-section">
         <legend><span>01</span>{t('adInfo')}</legend>
         <div className="bq-market-form-grid">
          <label className="bq-market-full">{t('title')}<input autoFocus required minLength={5} maxLength={120} value={ad.title} onChange={e=>setAd({...ad,title:e.target.value})}/></label>
-         <label>{t('category')}<select value={ad.category} onChange={e=>setAd({...ad,category:e.target.value})}>{adCats.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>
+         <fieldset className="bq-market-ad-categories bq-market-full">
+          <legend>{t('category')}</legend>
+          <div className="bq-market-ad-category-grid" role="radiogroup" aria-label={t('category')}>
+           {adCats.map(k=>{const Icon=adCategoryIcons[k];return <label key={k} className="bq-market-ad-category" data-selected={ad.category===k}>
+            <input type="radio" name="ad-category" value={k} checked={ad.category===k}
+             onChange={()=>setAd({...ad,category:k})}/>
+            <span className="bq-market-ad-category-icon"><Icon size={19} strokeWidth={1.8}/></span>
+            <span className="bq-market-ad-category-name">{label(k)}</span>
+            {ad.category===k&&<Check size={15} className="bq-market-ad-category-check" aria-hidden="true"/>}
+           </label>})}
+          </div>
+         </fieldset>
          <label className="bq-market-full">{t('description')}<textarea required minLength={10} maxLength={2500} rows={5} value={ad.description} onChange={e=>setAd({...ad,description:e.target.value})}/></label>
         </div>
        </fieldset>
