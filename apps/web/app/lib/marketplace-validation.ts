@@ -2,7 +2,7 @@ import {z} from 'zod';
 import {STORE_CATEGORY_IDS} from './store-categories';
 
 export const partnerKinds=['restaurant','store','hotel','service'] as const;
-export const partnerCategories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services','education_courses','education_tutors','education_schools'] as const;
+export const partnerCategories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services','education_courses','education_tutors','education_schools','cleaning','car_wash','laundry','veterinary','fitness'] as const;
 export const optionalPhoto=z.union([
  z.literal(''),
  z.string().url().max(2048).refine(value=>{

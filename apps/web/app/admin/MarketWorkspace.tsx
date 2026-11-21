@@ -131,6 +131,11 @@ const words={
  education_courses:{ru:'Учебные курсы',uz:'O‘quv kurslari',en:'Courses'},
  education_tutors:{ru:'Репетиторы',uz:'Repetitorlar',en:'Tutors'},
  education_schools:{ru:'Частные школы',uz:'Xususiy maktablar',en:'Private schools'},
+ cleaning:{ru:"Клининг",uz:"Tozalash",en:"Cleaning"},
+ car_wash:{ru:"Автомойка",uz:"Avtoyuvish",en:"Car wash"},
+ laundry:{ru:"Прачечная / химчистка",uz:"Kir yuvish / kimyoviy tozalash",en:"Laundry / dry cleaning"},
+ veterinary:{ru:"Ветеринария",uz:"Veterinariya",en:"Veterinary"},
+ fitness:{ru:"Фитнес / спорт",uz:"Sport / fitnes",en:"Fitness / sports"},
  items:{ru:'Товары',uz:'Tovarlar',en:'Goods'},
  services:{ru:'Услуги',uz:'Xizmatlar',en:'Services'},
  jobs:{ru:'Работа',uz:'Ish',en:'Jobs'},
@@ -147,7 +152,7 @@ const words={
  media:{ru:'Фотографии',uz:'Suratlar',en:'Photos'},
 }
 const kinds=['store','restaurant','hotel','service'] as const;
-const categories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services','education_courses','education_tutors','education_schools'] as const;
+const categories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services','education_courses','education_tutors','education_schools','cleaning','car_wash','laundry','veterinary','fitness'] as const;
 const serviceCategories=categories.filter(k=>k!=='cafe');
 const adCats=['items','services','jobs','property','vehicles','other'] as const;
 const adCategoryIcons={items:ShoppingBag,services:Wrench,jobs:BriefcaseBusiness,property:House,vehicles:CarFront,other:Grid2X2} as const;

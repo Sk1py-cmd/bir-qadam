@@ -61,8 +61,8 @@ const WORDS = {
     location: 'O‘zbekiston bo‘ylab', find: 'Xizmatni tanlang', services: 'Xizmatlar',
     coming: 'Tez orada', comingText: 'Bu xizmat hozircha mobil prototipda. Buyurtma berish keyingi bosqichda qo‘shiladi.',
     back: 'Bosh sahifa', status: 'Mobil ilova prototipi',
-    categories: ['Taksi', 'Restoranlar', 'Do‘konlar', 'Yetkazish', 'Mehmonxonalar', 'Transport', 'Tibbiyot', 'Boshqa', "Barcha hamkorlar", "Sartaroshlar", "Go‘zallik", "Avtoservis", "Ustalar va xizmatlar", "Ta’lim", "Kurslar", "Repetitorlar", "Xususiy maktablar"],
-    descriptions: ['Shahar bo‘ylab', 'Taom va kafe', 'Xaridlar', 'Jo‘natmalar', 'Dam olish', 'Shaharlararo', 'Yaqin yordam', 'Ko‘proq xizmat', "Tasdiqlangan hamkorlar", "Soch turmaklash", "Salonlar va parvarish", "Avtomobil xizmatlari", "Mutaxassislar", "O‘qish va rivojlanish", "Til, IT va kasb", "Fan va imtihonlar", "Maktab ta’limi"],
+    categories: ['Taksi', 'Restoranlar', 'Do‘konlar', 'Yetkazish', 'Mehmonxonalar', 'Transport', 'Tibbiyot', 'Boshqa', "Barcha hamkorlar", "Sartaroshlar", "Go‘zallik", "Avtoservis", "Ustalar va xizmatlar", "Ta’lim", "Kurslar", "Repetitorlar", "Xususiy maktablar", "Santexniklar", "Elektriklar", "Ta’mirlash", "Tozalash", "Avtoyuvish", "Kimyoviy tozalash", "Veterinariya", "Sport va fitnes"],
+    descriptions: ['Shahar bo‘ylab', 'Taom va kafe', 'Xaridlar', 'Jo‘natmalar', 'Dam olish', 'Shaharlararo', 'Yaqin yordam', 'Ko‘proq xizmat', "Tasdiqlangan hamkorlar", "Soch turmaklash", "Salonlar va parvarish", "Avtomobil xizmatlari", "Mutaxassislar", "O‘qish va rivojlanish", "Til, IT va kasb", "Fan va imtihonlar", "Maktab ta’limi", "Quvur va suv tarmoqlari", "Elektr montaj", "Uy va jihozlarni ta’mirlash", "Uy va ofisni tozalash", "Mashina yuvish", "Kir yuvish va kimyoviy tozalash", "Uy hayvonlari salomatligi", "Sport zallari va murabbiylar"],
     tabs: ["Asosiy","E’lonlar","Yangiliklar","Profil"], educationHint: "O‘quv yo‘nalishini tanlang",
     noNews: "Yangiliklar bo‘limi hali ishga tushmagan.", profileHint: "Til, hudud va ko‘rinishni sozlang. Mijoz akkaunti hali ulanmagan.",
     openSettings: "Sozlamalarni ochish", allCategories: "Barcha xizmatlar",
@@ -88,8 +88,8 @@ const WORDS = {
     location: 'По Узбекистану', find: 'Выберите услугу', services: 'Услуги',
     coming: 'Скоро', comingText: 'В мобильном прототипе этот сервис пока недоступен. Оформление заказов добавим позже.',
     back: 'На главную', status: 'Прототип мобильного приложения',
-    categories: ['Такси', 'Рестораны', 'Магазины', 'Доставка', 'Отели', 'Транспорт', 'Медицина', 'Другое', "Все партнёры", "Парикмахерские", "Красота", "Автосервисы", "Мастера и услуги", "Образование", "Курсы", "Репетиторы", "Частные школы"],
-    descriptions: ['По городу', 'Еда и кафе', 'Покупки', 'Посылки', 'Отдых', 'Межгород', 'Помощь рядом', 'Все услуги', "Подтверждённые партнёры", "Стрижки и укладки", "Салоны и уход", "Автомобильные услуги", "Специалисты", "Учёба и развитие", "Языки, IT и профессии", "Школьные предметы", "Школьное образование"],
+    categories: ['Такси', 'Рестораны', 'Магазины', 'Доставка', 'Отели', 'Транспорт', 'Медицина', 'Другое', "Все партнёры", "Парикмахерские", "Красота", "Автосервисы", "Мастера и услуги", "Образование", "Курсы", "Репетиторы", "Частные школы", "Сантехники", "Электрики", "Ремонт", "Клининг", "Автомойки", "Химчистки", "Ветеринария", "Спорт и фитнес"],
+    descriptions: ['По городу', 'Еда и кафе', 'Покупки', 'Посылки', 'Отдых', 'Межгород', 'Помощь рядом', 'Все услуги', "Подтверждённые партнёры", "Стрижки и укладки", "Салоны и уход", "Автомобильные услуги", "Специалисты", "Учёба и развитие", "Языки, IT и профессии", "Школьные предметы", "Школьное образование", "Трубы и водоснабжение", "Электромонтаж", "Ремонт дома и техники", "Уборка дома и офиса", "Мойка автомобиля", "Стирка и химчистка", "Здоровье питомцев", "Залы и тренеры"],
     tabs: ["Главная","Объявления","Новости","Профиль"], educationHint: "Выберите направление обучения",
     noNews: "Новости пока не запущены. Мы не показываем выдуманные публикации.", profileHint: "Настройте язык, регион и оформление. Вход клиента пока не подключён.",
     openSettings: "Открыть настройки", allCategories: "Все услуги",
@@ -115,17 +115,17 @@ const WORDS = {
     location: 'Across Uzbekistan', find: 'Choose a service', services: 'Services',
     coming: 'Coming soon', comingText: 'This service is not yet available in the mobile prototype. Ordering will be added later.',
     back: 'Home', status: 'Mobile app prototype',
-    categories: ['Taxi', 'Restaurants', 'Shops', 'Delivery', 'Hotels', 'Transport', 'Medical', 'More', "All partners", "Hairdressers", "Beauty", "Auto services", "Professionals", "Education", "Courses", "Tutors", "Private schools"],
-    descriptions: ['Around town', 'Food and cafés', 'Shopping', 'Parcels', 'Places to stay', 'Between cities', 'Nearby care', 'More services', "Approved partners", "Haircuts", "Salons and care", "Car services", "Local specialists", "Learn and grow", "Languages, IT, skills", "School subjects", "School education"],
+    categories: ['Taxi', 'Restaurants', 'Shops', 'Delivery', 'Hotels', 'Transport', 'Medical', 'More', "All partners", "Hairdressers", "Beauty", "Auto services", "Professionals", "Education", "Courses", "Tutors", "Private schools", "Plumbers", "Electricians", "Repairs", "Cleaning", "Car washes", "Dry cleaning", "Veterinary", "Fitness"],
+    descriptions: ['Around town', 'Food and cafés', 'Shopping', 'Parcels', 'Places to stay', 'Between cities', 'Nearby care', 'More services', "Approved partners", "Haircuts", "Salons and care", "Car services", "Local specialists", "Learn and grow", "Languages, IT, skills", "School subjects", "School education", "Pipes and water", "Electrical services", "Home and appliance repair", "Home and office cleaning", "Vehicle washing", "Laundry services", "Pet health", "Gyms and trainers"],
     tabs: ["Home","Classifieds","News","Profile"], educationHint: "Choose an education category",
     noNews: "News has not launched yet. No fabricated stories are shown.", profileHint: "Set your language, region and appearance. Customer sign-in is not available yet.",
     openSettings: "Open settings", allCategories: "All services",
   },
 };
 const ICONS=['car-outline','restaurant-outline','bag-handle-outline','cube-outline','bed-outline','bus-outline','medkit-outline','grid-outline',
- 'storefront-outline','cut-outline','sparkles-outline','construct-outline','hammer-outline','school-outline','book-outline','people-outline','school-outline'];
+ 'storefront-outline','cut-outline','sparkles-outline','construct-outline','hammer-outline','school-outline','book-outline','people-outline','school-outline','water-outline','flash-outline','hammer-outline','sparkles-outline','car-sport-outline','shirt-outline','paw-outline','barbell-outline'];
 const HOME_CATEGORIES=[0,1,2,3,9,6,12,4,11,5,13,7];
-const ALL_CATEGORIES=[0,1,2,3,9,10,6,11,12,4,5,13,8];
+const ALL_CATEGORIES=[0,1,2,3,9,10,6,11,12,4,5,13,8,17,18,19,20,21,22,23,24];
 const EDUCATION_CHILDREN=[14,15,16];
 const NAV_TABS=[['home','home-outline'],['ads','megaphone-outline'],['news','newspaper-outline'],['profile','person-outline']];
 const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v4', 'bq.mobile.region'];
