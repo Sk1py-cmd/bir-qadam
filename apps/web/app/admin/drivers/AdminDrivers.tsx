@@ -135,6 +135,12 @@ export default function AdminDrivers({preview=false}:{preview?:boolean}){
    .finally(()=>{if(!cancelled)setLoading(false);});
   return()=>{cancelled=true;};
  },[preview]);
+ useEffect(()=>{
+  if(!preview&&new URLSearchParams(window.location.search).get('create')==='1'){
+   setDraft({...blank});setVehicleFiles([]);setExistingVehiclePhotoUrl(null);
+   setEditing(null);setError('');setOpen(true);
+  }
+ },[preview]);
  useEffect(()=>{if(!open)return;const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!busy)setOpen(false);};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);},[open,busy]);
  useEffect(()=>{
   if(!drawerOpen)return;
