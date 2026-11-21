@@ -128,3 +128,33 @@
 .bq-admin-desktop-sidebar{min-height:0}
 .bq-admin-desktop-nav{scrollbar-gutter:stable}
 .bq-admin-desktop-footer{padding-bottom:8px}
+
+/* Compact More sheet: operational links first, preferences on demand. */
+@media(max-width:820px){
+ .bq-admin-mobile-sheet{padding:20px 18px max(20px,env(safe-area-inset-bottom));max-height:calc(100dvh - env(safe-area-inset-top) - 38px)}
+ .bq-admin-mobile-profile-card{display:flex;align-items:center;gap:12px;padding:14px;background:#f4f6f2;border:1px solid #e7ebe5;border-radius:15px;margin:17px 0 19px}
+ .bq-admin-mobile-profile-icon{display:grid;place-items:center;flex:none;width:39px;height:39px;background:#e6ecdf;border-radius:12px;color:#395943}
+ .bq-admin-mobile-profile-card>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+ .bq-admin-mobile-profile-card small{font-size:10px;color:#637268}
+ .bq-admin-mobile-profile-card strong{font-size:14px;font-weight:800}
+ .bq-admin-mobile-profile-card span:not(.bq-admin-mobile-profile-icon){font-size:10px;line-height:1.4;color:#637268}
+ .bq-admin-mobile-management{display:flex;flex-direction:column;margin:0 0 10px}
+ .bq-admin-mobile-management h3{margin:0 0 5px;color:#6c796e;font-size:10px;text-transform:uppercase;letter-spacing:.09em}
+ .bq-admin-mobile-management .bq-admin-mobile-extra{min-height:45px;gap:12px}
+ .bq-admin-mobile-management .bq-admin-mobile-extra>svg:last-child{margin-left:auto;color:#879387}
+ .bq-admin-mobile-account-links{border-top:1px solid #e7ece5;padding-top:6px}
+ .bq-admin-mobile-preferences,.bq-admin-mobile-install-details{border-top:1px solid #e7ece5}
+ .bq-admin-mobile-preferences>summary,.bq-admin-mobile-install-details>summary{display:flex;align-items:center;gap:12px;min-height:52px;cursor:pointer;font-size:13px;font-weight:730;list-style:none}
+ .bq-admin-mobile-preferences>summary::-webkit-details-marker,.bq-admin-mobile-install-details>summary::-webkit-details-marker{display:none}
+ .bq-admin-mobile-preferences>summary>span,.bq-admin-mobile-install-details>summary>span{flex:1}
+ .bq-admin-mobile-preferences>summary>svg:last-child,.bq-admin-mobile-install-details>summary>svg:last-child{color:#819080;transition:transform .18s}
+ .bq-admin-mobile-preferences[open]>summary>svg:last-child,.bq-admin-mobile-install-details[open]>summary>svg:last-child{transform:rotate(90deg)}
+ .bq-admin-mobile-preferences-body{padding:0 2px 16px}
+ .bq-admin-mobile-preferences-body .bq-admin-mobile-section{margin:14px 0 0}
+ .bq-admin-mobile-install-details .bq-admin-mobile-install{margin:0 0 12px}
+ :root[data-mode="dark"] .bq-admin-mobile-profile-card{background:#313b34;border-color:#475449}
+ :root[data-mode="dark"] .bq-admin-mobile-profile-icon{background:#445248;color:#d6e7d4}
+ :root[data-mode="dark"] .bq-admin-mobile-profile-card small,:root[data-mode="dark"] .bq-admin-mobile-profile-card span:not(.bq-admin-mobile-profile-icon),:root[data-mode="dark"] .bq-admin-mobile-management h3{color:#acbdb0}
+ :root[data-mode="dark"] .bq-admin-mobile-account-links,:root[data-mode="dark"] .bq-admin-mobile-preferences,:root[data-mode="dark"] .bq-admin-mobile-install-details{border-color:#445349}
+ :root[data-mode="dark"] .bq-admin-mobile-management .bq-admin-mobile-extra>svg:last-child{color:#abbcad}
+}
