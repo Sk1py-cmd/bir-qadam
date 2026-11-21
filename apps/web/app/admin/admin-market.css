@@ -261,3 +261,22 @@
 .bq-admin-ad-photos:empty{display:none}
 @media(max-width:760px){.bq-market-ad-visual{width:116px;height:96px;flex-basis:116px}}
 @media(max-width:420px){.bq-market-ad-visual{width:100px;height:88px;flex-basis:100px}.bq-market-ad-category-filter{grid-template-columns:minmax(0,1fr)}}
+
+/* Direct-touch classified categories: no platform-native full-screen dropdown. */
+.bq-market-form .bq-market-ad-categories{min-width:0;margin:0;padding:0;border:0}
+.bq-market-ad-categories legend{font-size:12px;font-weight:780;color:var(--mk-text);margin:0 0 9px;padding:0}
+.bq-market-ad-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bq-market-form .bq-market-ad-category{position:relative;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;min-height:75px;padding:12px;border:1px solid var(--mk-border);border-radius:13px;background:var(--mk-card);cursor:pointer;transition:border-color .16s,background .16s;line-height:1.3}
+.bq-market-form .bq-market-ad-category[data-selected="true"]{border-color:var(--accent-strong);background:color-mix(in srgb,var(--accent) 10%,var(--mk-card))}
+.bq-market-form .bq-market-ad-category>input[type="radio"]{position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:0;opacity:0;pointer-events:none}
+.bq-market-form .bq-market-ad-category:focus-within{outline:2px solid var(--accent-strong);outline-offset:2px}
+.bq-market-ad-category-icon{display:grid;place-items:center;flex:none;width:31px;height:31px;border:1px solid var(--mk-border);border-radius:9px;background:var(--mk-bg)}
+.bq-market-ad-category-name{font-size:11px;font-weight:780;overflow-wrap:anywhere;flex:1;min-width:0}
+.bq-market-ad-category-check{color:var(--accent-strong);flex:none}
+@media(max-width:760px){
+ .bq-market-ad-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bq-market-form .bq-market-ad-category{min-height:61px;padding:10px}
+ .bq-market-ad-category-icon{width:29px;height:29px}
+}
+@media(max-width:360px){.bq-market-ad-category-grid{gap:6px}.bq-market-ad-category-name{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.bq-market-form .bq-market-ad-category{transition:none}}
