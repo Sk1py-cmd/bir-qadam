@@ -50,3 +50,26 @@ const urlPreflight=load('scripts/verify-staging-url.mjs');
 assert.ok(urlPreflight.includes('/api/market/partners?kind=service')&&urlPreflight.includes('EXPO_PUBLIC_BIR_QADAM_STAFF_URL'),'Mobile preflight must exercise public service API and staff origin');
 console.log('PASS: Android and iOS preview builds require the same reachable synthetic staging origin.');
 
+// Local testing remains available even when hosted GitHub Actions runners are
+// disabled. Offline APKs must never contain a production or protected API URL.
+const androidLocal=readFileSync(fileURLToPath(new URL('../../../scripts/build-android-local.ps1',import.meta.url)),'utf8');
+const webLocal=readFileSync(fileURLToPath(new URL('../../../scripts/test-platform-local.ps1',import.meta.url)),'utf8');
+const localGuide=readFileSync(fileURLToPath(new URL('../../../docs/LOCAL_WINDOWS_QA.md',import.meta.url)),'utf8');
+const ignore=readFileSync(fileURLToPath(new URL('../../../.gitignore',import.meta.url)),'utf8');
+for(const marker of ['-CheckOnly','OfflinePreview','scripts/verify-staging-url.mjs',
+  'expo','prebuild',':app:assembleRelease','ANDROID_HOME','JAVA_HOME','dist']){
+ assert.ok(androidLocal.includes(marker),'Local Android preflight/build missing '+marker);
+}
+assert.ok(androidLocal.includes("if (-not $OfflinePreview)")&&androidLocal.includes("EXPO_PUBLIC_BIR_QADAM_WEB_URL = ''"),
+ 'Offline builds must not connect to external databases or configured remote service');
+for(const marker of ['test:admin:http','test:admin:isolated']){
+ // Full Next build invokes the two isolated tests, never the production DB.
+ assert.ok(readFileSync(fileURLToPath(new URL('../package.json',import.meta.url)),'utf8').includes(marker));
+}
+assert.ok(webLocal.includes("Get-ChildItem -Path $directory")&&webLocal.includes("'DATABASE_URL'"),
+ 'Local web checks must refuse env files and unset inherited production connections');
+assert.ok(localGuide.includes('OfflinePreview')&&localGuide.includes('API 36'),'Document offline Android testing prerequisites');
+assert.ok(ignore.includes('apps/mobile/android/')&&ignore.includes('*.keystore'),'Native generated files and keys must not be committed');
+console.log('PASS: Windows local offline APK workflow and web/admin isolated tests are documented and guarded.');
+
+
