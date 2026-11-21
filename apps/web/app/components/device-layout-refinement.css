@@ -191,6 +191,9 @@
  .bq-figma-app .bq-featured-carousel{margin-top:27px}
 }
 @media(min-width:768px) and (max-width:1179px){
+ .bq-figma-app .bq-home-services-first .bq-figma-category-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+ }
  .bq-figma-app .bq-home-services-first .bq-figma-category{
   min-height:78px;padding:11px 13px;gap:9px;
  }
