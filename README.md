@@ -28,6 +28,17 @@ npm run dev:mobile
 
 Use Expo Go for preview; production builds require EAS configuration, testing, and developer accounts.
 
+## Windows checks and local Android APK (no paid GitHub Actions)
+
+Use [the Windows setup guide](docs/LOCAL_WINDOWS_QA.md) for isolated web/admin tests and local Android preview builds. The first test APK can be built **offline**, without attaching an API or customer data:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-android-local.ps1 -CheckOnly
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-android-local.ps1 -OfflinePreview
+```
+
+The scripts require Node.js 22 LTS, JDK 17 and Android SDK Platform 36. They do not create a production-signed APK or iOS IPA, and they never migrate the production database.
+
 ## Roadmap
 
 1. Design system and real brand assets from the approved brandbook.
