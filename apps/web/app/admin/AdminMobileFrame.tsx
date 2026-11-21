@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {usePathname} from 'next/navigation';
 import {
- ClipboardList,Home,Handshake,CarFront,ShieldCheck,LockKeyhole,MoreHorizontal,
+ ClipboardList,Home,Handshake,CarFront,ShieldCheck,LockKeyhole,MoreHorizontal,ChevronRight,
  LogOut,X,Smartphone,Check,Monitor,Sun,Moon,Palette as PaletteIcon, Megaphone,Settings2,MapPinned,ArrowLeft
 } from 'lucide-react';
 import {useLanguage} from '../components/Language';
@@ -33,7 +33,7 @@ const words={
   logout:'Chiqish',logoutError:'Chiqish imkonsiz. Qayta urinib ko‘ring.',
   install:'Telefonga o‘rnatish',installHelp:'Brauzerning ulashish yoki menyu tugmasini bosing va «Bosh ekranga qo‘shish»ni tanlang.',
   installUnavailable:'Brauzerdan «Bosh ekranga qo‘shish»ni tanlang.',installed:'Ilova o‘rnatilgan.',
-  protected:'Xavfsiz sessiya, server tekshiruvi',goToSite:'Mijozlar saytiga',security:'Hisob xavfsizligi',settings:'Sozlamalar',territories:'Hududlar',workspace:'Ish bo‘limlari',
+  protected:'Xavfsiz sessiya, server tekshiruvi',goToSite:'Mijozlar saytiga',security:'Hisob xavfsizligi',settings:'Sozlamalar',territories:'Hududlar',workspace:'Ish bo‘limlari',profile:'Profil',preferences:'Til va ko‘rinish',
  },
  ru:{
   orders:'Заказы',home:'Главная',partners:'Партнёры',applications:'Заявки',drivers:'Водители',
@@ -43,7 +43,7 @@ const words={
   logout:'Выйти',logoutError:'Не удалось выйти. Повторите попытку.',
   install:'Установить на телефон',installHelp:'Откройте меню браузера (или «Поделиться» на iPhone) и выберите «Добавить на экран Домой».',
   installUnavailable:'В меню браузера выберите «Добавить на главный экран».',installed:'Приложение уже установлено.',
-  protected:'Защищённая сессия, проверка прав на сервере',goToSite:'Сайт для клиентов',security:'Безопасность аккаунта',settings:'Настройки',territories:'Регионы и доступ',workspace:'Рабочие разделы',
+  protected:'Защищённая сессия, проверка прав на сервере',goToSite:'Сайт для клиентов',security:'Безопасность аккаунта',settings:'Настройки',territories:'Регионы и доступ',workspace:'Рабочие разделы',profile:'Профиль',preferences:'Язык и оформление',
  },
  en:{
   orders:'Orders',home:'Home',partners:'Partners',applications:'Requests',drivers:'Drivers',
@@ -53,7 +53,7 @@ const words={
   logout:'Sign out',logoutError:'Could not sign out. Please try again.',
   install:'Install on your phone',installHelp:'Open the browser menu (or Share on iPhone) and choose Add to Home Screen.',
   installUnavailable:'Choose Add to Home Screen from the browser menu.',installed:'This app is already installed.',
-  protected:'Secure session, server-enforced access',goToSite:'Customer website',security:'Account security',settings:'Settings',territories:'Regions & access',workspace:'Workspaces',
+  protected:'Secure session, server-enforced access',goToSite:'Customer website',security:'Account security',settings:'Settings',territories:'Regions & access',workspace:'Workspaces',profile:'Profile',preferences:'Language and appearance',
  }
 } as const;
 
@@ -208,40 +208,56 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
       </div>
       <button type="button" className="bq-admin-mobile-close" aria-label={t.close} onClick={closeMenu} ref={closeRef}><X size={21}/></button>
      </div>
-     <p className="bq-admin-mobile-protection"><ShieldCheck size={16}/>{t.protected}</p>
-     <div className="bq-admin-mobile-section"><strong>{t.languages}</strong>
-      <div className="bq-admin-mobile-segments" role="group" aria-label={t.languages}>
-       {(['uz','ru','en'] as const).map(l=><button key={l} aria-pressed={locale===l}
-        onClick={()=>setLocale(l)}>{l.toUpperCase()}</button>)}
-      </div>
+     <div className="bq-admin-mobile-profile-card">
+      <span className="bq-admin-mobile-profile-icon"><ShieldCheck size={19}/></span>
+      <div><small>{t.profile}</small><strong>{capabilities.role==='super_admin'?t.super:t.admin}</strong><span>{t.protected}</span></div>
      </div>
-     <div className="bq-admin-mobile-section"><strong>{t.appearance}</strong>
-      <div className="bq-admin-mobile-segments" role="group" aria-label={t.appearance}>
-       {([{id:'light',label:t.light,Icon:Sun},{id:'dark',label:t.dark,Icon:Moon},{id:'system',label:t.system,Icon:Monitor}] as const).map(({id,label,Icon})=>
-        <button key={id} aria-pressed={mode===id} onClick={()=>setMode(id as AppearanceMode)}>
-         <Icon size={16}/>{label}
-        </button>)}
-      </div>
+     <nav className="bq-admin-mobile-management" aria-label={t.workspace}>
+      <h3>{t.workspace}</h3>
+      {capabilities.canManagePartners&&<Link className="bq-admin-mobile-extra" href="/admin/partners" onClick={closeMenu}><Handshake size={18}/>{t.partners}<ChevronRight size={16}/></Link>}
+      {capabilities.canReviewApplications&&<Link className="bq-admin-mobile-extra" href="/admin/applications" onClick={closeMenu}><ClipboardList size={18}/>{t.applications}<ChevronRight size={16}/></Link>}
+      {capabilities.canManageDrivers&&<Link className="bq-admin-mobile-extra" href="/admin/drivers" onClick={closeMenu}><CarFront size={18}/>{t.drivers}<ChevronRight size={16}/></Link>}
+      {capabilities.canManageClassifieds&&<Link className="bq-admin-mobile-extra" href="/admin/classifieds" onClick={closeMenu}><Megaphone size={18}/>{t.classifieds}<ChevronRight size={16}/></Link>}
+      {capabilities.canManagePartners&&<Link className="bq-admin-mobile-extra" href="/admin/orders" onClick={closeMenu}><ClipboardList size={18}/>{t.orders}<ChevronRight size={16}/></Link>}
+      {capabilities.canManageAccess&&<Link className="bq-admin-mobile-extra" href="/admin/access" onClick={closeMenu}><MapPinned size={18}/>{t.territories}<ChevronRight size={16}/></Link>}
+     </nav>
+     <div className="bq-admin-mobile-management bq-admin-mobile-account-links">
+      <Link className="bq-admin-mobile-extra" href="/admin/settings" onClick={closeMenu}><Settings2 size={18}/>{t.settings}<ChevronRight size={16}/></Link>
+      <Link className="bq-admin-mobile-extra" href="/admin/security" onClick={closeMenu}><LockKeyhole size={18}/>{t.security}<ChevronRight size={16}/></Link>
+      <Link className="bq-admin-mobile-extra" href="/" onClick={closeMenu}><Home size={18}/>{t.goToSite}<ChevronRight size={16}/></Link>
      </div>
-     <div className="bq-admin-mobile-section"><strong><PaletteIcon size={16}/>{t.colors}</strong>
-      <div className="bq-admin-mobile-colors" role="group" aria-label={t.colors}>
-       {(Object.keys(PALETTES) as Palette[]).map(key=><button type="button" key={key}
-        style={{backgroundColor:PALETTES[key]}} aria-label={key}
-        aria-pressed={palette===key} onClick={()=>{setPalette(key);setCustomEnabled(false);}}>
-        {palette===key&&<Check size={17}/>}</button>)}
+     <details className="bq-admin-mobile-preferences">
+      <summary><PaletteIcon size={18}/><span>{t.preferences}</span><ChevronRight size={17}/></summary>
+      <div className="bq-admin-mobile-preferences-body">
+       <div className="bq-admin-mobile-section"><strong>{t.languages}</strong>
+        <div className="bq-admin-mobile-segments" role="group" aria-label={t.languages}>
+         {(['uz','ru','en'] as const).map(l=><button type="button" key={l} aria-pressed={locale===l}
+          onClick={()=>setLocale(l)}>{l.toUpperCase()}</button>)}
+        </div>
+       </div>
+       <div className="bq-admin-mobile-section"><strong>{t.appearance}</strong>
+        <div className="bq-admin-mobile-segments" role="group" aria-label={t.appearance}>
+         {([{id:'light',label:t.light,Icon:Sun},{id:'dark',label:t.dark,Icon:Moon},{id:'system',label:t.system,Icon:Monitor}] as const).map(({id,label,Icon})=>
+          <button type="button" key={id} aria-pressed={mode===id} onClick={()=>setMode(id as AppearanceMode)}><Icon size={15}/>{label}</button>)}
+        </div>
+       </div>
+       <div className="bq-admin-mobile-section"><strong><PaletteIcon size={16}/>{t.colors}</strong>
+        <div className="bq-admin-mobile-colors" role="group" aria-label={t.colors}>
+         {(Object.keys(PALETTES) as Palette[]).map(key=><button type="button" key={key}
+          style={{backgroundColor:PALETTES[key]}} aria-label={key}
+          aria-pressed={palette===key} onClick={()=>{setPalette(key);setCustomEnabled(false);}}>
+          {palette===key&&<Check size={17}/>}</button>)}
+        </div>
+       </div>
       </div>
-     </div>
-     {capabilities.canManagePartners&&<Link className="bq-admin-mobile-extra" href="/admin/orders" onClick={closeMenu}><ClipboardList size={17}/>{t.orders}</Link>}
-     {capabilities.canManageClassifieds&&<Link className="bq-admin-mobile-extra" href="/admin/classifieds" onClick={closeMenu}>
-       <Megaphone size={18}/>{t.classifieds}</Link>}
-     {!standalone&&<div className="bq-admin-mobile-install">
-      <Smartphone size={20}/>
-      <div><strong>{t.install}</strong><small>{t.installHelp}</small></div>
-      {installPrompt&&<button type="button" onClick={()=>void install()}>{t.install}</button>}
-     </div>}
-     <Link className="bq-admin-mobile-extra" href="/admin/settings" onClick={closeMenu}><Settings2 size={17}/>{t.settings}</Link>
-     <Link className="bq-admin-mobile-extra" href="/admin/security" onClick={closeMenu}><LockKeyhole size={17}/>{t.security}</Link>
-     <Link className="bq-admin-mobile-extra" href="/" onClick={closeMenu}><Home size={17}/>{t.goToSite}</Link>
+     </details>
+     {!standalone&&<details className="bq-admin-mobile-install-details">
+      <summary><Smartphone size={18}/><span>{t.install}</span><ChevronRight size={16}/></summary>
+      <div className="bq-admin-mobile-install">
+       <Smartphone size={20}/><div><strong>{t.install}</strong><small>{t.installHelp}</small></div>
+       {installPrompt&&<button type="button" onClick={()=>void install()}>{t.install}</button>}
+      </div>
+     </details>}
      {error&&<p className="bq-admin-mobile-error" role="alert">{t.logoutError}</p>}
      <button type="button" className="bq-admin-mobile-logout" onClick={()=>void logout()} disabled={busy}>
       <LogOut size={19}/>{t.logout}</button>
