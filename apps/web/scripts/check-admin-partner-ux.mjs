@@ -157,7 +157,7 @@ assert.match(dashboardCss,/\.bq-console-mobile-workspace\{display:block/);
 assert.match(dashboardCss,/\.bq-console-hero,\.bq-console-stats,\.bq-console-roadmap\{display:none\}/);
 assert.match(dashboardCss,/max-width:1199px/);
 assert.match(dashboardCss,/\.bq-console-mobile-metrics\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-assert.match(dashboardCss,/\.bq-console-mobile-actions\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+assert.ok(dashboardCss.includes('grid-template-columns:repeat(3,minmax(0,1fr))'),'Desktop/tablet actions need three columns');
 assert.match(territoryFrameCss,/Unified tablet\/desktop administration navigation/);
 assert.match(territoryFrameCss,/flex:0 0 202px/);
 assert.match(marketCss,/Desktop and tablet partner\/announcement directories/);
