@@ -30,12 +30,13 @@ function Invoke-Checked([string]$executable, [string[]]$arguments) {
     }
 }
 function Find-AndroidSdk {
-    $candidates = @(
-        $env:ANDROID_HOME,
-        $env:ANDROID_SDK_ROOT,
-        $(if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'Android\Sdk' })
-    ) | Where-Object { $_ -and (Test-Path $_ -PathType Container) }
-    if (-not $candidates) {
+    $candidates = @()
+    foreach ($candidate in @($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, $(if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }))) {
+        if ($candidate -and (Test-Path $candidate -PathType Container)) {
+            $candidates += $candidate
+        }
+    }
+    if ($candidates.Count -eq 0) {
         throw 'Android SDK missing. Install Android Studio > SDK Manager (SDK Platform, Build-Tools, Platform-Tools).'
     }
     $sdk = $candidates[0]
@@ -59,12 +60,12 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Node.js could not start.' }
     $major = [int]($nodeVersion -replace '^v(\d+).*$', '$1')
     if ($major -lt 20) { throw "Node $nodeVersion is too old. Use Node.js 22 LTS or later." }
-    $javaVersion = (& $java -version 2>&1 | Out-String)
-    if ($javaVersion -notmatch 'version "17[.\+]' -and $javaVersion -notmatch 'version "17"') {
-        throw ('Expected JDK 17. Detected: ' + ($javaVersion -split "\r?\n")[0])
-    }
     if (-not $env:JAVA_HOME -or -not (Test-Path $env:JAVA_HOME)) {
         throw 'Set JAVA_HOME to the installed JDK 17 directory (not its bin folder).'
+    }
+    $jdkRelease = Join-Path $env:JAVA_HOME 'release'
+    if (-not (Test-Path $jdkRelease) -or -not ((Get-Content $jdkRelease -Raw) -match 'JAVA_VERSION="17([."]|$)')) {
+        throw 'JAVA_HOME must point to JDK 17 (check JAVA_HOME\release).'
     }
     $sdk = Find-AndroidSdk
     $env:ANDROID_HOME = $sdk
