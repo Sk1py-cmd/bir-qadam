@@ -86,6 +86,8 @@ for(const marker of ['import BrandLogo from', '<BrandLogo inverse={isDark}', 're
 assert.ok(!app.includes('minHeight: 145')&&!app.includes('<Label style={[s.homeSubtitle'),
  'Old native dark hero and oversized service cards must not ship in APK v0.2');
 console.log('PASS: native client v0.2 ships a light-first compact service grid, branded header and interactive service search.');
+const localApk=readFileSync(fileURLToPath(new URL('../../../scripts/build-android-local.ps1',import.meta.url)),'utf8');
+assert.ok(localApk.includes('bir-qadam-client-v')&&localApk.includes('app.json'), 'A new client APK must be version-labelled to distinguish it from the old installation');
 
 
 // Regression for Expo SDK 54 npm workspaces on Windows: Gradle resolves the
