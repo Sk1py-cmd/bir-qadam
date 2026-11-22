@@ -2,14 +2,16 @@
   "expo": {
     "name": "BIR QADAM",
     "slug": "bir-qadam",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "uz.birqadam.app"
+      "bundleIdentifier": "uz.birqadam.app",
+      "buildNumber": "2"
     },
     "android": {
-      "package": "uz.birqadam.app"
+      "package": "uz.birqadam.app",
+      "versionCode": 2
     },
     "extra": {
       "eas": {
