@@ -2,8 +2,13 @@
   "build": {
     "preview": {
       "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_BIR_QADAM_WEB_URL": "",
+        "EXPO_PUBLIC_BIR_QADAM_STAFF_URL": ""
+      },
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "image": "latest"
       }
     },
     "ios-simulator": {
@@ -12,6 +17,20 @@
         "simulator": true
       }
     },
-    "production": {}
+    "production": {},
+    "preview-staging": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk",
+        "image": "latest"
+      },
+      "env": {
+        "EXPO_PUBLIC_BIR_QADAM_WEB_URL": "",
+        "EXPO_PUBLIC_BIR_QADAM_STAFF_URL": ""
+      }
+    }
+  },
+  "cli": {
+    "appVersionSource": "local"
   }
 }
