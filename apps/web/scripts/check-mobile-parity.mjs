@@ -72,6 +72,22 @@ assert.ok(localGuide.includes('OfflinePreview')&&localGuide.includes('API 36'),'
 assert.ok(ignore.includes('apps/mobile/android/')&&ignore.includes('*.keystore'),'Native generated files and keys must not be committed');
 console.log('PASS: Windows local offline APK workflow and web/admin isolated tests are documented and guarded.');
 
+// Native 0.2 client must visibly reflect the current Figma-based marketplace
+// rather than shipping the old dark oversized hero/card APK again.
+const nativeVersion=JSON.parse(readFileSync(fileURLToPath(new URL('../../mobile/app.json',import.meta.url)),'utf8')).expo;
+assert.equal(nativeVersion.version,'0.2.0','Client APK must show new release version');
+assert.equal(nativeVersion.android.versionCode,2,'Android versionCode must advance for updates');
+for(const marker of ['import BrandLogo from', '<BrandLogo inverse={isDark}', 'regionSelect',
+  'TextInput value={serviceSearch}', 'const filteredServices=ALL_CATEGORIES.filter',
+  'categoryGrid(filteredServices)', 'noMatchingServices', 'homeCategoryLabel',
+  'versionLabel', "const [mode, setMode] = useState('light')"]){
+ assert.ok(app.includes(marker),'Missing updated native marketplace UI: '+marker);
+}
+assert.ok(!app.includes('minHeight: 145')&&!app.includes('<Label style={[s.homeSubtitle'),
+ 'Old native dark hero and oversized service cards must not ship in APK v0.2');
+console.log('PASS: native client v0.2 ships a light-first compact service grid, branded header and interactive service search.');
+
+
 // Regression for Expo SDK 54 npm workspaces on Windows: Gradle resolves the
 // package main through Metro, so a hoisted expo/AppEntry may be interpreted as
 // a path relative to the wrong monorepo root.
