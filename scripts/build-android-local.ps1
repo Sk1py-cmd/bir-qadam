@@ -115,10 +115,13 @@ try {
                 Write-Host '[BIR QADAM] Checking safe public staging API...'
                 Invoke-Checked $node @('scripts/verify-staging-url.mjs')
             }
-            # Fail fast on Metro's JS entry/asset resolution before the lengthy
-            # Android native compilation. Expo exports into an ignored .expo folder.
-            Write-Host '[BIR QADAM] Checking Android JavaScript bundle with Metro...'
-            Invoke-Checked $npx @('--no-install','expo','export','--platform','android','--output-dir','.expo/bq-android-preflight')
+            # Use the SAME Expo CLI embed mode as Gradle's
+            # :app:createBundleReleaseJsAndAssets. A generic "expo export"
+            # can pass while Expo SDK 54's Windows monorepo embed still fails.
+            $preflight = Join-Path $mobile '.expo\bq-android-preflight'
+            New-Item -ItemType Directory -Force -Path $preflight | Out-Null
+            Write-Host '[BIR QADAM] Checking Android embedded JavaScript bundle with Metro...'
+            Invoke-Checked $npx @('--no-install','expo','export:embed','--platform','android','--dev','false','--entry-file','index.js','--bundle-output',(Join-Path $preflight 'index.android.bundle'),'--assets-dest',$preflight)
             Write-Host '[BIR QADAM] Generating Android project...'
             Invoke-Checked $npx @('--no-install','expo','prebuild','--platform','android','--no-install')
             $gradle = Join-Path $mobile 'android\gradlew.bat'
