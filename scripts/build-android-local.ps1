@@ -143,7 +143,8 @@ try {
         New-Item -ItemType Directory -Force -Path $output | Out-Null
         $manifest = Get-Content (Join-Path $mobile 'app.json') -Raw | ConvertFrom-Json
         $version = [string]$manifest.expo.version
-        if ($version -notmatch '^\\d+\\.\\d+\\.\\d+
+        if ($version -notmatch '^[0-9]+[.][0-9]+[.][0-9]+$') { throw 'Invalid Expo version in app.json' }
+        $destination = Join-Path $output ("bir-qadam-client-v" + $version + "-preview.apk")
         Copy-Item -Path $apk -Destination $destination -Force
         $checksum = (Get-FileHash -Path $destination -Algorithm SHA256).Hash
         Write-Host "PASS: Test APK: $destination"
