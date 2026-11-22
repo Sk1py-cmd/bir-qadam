@@ -65,7 +65,7 @@
 
 Скрипт проверит Node/JDK/SDK и API, установит зависимости, выполнит Expo prebuild и Gradle assembleRelease. После успешной сборки файл появится здесь:
 
-    D:\bir-qadam-qa\dist\bir-qadam-android-preview.apk
+    D:\bir-qadam-qa\dist\bir-qadam-client-v0.2.0-preview.apk
 
 Выведется контрольная сумма SHA256. APK — **только для проверки на устройствах**: публикация в Google Play требует отдельной безопасной подписи и тестирования.
 
