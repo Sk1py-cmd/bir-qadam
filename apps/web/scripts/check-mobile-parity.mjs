@@ -80,8 +80,12 @@ const localEntry=load('index.js');
 assert.equal(mobilePackage.main,'./index.js','Expo must use a workspace-local entry file');
 assert.ok(localEntry.includes("from 'expo'")&&localEntry.includes("from './App'")&&localEntry.includes('registerRootComponent(App)'),
  'Expo index.js must register the existing BIR QADAM App component');
-assert.ok(androidLocal.includes("'expo','export','--platform','android'"),
- 'Local APK build must pre-bundle native JavaScript before Gradle');
+assert.ok(androidLocal.includes("'expo','export:embed','--platform','android'")&&androidLocal.includes("'--entry-file','index.js'"),
+ 'Local APK build must pre-bundle the exact Android embed entry before Gradle');
+const metroConfig=load('metro.config.js');
+assert.ok(metroConfig.includes("getDefaultConfig(__dirname)")&&metroConfig.includes("config.server.unstable_serverRoot = __dirname"),
+ 'Expo SDK 54 Windows monorepo must align Metro server root with the app root');
+console.log('PASS: Windows Expo SDK 54 Metro server root and Gradle-equivalent embedded bundle preflight.');
 console.log('PASS: Expo Android monorepo entry resolves locally; Metro preflight runs before Gradle.');
 
 
