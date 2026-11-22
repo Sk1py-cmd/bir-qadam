@@ -106,5 +106,17 @@ assert.ok(metroConfig.includes("getDefaultConfig(__dirname)")&&metroConfig.inclu
 console.log('PASS: Windows Expo SDK 54 Metro server root and Gradle-equivalent embedded bundle preflight.');
 console.log('PASS: Expo Android monorepo entry resolves locally; Metro preflight runs before Gradle.');
 
+const easJson=JSON.parse(readFileSync(fileURLToPath(new URL('../../mobile/eas.json',import.meta.url)),'utf8'));
+const expoPreview=easJson.build.preview;
+assert.equal(expoPreview.distribution,'internal','Expo cloud preview must be internal-only');
+assert.equal(expoPreview.android.buildType,'apk','Android Expo preview must be installable APK, not AAB');
+assert.equal(expoPreview.android.image,'latest','Expo Github build requires explicit image selection');
+assert.equal(expoPreview.env.EXPO_PUBLIC_BIR_QADAM_WEB_URL,'','Offline EAS client must not embed a server URL');
+assert.equal(expoPreview.env.EXPO_PUBLIC_BIR_QADAM_STAFF_URL,'','Offline EAS client must not embed a staff/production URL');
+const expoGuide=readFileSync(fileURLToPath(new URL('../../../docs/EXPO_PHONE_BUILD.md',import.meta.url)),'utf8');
+assert.ok(expoGuide.includes('Base directory: \`apps/mobile\`')&&expoGuide.includes('projectId'), 'Phone-only Expo project linking instructions missing');
+console.log('PASS: offline Expo cloud client APK profile and phone setup are safe and documented.');
+
+
 
 
