@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
   AccessibilityInfo, Alert, BackHandler, Animated, Linking, Modal, Pressable,
-  ScrollView, StatusBar, StyleSheet, Text, useColorScheme,
+  ScrollView, StatusBar, StyleSheet, Text, TextInput, useColorScheme,
   useWindowDimensions, View,
 } from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import {Ionicons} from '@expo/vector-icons';
 import MobilePartnerDirectory, {isPartnerCategory} from './MobilePartnerDirectory';
 import MobileClassifiedDirectory from './MobileClassifiedDirectory';
 import FirstVisitIntro from './FirstVisitIntro';
+import BrandLogo from './BrandLogo';
 import {REGIONS, getRegionName, isValidRegion} from './regions';
 
 // Local photo crops come directly from the user's approved slider mockup.
@@ -55,9 +56,10 @@ const WORDS = {
     selectRegion: 'Hududni tanlang', allRegions: 'Butun O‘zbekiston', regionHint: 'Xizmatlar hali sinov rejimida. Tanlangan hudud bo‘yicha takliflar keyin ulanadi.',
     color: 'Rang', mode: 'Rejim', system: 'Tizim', light: 'Yorug‘', dark: 'Tungi',
     close: 'Tayyor', preview: 'Kirish slaydlarini ko‘rish', staffPortal: 'Administrator sifatida kirish', staffPortalHint: 'Avval sayt manzilini ulang.', staffPortalError: 'Administrator sahifasini ochib bo‘lmadi.',
+    regionLabel:'Hududingiz', searchPlaceholder:'Xizmat yoki e’lon qidiring', noMatchingServices:'Hech qanday xizmat topilmadi', versionLabel:'Sinov versiyasi 0.2.0',
     homeTag: 'BIR QADAM / O‘ZBEKISTON', homeTitle: 'Hammasi bir qadamda.',
     homeSubtitle: 'Do‘konlar, kafelar va kundalik xizmatlar — barchasi bir joyda.', allPartners: 'Barcha hamkorlar',
-    viewPartners: 'Hamkorlarni ko‘rish', exploreServices: 'Nimadan boshlaymiz?', browseHint: 'Kerakli yo‘nalishni tanlang', introHint: 'Butun O‘zbekiston uchun yagona platforma.',
+    viewPartners: 'Hamkorlarni ko‘rish', exploreServices: 'Bugun nima kerak?', browseHint: 'Kerakli yo‘nalishni tanlang', introHint: 'Butun O‘zbekiston uchun yagona platforma.',
     location: 'O‘zbekiston bo‘ylab', find: 'Xizmatni tanlang', services: 'Xizmatlar',
     coming: 'Tez orada', comingText: 'Bu xizmat hozircha mobil prototipda. Buyurtma berish keyingi bosqichda qo‘shiladi.',
     back: 'Bosh sahifa', status: 'Mobil ilova prototipi',
@@ -82,9 +84,10 @@ const WORDS = {
     selectRegion: 'Выберите регион', allRegions: 'Весь Узбекистан', regionHint: 'Сервисы пока в разработке. Подбор предложений по регионам подключим позже.',
     color: 'Цвет', mode: 'Режим', system: 'Система', light: 'Светлая', dark: 'Тёмная',
     close: 'Готово', preview: 'Посмотреть слайды входа', staffPortal: 'Войти как администратор', staffPortalHint: 'Сначала настройте адрес сайта.', staffPortalError: 'Не удалось открыть страницу администратора.',
+    regionLabel:'Ваш регион', searchPlaceholder:'Поиск услуги или объявления', noMatchingServices:'Ничего не найдено', versionLabel:'Тестовая версия 0.2.0',
     homeTag: 'BIR QADAM / УЗБЕКИСТАН', homeTitle: 'Всё рядом.\nВ одном шаге.',
     homeSubtitle: 'Магазины, кафе и повседневные услуги — в одном месте.', allPartners: 'Все партнёры',
-    viewPartners: 'Найти партнёров', exploreServices: 'Что ищете сегодня?', browseHint: 'Выберите нужный раздел', introHint: 'Единая платформа для всего Узбекистана.',
+    viewPartners: 'Найти партнёров', exploreServices: 'Что вам нужно сегодня?', browseHint: 'Выберите нужный раздел', introHint: 'Единая платформа для всего Узбекистана.',
     location: 'По Узбекистану', find: 'Выберите услугу', services: 'Услуги',
     coming: 'Скоро', comingText: 'В мобильном прототипе этот сервис пока недоступен. Оформление заказов добавим позже.',
     back: 'На главную', status: 'Прототип мобильного приложения',
@@ -109,9 +112,10 @@ const WORDS = {
     selectRegion: 'Choose a region', allRegions: 'All Uzbekistan', regionHint: 'Services are still in development. Local listings will be added later.',
     color: 'Colour', mode: 'Mode', system: 'System', light: 'Light', dark: 'Dark',
     close: 'Done', preview: 'View welcome slides', staffPortal: 'Administrator sign-in', staffPortalHint: 'Configure the website address first.', staffPortalError: 'Could not open the admin website.',
+    regionLabel:'Your region', searchPlaceholder:'Search services or listings', noMatchingServices:'No matching services', versionLabel:'Preview version 0.2.0',
     homeTag: 'BIR QADAM / UZBEKISTAN', homeTitle: 'One step.\nEverything nearby.',
     homeSubtitle: 'Local shops, cafés and everyday services, all in one place.', allPartners: 'All partners',
-    viewPartners: 'Find partners', exploreServices: 'What are you looking for?', browseHint: 'Choose a category below', introHint: 'One platform for all Uzbekistan.',
+    viewPartners: 'Find partners', exploreServices: 'What do you need today?', browseHint: 'Choose a category below', introHint: 'One platform for all Uzbekistan.',
     location: 'Across Uzbekistan', find: 'Choose a service', services: 'Services',
     coming: 'Coming soon', comingText: 'This service is not yet available in the mobile prototype. Ordering will be added later.',
     back: 'Home', status: 'Mobile app prototype',
@@ -145,7 +149,7 @@ function CustomerApp() {
   const [introDone, setIntroDone] = useState(false);
   const [lang, setLang] = useState('uz');
   const [palette, setPalette] = useState('sage');
-  const [mode, setMode] = useState('system');
+  const [mode, setMode] = useState('light');
   const [slide, setSlide] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [regionPickerOpen, setRegionPickerOpen] = useState(false);
@@ -153,6 +157,7 @@ function CustomerApp() {
   const [screen, setScreen] = useState(null);
   const [tab,setTab]=useState('home');
   const [expandedServices,setExpandedServices]=useState(false);
+  const [serviceSearch,setServiceSearch]=useState('');
   const [broken, setBroken] = useState({});
   const [reduceMotion, setReduceMotion] = useState(false);
   const swipeX = useRef(0);
@@ -160,10 +165,10 @@ function CustomerApp() {
   const copy = WORDS[lang];
   const brand = PALETTES[palette];
   const isDark = mode === 'dark' || (mode === 'system' && scheme === 'dark');
-  const bg = isDark ? '#141A18' : '#F6F7F3';
-  const surface = isDark ? '#232D29' : '#FFFFFF';
-  const foreground = isDark ? '#F5F7F1' : '#1F2925';
-  const secondary = isDark ? '#BAC5BE' : '#69746E';
+  const bg = isDark ? '#141A18' : '#FFFFFF';
+  const surface = isDark ? '#232D29' : '#F5F4F0';
+  const foreground = isDark ? '#F5F7F1' : '#100F14';
+  const secondary = isDark ? '#BAC5BE' : '#6E6C74';
   const compact = width < 375;
   const tablet = width >= 700;
   const shortScreen = height < 650;
@@ -226,6 +231,7 @@ function CustomerApp() {
     setIntroDone(false);
   };
 
+  const filteredServices=ALL_CATEGORIES.filter(index=>index!==7&&copy.categories[index]?.toLocaleLowerCase(lang).includes(serviceSearch.trim().toLocaleLowerCase(lang)));
   const showCategory=index=>{
     if(index===7){setScreen(null);setTab('home');setExpandedServices(previous=>!previous);return;}
     setScreen(index);setTab('home');
@@ -233,15 +239,12 @@ function CustomerApp() {
   const switchTab=next=>{setScreen(null);setTab(next);};
   const categoryGrid=indices=><View style={s.categories}>{indices.map(index=>
     <Pressable key={index} accessibilityRole="button" onPress={()=>showCategory(index)}
-      style={[s.category,{backgroundColor:surface,width:tablet?'31.8%':compact?'48.3%':'48.6%'}]}>
-      <View style={[s.categoryIconWrap,{backgroundColor:isDark?'#344038':'#F0F3EB'}]}>
-        <Ionicons name={ICONS[index]||'grid-outline'} size={23} color={foreground}/>
+      accessibilityLabel={copy.categories[index]+': '+copy.descriptions[index]}
+      style={[s.category,{backgroundColor:surface,width:tablet?'23.5%':width<338?'48.5%':'31.6%'}]}>
+      <View style={[s.categoryIconWrap,{backgroundColor:isDark?'#344038':'#FFFFFF'}]}>
+        <Ionicons name={ICONS[index]||'grid-outline'} size={22} color={foreground}/>
       </View>
-      <View style={s.categoryFooter}>
-        <Label numberOfLines={2} style={[s.categoryName,{color:foreground}]}>{copy.categories[index]}</Label>
-        <Ionicons name="arrow-up-forward" size={15} color={secondary}/>
-      </View>
-      <Label numberOfLines={2} style={[s.categoryDesc,{color:secondary}]}>{copy.descriptions[index]}</Label>
+      <Label numberOfLines={2} style={[s.homeCategoryLabel,{color:foreground}]}>{copy.categories[index]}</Label>
     </Pressable>)}</View>;
   const openStaffPortal = () => {
     if (!staffPortalUrl) return;
