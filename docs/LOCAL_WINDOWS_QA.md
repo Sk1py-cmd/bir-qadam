@@ -56,6 +56,23 @@
 
 В репозитории есть скрипт сборки, но готовый APK **ещё не был собран и протестирован** на вашем Windows-компьютере.
 
+## Если Android Gradle не находит index.js (Windows + Expo SDK 54)
+
+Ошибка `Unable to resolve module ./index.js from D:\\bir-qadam-qa/.` возникает, когда Metro считает корнем npm-репозиторий вместо `apps/mobile`. Исправление проекта хранится в `apps/mobile/metro.config.js`: корень Metro зафиксирован на самом приложении. Не создавайте вручную `index.js` в корне монорепозитория и не изменяйте сгенерированные Gradle-файлы: обновление из GitHub должно сохранять исправление.
+
+Чтобы проверить JavaScript **до** длительной сборки Gradle:
+
+```powershell
+cd D:\bir-qadam-qa
+git pull --ff-only origin fix/admin-unified-access-market-media
+cd apps\mobile
+npx.cmd --no-install expo export:embed --platform android --dev false --entry-file index.js --bundle-output ".expo/bq-android-preflight/index.android.bundle" --assets-dest ".expo/bq-android-preflight"
+```
+
+Если команда завершилась без ошибки Metro, вернитесь в корень репозитория и запустите `build-android-local.ps1 -OfflinePreview`. Скрипт теперь сам выполняет такую же `export:embed`-проверку до запуска Gradle.
+
+Если `git pull` блокируется локальными изменениями, **не удаляйте и не перезаписывайте** их — сначала проверьте `git status --short` и сохраните изменения. Если Metro опять сообщает об ошибке, передайте именно первые строки с `Unable to resolve`, а не только заключительное `Gradle FAILED`.
+
 ## 5. iOS
 
 Для полноценного iPhone/iPad-приложения понадобится Mac с Xcode или отдельно настроенная облачная macOS-среда. Windows-скрипт не создаёт IPA. Код iOS в Expo существует, но нативная сборка и установка на устройства пока не проверены.
