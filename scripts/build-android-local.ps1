@@ -115,6 +115,10 @@ try {
                 Write-Host '[BIR QADAM] Checking safe public staging API...'
                 Invoke-Checked $node @('scripts/verify-staging-url.mjs')
             }
+            # Fail fast on Metro's JS entry/asset resolution before the lengthy
+            # Android native compilation. Expo exports into an ignored .expo folder.
+            Write-Host '[BIR QADAM] Checking Android JavaScript bundle with Metro...'
+            Invoke-Checked $npx @('--no-install','expo','export','--platform','android','--output-dir','.expo/bq-android-preflight')
             Write-Host '[BIR QADAM] Generating Android project...'
             Invoke-Checked $npx @('--no-install','expo','prebuild','--platform','android','--no-install')
             $gradle = Join-Path $mobile 'android\gradlew.bat'

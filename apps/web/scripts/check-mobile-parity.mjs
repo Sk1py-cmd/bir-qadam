@@ -72,4 +72,17 @@ assert.ok(localGuide.includes('OfflinePreview')&&localGuide.includes('API 36'),'
 assert.ok(ignore.includes('apps/mobile/android/')&&ignore.includes('*.keystore'),'Native generated files and keys must not be committed');
 console.log('PASS: Windows local offline APK workflow and web/admin isolated tests are documented and guarded.');
 
+// Regression for Expo SDK 54 npm workspaces on Windows: Gradle resolves the
+// package main through Metro, so a hoisted expo/AppEntry may be interpreted as
+// a path relative to the wrong monorepo root.
+const mobilePackage=JSON.parse(load('package.json'));
+const localEntry=load('index.js');
+assert.equal(mobilePackage.main,'./index.js','Expo must use a workspace-local entry file');
+assert.ok(localEntry.includes("from 'expo'")&&localEntry.includes("from './App'")&&localEntry.includes('registerRootComponent(App)'),
+ 'Expo index.js must register the existing BIR QADAM App component');
+assert.ok(androidLocal.includes("'expo','export','--platform','android'"),
+ 'Local APK build must pre-bundle native JavaScript before Gradle');
+console.log('PASS: Expo Android monorepo entry resolves locally; Metro preflight runs before Gradle.');
+
+
 
