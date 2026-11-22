@@ -364,18 +364,21 @@ function CustomerApp() {
       <ScrollView key={tab+'-'+(screen??'list')} contentContainerStyle={[s.homeScroll, {minHeight: height * 0.86, paddingHorizontal: tablet ? 40 : 20}]} showsVerticalScrollIndicator={false}>
         <View style={[s.homeWrap, {maxWidth: tablet ? 880 : 600}]}>
           <View style={s.homeTop}>
-            <View>
-              <Label style={[s.homeBrand, {color: foreground}]}>BIR QADAM</Label>
-              <Pressable onPress={() => setRegionPickerOpen(true)} accessibilityRole="button" accessibilityLabel={copy.selectRegion} style={s.homeLocationButton}>
-                <Ionicons name="location-outline" size={15} color={secondary}/>
-              <Label style={[s.homeLocation, {color: secondary}]} numberOfLines={2}>{selectedRegionName}</Label>
-              <Ionicons name="chevron-down" size={14} color={secondary}/>
-              </Pressable>
-            </View>
-            <Pressable onPress={() => setSettingsOpen(true)} accessibilityRole="button" accessibilityLabel={copy.settings} style={[s.homeSettings, {backgroundColor: surface}]}>
-              <Ionicons name="options-outline" size={22} color={foreground}/>
+            <BrandLogo inverse={isDark} width={150}/>
+            <Pressable onPress={() => setSettingsOpen(true)} accessibilityRole="button" accessibilityLabel={copy.settings}
+              style={[s.homeSettings, {backgroundColor: surface}]}>
+              <Ionicons name="options-outline" size={21} color={foreground}/>
             </Pressable>
           </View>
+          <Pressable onPress={() => setRegionPickerOpen(true)} accessibilityRole="button"
+            accessibilityLabel={copy.selectRegion} style={[s.regionSelect,{backgroundColor:surface}]}>
+            <Ionicons name="location-outline" size={21} color={secondary}/>
+            <View style={{flex:1}}>
+              <Label style={[s.regionCaption,{color:secondary}]}>{copy.regionLabel}</Label>
+              <Label numberOfLines={1} style={[s.regionValue,{color:foreground}]}>{selectedRegionName}</Label>
+            </View>
+            <Ionicons name="chevron-down" size={19} color={secondary}/>
+          </Pressable>
           {screen !== null ? (
             <>
               <Pressable onPress={() => setScreen(screen>=14&&screen<=16?13:null)} accessibilityRole="button" style={s.backButton}>
@@ -436,33 +439,39 @@ function CustomerApp() {
           (
             <>
               <View style={s.heroSection}>
-                <View style={[s.heroAccent, {backgroundColor: brand.accent}]} />
-                <Label style={[s.homeEyebrow, {color: secondary}]}>{copy.homeTag}</Label>
-                <Label style={[s.homeHeading, {color: foreground, fontSize: compact ? 33 : 39}]}>{copy.homeTitle}</Label>
-                <Label style={[s.homeSubtitle, {color: secondary}]}>{copy.homeSubtitle}</Label>
-                <Pressable onPress={() => showCategory(8)} accessibilityRole="button"
-                  style={[s.heroButton, {backgroundColor: brand.accent}]}>
-                  <Label style={[s.heroButtonLabel, {color: brand.ink}]}>{copy.viewPartners}</Label>
-                  <Ionicons name="arrow-forward" size={20} color={brand.ink} />
-                </Pressable>
-              </View>
-              <View style={s.sectionHead}>
-                <View>
-                  <Label style={[s.sectionTitle, {color: foreground}]}>{copy.exploreServices}</Label>
-                  <Label style={[s.sectionSubtitle, {color: secondary}]}>{copy.browseHint}</Label>
+                <Label style={[s.homeHeading, {color: foreground, fontSize: compact ? 25 : 29}]}>{copy.exploreServices}</Label>
+                <View style={[s.searchCard,{backgroundColor:surface}]}>
+                  <Ionicons name="search-outline" size={22} color={secondary}/>
+                  <TextInput value={serviceSearch} onChangeText={setServiceSearch}
+                    placeholder={copy.searchPlaceholder} placeholderTextColor={secondary}
+                    style={[s.searchInput,{color:foreground}]} maxLength={90} returnKeyType="search"
+                    autoCapitalize="none" accessibilityLabel={copy.searchPlaceholder}/>
+                  {serviceSearch.length>0&&<Pressable accessibilityRole="button" onPress={()=>setServiceSearch('')}
+                    accessibilityLabel={lang==='uz'?'Tozalash':lang==='ru'?'Очистить':'Clear'}>
+                    <Ionicons name="close-circle" size={20} color={secondary}/>
+                  </Pressable>}
                 </View>
               </View>
-              {categoryGrid(HOME_CATEGORIES)}
-              {expandedServices&&<View style={{marginTop:18}}>
+              <View style={s.sectionHead}>
+                <Label style={[s.sectionTitle, {color: foreground}]}>{copy.services}</Label>
+                {!serviceSearch.trim()&&<Pressable onPress={()=>setExpandedServices(previous=>!previous)}
+                  accessibilityRole="button" accessibilityState={{expanded:expandedServices}}
+                  style={s.allServicesButton}>
+                  <Label style={[s.allServicesLabel,{color:secondary}]}>{copy.allCategories}</Label>
+                  <Ionicons name={expandedServices?'chevron-up':'chevron-down'} size={16} color={secondary}/>
+                </Pressable>}
+              </View>
+              {serviceSearch.trim() ? (
+                filteredServices.length ? categoryGrid(filteredServices) :
+                <View style={[s.emptySearch,{backgroundColor:surface}]}>
+                  <Label style={[s.sectionSubtitle,{color:secondary}]}>{copy.noMatchingServices}</Label>
+                </View>
+              ) : categoryGrid(HOME_CATEGORIES)}
+              {!serviceSearch.trim()&&expandedServices&&<View style={{marginTop:18}}>
                 <Label style={[s.sectionTitle,{color:foreground}]}>{copy.allCategories}</Label>
                 {categoryGrid(ALL_CATEGORIES.filter(index=>!HOME_CATEGORIES.includes(index)))}
               </View>}
-              <View style={[s.homeBanner, {backgroundColor: surface}]}>
-                <View style={[s.bannerMarker, {backgroundColor: brand.accent}]} />
-                <Label style={[s.bannerBrand, {color: secondary}]}>BIR QADAM</Label>
-                <Label style={[s.bannerBody, {color: foreground}]}>{copy.introHint}</Label>
-              </View>
-              <Label style={[s.homeFootnote, {color: secondary}]}>{copy.status}</Label>
+              <Label style={[s.homeFootnote,{color:secondary}]}>{copy.versionLabel}</Label>
             </>
           )}
         </View>
