@@ -11,7 +11,7 @@
 
 ## Подготовленный профиль сборки
 
-Исходный код: приватный GitHub `Sk1py-cmd/bir-qadam`, ветка `fix/admin-unified-access-market-media`, **Base directory: `apps/mobile`**.
+Исходный код: приватный GitHub `Sk1py-cmd/bir-qadam`, ветка `main` (актуальное объединение от 23 ноября 2026), **Base directory: `apps/mobile`**.
 
 Профиль `apps/mobile/eas.json → build.preview`:
 
