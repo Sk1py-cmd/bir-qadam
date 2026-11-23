@@ -4,6 +4,8 @@ Hammasi — bir qadam narida.
 
 Early-stage monorepo for an Uzbekistan-wide services platform. **This is a prototype, not a production ordering system.**
 
+**Branch status (23 Nov 2026):** Prior website/admin/API changes and the native client 0.2.0 preview are merged into `main`. Use `main` for new checkouts and APK tests. The production Vercel rollout remains **on hold** while production Neon migrations and authenticated browser/device QA are pending. See [the isolated Neon migration rehearsal](docs/releases/neon-snapshot-migration-qa-2026-11-23.md). Merging source code is not equivalent to publishing a new live site or distributing a rebuilt APK.
+
 ## Apps
 
 - `apps/web` — Next.js responsive landing page, marketplace catalog and partner/product views.
