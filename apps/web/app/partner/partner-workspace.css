@@ -57,3 +57,7 @@
 .bq-partner-order-head>div:first-child{min-width:0}
 .bq-partner-contact a{color:var(--ink);font-weight:720;text-decoration:underline;text-underline-offset:3px}
 .bq-partner-contact a:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
+
+.bq-partner-order-alert{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--accent-strong);background:var(--tint);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:12px;margin:-5px 0 16px}
+.bq-partner-order-alert button{border:0;background:var(--accent);color:var(--accent-on);font:inherit;font-weight:770;border-radius:8px;padding:8px 11px;cursor:pointer}
+.bq-partner-order-alert button:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
