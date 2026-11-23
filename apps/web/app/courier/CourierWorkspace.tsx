@@ -1,6 +1,6 @@
 'use client';
 
-import {useCallback,useEffect,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {ArrowLeft,CheckCircle2,Clock3,MapPin,PackageCheck,Phone,RefreshCw,ShieldCheck,Truck} from 'lucide-react';
@@ -25,7 +25,7 @@ const translations={
   loading:'Проверяем доступ…',disabled:'Доставка ещё не запущена',disabledInfo:'Для работы требуется проверенный номер телефона и подключённая система авторизации курьеров.',
   denied:'Войдите как подтверждённый курьер',deniedInfo:'В BIR QADAM отображаются только заказы, назначенные именно вам.',
   error:'Не удалось загрузить доставки',retry:'Повторить',pickupError:'Не удалось подтвердить получение. Обновите заказ.',
-  back:'На главную',privacy:'Контакты клиента доступны только назначенному курьеру. Передавайте заказ указанному получателю.'
+  back:'На главную',newAssigned:'Новые назначения',dismiss:'Понятно',privacy:'Контакты клиента доступны только назначенному курьеру. Передавайте заказ указанному получателю.'
  },
  uz:{
   heading:'Yetkazmalarim',subtitle:'Sizga biriktirilgan BIR QADAM buyurtmalari bir joyda.',
@@ -37,7 +37,7 @@ const translations={
   loading:'Ruxsat tekshirilmoqda…',disabled:'Yetkazib berish hali ishga tushmagan',disabledInfo:'Ishlash uchun tasdiqlangan telefon va kuryer uchun xavfsiz kirish tizimi kerak.',
   denied:'Tasdiqlangan kuryer sifatida kiring',deniedInfo:'Faqat sizga biriktirilgan buyurtmalar ko‘rinadi.',
   error:'Yetkazmalarni yuklab bo‘lmadi',retry:'Qayta urinish',pickupError:'Olib ketishni tasdiqlab bo‘lmadi. Qayta tekshiring.',
-  back:'Bosh sahifa',privacy:'Mijoz kontakti faqat tayinlangan kuryerga beriladi. Buyurtmani ko‘rsatilgan qabul qiluvchiga topshiring.'
+  back:'Bosh sahifa',newAssigned:'Yangi biriktirilgan buyurtmalar',dismiss:'Tushunarli',privacy:'Mijoz kontakti faqat tayinlangan kuryerga beriladi. Buyurtmani ko‘rsatilgan qabul qiluvchiga topshiring.'
  },
  en:{
   heading:'My deliveries',subtitle:'Every BIR QADAM order assigned to you in one place.',
@@ -49,7 +49,7 @@ const translations={
   loading:'Checking access…',disabled:'Deliveries are not launched yet',disabledInfo:'A verified phone number and trusted courier sign-in are required before launch.',
   denied:'Sign in as a verified courier',deniedInfo:'Only deliveries assigned to you are visible here.',
   error:'Could not load deliveries',retry:'Retry',pickupError:'Could not confirm pickup. Refresh this order.',
-  back:'Home',privacy:'Buyer contacts are visible only to the assigned courier. Hand orders to the named recipient.'
+  back:'Home',newAssigned:'New assignments',dismiss:'Got it',privacy:'Buyer contacts are visible only to the assigned courier. Hand orders to the named recipient.'
  }
 } as const;
 export default function CourierWorkspace(){
@@ -59,6 +59,8 @@ export default function CourierWorkspace(){
  const [retry,setRetry]=useState(0);
  const [busy,setBusy]=useState<string|null>(null);
  const [actionError,setActionError]=useState(false);
+ const [newAssignments,setNewAssignments]=useState(0);
+ const knownAssignments=useRef<Set<string>|null>(null);
  const reload=useCallback(()=>setRetry(value=>value+1),[]);
  useEffect(()=>{
   const controller=new AbortController();
@@ -75,6 +77,12 @@ export default function CourierWorkspace(){
     else{
      const json=await res.json() as {data?:Delivery[]};
      if(!Array.isArray(json.data))throw Error('bad_delivery_payload');
+     const ids=new Set(json.data.map(order=>order.id));
+     if(knownAssignments.current){
+      const fresh=json.data.filter(order=>order.status==='preparing'&&!knownAssignments.current!.has(order.id));
+      if(fresh.length)setNewAssignments(fresh.length);
+     }
+     knownAssignments.current=ids;
      setOrders(json.data);setState('ready');
     }
    }catch{if(!controller.signal.aborted)setState('error');}
@@ -87,7 +95,7 @@ export default function CourierWorkspace(){
   {timeZone:'Asia/Tashkent',dateStyle:'short',timeStyle:'short'}).format(new Date(iso));
  const pickup=async(order:Delivery)=>{
   if(busy!==null)return;
-  setBusy(order.id);setActionError(false);
+  setBusy(order.id);setActionError(false);setNewAssignments(0);
   try{
    const response=await fetch('/api/courier/orders/'+encodeURIComponent(order.id)+'/pickup',{
     method:'POST',credentials:'same-origin',headers:{'x-bq-courier':'1'}
@@ -104,6 +112,10 @@ export default function CourierWorkspace(){
   <div className="bq-courier-container">
    <div className="bq-courier-intro"><span><Truck size={16}/> BIR QADAM / COURIER</span>
     <h1>{t.heading}</h1><p>{t.subtitle}</p></div>
+   {state==='ready'&&newAssignments>0&&<div className="bq-courier-alert" role="status">
+    <strong>{t.newAssigned}: {newAssignments}</strong>
+    <button type="button" onClick={()=>setNewAssignments(0)}>{t.dismiss}</button>
+   </div>}
    {state!=='ready'?<section className="bq-courier-message" role="status">
     {state==='loading'?<RefreshCw size={26}/>:
      state==='disabled'?<ShieldCheck size={28}/>:<Truck size={28}/>}
