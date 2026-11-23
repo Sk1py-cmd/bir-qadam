@@ -2,11 +2,13 @@
 
 Скрипты запускаются на вашем компьютере и не требуют банковской карты. Полученный Android APK предназначен **только для тестирования**, а не для публикации в Google Play.
 
+**Актуальная ветка после объединения 23 ноября 2026 года — `main`.** Скачивайте и обновляйте её, а не прежнюю ветку `fix/admin-unified-access-market-media`. При этом рабочий сайт и база Neon не обновляются автоматически: производство пока удерживается до завершения проверок (см. `docs/releases/neon-snapshot-migration-qa-2026-11-23.md`).
+
 ## 1. Проверка сайта, админки и суперадминки
 
 Нужны Node.js **22 LTS**, Git и доступ к приватному GitHub-репозиторию. Не используйте существующую рабочую копию с настройками Neon, создайте отдельную папку:
 
-    git clone -b fix/admin-unified-access-market-media https://github.com/Sk1py-cmd/bir-qadam.git D:\bir-qadam-qa
+    git clone -b main https://github.com/Sk1py-cmd/bir-qadam.git D:\bir-qadam-qa
     cd D:\bir-qadam-qa
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-platform-local.ps1
 
@@ -39,7 +41,7 @@
 
     cd D:\bir-qadam-qa
     git status --short
-    git pull --ff-only origin fix/admin-unified-access-market-media
+    git pull --ff-only origin main
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-android-local.ps1 -OfflinePreview
 
 Если git сообщает о локальных изменениях или конфликтах, сначала сохраните их; не выполняйте опасные команды сброса истории. После успешной сборки APK окажется в папке dist. Проверьте версию 0.2.0 в карточке приложения Android и надпись «Sinov versiyasi 0.2.0» внутри главного экрана. Если установка поверх старой версии завершается ошибкой цифровой подписи, **не удаляйте приложение без предварительного сохранения нужных данных**: установленная сборка могла иметь другой ключ.
