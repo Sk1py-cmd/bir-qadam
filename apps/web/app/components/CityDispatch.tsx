@@ -1,13 +1,14 @@
 'use client';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {useLanguage} from './Language';
+import './ride-source.css';
 export const rideWords={
- ru:{book:'Вызвать такси',cancel:'Отменить вызов',online:'Выйти на линию',offline:'Уйти с линии',waiting:'Ищем водителя',accepted:'Водитель назначен',started:'В пути',completed:'Поездка завершена',cancelled:'Вызов отменён',accept:'Принять',start:'Начать поездку',finish:'Завершить поездку',login:'Войдите с подтверждённым телефоном',denied:'Доступ для активных водителей',error:'Не удалось обновить поездку',stale:'Поездка уже изменилась',empty:'Ожидаем заявки',driver:'Кабинет водителя',seats:'Пассажиры',trips:'Поездки'},
- uz:{book:'Taksi chaqirish',cancel:'Bekor qilish',online:'Liniyaga chiqish',offline:'Liniyadan chiqish',waiting:'Haydovchi qidirilmoqda',accepted:'Haydovchi tayinlandi',started:'Yo‘lda',completed:'Safar yakunlandi',cancelled:'Bekor qilindi',accept:'Qabul qilish',start:'Safarni boshlash',finish:'Safarni yakunlash',login:'Tasdiqlangan telefon bilan kiring',denied:'Faol haydovchilar uchun',error:'Safarni yangilab bo‘lmadi',stale:'Safar o‘zgargan',empty:'Buyurtma kutilmoqda',driver:'Haydovchi kabineti',seats:'Yo‘lovchilar',trips:'Safarlar'},
- en:{book:'Request taxi',cancel:'Cancel request',online:'Go online',offline:'Go offline',waiting:'Finding a driver',accepted:'Driver assigned',started:'On the way',completed:'Trip completed',cancelled:'Request cancelled',accept:'Accept',start:'Start trip',finish:'Complete trip',login:'Sign in with a verified phone',denied:'Active drivers only',error:'Could not update trip',stale:'Trip has changed',empty:'Waiting for requests',driver:'Driver workspace',seats:'Passengers',trips:'Trips'}
+ ru:{book:'Вызвать такси',cancel:'Отменить вызов',online:'Выйти на линию',offline:'Уйти с линии',waiting:'Ищем водителя',accepted:'Водитель назначен',started:'В пути',completed:'Поездка завершена',cancelled:'Вызов отменён',accept:'Принять',start:'Начать поездку',finish:'Завершить поездку',login:'Войдите с подтверждённым телефоном',denied:'Доступ для активных водителей',error:'Не удалось обновить поездку',stale:'Поездка уже изменилась',empty:'Ожидаем заявки',driver:'Кабинет водителя',seats:'Пассажиры',trips:'Поездки',source:'Заказ через BIR QADAM',orderId:'Заказ №',receivedAt:'Поступил',customer:'Клиент',profileName:'Имя в профиле',verifiedCustomer:'Клиент с подтверждённым телефоном',privacy:'Имя клиента видно только назначенному водителю.',flow:'Заявки появляются от клиентов вашего региона. Примите заявку, затем начинайте поездку.'},
+ uz:{book:'Taksi chaqirish',cancel:'Bekor qilish',online:'Liniyaga chiqish',offline:'Liniyadan chiqish',waiting:'Haydovchi qidirilmoqda',accepted:'Haydovchi tayinlandi',started:'Yo‘lda',completed:'Safar yakunlandi',cancelled:'Bekor qilindi',accept:'Qabul qilish',start:'Safarni boshlash',finish:'Safarni yakunlash',login:'Tasdiqlangan telefon bilan kiring',denied:'Faol haydovchilar uchun',error:'Safarni yangilab bo‘lmadi',stale:'Safar o‘zgargan',empty:'Buyurtma kutilmoqda',driver:'Haydovchi kabineti',seats:'Yo‘lovchilar',trips:'Safarlar',source:'BIR QADAM orqali buyurtma',orderId:'Buyurtma №',receivedAt:'Kelgan vaqt',customer:'Mijoz',profileName:'Profildagi ism',verifiedCustomer:'Telefon raqami tasdiqlangan mijoz',privacy:'Mijoz ismi faqat tayinlangan haydovchiga ko‘rsatiladi.',flow:'Hududingizdagi mijozlar so‘rovlari shu yerda chiqadi. Qabul qiling va safarni boshlang.'},
+ en:{book:'Request taxi',cancel:'Cancel request',online:'Go online',offline:'Go offline',waiting:'Finding a driver',accepted:'Driver assigned',started:'On the way',completed:'Trip completed',cancelled:'Request cancelled',accept:'Accept',start:'Start trip',finish:'Complete trip',login:'Sign in with a verified phone',denied:'Active drivers only',error:'Could not update trip',stale:'Trip has changed',empty:'Waiting for requests',driver:'Driver workspace',seats:'Passengers',trips:'Trips',source:'Request from BIR QADAM',orderId:'Request #',receivedAt:'Received',customer:'Customer',profileName:'Profile name',verifiedCustomer:'Phone-verified customer',privacy:'Customer profile names are shown only to the assigned driver.',flow:'Requests from customers in your region appear here. Accept before starting the trip.'}
 };
 type Status='waiting'|'accepted'|'started'|'completed'|'cancelled';
-type Ride={id:string;status:Status;pickup:string;destination:string;seats:number;driver?:string;make?:string;model?:string;plate?:string};
+type Ride={id:string;status:Status;pickup:string;destination:string;seats:number;createdAt?:string;customerName?:string|null;driver?:string;make?:string;model?:string;plate?:string};
 type Draft={area:string;pickup:string;destination:string;seats:number};
 export default function CityDispatch({driver=false,draft}:{driver?:boolean;draft?:Draft}){
  const {locale}=useLanguage(),t=rideWords[locale];
@@ -47,18 +48,29 @@ export default function CityDispatch({driver=false,draft}:{driver?:boolean;draft
  }
  const button=(action:'book'|'online'|'offline'|'cancel'|'accept'|'start'|'finish',id?:string)=><button type="button" data-action={action} disabled={busy} className="bq-v3-submit" onClick={()=>void act(action,id)}>{t[action]}</button>;
  const open=data?.rides.some(r=>!['completed','cancelled'].includes(r.status));
- return <section aria-live="polite">
-  {driver&&<h1>{t.driver}</h1>}
+ const date=(value?:string)=>value?new Intl.DateTimeFormat(locale==='ru'?'ru-RU':locale==='uz'?'uz-UZ':'en-US',
+  {timeZone:'Asia/Tashkent',dateStyle:'short',timeStyle:'short'}).format(new Date(value)):null;
+ return <section className="bq-ride-board" aria-live="polite">
+  {driver&&<><h1>{t.driver}</h1><p className="bq-ride-explain">{t.flow}</p></>}
   {issue!==0&&<p role="alert">{issue===401?t.login:issue===403?t.denied:issue===409?t.stale:t.error}</p>}
   {data&&driver&&button(data.online?'offline':'online')}
-  {data?.rides.map(r=><article key={r.id} data-trip={r.id}><strong>{t[r.status]}</strong><p>{r.pickup} → {r.destination}</p><p>{t.seats}: {r.seats}</p>
-   {r.driver&&<p>{r.driver} · {r.make} {r.model} · {r.plate}</p>}
-   {r.status==='waiting'&&button(driver?'accept':'cancel',r.id)}
-   {driver&&r.status==='accepted'&&button('start',r.id)}
-   {driver&&r.status==='started'&&button('finish',r.id)}
+  {data?.rides.map(r=><article className="bq-ride-card" key={r.id} data-trip={r.id}>
+   <div className="bq-ride-card-header"><div><span className="bq-ride-source">{t.source}</span>
+    <span className="bq-ride-id">{t.orderId} {r.id.slice(0,8).toUpperCase()}</span></div>
+    <strong className="bq-ride-status">{t[r.status]}</strong></div>
+   <p className="bq-ride-route">{r.pickup} <span aria-hidden="true">→</span> {r.destination}</p>
+   <div className="bq-ride-facts"><span>{t.seats}: {r.seats}</span>{r.createdAt&&<span>{t.receivedAt}: {date(r.createdAt)}</span>}</div>
+   {driver&&<p className="bq-ride-customer">{r.customerName?t.profileName+': '+r.customerName:t.verifiedCustomer}</p>}
+   {r.driver&&<p className="bq-ride-vehicle">{r.driver} · {r.make} {r.model} · {r.plate}</p>}
+   <div className="bq-ride-actions">
+    {r.status==='waiting'&&button(driver?'accept':'cancel',r.id)}
+    {driver&&r.status==='accepted'&&button('start',r.id)}
+    {driver&&r.status==='started'&&button('finish',r.id)}
+   </div>
   </article>)}
-  {data&&driver&&data.online&&!data.rides.length&&<p>{t.empty}</p>}
+  {data&&driver&&data.online&&!data.rides.length&&<p className="bq-ride-empty">{t.empty}</p>}
   {data&&!driver&&!open&&draft&&button('book')}
+  {driver&&<p className="bq-ride-privacy">{t.privacy}</p>}
   {!driver&&<p><a href="/taxi/driver">{t.driver}</a></p>}
  </section>;
 }
