@@ -27,7 +27,7 @@ async function handle(req:NextRequest,ctx:Context){
   const commit=async(value:unknown)=>{await db.query('COMMIT');transactionOpen=false;return respond(value);};
   if(view==='passenger'){
    if(!write){
-    const result=await db.query(`SELECT r.id,r.status,r.pickup,r.destination,r.seats,d.first_name AS driver,d.vehicle_make AS make,d.vehicle_model AS model,d.license_plate AS plate
+    const result=await db.query(`SELECT r.id,r.status,r.pickup,r.destination,r.seats,r.created_at AS "createdAt",d.first_name AS driver,d.vehicle_make AS make,d.vehicle_model AS model,d.license_plate AS plate
      FROM city_rides r LEFT JOIN drivers d ON r.driver_id=d.id WHERE r.customer_id=$1 ORDER BY r.created_at DESC LIMIT 1`,[uid]);
     return await commit({rides:result.rows});
    }
@@ -51,8 +51,12 @@ async function handle(req:NextRequest,ctx:Context){
    WHERE u.id=$1 AND d.status='active' AND d.deleted_at IS NULL AND d.city_rides FOR UPDATE OF d`,[uid])).rows[0];
   if(!driver)return respond({},403);
   if(!write){
-   let rides=await db.query("SELECT id,status,pickup,destination,seats FROM city_rides WHERE driver_id=$1 AND status IN ('accepted','started')",[driver.id]);
-   if(!rides.rowCount&&driver.city_online)rides=await db.query("SELECT id,status,pickup,destination,seats FROM city_rides WHERE region_code=$1 AND status='waiting' AND customer_id<>$2 ORDER BY created_at LIMIT 30",[driver.region_code,uid]);
+   // Only the assigned driver sees the profile name. A pending regional offer never exposes it.
+  let rides=await db.query(`SELECT r.id,r.status,r.pickup,r.destination,r.seats,r.created_at AS "createdAt",
+    NULLIF(BTRIM(u.display_name),'') AS "customerName"
+    FROM city_rides r JOIN users u ON u.id=r.customer_id
+    WHERE r.driver_id=$1 AND r.status IN ('accepted','started')`,[driver.id]);
+   if(!rides.rowCount&&driver.city_online)rides=await db.query("SELECT id,status,pickup,destination,seats,created_at AS \"createdAt\" FROM city_rides WHERE region_code=$1 AND status='waiting' AND customer_id<>$2 ORDER BY created_at LIMIT 30",[driver.region_code,uid]);
    return await commit({online:driver.city_online,rides:rides.rows});
   }
   if(data?.action==='online'||data?.action==='offline'){
