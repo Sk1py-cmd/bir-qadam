@@ -5,7 +5,7 @@ import {ArrowLeft,ArrowRight,CheckCircle2,Handshake,ShieldCheck,Store,UtensilsCr
 import MarketplaceChrome from '../components/MarketplaceChrome';
 import {useLanguage} from '../components/Language';
 import './apply.css';
-import {UZ_REGIONS} from '../lib/uzbekistan-locations';
+import {UZ_REGIONS,UZ_PLACES,placeLabel} from '../lib/uzbekistan-locations';
 import MediaPicker from '../components/MediaPicker';
 const dictionary={
  partnerPortal:{ru:'Уже подключены? Кабинет партнёра',uz:'Hamkormisiz? Hamkor kabinetiga o‘ting',en:'Already a partner? Open your workspace'},
@@ -19,6 +19,9 @@ const dictionary={
  category:{ru:'Направление',uz:'Yo‘nalish',en:'Category'},
  region:{ru:'Область или город республиканского подчинения',uz:'Hudud',en:'Region'},
  chooseRegion:{ru:'Выберите регион',uz:'Hududni tanlang',en:'Choose a region'},
+ district:{ru:'Район или город в области',uz:'Viloyatdagi tuman yoki shahar',en:'District or city in the region'},
+ chooseDistrict:{ru:'Выберите район или город',uz:'Tuman yoki shaharni tanlang',en:'Select district or city'},
+ districtHelp:{ru:'По этому району заявка попадёт ответственному администратору. Название села можно указать ниже.',uz:'Ariza shu tuman mas’ul administratoriga yuboriladi. Qishloq nomini pastda kiriting.',en:'This district routes your request to the assigned administrator. Enter a village name below.'},
  city:{ru:'Город или район',uz:'Shahar yoki tuman',en:'City or district'},
  address:{ru:'Адрес (необязательно)',uz:'Manzil (ixtiyoriy)',en:'Address (optional)'},
  description:{ru:'Расскажите о вашем бизнесе (необязательно)',uz:'Biznesingiz haqida yozing (ixtiyoriy)',en:'About your business (optional)'},
@@ -62,13 +65,18 @@ const dictionary={
  education_courses:{ru:'Учебные курсы',uz:'O‘quv kurslari',en:'Courses'},
  education_tutors:{ru:'Репетиторы',uz:'Repetitorlar',en:'Tutors'},
  education_schools:{ru:'Частные школы',uz:'Xususiy maktablar',en:'Private schools'},
+ cleaning:{ru:"Клининг",uz:"Tozalash",en:"Cleaning"},
+ car_wash:{ru:"Автомойка",uz:"Avtoyuvish",en:"Car wash"},
+ laundry:{ru:"Прачечная / химчистка",uz:"Kir yuvish / kimyoviy tozalash",en:"Laundry / dry cleaning"},
+ veterinary:{ru:"Ветеринария",uz:"Veterinariya",en:"Veterinary"},
+ fitness:{ru:"Фитнес / спорт",uz:"Sport / fitnes",en:"Fitness / sports"},
  stepOne:{ru:'О бизнесе',uz:'Biznes haqida',en:'Business details'},
  stepTwo:{ru:'Фотографии',uz:'Suratlar',en:'Photos'},
  stepThree:{ru:'Проверка',uz:'Tekshirish',en:'Review'},
  step:{ru:'Шаг',uz:'Qadam',en:'Step'},
  continue:{ru:'Продолжить',uz:'Davom etish',en:'Continue'},
  previous:{ru:'Назад',uz:'Orqaga',en:'Back'},
- required:{ru:'Заполните название, контакт, телефон и город. Телефон должен быть в формате +998XXXXXXXXX.',uz:'Nom, aloqa, telefon va shaharni kiriting. Telefon +998XXXXXXXXX shaklida bo‘lsin.',en:'Enter business name, contact, phone and city. Use phone format +998XXXXXXXXX.'},
+ required:{ru:'Заполните данные, выберите область и район. Телефон должен быть в формате +998XXXXXXXXX.',uz:'Ma’lumotlarni, viloyat va tumanni tanlang. Telefon +998XXXXXXXXX shaklida bo‘lsin.',en:'Complete the details and select the region and district. Use +998XXXXXXXXX for phone.'},
  optionalPhotos:{ru:'Фото можно добавить сейчас или позже. Они помогают представить бизнес.',uz:'Suratlarni hozir yoki keyinroq qo‘shish mumkin.',en:'Add photos now or later to showcase your business.'},
  reviewTitle:{ru:'Проверьте заявку',uz:'Arizani tekshiring',en:'Review your application'},
  reviewHint:{ru:'После отправки данные попадут администратору. Публикация возможна только после проверки.',uz:'Yuborilgach ma’lumotlar administratorga boradi. E’lon faqat tekshiruvdan keyin chiqadi.',en:'An administrator will review your submission before publication.'},
@@ -77,14 +85,14 @@ const dictionary={
  saved:{ru:'Текст анкеты сохраняется в этом браузере. Фотографии после обновления нужно выбрать снова.',uz:'Matn brauzerda saqlanadi. Sahifa yangilangach suratlarni qayta tanlang.',en:'Your text is saved in this browser. Re-select photos after refreshing.'},
 } as const;
 const types=['store','restaurant','hotel','service'] as const;
-const categories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services','education_courses','education_tutors','education_schools'] as const;
-type Draft={name:string;contactName:string;phone:string;kind:typeof types[number];category:typeof categories[number];regionCode:string;city:string;address:string;description:string;consent:boolean;website:string};
+const categories=['other','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','cafe','other_services','education_courses','education_tutors','education_schools','cleaning','car_wash','laundry','veterinary','fitness'] as const;
+type Draft={name:string;contactName:string;phone:string;kind:typeof types[number];category:typeof categories[number];regionCode:string;districtCode:string;city:string;address:string;description:string;consent:boolean;website:string};
 const categoryChoices:Record<Draft['kind'],readonly Draft['category'][]>={
  store:['other'],restaurant:['cafe','other'],hotel:['other'],
- service:['other_services','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','education_courses','education_tutors','education_schools','other']
+ service:['other_services','barber','beauty','plumber','electrician','installer','repairs','automotive','medical','delivery','education_courses','education_tutors','education_schools','cleaning','car_wash','laundry','veterinary','fitness','other']
 };
 const defaultCategory:Record<Draft['kind'],Draft['category']>={store:'other',restaurant:'cafe',hotel:'other',service:'other_services'};
-const initial:Draft={name:'',contactName:'',phone:'',kind:'store',category:'other',regionCode:'',city:'',address:'',description:'',consent:false,website:''};
+const initial:Draft={name:'',contactName:'',phone:'',kind:'store',category:'other',regionCode:'',districtCode:'',city:'',address:'',description:'',consent:false,website:''};
 export default function PartnerApplication(){
  const {locale}=useLanguage();
  const t=(key:keyof typeof dictionary)=>dictionary[key][locale];
@@ -112,6 +120,7 @@ export default function PartnerApplication(){
      contactName:typeof parsed.contactName==='string'?parsed.contactName.slice(0,120):'',
      phone:typeof parsed.phone==='string'?parsed.phone.slice(0,20):'',
      regionCode:UZ_REGIONS.find(r=>r.id===parsed.regionCode)?.id??'',
+     districtCode:UZ_PLACES.some(place=>place.id===parsed.districtCode&&place.region===parsed.regionCode)?parsed.districtCode as string:'',
      city:typeof parsed.city==='string'?parsed.city.slice(0,100):'',
      address:typeof parsed.address==='string'?parsed.address.slice(0,250):'',
      description:typeof parsed.description==='string'?parsed.description.slice(0,1500):'',
@@ -124,7 +133,8 @@ export default function PartnerApplication(){
  },[]);
  useEffect(()=>{if(!ready||status==='success')return;try{localStorage.setItem('bq-partner-application-draft-v1',JSON.stringify({...form,website:''}))}catch{/* Private mode */}},[form,ready,status]);
  const checkDetails=()=>form.name.trim().length>=2&&form.contactName.trim().length>=2&&
-  /^\+998\d{9}$/.test(form.phone)&&form.city.trim().length>=2&&UZ_REGIONS.some(r=>r.id===form.regionCode);
+  /^\+998\d{9}$/.test(form.phone)&&form.city.trim().length>=2&&UZ_REGIONS.some(r=>r.id===form.regionCode)&&
+  UZ_PLACES.some(place=>place.region===form.regionCode&&place.id===form.districtCode);
  const next=()=>{
   setError('');
   if(step===1&&!checkDetails()){setError('required');return}
@@ -187,7 +197,12 @@ export default function PartnerApplication(){
       </label>)}</div>
      </fieldset>
      {categoryChoices[form.kind].length>1&&<label>{t('category')}<select value={form.category} onChange={e=>setForm({...form,category:e.target.value as Draft['category']})}>{categoryChoices[form.kind].map(k=><option value={k} key={k}>{t(k)}</option>)}</select></label>}
-     <label>{t('region')}<select required value={form.regionCode} onChange={e=>setForm({...form,regionCode:e.target.value})}><option value="">{t('chooseRegion')}</option>{UZ_REGIONS.map(region=><option key={region.id} value={region.id}>{region[locale]}</option>)}</select></label>
+     <label>{t('region')}<select required value={form.regionCode} onChange={e=>setForm({...form,regionCode:e.target.value,districtCode:''})}><option value="">{t('chooseRegion')}</option>{UZ_REGIONS.map(region=><option key={region.id} value={region.id}>{region[locale]}</option>)}</select></label>
+     <label>{t('district')}<select required disabled={!form.regionCode} value={form.districtCode} onChange={e=>setForm({...form,districtCode:e.target.value})}>
+      <option value="">{t('chooseDistrict')}</option>
+      {UZ_PLACES.filter(place=>place.region===form.regionCode).sort((a,b)=>placeLabel(a,locale).localeCompare(placeLabel(b,locale))).map(place=>
+       <option key={place.id} value={place.id}>{placeLabel(place,locale)}</option>)}
+     </select><small>{t('districtHelp')}</small></label>
      <label>{t('city')}<input required minLength={2} maxLength={100} value={form.city} onChange={e=>setForm({...form,city:e.target.value})}/></label>
      <label>{t('address')}<input maxLength={250} value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>
      <label>{t('description')}<textarea rows={3} maxLength={1500} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
@@ -208,6 +223,7 @@ export default function PartnerApplication(){
       <div><dt>{t('phone')}</dt><dd>{form.phone}</dd></div>
       <div><dt>{t('kind')} · {t('category')}</dt><dd>{translate(form.kind)} · {translate(form.category)}</dd></div>
       <div><dt>{t('region')}</dt><dd>{UZ_REGIONS.find(r=>r.id===form.regionCode)?.[locale]}</dd></div>
+      <div><dt>{t('district')}</dt><dd>{placeLabel(UZ_PLACES.find(place=>place.id===form.districtCode)!,locale)}</dd></div>
       <div><dt>{t('city')}</dt><dd>{form.city}{form.address?' · '+form.address:''}</dd></div>
       {form.description&&<div><dt>{t('description')}</dt><dd>{form.description}</dd></div>}
       <div><dt>{t('mediaSummary')}</dt><dd>{photoCount}</dd></div>

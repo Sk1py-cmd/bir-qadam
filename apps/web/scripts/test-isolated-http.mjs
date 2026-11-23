@@ -1,0 +1,364 @@
+// Real Next.js HTTP flows against a disposable in-memory PostgreSQL instance.
+// The database never uses any preview or production credentials.
+import assert from 'node:assert/strict';
+import {readdir,readFile} from 'node:fs/promises';
+import {randomBytes,scryptSync} from 'node:crypto';
+import {spawn} from 'node:child_process';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import {dirname,join,resolve} from 'node:path';
+import {PGlite} from '@electric-sql/pglite';
+import {PGLiteSocketServer} from '@electric-sql/pglite-socket';
+
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
+const web=join(root,'apps/web'),sqlDir=join(root,'services/api/sql');
+const base='http://localhost:3076';
+const dbUrl='postgres://postgres:postgres@127.0.0.1:55499/postgres';
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+let db,server,site;
+async function request(path,status,{method='GET',cookie,body}={}){
+ const response=await fetch(base+path,{
+  method,redirect:'manual',
+  headers:{Origin:base,'X-BQ-Admin':'1',
+   ...(cookie?{Cookie:cookie}:{}),
+   ...(body!==undefined?{'Content-Type':'application/json'}:{})},
+  ...(body!==undefined?{body:JSON.stringify(body)}:{})
+ });
+ const data=await response.json().catch(()=>null);
+ if(response.status!==status)console.error('TEST HTTP FAILED',method,path,'expected',status,'actual',response.status,'error',data?.error);
+ assert.equal(response.status,status,method+' '+path+' '+JSON.stringify(data));
+ return {data,cookie:response.headers.get('set-cookie')?.split(';')[0]};
+}
+async function login(login,password){
+ const r=await request('/api/admin/session',200,{method:'POST',body:{login,password}});
+ assert.ok(r.cookie?.startsWith('bq_admin_session='));
+ return r.cookie;
+}
+async function createStaff(cookie,username,districtCode,{canManagePartners=true,canReviewApplications=true}={}){
+ const password=randomBytes(24).toString('hex');
+ const r=await request('/api/admin/admin-accounts',201,{method:'POST',cookie,body:{
+  name:'QA '+username,login:username,password,regionCode:'UZB006',districtCode,
+  canManagePartners,canReviewApplications}});
+ return {cookie:await login(username,password),id:r.data.id};
+}
+async function main(){
+ assert.equal(new URL(dbUrl).hostname,'127.0.0.1');
+ db=await PGlite.create();
+ const manifest=await readFile(join(root,'services/api/src/migration-list.ts'),'utf8');
+ const canonical=manifest.split('export const legacyDraftMigrations=')[0];
+ const names=[...canonical.matchAll(/'(\d{3}_[^']+\.sql)'/g)].map(match=>match[1]);
+ assert.ok(names.length>=28);
+ const known=new Set(await readdir(sqlDir));
+ for(const name of names){
+  assert.ok(known.has(name));
+  const sql=(await readFile(join(sqlDir,name),'utf8'))
+   .replace('CREATE EXTENSION IF NOT EXISTS pgcrypto;','');
+  await db.exec(sql);
+ }
+ console.log('PASS: '+names.length+' canonical schema migrations in disposable HTTP database.');
+ const salt=randomBytes(16),password=randomBytes(24).toString('hex');
+ const digest='scrypt-v1:'+salt.toString('hex')+':'+scryptSync(password,salt,64).toString('hex');
+ const {rows:[superAdmin]}=await db.query(
+  "INSERT INTO users(username,phone,display_name,role) VALUES('qa_owner',NULL,'QA Owner','super_admin') RETURNING id");
+ await db.query('INSERT INTO admin_credentials(user_id,password_hash) VALUES($1,$2)',[superAdmin.id,digest]);
+ server=new PGLiteSocketServer({db,host:'127.0.0.1',port:55499});
+ await server.start();
+ const env={...process.env,DATABASE_URL:dbUrl,BQ_DATABASE_NAME:'postgres',
+  BQ_ISOLATED_E2E:'1',BQ_TEST_BASE_URL:base,NODE_ENV:'development',
+  NEXT_TELEMETRY_DISABLED:'1'};
+ delete env.PGSSLMODE;delete env.PGSSLROOTCERT;
+ site=spawn(process.execPath,[createRequire(import.meta.url).resolve('next/dist/bin/next'),
+  'dev','--hostname','localhost','--port','3076'],{
+   cwd:web,env,stdio:['ignore','pipe','pipe']});
+ let recent='';
+ for(const stream of [site.stdout,site.stderr])stream.on('data',chunk=>{
+  recent=(recent+chunk.toString()).slice(-5000);
+ });
+ let started=false;
+ for(let i=0;i<75;i++){
+  if(site.exitCode!==null)throw Error('Next server stopped: '+recent);
+  try{if((await fetch(base+'/apply',{signal:AbortSignal.timeout(1500)})).ok){started=true;break}}catch{}
+  await sleep(1000);
+ }
+ if(!started)throw Error('Next dev not responding: '+recent);
+ try{
+  const ownerCookie=await login('qa_owner',password);
+  const pop=await createStaff(ownerCookie,'qa_pop_admin','UZB006D001');
+  const neighbor=await createStaff(ownerCookie,'qa_neighbor_admin','UZB006D002');
+  const reviewer=await createStaff(ownerCookie,'qa_review_only','UZB006D001',{canManagePartners:false});
+  const form=(name,phone,districtCode)=>({
+   name,contactName:'QA Owner',phone,kind:'service',category:'electrician',
+   regionCode:'UZB006',districtCode,city:'Namangan',address:'',description:'Disposable test',
+   consent:true
+  });
+  await request('/api/partner-applications',400,{method:'POST',
+   body:form('QA bad district','+998000000041','UZB002D001')});
+  await request('/api/partner-applications',201,{method:'POST',
+   body:form('QA Pop electrician','+998000000042','UZB006D001')});
+  await request('/api/partner-applications',201,{method:'POST',
+   body:form('QA Neighbor electrician','+998000000043','UZB006D002')});
+  const popRows=(await request('/api/admin/applications',200,{cookie:pop.cookie})).data.data;
+  const nearRows=(await request('/api/admin/applications',200,{cookie:neighbor.cookie})).data.data;
+  const reviewerRows=(await request('/api/admin/applications',200,{cookie:reviewer.cookie})).data.data;
+  assert.equal(popRows.length,1);assert.equal(popRows[0].name,'QA Pop electrician');
+  assert.equal(nearRows.length,1);assert.equal(nearRows[0].name,'QA Neighbor electrician');
+  assert.equal(reviewerRows.length,1);
+  assert.equal(reviewerRows[0].canPublish,false);
+  assert.equal(popRows[0].canPublish,false,'Unapproved application cannot be published');
+  // A submitted request must never appear in public search until reviewed
+  // AND separately published by an authorized district administrator.
+  const privateElectrician=(await request('/api/market/partners?kind=service&category=electrician&region=UZB006',200)).data;
+  assert.deepEqual(privateElectrician.data,[],'Unreviewed electrician must not be visible');
+  const neighborId=nearRows[0].id,popId=popRows[0].id;
+  await request('/api/admin/applications/'+neighborId,403,
+   {method:'PATCH',cookie:pop.cookie,body:{status:'approved'}});
+  for(const path of ['/admin','/admin/partners','/admin/applications']){
+   const r=await fetch(base+path,{redirect:'manual',headers:{Cookie:pop.cookie}});
+   assert.equal(r.status,200,'Regional staff page denied: '+path);
+  }
+  await request('/api/admin/applications/'+popId,200,
+   {method:'PATCH',cookie:pop.cookie,body:{status:'approved'}});
+  const processed=(await request('/api/admin/applications',200,{cookie:pop.cookie})).data.data;
+  const partnerId=processed.find(x=>x.id===popId)?.partnerId;
+  assert.ok(partnerId);
+  assert.equal(processed.find(x=>x.id===popId)?.canPublish,true);
+  const limited=(await request('/api/admin/applications',200,{cookie:reviewer.cookie})).data.data;
+  assert.equal(limited.find(x=>x.id===popId)?.canPublish,false,'Review-only staff cannot publish');
+  await request('/api/admin/partners/'+partnerId,403,
+   {method:'PATCH',cookie:reviewer.cookie,body:{active:true}});
+  await request('/api/admin/partners/'+partnerId,403,
+   {method:'PATCH',cookie:neighbor.cookie,body:{active:true}});
+  await request('/api/admin/partners/'+partnerId,200,
+   {method:'PATCH',cookie:pop.cookie,body:{active:true}});
+  const partner=(await request('/api/admin/partners',200,{cookie:pop.cookie})).data.data;
+  assert.ok(partner.some(x=>x.id===partnerId));
+  // Complete the real public HTTP cycle for each newly added service.
+  // Each new request uses a unique disposable number; no production data is touched.
+  const newCategories=['plumber','electrician','repairs','cleaning','car_wash','laundry','veterinary','fitness'];
+  for(const [index,category] of newCategories.entries()){
+   if(category==='electrician'){
+    const published=(await request('/api/market/partners?kind=service&category=electrician&region=UZB006',200)).data;
+    assert.equal(published.data.length,1,'Approved and published electrician must be searchable');
+    assert.equal(published.data[0].id,partnerId);
+    continue;
+   }
+   const phone='+9980000001'+String(index).padStart(2,'0');
+   const title='QA '+category+' service';
+   const submission={...form(title,phone,'UZB006D001'),category};
+   await request('/api/partner-applications',201,{method:'POST',body:submission});
+   const pending=(await request('/api/admin/applications',200,{cookie:pop.cookie})).data.data
+    .find(x=>x.name===title&&x.status==='pending');
+   assert.ok(pending?.id,'Submitted '+category+' must be in the correct district review queue');
+   const before=(await request('/api/market/partners?kind=service&category='+category+'&region=UZB006',200)).data;
+   assert.deepEqual(before.data,[],'Pending '+category+' must be invisible publicly');
+   await request('/api/admin/applications/'+pending.id,403,
+    {method:'PATCH',cookie:neighbor.cookie,body:{status:'approved'}});
+   await request('/api/admin/applications/'+pending.id,200,
+    {method:'PATCH',cookie:pop.cookie,body:{status:'approved'}});
+   const reviewed=(await request('/api/admin/applications',200,{cookie:pop.cookie})).data.data
+    .find(x=>x.id===pending.id);
+   assert.ok(reviewed?.partnerId,'Approved '+category+' must create a partner');
+   const notYetPublished=(await request('/api/market/partners?kind=service&category='+category+'&region=UZB006',200)).data;
+   assert.deepEqual(notYetPublished.data,[],'Reviewed but unpublished '+category+' must remain private');
+   await request('/api/admin/partners/'+reviewed.partnerId,403,
+    {method:'PATCH',cookie:reviewer.cookie,body:{active:true}});
+   await request('/api/admin/partners/'+reviewed.partnerId,403,
+    {method:'PATCH',cookie:neighbor.cookie,body:{active:true}});
+   await request('/api/admin/partners/'+reviewed.partnerId,200,
+    {method:'PATCH',cookie:pop.cookie,body:{active:true}});
+   const published=(await request('/api/market/partners?kind=service&category='+category+'&region=UZB006',200)).data;
+   assert.equal(published.data.length,1,'Published '+category+' must appear in the matching public category');
+   assert.equal(published.data[0].id,reviewed.partnerId);
+   assert.equal(published.data[0].category,category);
+   const search=(await request('/api/market/partners?kind=service&category='+category+'&q='+encodeURIComponent(title)+'&region=UZB006',200)).data;
+   assert.equal(search.data.length,1,'Published '+category+' must be discoverable by name');
+   const foreignRegion=(await request('/api/market/partners?kind=service&category='+category+'&region=UZB005',200)).data;
+   assert.deepEqual(foreignRegion.data,[],'Published '+category+' must not leak across region filters');
+  }
+  // Directly-created partner also starts inactive, even for a valid new category.
+  const direct=await request('/api/admin/partners',201,{
+   method:'POST',cookie:pop.cookie,body:{
+    name:'QA manually added cleaning',ownerPhone:'+998000000199',kind:'service',category:'cleaning',
+    storeCategories:[],regionCode:'UZB006',districtCode:'UZB006D001',city:'Namangan',
+    address:'',description:'Disposable admin-only test partner',photoUrl:'',publicPhone:''
+   }
+  });
+  const directId=direct.data.id;
+  assert.ok(directId);
+  const beforeDirect=(await request('/api/market/partners?kind=service&category=cleaning&region=UZB006',200)).data;
+  assert.equal(beforeDirect.data.length,1,'Direct admin creation must not publish the new cleaning partner');
+  await request('/api/admin/partners/'+directId,200,{method:'PATCH',cookie:pop.cookie,body:{active:true}});
+  const afterDirect=(await request('/api/market/partners?kind=service&category=cleaning&region=UZB006',200)).data;
+  assert.equal(afterDirect.data.length,2,'Explicit approval must publish the direct admin partner');
+  console.log('PASS: Eight service categories traverse application, district review, activation and filtered public HTTP search; direct admin creation remains private.');
+
+  // Upload six real gallery entries plus a logo and a cover through Next.js.
+  // All bytes live in the disposable database and must remain district-private.
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/HRAAAAAASUVORK5CYII=','base64');
+  const mediaForm=new FormData();
+  mediaForm.set('order',JSON.stringify({
+   logo:['new:logo:0'],cover:['new:cover:0'],
+   gallery:Array.from({length:6},(_,i)=>'new:gallery:'+i)
+  }));
+  for(const role of ['logo','cover'])mediaForm.append(role,new File([png],role+'.png',{type:'image/png'}));
+  for(let i=0;i<6;i++)mediaForm.append('gallery',new File([png],'gallery-'+i+'.png',{type:'image/png'}));
+  const upload=await fetch(base+'/api/admin/partners/'+partnerId+'/media',{
+   method:'PUT',headers:{Origin:base,'X-BQ-Admin':'1',Cookie:pop.cookie},body:mediaForm
+  });
+  const uploadData=await upload.json().catch(()=>null);
+  assert.equal(upload.status,200,'Partner image upload failed: '+JSON.stringify(uploadData));
+  const withImages=(await request('/api/admin/partners',200,{cookie:pop.cookie})).data.data.find(x=>x.id===partnerId);
+  assert.equal(withImages.galleryCount,6);
+  assert.ok(withImages.logoUrl?.endsWith('/media/'+withImages.logoUrl.split('/').at(-1)));
+  assert.ok(withImages.coverUrl?.includes('/media/'));
+  assert.equal(withImages.active,false,'Editing photos must return partner to moderation');
+  const hiddenAfterPhoto=(await request('/api/market/partners?kind=service&category=electrician&region=UZB006',200)).data;
+  assert.deepEqual(hiddenAfterPhoto.data,[],'Changing partner images must unpublish from new service directory');
+
+  const ownerLogo=await fetch(base+withImages.logoUrl,{headers:{Cookie:pop.cookie}});
+  assert.equal(ownerLogo.status,200);
+  assert.equal(ownerLogo.headers.get('content-type'),'image/png');
+  const foreignLogo=await fetch(base+withImages.logoUrl,{headers:{Cookie:neighbor.cookie}});
+  assert.equal(foreignLogo.status,403,'Other district must not see private partner photos');
+  const excessive=new FormData();
+  excessive.set('order',JSON.stringify({logo:[],cover:[],gallery:Array.from({length:7},(_,i)=>'new:gallery:'+i)}));
+  for(let i=0;i<7;i++)excessive.append('gallery',new File([png],'gallery-'+i+'.png',{type:'image/png'}));
+  const seventh=await fetch(base+'/api/admin/partners/'+partnerId+'/media',{
+   method:'PUT',headers:{Origin:base,'X-BQ-Admin':'1',Cookie:pop.cookie},body:excessive
+  });
+  assert.equal(seventh.status,400,'Partner editor must reject more than 6 gallery photos');
+  // One private vehicle photo is uploaded from a device, not an external URL.
+  // Driver activity must stay disabled until the administrator enables it.
+  const driverInput={
+   first:'QA',last:'Vehicle',phone:'+998000000066',region:'UZB006',
+   make:'Chevrolet',model:'Cobalt',plate:'01 A 777 BC',city:true,intercity:false
+  };
+  await request('/api/admin/drivers',403,{cookie:pop.cookie,method:'POST',body:driverInput});
+  const createdDriver=await request('/api/admin/drivers',201,
+   {cookie:ownerCookie,method:'POST',body:driverInput});
+  const driverId=createdDriver.data.id;
+  assert.ok(driverId);
+  const initialDriver=(await request('/api/admin/drivers',200,
+   {cookie:ownerCookie})).data.data.find(row=>row.id===driverId);
+  assert.equal(initialDriver.active,false,'New driver must start disabled');
+  const mediaCapability=(await request('/api/admin/drivers',200,{cookie:ownerCookie})).data;
+  assert.equal(mediaCapability.vehiclePhotosEnabled,true,'Schema migration must enable vehicle uploads');
+  assert.equal(initialDriver.vehiclePhotoUrl,null);
+  const driverPhotoPath='/api/admin/drivers/'+driverId+'/photo';
+  const imageForm=new FormData();
+  imageForm.append('photo',new File([png],'cobalt.png',{type:'image/png'}));
+  const imageUpload=await fetch(base+driverPhotoPath,{method:'PUT',
+   headers:{Origin:base,'X-BQ-Admin':'1',Cookie:ownerCookie},body:imageForm});
+  assert.equal(imageUpload.status,200,'Authenticated vehicle photo upload must work');
+  const withVehicle=(await request('/api/admin/drivers',200,
+   {cookie:ownerCookie})).data.data.find(row=>row.id===driverId);
+  assert.equal(withVehicle.vehiclePhotoUrl,driverPhotoPath);
+  assert.equal(withVehicle.active,false,'Vehicle image must not auto-activate driver');
+  const ownerVehicle=await fetch(base+driverPhotoPath,{headers:{Cookie:ownerCookie}});
+  assert.equal(ownerVehicle.status,200);
+  assert.equal(ownerVehicle.headers.get('content-type'),'image/png');
+  const otherVehicle=await fetch(base+driverPhotoPath,{headers:{Cookie:pop.cookie}});
+  assert.equal(otherVehicle.status,403,'Regional partner admin must not read private vehicle photo');
+  const noVehicle=await fetch(base+driverPhotoPath);
+  assert.equal(noVehicle.status,401,'Anonymous visitor must not read vehicle photo');
+  const invalidImageForm=new FormData();
+  invalidImageForm.append('photo',new File([Buffer.from('invalid pixels')],'fake.png',{type:'image/png'}));
+  const invalidVehicle=await fetch(base+driverPhotoPath,{method:'PUT',
+   headers:{Origin:base,'X-BQ-Admin':'1',Cookie:ownerCookie},body:invalidImageForm});
+  assert.equal(invalidVehicle.status,400,'Fake image bytes must be rejected');
+  await request(driverPhotoPath,200,{cookie:ownerCookie,method:'DELETE'});
+  const afterRemoval=(await request('/api/admin/drivers',200,
+   {cookie:ownerCookie})).data.data.find(row=>row.id===driverId);
+  assert.equal(afterRemoval.vehiclePhotoUrl,null);
+  await request(driverPhotoPath,404,{cookie:ownerCookie});
+  const driverAfterDeletion=(await request('/api/admin/drivers',200,
+   {cookie:ownerCookie})).data.data.find(row=>row.id===driverId);
+  assert.equal(driverAfterDeletion.active,false);
+  // Simulate an older production database on this disposable instance only.
+  // Driver pages must remain operational, with uploads disabled, until migration.
+  await db.exec('DROP TABLE driver_vehicle_media');
+  const legacyDrivers=(await request('/api/admin/drivers',200,{cookie:ownerCookie})).data;
+  assert.equal(legacyDrivers.vehiclePhotosEnabled,false,'Pre-migration UI must hide vehicle photo upload');
+  assert.equal(legacyDrivers.data.find(row=>row.id===driverId)?.vehiclePhotoUrl,null);
+  // Classifier staff operations are Super Admin only, and customer-facing
+  // visibility is never enabled by these disposable HTTP tests.
+  const listing={
+   title:'QA gently used furniture',description:'A genuine sample item for private review only.',
+   category:'items',city:'Namangan',phone:'+998000000055',price:185000
+  };
+  await request('/api/admin/classifieds',403,{cookie:pop.cookie,method:'POST',body:listing});
+  const createdAd=await request('/api/admin/classifieds',201,
+   {cookie:ownerCookie,method:'POST',body:listing});
+  const adId=createdAd.data.id;
+  assert.ok(adId);
+  const beforeAd=(await request('/api/admin/classifieds',200,{cookie:ownerCookie})).data.data;
+  assert.equal(beforeAd.find(x=>x.id===adId)?.status,'pending');
+  await request('/api/admin/classifieds/'+adId,403,
+   {cookie:pop.cookie,method:'PUT',body:listing});
+  await request('/api/admin/classifieds/'+adId,200,
+   {cookie:ownerCookie,method:'PATCH',body:{status:'approved'}});
+  const unchangedAd=await request('/api/admin/classifieds/'+adId,200,
+   {cookie:ownerCookie,method:'PUT',body:listing});
+  assert.equal(unchangedAd.data.unchanged,true);
+  assert.equal(unchangedAd.data.status,'approved','No-op save should keep approval');
+  const updatedAd=await request('/api/admin/classifieds/'+adId,200,
+   {cookie:ownerCookie,method:'PUT',body:{...listing,price:210000}});
+  assert.equal(updatedAd.data.unchanged,false);
+  assert.equal(updatedAd.data.status,'pending','Edited listing must return to review');
+  await request('/api/admin/classifieds/'+adId,200,
+   {cookie:ownerCookie,method:'PATCH',body:{status:'approved'}});
+  // Admin image uploads go one file at a time and do not grant publication.
+  const addAdImage=async()=>{
+   const form=new FormData();
+   form.append('photo',new File([png],'listing.png',{type:'image/png'}));
+   return fetch(base+'/api/admin/classifieds/'+adId+'/media',{
+    method:'POST',headers:{Origin:base,'X-BQ-Admin':'1',Cookie:ownerCookie},body:form});
+  };
+  for(let i=0;i<6;i++){
+   const response=await addAdImage();
+   const data=await response.json().catch(()=>null);
+   assert.equal(response.status,200,'Add private ad photo '+i+': '+JSON.stringify(data));
+  }
+  const photos=(await request('/api/admin/classifieds/'+adId+'/media',200,
+   {cookie:ownerCookie})).data.data;
+  assert.equal(photos.length,6);
+  const photoBytes=await fetch(base+photos[0].url,{headers:{Cookie:ownerCookie}});
+  assert.equal(photoBytes.status,200);
+  assert.equal(photoBytes.headers.get('content-type'),'image/png');
+  const noDistrictAccess=await fetch(base+photos[0].url,{headers:{Cookie:pop.cookie}});
+  assert.equal(noDistrictAccess.status,403,'Regional admin must never view central classifieds photos');
+  const seventhAd=await addAdImage();
+  assert.equal(seventhAd.status,409,'More than six admin photos must be rejected');
+  const unreviewedAd=(await request('/api/admin/classifieds',200,
+   {cookie:ownerCookie})).data.data.find(x=>x.id===adId);
+  assert.equal(unreviewedAd.status,'pending');
+  assert.equal(unreviewedAd.photos.length,6);
+  await request('/api/admin/classifieds/'+adId+'/media/'+photos[2].id,200,
+   {cookie:ownerCookie,method:'DELETE'});
+  const reduced=(await request('/api/admin/classifieds/'+adId+'/media',200,
+   {cookie:ownerCookie})).data.data;
+  assert.deepEqual(reduced.map(p=>p.position),[0,1,2,3,4]);
+  assert.equal((await addAdImage()).status,200,'Readding sixth photo after delete should work');
+  const fullAgain=(await request('/api/admin/classifieds/'+adId+'/media',200,
+   {cookie:ownerCookie})).data.data;
+  assert.equal(fullAgain.length,6);
+  const access=(await request('/api/admin/access',200,{cookie:ownerCookie})).data;
+  const grant=access.assignments.find(x=>x.adminId===pop.id);
+  assert.ok(grant?.id,'Pop assignment missing');
+  await request('/api/admin/access',200,
+   {method:'PATCH',cookie:ownerCookie,body:{assignmentId:grant.id}});
+  const revoked=(await request('/api/admin/applications',200,{cookie:pop.cookie})).data.data;
+  assert.deepEqual(revoked,[]);
+  await request('/api/admin/partners/'+partnerId,403,
+   {method:'PATCH',cookie:pop.cookie,body:{active:false}});
+  const reviewerAfter=(await request('/api/admin/applications',200,{cookie:reviewer.cookie})).data.data;
+  assert.equal(reviewerAfter.length,newCategories.length,'Review-only staff sees all applications in their assigned district');
+  assert.ok(reviewerAfter.every(entry=>entry.canPublish===false),'Review-only staff must not publish any service');
+  console.log('PASS: HTTP admin role separation, partner gallery, vehicle photo upload/private read/delete, image validation, classified edits, six-photo moderation and district access revocation.');
+ }catch(e){console.error('NEXT TEST SERVER DIAGNOSTIC:',recent);throw e;}
+}
+try{await main()}finally{
+ if(site){site.kill('SIGTERM');await sleep(300)}
+ if(server)await server.stop().catch(()=>{});
+ if(db)await db.close().catch(()=>{});
+}

@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../../../lib/admin-server';
-import {canManagePartner} from '../../../../../lib/admin-access';
+import {canManagePartner,holdAdminTerritoryPermission} from '../../../../../lib/admin-access';
 import {MAX_UPLOAD_BYTES,readMedia} from '../../../../../lib/market-media';
 import {recordId} from '../../../../../lib/marketplace-validation';
 export const runtime='nodejs';export const dynamic='force-dynamic';
@@ -32,7 +32,7 @@ export async function PUT(req:NextRequest,ctx:C){
   const keys=['logo','cover','gallery'];if(Object.keys(parsed).some(k=>!keys.includes(k)))throw Error('invalid');
   order={logo:parsed.logo||[],cover:parsed.cover||[],gallery:parsed.gallery||[]};
   if(Object.values(order).some(a=>!Array.isArray(a)||a.some(x=>typeof x!=='string'||x.length>80)||new Set(a).size!==a.length))throw Error('invalid');
-  if(order.logo.length>1||order.cover.length>1||order.gallery.length>10)throw Error('invalid');
+  if(order.logo.length>1||order.cover.length>1||order.gallery.length>6)throw Error('invalid');
   const tokens=Object.values(order).flat().filter(k=>k.startsWith('new:'));
   const expected=newItems.map(m=>'new:'+m.role+':'+m.position);
   if(tokens.length!==newItems.length||new Set(tokens).size!==newItems.length||tokens.some(k=>!expected.includes(k)))throw Error('invalid');
@@ -43,8 +43,11 @@ export async function PUT(req:NextRequest,ctx:C){
   const db=await pool().connect();
   try{
    await db.query('BEGIN');
-   const partner=await db.query('SELECT id FROM partners WHERE id=$1 FOR UPDATE',[id]);
+   const partner=await db.query('SELECT id,region_code,district_code FROM partners WHERE id=$1 FOR UPDATE',[id]);
    if(!partner.rowCount){await db.query('ROLLBACK');return fail(404,'not_found')}
+   if(!await holdAdminTerritoryPermission(db,admin,'partners',partner.rows[0].region_code,partner.rows[0].district_code)){
+    await db.query('ROLLBACK');return fail(403,'Region not assigned');
+   }
    const old=await db.query('SELECT id,role,content_type,body FROM partner_media WHERE partner_id=$1',[id]);
    const previous=new Map<string,{role:string;mime:string;body:Buffer}>(old.rows.map(row=>[row.id,{role:row.role,mime:row.content_type,body:row.body}]));
    const next:{role:string;position:number;mime:string;body:Buffer}[]=[];

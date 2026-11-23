@@ -3,8 +3,8 @@
 export const SERVICE_GROUPS=[
  {id:'transport',slugs:['taxi','delivery','transport']},
  {id:'food',slugs:['food','shops']},
- {id:'care',slugs:['barbers','beauty-salons','clinics','dentistry','pharmacies']},
- {id:'professionals',slugs:['auto-services','builders','daily-workers']},
+ {id:'care',slugs:['barbers','beauty-salons','clinics','dentistry','pharmacies','veterinary','fitness']},
+ {id:'professionals',slugs:['auto-services','builders','daily-workers','plumbers','electricians','repairs','cleaning','car-wash','laundry']},
  {id:'classifieds',slugs:['classifieds']},
  {id:'travel',slugs:['hotels']},
  {id:'education',slugs:['education']}
@@ -17,7 +17,10 @@ export const SERVICE_LINKS={
  clinics:'/services/clinics',dentistry:'/services/dentistry',pharmacies:'/services/pharmacies',
  'auto-services':'/services/auto-services',builders:'/services/builders',
  'daily-workers':'/services/daily-workers',classifieds:'/services/classifieds',
- hotels:'/services/hotels',education:'/services/education'
+ hotels:'/services/hotels',education:'/services/education',
+ plumbers:'/services/plumbers',electricians:'/services/electricians',repairs:'/services/repairs',
+ cleaning:'/services/cleaning','car-wash':'/services/car-wash',laundry:'/services/laundry',
+ veterinary:'/services/veterinary',fitness:'/services/fitness'
 } as const;
 export type ServiceSlug=keyof typeof SERVICE_LINKS;
 export const SERVICE_SUBCATEGORIES={

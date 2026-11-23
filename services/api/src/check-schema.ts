@@ -1,6 +1,6 @@
 import {getPool} from './db.js';
 
-// Read-only check against the active migration manifest (001-025).
+// Read-only check against the current canonical admin and partner schema (through 030).
 // Legacy invitation/billing draft tables are intentionally not required;
 // those experiments are not part of the automatic canonical migrations.
 // Does not create tables, modify schema, or expose credentials.
@@ -15,6 +15,7 @@ const required:Record<string,string[]>={
  classified_ads:['id','title','status','created_by','moderated_by'],
  classified_ad_media:['ad_id','position','content_type','body'],
  admin_credentials:['user_id','password_hash'],
+ driver_vehicle_media:['driver_id','content_type','body','updated_at'],
  admin_territory_assignments:['admin_id','region_code','district_code','can_manage_partners','revoked_by'],
  auth_identities:['user_id','provider','provider_subject','verified_at'],
  customer_sessions:['customer_id','token_hash','phone_verified_at','expires_at','revoked_at'],

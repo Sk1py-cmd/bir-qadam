@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../../lib/admin-server';
 import {partnerData,partnerStatus,recordId} from '../../../../lib/marketplace-validation';
 import {UZ_PLACES} from '../../../../lib/uzbekistan-locations';
-import {allowedAdminRegions,canManagePartner} from '../../../../lib/admin-access';
+import {allowedAdminTerritories,territoryAllows,canManagePartner,holdAdminTerritoryPermission} from '../../../../lib/admin-access';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -20,9 +20,9 @@ async function change(request:NextRequest,ctx:C,statusOnly:boolean){
   if(!await canManagePartner(admin,id))return fail(403,'Region not assigned');
   if(!statusOnly){
    const nextRegion=partnerData.parse(parsed.data).regionCode;
-   const regions=await allowedAdminRegions(admin,'partners');
-   if(regions!==null&&(!nextRegion||!regions.includes(nextRegion)))return fail(403,'Target region not assigned');
    const nextDistrict=partnerData.parse(parsed.data).districtCode;
+   const grants=await allowedAdminTerritories(admin,'partners');
+   if(!nextRegion||!territoryAllows(grants,nextRegion,nextDistrict||null))return fail(403,'Target territory not assigned');
    if(nextDistrict&&!UZ_PLACES.some(place=>place.id===nextDistrict&&place.region===nextRegion))
     return fail(400,'Invalid district for selected region');
    const nextCity=partnerData.parse(parsed.data).city;
@@ -36,8 +36,18 @@ async function change(request:NextRequest,ctx:C,statusOnly:boolean){
   const db=await pool().connect();
   try{
    await db.query('BEGIN');
-   const locked=await db.query('SELECT id,is_active FROM partners WHERE id=$1 FOR UPDATE',[id]);
+   const locked=await db.query('SELECT id,is_active,region_code,district_code FROM partners WHERE id=$1 FOR UPDATE',[id]);
    if(!locked.rowCount){await db.query('ROLLBACK');return fail(404,'Not found');}
+   const current=locked.rows[0];
+   if(!await holdAdminTerritoryPermission(db,admin,'partners',current.region_code,current.district_code)){
+    await db.query('ROLLBACK');return fail(403,'Region not assigned');
+   }
+   if(!statusOnly){
+    const destination=partnerData.parse(parsed.data);
+    if(!await holdAdminTerritoryPermission(db,admin,'partners',destination.regionCode,destination.districtCode||null)){
+     await db.query('ROLLBACK');return fail(403,'Target territory not assigned');
+    }
+   }
    let action:'updated'|'approved'|'suspended'='updated';
    if(statusOnly){
     const data=partnerStatus.parse(parsed.data);

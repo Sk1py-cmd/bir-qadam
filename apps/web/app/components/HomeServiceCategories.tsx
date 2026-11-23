@@ -2,7 +2,7 @@
 
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import {BusFront,CarFront,ChevronDown,Grid3X3,HeartPulse,Hotel,Scissors,Settings2,ShoppingBag,Truck,UtensilsCrossed,Wrench,Pill,Sparkles,UsersRound} from 'lucide-react';
+import {BusFront,CarFront,ChevronDown,Grid3X3,HeartPulse,Hotel,Scissors,Settings2,ShoppingBag,Truck,UtensilsCrossed,Wrench,Pill,Sparkles,UsersRound,PlugZap,Shirt,Dumbbell,Dog,House,Laptop,GraduationCap,Hammer} from 'lucide-react';
 import {T} from './Language';
 import './home-more-services.css';
 
@@ -25,7 +25,18 @@ const shortcuts=[
 const extras=[
  {href:'/services/dentistry',label:'service.dentistry',Icon:HeartPulse},
  {href:'/services/pharmacies',label:'service.pharmacies',Icon:Pill},
- {href:'/services/daily-workers',label:'service.daily-workers',Icon:UsersRound}
+ {href:'/services/daily-workers',label:'service.daily-workers',Icon:UsersRound},
+ {href:'/services/plumbers',label:'service.plumbers',Icon:Wrench},
+ {href:'/services/electricians',label:'service.electricians',Icon:PlugZap},
+ {href:'/services/repairs',label:'service.repairs',Icon:Hammer},
+ {href:'/services/cleaning',label:'service.cleaning',Icon:Sparkles},
+ {href:'/services/car-wash',label:'service.car-wash',Icon:CarFront},
+ {href:'/services/laundry',label:'service.laundry',Icon:Shirt},
+ {href:'/services/veterinary',label:'service.veterinary',Icon:Dog},
+ {href:'/services/fitness',label:'service.fitness',Icon:Dumbbell},
+ {href:'/services/education',label:'service.education',Icon:GraduationCap},
+ {href:'/shops/electronics',label:'shops.category.electronics',Icon:Laptop},
+ {href:'/market/classifieds?category=property',label:'subservice.classifieds.real-estate',Icon:House}
 ] as const;
 
 export default function HomeServiceCategories(){

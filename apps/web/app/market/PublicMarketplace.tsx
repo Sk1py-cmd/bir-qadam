@@ -73,6 +73,9 @@ export default function PublicMarketplace({kind}:{kind:Kind}){
  const [city,setCity]=useState('');
  const [region,setRegion]=useState('');
  const [category,setCategory]=useState('');
+ useEffect(()=>{
+  if(kind==='classifieds'&&new URLSearchParams(window.location.search).get('category')==='property')setCategory('property');
+ },[kind]);
  const [items,setItems]=useState<Entry[]>([]);
  const [offset,setOffset]=useState(0);
  const [more,setMore]=useState(false);

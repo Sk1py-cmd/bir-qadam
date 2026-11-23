@@ -6,18 +6,24 @@ export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const fail=(status:number,error:string)=>NextResponse.json({error},{status,headers:{'Cache-Control':'no-store'}});
 const fields=`first_name,last_name,phone_e164,region_code,vehicle_make,vehicle_model,license_plate,city_rides,intercity_rides`;
-const select=`SELECT id,first_name AS first,last_name AS last,phone_e164 AS phone,region_code AS region,
+const select=(photoExpression:string)=>`SELECT id,first_name AS first,last_name AS last,phone_e164 AS phone,region_code AS region,
 vehicle_make AS make,vehicle_model AS model,license_plate AS plate,city_rides AS city,
-intercity_rides AS intercity,(status='active') AS active
-FROM drivers WHERE deleted_at IS NULL`;
+intercity_rides AS intercity,(status='active') AS active,
+${photoExpression} AS "vehiclePhotoUrl"
+FROM drivers d WHERE deleted_at IS NULL`;
 
 export async function GET(request:NextRequest){
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
   if(admin.role!=='super_admin')return fail(403,'Super Admin only');
-  const result=await pool().query(select+' ORDER BY created_at DESC LIMIT 200');
-  return NextResponse.json({data:result.rows},{headers:{'Cache-Control':'no-store'}});
+  // Previous deployments without migration 030 remain readable until rollout.
+  const mediaReady=await pool().query("SELECT to_regclass('public.driver_vehicle_media') IS NOT NULL AS ready");
+  const photo=mediaReady.rows[0]?.ready===true?
+   "CASE WHEN EXISTS (SELECT 1 FROM driver_vehicle_media m WHERE m.driver_id=d.id) THEN '/api/admin/drivers/'||d.id::text||'/photo' ELSE NULL END":
+   'NULL::text';
+  const result=await pool().query(select(photo)+' ORDER BY created_at DESC LIMIT 200');
+  return NextResponse.json({data:result.rows,vehiclePhotosEnabled:mediaReady.rows[0]?.ready===true},{headers:{'Cache-Control':'no-store'}});
  }catch{return fail(503,'Database unavailable');}
 }
 export async function POST(request:NextRequest){

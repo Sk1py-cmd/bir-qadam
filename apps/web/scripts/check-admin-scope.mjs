@@ -5,16 +5,16 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 
 const cases={
- 'api/admin/partners/route.ts':["allowedAdminRegions(admin,'partners')"],
- 'api/admin/partners/[id]/route.ts':['canManagePartner(admin,id)','allowedAdminRegions(admin,\'partners\')'],
+ 'api/admin/partners/route.ts':["allowedAdminTerritories(admin,'partners')","territoryAllows(grants,x.regionCode","t.district_code=p.district_code","holdAdminTerritoryPermission(db,admin,'partners'"],
+ 'api/admin/partners/[id]/route.ts':['canManagePartner(admin,id)',"allowedAdminTerritories(admin,'partners')","territoryAllows(grants,nextRegion","holdAdminTerritoryPermission(db,admin,'partners'"],
  'api/admin/partners/[id]/media/route.ts':['canManagePartner(admin,id)'],
  'api/admin/partners/[id]/media/[mediaId]/route.ts':['canManagePartner(admin,id)'],
  'api/admin/partners/[id]/offers/route.ts':['canManagePartner(admin,id)'],
  'api/admin/partners/[id]/offers/[offerId]/route.ts':['canManagePartner(admin,id)'],
  'api/admin/partners/[id]/offers/[offerId]/media/route.ts':['canManagePartner(admin,id)'],
  'api/admin/partners/[id]/offers/[offerId]/media/[mediaId]/route.ts':['canManagePartner(admin,id)'],
- 'api/admin/applications/route.ts':["allowedAdminRegions(admin,'applications')"],
- 'api/admin/applications/[id]/route.ts':['canReviewApplication(admin,id)'],
+ 'api/admin/applications/route.ts':["t.district_code=a.district_code","t.can_review_applications=true"],
+ 'api/admin/applications/[id]/route.ts':["holdAdminTerritoryPermission(db,admin,'applications'","FOR UPDATE"],
  'api/admin/applications/[id]/photo/route.ts':['canReviewApplication(admin,id)'],
  'api/admin/applications/[id]/media/[mediaId]/route.ts':['canReviewApplication(admin,id)'],
  'api/admin/drivers/route.ts':["admin.role!=='super_admin'"],
@@ -22,7 +22,7 @@ const cases={
  'api/admin/classifieds/route.ts':["admin.role!=='super_admin'"],
  'api/admin/classifieds/[id]/route.ts':["admin.role!=='super_admin'"],
  'api/admin/access/route.ts':["session?.role==='super_admin'","csrfSafe(request)"],
- 'api/admin/capabilities/route.ts':["adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value)","allowedAdminRegions(admin,'partners')","allowedAdminRegions(admin,'applications')"],
+ 'api/admin/capabilities/route.ts':["adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value)","allowedAdminTerritories(admin,'partners')","allowedAdminTerritories(admin,'applications')"],
 };
 let checked=0;
 for(const [path,required] of Object.entries(cases)){
@@ -33,9 +33,16 @@ for(const [path,required] of Object.entries(cases)){
  checked++;
 }
 const regionScope=readFileSync(fileURLToPath(new URL('../app/lib/admin-access.ts',import.meta.url)),'utf8');
-for(const token of ['revoked_at IS NULL','district_code IS NULL','can_manage_partners=true','can_review_applications=true']){
+for(const token of ['revoked_at IS NULL','district_code IS NULL','t.district_code=p.district_code','t.district_code=a.district_code','can_manage_partners=true','can_review_applications=true']){
  if(!regionScope.includes(token))throw Error('Missing permission predicate: '+token);
 }
+const heldScope=readFileSync(fileURLToPath(new URL('../app/lib/admin-access.ts',import.meta.url)),'utf8');
+for(const token of ['export async function holdAdminTerritoryPermission(', 'FOR SHARE','revoked_at IS NULL']){
+ if(!heldScope.includes(token))throw Error('Missing transactional grant protection: '+token);
+}
+const applicationList=readFileSync(fileURLToPath(new URL('../app/api/admin/applications/route.ts',import.meta.url)),'utf8');
+if(!applicationList.includes('AS "canPublish"')||!applicationList.includes('publication.can_manage_partners=true'))
+ throw Error('Review-only admins must not be offered publication permissions');
 console.log('PASS: '+checked+' admin routes have explicit role/territory guards (structural check).');
 
 const adminLayout=readFileSync(fileURLToPath(new URL('../app/admin/layout.tsx',import.meta.url)),'utf8');
@@ -67,3 +74,36 @@ const dashboard=readFileSync(fileURLToPath(new URL('../app/admin/AdminDashboard.
 if(!dashboard.includes('!preview&&<Link href="/admin/security"'))throw Error('Account security missing from desktop staff menu');
 if(!adminMobile.includes('href="/admin/security"')||!adminMobile.includes('t.security'))throw Error('Account security missing from mobile staff menu');
 console.log('PASS: regional and central administrators have own-password security entry points.');
+
+const adminStats=readFileSync(fileURLToPath(new URL('../app/admin/page.tsx',import.meta.url)),'utf8');
+for(const source of [adminStats,readFileSync(fileURLToPath(new URL('../app/api/admin/partners/route.ts',import.meta.url)),'utf8')]){
+ if(!source.includes('t.district_code=p.district_code'))throw Error('District admin can see region-wide partner details');
+}
+if(adminStats.includes('region_code=ANY($1::text[])'))throw Error('Admin dashboard must not use region-only statistics for district grants');
+const appList=readFileSync(fileURLToPath(new URL('../app/api/admin/applications/route.ts',import.meta.url)),'utf8');
+if(!appList.includes('t.district_code=a.district_code'))throw Error('Region grants missing exact district application access');
+console.log('PASS: region/district-scoped administrative reads, writes and dashboard counters.');
+
+const readSafe=(path)=>readFileSync(fileURLToPath(new URL('../app/'+path,import.meta.url)),'utf8');
+for(const page of ['admin/partners/page.tsx','admin/applications/page.tsx','admin/orders/page.tsx']){
+ const content=readSafe(page);
+ if(!content.includes('allowedAdminTerritories'))throw Error('District-only staff cannot open '+page);
+ if(content.includes('allowedAdminRegions'))throw Error('Region-only guard remains in '+page);
+}
+const journal=readSafe('admin/orders/page.tsx');
+if(!journal.includes('t.district_code=p.district_code'))throw Error('Staff orders must filter exact district');
+const publicForm=readSafe('apply/PartnerApplication.tsx');
+const applicationInput=readSafe('lib/application-validation.ts');
+const applicationWrite=readSafe('api/partner-applications/route.ts');
+const applicationBoard=readSafe('admin/ApplicationsBoard.tsx');
+for(const [label,src,marker] of [
+ ['public form',publicForm,'districtCode'],
+ ['validation',applicationInput,'districtCode'],
+ ['server persistence',applicationWrite,'region_code,district_code'],
+ ['review board',applicationBoard,'districtCode']
+]){
+ if(!src.includes(marker))throw Error('Missing district routing in '+label);
+}
+if(!applicationWrite.includes('validTerritory(x.regionCode,x.districtCode)'))
+ throw Error('Public application district must be checked against authoritative region list');
+console.log('PASS: district staff can enter their workspaces and public applications reach their assigned district.');

@@ -3,9 +3,10 @@ import {useCallback,useEffect,useMemo,useState} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,ArrowRight,Check,ClipboardList,Clock3,Handshake,LockKeyhole,MapPin,Phone,RefreshCw,ShieldCheck,Search,ExternalLink,X} from 'lucide-react';
 import {useLanguage} from '../components/Language';
+import {UZ_REGIONS,UZ_PLACES,placeLabel} from '../lib/uzbekistan-locations';
 import './applications.css';
 
-type Application={id:string;name:string;contactName:string;phone:string;kind:string;category:string;city:string;address:string;description:string;status:'pending'|'approved'|'rejected';note:string|null;createdAt:string;reviewedAt:string|null;partnerId:string|null;isPublished:boolean;hasPhoto:boolean;media:{id:string;role:'logo'|'cover'|'gallery';position:number}[]};
+type Application={id:string;name:string;contactName:string;phone:string;kind:string;category:string;city:string;regionCode:string|null;districtCode:string|null;address:string;description:string;status:'pending'|'approved'|'rejected';note:string|null;createdAt:string;reviewedAt:string|null;partnerId:string|null;isPublished:boolean;canPublish:boolean;hasPhoto:boolean;media:{id:string;role:'logo'|'cover'|'gallery';position:number}[]};
 const copy={
  title:{ru:'Заявки партнёров',uz:'Hamkorlik arizalari',en:'Partner applications'},
  subtitle:{ru:'Проверяйте новые заявки перед подключением компаний и специалистов.',uz:'Korxona va mutaxassislarni ulashdan oldin arizalarni tekshiring.',en:'Review new applications before onboarding businesses and professionals.'},
@@ -55,6 +56,7 @@ const copy={
  cafe:{ru:'Кафе',uz:'Kafe',en:'Café'},
  search:{ru:'Поиск по названию, городу или телефону',uz:'Nomi, shahar yoki telefon bo‘yicha qidirish',en:'Search by name, city or phone'},
  publish:{ru:'Опубликовать партнёра',uz:'Hamkorni e’lon qilish',en:'Publish partner'},
+ publishRestricted:{ru:'Публикация доступна только администратору с правом управления партнёрами в этом районе.',uz:'Nashr qilish huquqi faqat shu tumandagi hamkorlarni boshqaruvchi administratorga berilgan.',en:'Publishing requires permission to manage partners in this district.'},
  published:{ru:'Опубликован в каталоге',uz:'Katalogda e’lon qilingan',en:'Published in catalog'},
  unpublished:{ru:'Ожидает публикации',uz:'E’lon qilinishini kutmoqda',en:'Awaiting publication'},
  publishConfirm:{ru:'Опубликовать этого партнёра в открытом каталоге BIR QADAM?',uz:'Bu hamkorni BIR QADAM ochiq katalogida e’lon qilasizmi?',en:'Publish this partner in the public BIR QADAM catalog?'},
@@ -66,6 +68,7 @@ const copy={
 
 export default function ApplicationsBoard({preview=false}:{preview?:boolean}){
  const {locale}=useLanguage(),t=(k:keyof typeof copy)=>copy[k][locale];
+ const districtName=(code:string|null)=>{const p=UZ_PLACES.find(x=>x.id===code);return p?placeLabel(p,locale):code??'';};
  const [rows,setRows]=useState<Application[]>([]);
  const [loading,setLoading]=useState(!preview);
  const [error,setError]=useState('');
@@ -100,7 +103,7 @@ export default function ApplicationsBoard({preview=false}:{preview?:boolean}){
   [x.name,x.contactName,x.phone,x.city,x.category].join(' ').toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())),[rows,filter,search]);
  const fmt=(d:string)=>new Intl.DateTimeFormat(locale==='ru'?'ru-RU':locale==='en'?'en-US':'uz-UZ',{timeZone:'Asia/Tashkent',day:'2-digit',month:'short',year:'numeric'}).format(new Date(d));
  const publish=async()=>{
-  if(!selected?.partnerId||selected.status!=='approved'||selected.isPublished||busy||preview)return;
+  if(!selected?.partnerId||selected.status!=='approved'||selected.isPublished||!selected.canPublish||busy||preview)return;
   if(!window.confirm(t('publishConfirm')))return;
   setBusy(true);setError('');
   try{
@@ -142,7 +145,7 @@ export default function ApplicationsBoard({preview=false}:{preview?:boolean}){
     {loading?<div className="bq-appreview-empty">…</div>:shown.length===0?<div className="bq-appreview-empty"><Handshake size={31}/><h2>{t('empty')}</h2><p>{t('emptyDescription')}</p></div>:
      <div className="bq-appreview-list">{shown.map(item=><article key={item.id} className="bq-appreview-row">
       <div className="bq-appreview-row-symbol">{item.hasPhoto?<img src={'/api/admin/applications/'+item.id+'/photo'} alt="" loading="lazy"/>:<Handshake size={20}/>}</div>
-      <div className="bq-appreview-row-copy"><strong>{item.name}</strong><span>{label(item.kind)} · {label(item.category)} · {item.city}</span><small>{fmt(item.createdAt)}</small></div>
+      <div className="bq-appreview-row-copy"><strong>{item.name}</strong><span>{label(item.kind)} · {label(item.category)} · {item.districtCode?districtName(item.districtCode)+' · ':''}{item.city}</span><small>{fmt(item.createdAt)}</small></div>
       <span className={'bq-appreview-status is-'+item.status}>{t(item.status)}{item.status==='approved'&&<small> · {t(item.isPublished?'published':'unpublished')}</small>}</span>
       <button type="button" onClick={()=>{setSelected(item);setNote(item.note??'');setError('')}}>{item.status==='pending'?t('review'):t('view')}<ArrowRight size={16}/></button>
      </article>)}</div>}
@@ -158,15 +161,16 @@ export default function ApplicationsBoard({preview=false}:{preview?:boolean}){
      )}</div>:selected.hasPhoto&&<div className="bq-appreview-photo"><img src={'/api/admin/applications/'+selected.id+'/photo'} alt={t('photo')}/></div>}
      <p><strong>{t('contact')}</strong>{selected.contactName}</p>
      <p><strong>{t('phone')}</strong><a href={'tel:'+selected.phone}><Phone size={15}/>{selected.phone}</a></p>
-     <p><strong>{t('location')}</strong><span><MapPin size={15}/>{selected.city}{selected.address?' · '+selected.address:''}</span></p>
+     <p><strong>{t('location')}</strong><span><MapPin size={15}/>{selected.regionCode?UZ_REGIONS.find(x=>x.id===selected.regionCode)?.[locale]+' · ':''}{selected.districtCode?districtName(selected.districtCode)+' · ':''}{selected.city}{selected.address?' · '+selected.address:''}</span></p>
      <p><strong>{t('description')}</strong>{selected.description||'—'}</p>
      {selected.status==='pending'&&<><label>{t('note')}<textarea maxLength={500} rows={3} value={note} onChange={e=>setNote(e.target.value)}/></label>
       <div className="bq-appreview-actions"><button type="button" disabled={busy} onClick={()=>decision('rejected')}><X size={16}/>{t('reject')}</button><button type="button" disabled={busy} onClick={()=>decision('approved')}><Check size={16}/>{t('approve')}</button></div></>}
      {selected.status==='approved'&&selected.partnerId&&<div className="bq-appreview-publication">
       <p><ShieldCheck size={17}/>{t(selected.isPublished?'published':'unpublished')}</p>
       {selected.isPublished?<Link href={'/market/partners/'+selected.partnerId} target="_blank" rel="noopener noreferrer"><ExternalLink size={16}/>{t('viewPublic')}</Link>:
-       <button type="button" disabled={busy} onClick={publish}><Check size={16}/>{t('publish')}</button>}
-      <Link href="/admin/partners"><Handshake size={16}/>{t('managePartner')}</Link>
+       selected.canPublish?<button type="button" disabled={busy} onClick={publish}><Check size={16}/>{t('publish')}</button>:
+       <p role="note">{t('publishRestricted')}</p>}
+      {selected.canPublish&&<Link href="/admin/partners"><Handshake size={16}/>{t('managePartner')}</Link>}
      </div>}
      {error&&<p role="alert" className="bq-appreview-error">{t('error')}</p>}
      <p className="bq-appreview-reminder"><ShieldCheck size={16}/>{t('important')}</p>

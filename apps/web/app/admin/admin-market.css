@@ -204,6 +204,117 @@
 .bq-market-sheet{max-width:100%;min-width:0}
 .bq-market-form-grid{min-width:0}
 
-/* Native option popups must remain readable in the dark admin theme. */
-.bq-market-form select{color-scheme:dark}
-.bq-market-form select option{background:#202529;color:#f4f7f8}
+
+/* Keep native dropdowns readable on Windows in both themes. */
+.bq-market select option{background:#fffefa;color:#1c2123}
+:root[data-mode="dark"] .bq-market select option{background:#24292d;color:#f5f5f0}
+.bq-market :is(select,input,textarea){color-scheme:light}
+:root[data-mode="dark"] .bq-market :is(select,input,textarea){color-scheme:dark}
+
+/* Classified photo editor: one clear workflow, no nested dialogs or clipped action bar. */
+.bq-ad-media-sheet{width:min(690px,100%)}
+.bq-ad-media-sheet .bq-market-sheet-head p{margin:6px 0 0;color:var(--mk-muted);font-size:12px}
+.bq-ad-media-body{padding:20px 25px;overflow-y:auto;min-height:0;max-height:65dvh}
+.bq-ad-media-intro,.bq-ad-media-note{display:flex;align-items:center;gap:9px;line-height:1.55;font-size:12px;margin:0 0 12px}
+.bq-ad-media-note{color:var(--mk-muted)}
+.bq-ad-media-body h3{font-size:13px;margin:15px 0 12px}
+.bq-ad-media-existing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.bq-ad-media-existing>div{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--mk-border)}
+.bq-ad-media-existing img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.bq-ad-media-existing button{position:absolute;right:7px;bottom:7px;display:grid;place-items:center;padding:9px;border:1px solid #ffffff80;background:#1a2028ed;color:white;border-radius:9px;cursor:pointer}
+.bq-ad-media-existing button:disabled{opacity:.5;cursor:progress}
+.bq-ad-media-success{display:flex;align-items:center;gap:8px;color:#4ca173;font-size:12px}
+.bq-ad-media-actions{display:flex;justify-content:flex-end;gap:11px;padding:14px 24px 19px;border-top:1px solid var(--mk-border);background:var(--mk-card)}
+.bq-ad-media-actions button{display:inline-flex;gap:9px;align-items:center;justify-content:center;border-radius:11px;min-height:44px;padding:11px 16px;border:1px solid var(--mk-border);background:var(--mk-bg);color:var(--mk-text);font-size:12px;font-weight:750;cursor:pointer}
+.bq-ad-media-actions button:last-child{background:var(--accent,#bff71a);color:#101812;border-color:transparent}
+.bq-ad-media-actions button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:760px){.bq-ad-media-body{padding:16px;max-height:66dvh}.bq-ad-media-actions{padding:14px 16px 18px}}
+@media(max-width:430px){.bq-ad-media-existing{grid-template-columns:repeat(2,minmax(0,1fr))}.bq-ad-media-actions button{flex:1}}
+
+.bq-market-staged-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.bq-market-staged-photos>.bq-media-picker:last-child{grid-column:1/-1}
+@media(max-width:680px){.bq-market-staged-photos{grid-template-columns:1fr}}
+
+/* The partner directory uses actual uploaded media, not generic icon cards. */
+.bq-market-location-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:13px 18px;border-bottom:1px solid var(--mk-border)}
+.bq-market-location-filters label{display:flex;flex-direction:column;gap:7px;min-width:0;font-size:11px;font-weight:750;color:var(--mk-muted)}
+.bq-market-location-filters select{width:100%;min-width:0;min-height:44px;padding:9px 35px 9px 12px;border:1px solid var(--mk-border);border-radius:11px;background:var(--mk-bg);color:var(--mk-text);font-size:12px;cursor:pointer}
+.bq-market-location-filters select:disabled{opacity:.56;cursor:not-allowed}
+.bq-market-partner-visual{position:relative;flex:0 0 132px;width:132px;height:96px;border-radius:14px;overflow:hidden;border:1px solid var(--mk-border);background:var(--mk-bg)}
+.bq-market-partner-cover,.bq-market-partner-cover-empty{display:block;width:100%;height:100%;object-fit:cover}
+.bq-market-partner-cover-empty{display:grid;place-items:center;background:linear-gradient(130deg,color-mix(in srgb,var(--accent) 15%,var(--mk-card)),var(--mk-bg));color:var(--mk-muted)}
+.bq-market-partner-logo{position:absolute;left:9px;bottom:8px;width:40px;height:40px;display:grid;place-items:center;border-radius:11px;border:2px solid var(--mk-card);background:var(--mk-card);color:var(--mk-muted);overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.13)}
+.bq-market-partner-logo img{width:100%;height:100%;object-fit:contain;background:var(--mk-card)}
+@media(max-width:760px){.bq-market-location-filters{padding:12px 13px}.bq-market-partner-visual{flex-basis:116px;width:116px;height:89px}}
+@media(max-width:420px){.bq-market-location-filters{grid-template-columns:minmax(0,1fr)}.bq-market-partner-visual{flex-basis:100px;width:100px;height:86px}.bq-market-partner-logo{width:34px;height:34px}}
+
+/* Classified moderation reads like a real marketplace listing, on desktop and phone. */
+.bq-market-ad-visual{position:relative;width:132px;height:110px;flex:0 0 132px;border-radius:14px;overflow:hidden;display:grid;place-items:center;border:1px solid var(--mk-border);color:var(--mk-muted);background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 11%,var(--mk-card)),var(--mk-bg))}
+.bq-market-ad-visual>img{display:block;width:100%;height:100%;object-fit:cover}
+.bq-market-ad-count{position:absolute;right:7px;bottom:7px;color:#fff;background:rgba(12,19,22,.79);padding:4px 7px;border-radius:7px;font-size:10px;font-weight:760}
+.bq-market-ad-meta{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:4px}
+.bq-market-ad-meta :is(span,strong){font-size:11px;line-height:1.4;font-weight:650;color:var(--mk-muted)}
+.bq-market-ad-meta strong{color:var(--mk-text);background:var(--mk-bg);padding:5px 8px;border-radius:8px;border:1px solid var(--mk-border);font-variant-numeric:tabular-nums}
+.bq-market-ad-review-hint{display:flex;align-items:center;gap:9px;color:var(--mk-text);background:color-mix(in srgb,var(--accent) 9%,var(--mk-bg));border-radius:11px;padding:13px}
+.bq-market-ad-review-hint svg{flex:none;color:var(--accent-strong)}
+.bq-market-ad-category-filter{grid-template-columns:minmax(0,340px)}
+.bq-admin-ad-photos:empty{display:none}
+@media(max-width:760px){.bq-market-ad-visual{width:116px;height:96px;flex-basis:116px}}
+@media(max-width:420px){.bq-market-ad-visual{width:100px;height:88px;flex-basis:100px}.bq-market-ad-category-filter{grid-template-columns:minmax(0,1fr)}}
+
+/* Direct-touch classified categories: no platform-native full-screen dropdown. */
+.bq-market-form .bq-market-ad-categories{min-width:0;margin:0;padding:0;border:0}
+.bq-market-ad-categories legend{font-size:12px;font-weight:780;color:var(--mk-text);margin:0 0 9px;padding:0}
+.bq-market-ad-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bq-market-form .bq-market-ad-category{position:relative;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;min-height:75px;padding:12px;border:1px solid var(--mk-border);border-radius:13px;background:var(--mk-card);cursor:pointer;transition:border-color .16s,background .16s;line-height:1.3}
+.bq-market-form .bq-market-ad-category[data-selected="true"]{border-color:var(--accent-strong);background:color-mix(in srgb,var(--accent) 10%,var(--mk-card))}
+.bq-market-form .bq-market-ad-category>input[type="radio"]{position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:0;opacity:0;pointer-events:none}
+.bq-market-form .bq-market-ad-category:focus-within{outline:2px solid var(--accent-strong);outline-offset:2px}
+.bq-market-ad-category-icon{display:grid;place-items:center;flex:none;width:31px;height:31px;border:1px solid var(--mk-border);border-radius:9px;background:var(--mk-bg)}
+.bq-market-ad-category-name{font-size:11px;font-weight:780;overflow-wrap:anywhere;flex:1;min-width:0}
+.bq-market-ad-category-check{color:var(--accent-strong);flex:none}
+@media(max-width:760px){
+ .bq-market-ad-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bq-market-form .bq-market-ad-category{min-height:61px;padding:10px}
+ .bq-market-ad-category-icon{width:29px;height:29px}
+}
+@media(max-width:360px){.bq-market-ad-category-grid{gap:6px}.bq-market-ad-category-name{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.bq-market-form .bq-market-ad-category{transition:none}}
+
+/* Desktop and tablet partner/announcement directories have independent layout.
+   Avoid 320px button strips squeezing entity information on medium screens. */
+@media(min-width:821px){
+ .bq-market-inner{max-width:1480px;padding:34px clamp(22px,2.7vw,42px) 60px}
+ .bq-market-heading{gap:16px}
+ .bq-market-list{border-radius:18px}
+ .bq-market-row{display:grid;align-items:start;column-gap:16px;row-gap:12px;padding:21px 22px}
+ .bq-market-row-copy{min-width:0}
+ .bq-market-row-copy strong{font-size:15px;line-height:1.4}
+ .bq-market-row-copy small,.bq-market-row-copy p{font-size:12px}
+ .bq-market-row-actions{width:100%;max-width:none;justify-content:flex-start}
+ .bq-market-row-actions button{min-height:38px;padding:9px 11px}
+ .bq-market-toolbar{padding:19px 21px}
+ .bq-market-toolbar label{min-height:43px}
+ .bq-market-ad-visual,.bq-market-partner-visual{grid-row:1 / 3}
+ .bq-market-sheet-head{padding-inline:30px}
+ .bq-market-form{padding-inline:30px}
+}
+@media(min-width:821px) and (max-width:1199px){
+ .bq-market-row{grid-template-columns:116px minmax(0,1fr)}
+ .bq-market-ad-visual,.bq-market-partner-visual{width:116px;max-width:116px;flex-basis:116px}
+ .bq-market-row-actions{grid-column:2}
+ .bq-market-stats{gap:9px}
+ .bq-market-stat{padding:15px 12px;gap:8px}
+ .bq-market-stat strong{font-size:24px}
+ .bq-market-stat span{font-size:10px}
+ .bq-market-sheet{width:min(790px,calc(100vw - 54px))}
+ .bq-market-toolbar{gap:10px}
+}
+@media(min-width:1200px){
+ .bq-market-row{grid-template-columns:132px minmax(0,1fr) minmax(195px,238px)}
+ .bq-market-row-actions{grid-column:3;grid-row:1 / 3;justify-content:flex-end;align-content:flex-start}
+ .bq-market-ad-visual,.bq-market-partner-visual{width:132px;max-width:132px;flex-basis:132px}
+ .bq-market-sheet{width:min(940px,calc(100vw - 130px))}
+ .bq-market-form-grid{gap:17px 20px}
+ .bq-market-ad-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

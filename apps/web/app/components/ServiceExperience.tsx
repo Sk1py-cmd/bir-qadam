@@ -5,6 +5,7 @@ import {T} from './Language';
 import {ServiceIcon} from './ServiceIcons';
 import {SERVICE_SUBCATEGORIES,isSubcategoryService,type ServiceSlug} from '../lib/service-catalog';
 import EducationPartnerListings from './EducationPartnerListings';
+import ServiceCategoryPartners from './ServiceCategoryPartners';
 
 const specialtyIcons:Record<string,LucideIcon>={
  'auto-electrician':Gauge,'oil-change':Wrench,tires:Disc,towing:Truck,
@@ -15,16 +16,17 @@ const specialtyIcons:Record<string,LucideIcon>={
 const designGroups:Record<ServiceSlug,'mobility'|'wellness'|'craft'|'discover'>={
  taxi:'mobility',delivery:'mobility',transport:'mobility',hotels:'discover',
  food:'discover',shops:'discover',barbers:'wellness','beauty-salons':'wellness',clinics:'wellness',dentistry:'wellness',pharmacies:'wellness',
- 'auto-services':'craft',builders:'craft','daily-workers':'craft',classifieds:'discover',education:'discover'
+ 'auto-services':'craft',builders:'craft','daily-workers':'craft',plumbers:'craft',electricians:'craft',repairs:'craft',cleaning:'craft','car-wash':'craft',laundry:'craft',veterinary:'wellness',fitness:'wellness',classifieds:'discover',education:'discover'
 };
 const supportingIcons:Record<string,LucideIcon>={mobility:Route,wellness:HandHeart,craft:Wrench,discover:Search};
-const miniIcons:Record<string,LucideIcon>={taxi:MapPin,delivery:Package,transport:BusFront,hotels:Hotel,barbers:Scissors,'beauty-salons':HandHeart,clinics:Stethoscope,dentistry:HeartPulse,pharmacies:Building2,builders:HardHat,'daily-workers':BriefcaseBusiness,classifieds:ShoppingBag,food:UtensilsCrossed,shops:ShoppingBag,'auto-services':Wrench,education:GraduationCap};
+const miniIcons:Record<string,LucideIcon>={taxi:MapPin,delivery:Package,transport:BusFront,hotels:Hotel,barbers:Scissors,'beauty-salons':HandHeart,clinics:Stethoscope,dentistry:HeartPulse,pharmacies:Building2,builders:HardHat,'daily-workers':BriefcaseBusiness,classifieds:ShoppingBag,food:UtensilsCrossed,shops:ShoppingBag,'auto-services':Wrench,education:GraduationCap,plumbers:Wrench,electricians:Plug,repairs:Wrench,cleaning:HandHeart,'car-wash':CarFront,laundry:Package,veterinary:HeartPulse,fitness:UsersRound};
 
 export default function ServiceExperience({slug,subservice}:{slug:ServiceSlug;subservice?:string}){
  const group=designGroups[slug];
  const hasSubcategories=isSubcategoryService(slug);
  const categories=hasSubcategories?SERVICE_SUBCATEGORIES[slug]:null;
  const isDetail=Boolean(subservice);
+ const isNewDirectory=['plumbers','electricians','repairs','cleaning','car-wash','laundry','veterinary','fitness'].includes(slug);
  const HeroIcon=isDetail&&subservice?(specialtyIcons[subservice]||miniIcons[slug]):miniIcons[slug];
  const MiniIcon=supportingIcons[group];
  return <div className={'bq-xp bq-xp--'+group+(isDetail?' bq-xp--detail':'')}>
@@ -58,7 +60,7 @@ export default function ServiceExperience({slug,subservice}:{slug:ServiceSlug;su
      </Link>;
     })}</div>
    </section>:
-   !isDetail&&<section className="bq-xp-guide" aria-labelledby="bq-xp-guide-title">
+   !isDetail&&!isNewDirectory&&<section className="bq-xp-guide" aria-labelledby="bq-xp-guide-title">
     <div className="bq-xp-section-title"><h2 id="bq-xp-guide-title"><T k="serviceExperience.how"/></h2><p><T k="serviceExperience.howHint"/></p></div>
     <ol className="bq-xp-steps">{([1,2,3] as const).map((step,index)=><li key={step} className="bq-xp-step">
      <span className="bq-xp-step-number">0{step}</span>
@@ -68,7 +70,8 @@ export default function ServiceExperience({slug,subservice}:{slug:ServiceSlug;su
   }
 
   {slug==='education'&&isDetail&&subservice&&<EducationPartnerListings subservice={subservice}/>}
-  <aside className="bq-xp-note"><Info size={18} aria-hidden="true"/><span><T k="serviceExperience.soonNote"/></span></aside>
+  {isNewDirectory&&<ServiceCategoryPartners slug={slug}/>}
+  {!isNewDirectory&&<aside className="bq-xp-note"><Info size={18} aria-hidden="true"/><span><T k="serviceExperience.soonNote"/></span></aside>}
   {isDetail&&<Link className="bq-xp-return" href={'/services/'+slug}><T k="serviceExperience.backToCategory"/><ChevronRight size={17} aria-hidden="true"/></Link>}
  </div>;
 }

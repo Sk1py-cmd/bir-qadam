@@ -312,3 +312,38 @@
  .bq-console-drivers .bq-admin-drivers-row,
  .bq-console-drivers .bq-admin-drivers-row-actions>button{transition:none}
 }
+
+/* Driver vehicle image: same device picker on phones and desktop, no pasted URL. */
+.bq-console-drivers .bq-admin-drivers-avatar{overflow:hidden}
+.bq-console-drivers .bq-admin-drivers-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.bq-driver-device-photo{display:flex;flex-direction:column;gap:9px;padding:16px;border:1px solid var(--border);border-radius:13px;background:var(--surface);min-width:0}
+.bq-driver-device-photo h3{font-size:13px;font-weight:820;margin:0;color:var(--ink)}
+.bq-driver-device-photo p{font-size:11px;line-height:1.55;margin:0;color:var(--ui-muted)}
+.bq-driver-device-photo .bq-media-picker{min-width:0}
+.bq-driver-device-photo .bq-media-picker small{color:var(--ui-muted)}
+.bq-driver-existing-photo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bq-driver-existing-photo img{width:124px;height:86px;border-radius:11px;border:1px solid var(--border);object-fit:cover}
+.bq-driver-existing-photo button{min-height:39px;padding:9px 13px;border:1px solid var(--border);border-radius:10px;color:var(--ink);background:var(--card);font-size:11px;font-weight:740;cursor:pointer}
+.bq-console-drivers .bq-admin-drivers-dialog{width:min(560px,100%)}
+@media(max-width:720px){.bq-driver-device-photo{padding:13px}.bq-console-drivers .bq-admin-drivers-dialog{width:100%;max-height:calc(100dvh - env(safe-area-inset-top) - 8px)}}
+
+/* Driver workspace on tablets and desktop: full-width records, comfortable edit form. */
+@media(min-width:821px){
+ .bq-console-drivers .bq-admin-drivers{padding:31px clamp(22px,3vw,45px) 48px}
+ .bq-console-drivers .bq-admin-drivers-shell{max-width:1500px}
+ .bq-console-drivers .bq-admin-drivers-dialog{width:min(620px,calc(100vw - 90px))}
+ .bq-console-drivers .bq-admin-drivers-form{gap:18px;padding:24px 26px}
+ .bq-console-drivers .bq-admin-drivers-dialog-head{padding:23px 26px}
+ .bq-console-drivers .bq-admin-drivers-avatar{width:61px;height:55px;overflow:hidden}
+ .bq-console-drivers .bq-admin-drivers-person strong{font-size:14px}
+ .bq-console-drivers .bq-admin-drivers-row{gap:16px}
+}
+@media(min-width:821px) and (max-width:1199px){
+ .bq-console-drivers .bq-admin-drivers{padding:27px 22px 35px}
+ .bq-console-drivers .bq-admin-drivers-summary-item{padding:15px;gap:9px}
+ .bq-console-drivers .bq-admin-drivers-summary-item strong{font-size:23px}
+ .bq-console-drivers .bq-admin-drivers-tags{width:auto;max-width:180px}
+ .bq-console-drivers .bq-admin-drivers-row{flex-wrap:wrap;row-gap:11px}
+ .bq-console-drivers .bq-admin-drivers-row-actions{margin-left:auto}
+ .bq-console-drivers .bq-admin-drivers-dialog{width:min(590px,calc(100vw - 46px))}
+}

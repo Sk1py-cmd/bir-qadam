@@ -17,6 +17,7 @@ const input=z.object({
  login:z.string().trim().toLowerCase().regex(/^[a-z][a-z0-9_.-]{3,31}$/),
  password:z.string().min(12).max(256),
  regionCode:z.string().regex(/^UZB(?:00[1-9]|01[0-4])$/),
+ districtCode:z.string().max(20).nullable().optional().default(null),
  canManagePartners:z.boolean(),
  canReviewApplications:z.boolean()
 }).strict().refine(x=>x.canManagePartners||x.canReviewApplications);
@@ -38,7 +39,7 @@ export async function POST(request:NextRequest){
  const parsed=input.safeParse(await request.json().catch(()=>null));
  if(!parsed.success)return fail(400,'Invalid name, login, password or regional permissions');
  const x=parsed.data;
- if(!validTerritory(x.regionCode,null))return fail(400,'Unknown region');
+ if(!validTerritory(x.regionCode,x.districtCode))return fail(400,'Unknown region or district');
  if(x.password.toLowerCase().includes(x.login))return fail(400,'Choose a stronger password');
  try{
   const owner=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
@@ -66,10 +67,10 @@ export async function POST(request:NextRequest){
     [user.rows[0].id,digest]);
    await db.query(`INSERT INTO admin_territory_assignments
     (admin_id,region_code,district_code,can_manage_partners,can_review_applications,assigned_by)
-    VALUES($1,$2,NULL,$3,$4,$5)`,[
-     user.rows[0].id,x.regionCode,x.canManagePartners,x.canReviewApplications,owner.id]);
+    VALUES($1,$2,$3,$4,$5,$6)`,[
+     user.rows[0].id,x.regionCode,x.districtCode,x.canManagePartners,x.canReviewApplications,owner.id]);
    await db.query('COMMIT');
-   return NextResponse.json({id:user.rows[0].id,login:x.login,regionCode:x.regionCode},
+   return NextResponse.json({id:user.rows[0].id,login:x.login,regionCode:x.regionCode,districtCode:x.districtCode},
     {status:201,headers:{'Cache-Control':'no-store'}});
   }catch(e){
    await db.query('ROLLBACK').catch(()=>{});

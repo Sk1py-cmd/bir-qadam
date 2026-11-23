@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {House,Megaphone,Newspaper,UserRound} from 'lucide-react';
 import {T} from './Language';
+import BrandLogo from './BrandLogo';
 
 // There is only one service catalog, on the home screen. Do not render a
 // second bottom tab that points back to the same home page.
@@ -15,6 +16,7 @@ export default function MarketplaceBottomNav({active}:{active:ActiveTab}){
   {href:'/profile',tab:'profile',Icon:UserRound,key:'figma.profile'}
  ] as const;
  return <nav className="bq-market-tabbar bq-figma-tabbar" aria-label="BIR QADAM">
+  <BrandLogo className="bq-desktop-brand"/>
   {links.map(({href,tab,Icon,key})=><Link key={tab} href={href}
    aria-current={selected===tab?'page':undefined} className={selected===tab?'is-active':undefined}>
    <span className="bq-figma-tab-icon"><Icon size={21}/></span><span><T k={key}/></span>
