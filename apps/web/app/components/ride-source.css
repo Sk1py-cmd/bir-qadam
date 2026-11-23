@@ -1,0 +1,23 @@
+/* Order provenance cards. Brand tokens are shared with BIR QADAM light/dark modes. */
+.bq-ride-board{display:grid;gap:13px;margin-top:15px;font-family:var(--font-onest),Onest,Arial,sans-serif;min-width:0}
+.bq-ride-board>h1{font-size:clamp(21px,4vw,27px);letter-spacing:-.035em;margin:0}
+.bq-ride-explain,.bq-ride-privacy{font-size:12px;line-height:1.55;color:var(--figma-muted,var(--ui-muted,#646b72));margin:0}
+.bq-ride-card{border:1px solid var(--figma-line,var(--border,#e0e2df));border-radius:18px;padding:16px;background:var(--figma-nav,var(--card,#fff));color:var(--figma-ink,var(--ink,#17191c));display:grid;gap:12px;min-width:0;box-shadow:0 2px 12px rgba(15,20,26,.035)}
+.bq-ride-card-header{display:flex;align-items:start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bq-ride-card-header>div{display:flex;flex-direction:column;align-items:start;gap:5px}
+.bq-ride-source{display:inline-flex;align-items:center;border-radius:8px;background:var(--accent,#c8f31d);color:var(--accent-on,#101014);padding:5px 9px;font-size:10px;font-weight:800}
+.bq-ride-id,.bq-ride-facts,.bq-ride-vehicle{font-size:11px;color:var(--figma-muted,var(--ui-muted,#62686e));line-height:1.55}
+.bq-ride-status{font-size:11px;border:1px solid var(--figma-line,var(--border,#ddd));border-radius:9px;padding:6px 9px}
+.bq-ride-route{font-weight:780;font-size:15px;line-height:1.55;overflow-wrap:anywhere;margin:0;letter-spacing:-.01em}
+.bq-ride-route span{color:var(--accent-strong,#789400);margin:0 5px}
+.bq-ride-facts{display:flex;flex-wrap:wrap;gap:7px 15px}
+.bq-ride-customer{margin:0;padding:10px 12px;font-size:12px;border-radius:12px;background:var(--figma-surface,var(--tint,#f6f7f4));line-height:1.45}
+.bq-ride-vehicle{margin:0}
+.bq-ride-actions{display:flex;gap:8px;flex-wrap:wrap}
+.bq-ride-actions>button{min-height:42px;flex:1 1 160px}
+.bq-ride-empty{margin:0;font-size:13px;color:var(--figma-muted,var(--ui-muted,#62686e));border:1px dashed var(--figma-line,var(--border,#ddd));padding:16px;border-radius:14px}
+.bq-ride-card button:focus-visible{outline:2px solid var(--accent-strong,#789400);outline-offset:2px}
+@media(max-width:430px){.bq-ride-card{padding:13px}.bq-ride-card-header{gap:8px}.bq-ride-status{font-size:10px}}
+
+.bq-ride-alert{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--accent-strong,#9ebe13);background:var(--tint,#f4f7e7);color:var(--ink,#18191b);border-radius:12px;padding:12px 14px;font-size:12px}
+.bq-ride-alert button{font:inherit;font-weight:770;border:0;border-radius:7px;background:var(--accent,#c8f31d);color:var(--accent-on,#141414);padding:7px 10px;cursor:pointer}

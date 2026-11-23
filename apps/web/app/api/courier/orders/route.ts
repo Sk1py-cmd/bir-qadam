@@ -17,7 +17,7 @@ export async function GET(request:NextRequest){
   if(!courier)return fail(401,'courier_verification_required');
   const rows=await db.query(
    'SELECT o.id::text AS id,o.status,o.total_uzs::text AS "totalUzs",o.created_at AS "createdAt",'+
-   'p.name AS "partnerName",p.city,o.delivery_address AS "deliveryAddress",'+
+   'p.name AS "partnerName",p.city,p.address AS "pickupAddress",p.public_phone AS "partnerPhone",o.delivery_address AS "deliveryAddress",'+
    'o.recipient_name AS "recipientName",o.recipient_phone AS "recipientPhone",'+
    'da.picked_up_at AS "pickedUpAt" '+
    'FROM delivery_assignments da JOIN orders o ON o.id=da.order_id '+
