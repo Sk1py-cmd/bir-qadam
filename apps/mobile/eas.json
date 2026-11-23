@@ -2,8 +2,13 @@
   "build": {
     "preview": {
       "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_BIR_QADAM_WEB_URL": "",
+        "EXPO_PUBLIC_BIR_QADAM_STAFF_URL": ""
+      },
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "image": "latest"
       }
     },
     "ios-simulator": {
@@ -13,5 +18,8 @@
       }
     },
     "production": {}
+  },
+  "cli": {
+    "appVersionSource": "local"
   }
 }

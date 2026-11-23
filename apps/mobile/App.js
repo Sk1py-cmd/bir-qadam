@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
   AccessibilityInfo, Alert, BackHandler, Animated, Linking, Modal, Pressable,
-  ScrollView, StatusBar, StyleSheet, Text, useColorScheme,
+  ScrollView, StatusBar, StyleSheet, Text, TextInput, useColorScheme,
   useWindowDimensions, View,
 } from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import {Ionicons} from '@expo/vector-icons';
 import MobilePartnerDirectory, {isPartnerCategory} from './MobilePartnerDirectory';
 import MobileClassifiedDirectory from './MobileClassifiedDirectory';
 import FirstVisitIntro from './FirstVisitIntro';
+import BrandLogo from './BrandLogo';
 import {REGIONS, getRegionName, isValidRegion} from './regions';
 
 // Local photo crops come directly from the user's approved slider mockup.
@@ -55,14 +56,15 @@ const WORDS = {
     selectRegion: 'Hududni tanlang', allRegions: 'Butun O‘zbekiston', regionHint: 'Xizmatlar hali sinov rejimida. Tanlangan hudud bo‘yicha takliflar keyin ulanadi.',
     color: 'Rang', mode: 'Rejim', system: 'Tizim', light: 'Yorug‘', dark: 'Tungi',
     close: 'Tayyor', preview: 'Kirish slaydlarini ko‘rish', staffPortal: 'Administrator sifatida kirish', staffPortalHint: 'Avval sayt manzilini ulang.', staffPortalError: 'Administrator sahifasini ochib bo‘lmadi.',
+    regionLabel:'Hududingiz', searchPlaceholder:'Xizmat qidiring', noMatchingServices:'Hech qanday xizmat topilmadi', versionLabel:'Sinov versiyasi 0.2.0',
     homeTag: 'BIR QADAM / O‘ZBEKISTON', homeTitle: 'Hammasi bir qadamda.',
     homeSubtitle: 'Do‘konlar, kafelar va kundalik xizmatlar — barchasi bir joyda.', allPartners: 'Barcha hamkorlar',
-    viewPartners: 'Hamkorlarni ko‘rish', exploreServices: 'Nimadan boshlaymiz?', browseHint: 'Kerakli yo‘nalishni tanlang', introHint: 'Butun O‘zbekiston uchun yagona platforma.',
+    viewPartners: 'Hamkorlarni ko‘rish', exploreServices: 'Bugun nima kerak?', browseHint: 'Kerakli yo‘nalishni tanlang', introHint: 'Butun O‘zbekiston uchun yagona platforma.',
     location: 'O‘zbekiston bo‘ylab', find: 'Xizmatni tanlang', services: 'Xizmatlar',
     coming: 'Tez orada', comingText: 'Bu xizmat hozircha mobil prototipda. Buyurtma berish keyingi bosqichda qo‘shiladi.',
     back: 'Bosh sahifa', status: 'Mobil ilova prototipi',
-    categories: ['Taksi', 'Restoranlar', 'Do‘konlar', 'Yetkazish', 'Mehmonxonalar', 'Transport', 'Tibbiyot', 'Boshqa', "Barcha hamkorlar", "Sartaroshlar", "Go‘zallik", "Avtoservis", "Ustalar va xizmatlar", "Ta’lim", "Kurslar", "Repetitorlar", "Xususiy maktablar"],
-    descriptions: ['Shahar bo‘ylab', 'Taom va kafe', 'Xaridlar', 'Jo‘natmalar', 'Dam olish', 'Shaharlararo', 'Yaqin yordam', 'Ko‘proq xizmat', "Tasdiqlangan hamkorlar", "Soch turmaklash", "Salonlar va parvarish", "Avtomobil xizmatlari", "Mutaxassislar", "O‘qish va rivojlanish", "Til, IT va kasb", "Fan va imtihonlar", "Maktab ta’limi"],
+    categories: ['Taksi', 'Restoranlar', 'Do‘konlar', 'Yetkazish', 'Mehmonxonalar', 'Transport', 'Tibbiyot', 'Boshqa', "Barcha hamkorlar", "Sartaroshlar", "Go‘zallik", "Avtoservis", "Ustalar va xizmatlar", "Ta’lim", "Kurslar", "Repetitorlar", "Xususiy maktablar", "Santexniklar", "Elektriklar", "Ta’mirlash", "Tozalash", "Avtoyuvish", "Kimyoviy tozalash", "Veterinariya", "Sport va fitnes"],
+    descriptions: ['Shahar bo‘ylab', 'Taom va kafe', 'Xaridlar', 'Jo‘natmalar', 'Dam olish', 'Shaharlararo', 'Yaqin yordam', 'Ko‘proq xizmat', "Tasdiqlangan hamkorlar", "Soch turmaklash", "Salonlar va parvarish", "Avtomobil xizmatlari", "Mutaxassislar", "O‘qish va rivojlanish", "Til, IT va kasb", "Fan va imtihonlar", "Maktab ta’limi", "Quvur va suv tarmoqlari", "Elektr montaj", "Uy va jihozlarni ta’mirlash", "Uy va ofisni tozalash", "Mashina yuvish", "Kir yuvish va kimyoviy tozalash", "Uy hayvonlari salomatligi", "Sport zallari va murabbiylar"],
     tabs: ["Asosiy","E’lonlar","Yangiliklar","Profil"], educationHint: "O‘quv yo‘nalishini tanlang",
     noNews: "Yangiliklar bo‘limi hali ishga tushmagan.", profileHint: "Til, hudud va ko‘rinishni sozlang. Mijoz akkaunti hali ulanmagan.",
     openSettings: "Sozlamalarni ochish", allCategories: "Barcha xizmatlar",
@@ -82,14 +84,15 @@ const WORDS = {
     selectRegion: 'Выберите регион', allRegions: 'Весь Узбекистан', regionHint: 'Сервисы пока в разработке. Подбор предложений по регионам подключим позже.',
     color: 'Цвет', mode: 'Режим', system: 'Система', light: 'Светлая', dark: 'Тёмная',
     close: 'Готово', preview: 'Посмотреть слайды входа', staffPortal: 'Войти как администратор', staffPortalHint: 'Сначала настройте адрес сайта.', staffPortalError: 'Не удалось открыть страницу администратора.',
+    regionLabel:'Ваш регион', searchPlaceholder:'Поиск услуг', noMatchingServices:'Ничего не найдено', versionLabel:'Тестовая версия 0.2.0',
     homeTag: 'BIR QADAM / УЗБЕКИСТАН', homeTitle: 'Всё рядом.\nВ одном шаге.',
     homeSubtitle: 'Магазины, кафе и повседневные услуги — в одном месте.', allPartners: 'Все партнёры',
-    viewPartners: 'Найти партнёров', exploreServices: 'Что ищете сегодня?', browseHint: 'Выберите нужный раздел', introHint: 'Единая платформа для всего Узбекистана.',
+    viewPartners: 'Найти партнёров', exploreServices: 'Что вам нужно сегодня?', browseHint: 'Выберите нужный раздел', introHint: 'Единая платформа для всего Узбекистана.',
     location: 'По Узбекистану', find: 'Выберите услугу', services: 'Услуги',
     coming: 'Скоро', comingText: 'В мобильном прототипе этот сервис пока недоступен. Оформление заказов добавим позже.',
     back: 'На главную', status: 'Прототип мобильного приложения',
-    categories: ['Такси', 'Рестораны', 'Магазины', 'Доставка', 'Отели', 'Транспорт', 'Медицина', 'Другое', "Все партнёры", "Парикмахерские", "Красота", "Автосервисы", "Мастера и услуги", "Образование", "Курсы", "Репетиторы", "Частные школы"],
-    descriptions: ['По городу', 'Еда и кафе', 'Покупки', 'Посылки', 'Отдых', 'Межгород', 'Помощь рядом', 'Все услуги', "Подтверждённые партнёры", "Стрижки и укладки", "Салоны и уход", "Автомобильные услуги", "Специалисты", "Учёба и развитие", "Языки, IT и профессии", "Школьные предметы", "Школьное образование"],
+    categories: ['Такси', 'Рестораны', 'Магазины', 'Доставка', 'Отели', 'Транспорт', 'Медицина', 'Другое', "Все партнёры", "Парикмахерские", "Красота", "Автосервисы", "Мастера и услуги", "Образование", "Курсы", "Репетиторы", "Частные школы", "Сантехники", "Электрики", "Ремонт", "Клининг", "Автомойки", "Химчистки", "Ветеринария", "Спорт и фитнес"],
+    descriptions: ['По городу', 'Еда и кафе', 'Покупки', 'Посылки', 'Отдых', 'Межгород', 'Помощь рядом', 'Все услуги', "Подтверждённые партнёры", "Стрижки и укладки", "Салоны и уход", "Автомобильные услуги", "Специалисты", "Учёба и развитие", "Языки, IT и профессии", "Школьные предметы", "Школьное образование", "Трубы и водоснабжение", "Электромонтаж", "Ремонт дома и техники", "Уборка дома и офиса", "Мойка автомобиля", "Стирка и химчистка", "Здоровье питомцев", "Залы и тренеры"],
     tabs: ["Главная","Объявления","Новости","Профиль"], educationHint: "Выберите направление обучения",
     noNews: "Новости пока не запущены. Мы не показываем выдуманные публикации.", profileHint: "Настройте язык, регион и оформление. Вход клиента пока не подключён.",
     openSettings: "Открыть настройки", allCategories: "Все услуги",
@@ -109,23 +112,24 @@ const WORDS = {
     selectRegion: 'Choose a region', allRegions: 'All Uzbekistan', regionHint: 'Services are still in development. Local listings will be added later.',
     color: 'Colour', mode: 'Mode', system: 'System', light: 'Light', dark: 'Dark',
     close: 'Done', preview: 'View welcome slides', staffPortal: 'Administrator sign-in', staffPortalHint: 'Configure the website address first.', staffPortalError: 'Could not open the admin website.',
+    regionLabel:'Your region', searchPlaceholder:'Search services', noMatchingServices:'No matching services', versionLabel:'Preview version 0.2.0',
     homeTag: 'BIR QADAM / UZBEKISTAN', homeTitle: 'One step.\nEverything nearby.',
     homeSubtitle: 'Local shops, cafés and everyday services, all in one place.', allPartners: 'All partners',
-    viewPartners: 'Find partners', exploreServices: 'What are you looking for?', browseHint: 'Choose a category below', introHint: 'One platform for all Uzbekistan.',
+    viewPartners: 'Find partners', exploreServices: 'What do you need today?', browseHint: 'Choose a category below', introHint: 'One platform for all Uzbekistan.',
     location: 'Across Uzbekistan', find: 'Choose a service', services: 'Services',
     coming: 'Coming soon', comingText: 'This service is not yet available in the mobile prototype. Ordering will be added later.',
     back: 'Home', status: 'Mobile app prototype',
-    categories: ['Taxi', 'Restaurants', 'Shops', 'Delivery', 'Hotels', 'Transport', 'Medical', 'More', "All partners", "Hairdressers", "Beauty", "Auto services", "Professionals", "Education", "Courses", "Tutors", "Private schools"],
-    descriptions: ['Around town', 'Food and cafés', 'Shopping', 'Parcels', 'Places to stay', 'Between cities', 'Nearby care', 'More services', "Approved partners", "Haircuts", "Salons and care", "Car services", "Local specialists", "Learn and grow", "Languages, IT, skills", "School subjects", "School education"],
+    categories: ['Taxi', 'Restaurants', 'Shops', 'Delivery', 'Hotels', 'Transport', 'Medical', 'More', "All partners", "Hairdressers", "Beauty", "Auto services", "Professionals", "Education", "Courses", "Tutors", "Private schools", "Plumbers", "Electricians", "Repairs", "Cleaning", "Car washes", "Dry cleaning", "Veterinary", "Fitness"],
+    descriptions: ['Around town', 'Food and cafés', 'Shopping', 'Parcels', 'Places to stay', 'Between cities', 'Nearby care', 'More services', "Approved partners", "Haircuts", "Salons and care", "Car services", "Local specialists", "Learn and grow", "Languages, IT, skills", "School subjects", "School education", "Pipes and water", "Electrical services", "Home and appliance repair", "Home and office cleaning", "Vehicle washing", "Laundry services", "Pet health", "Gyms and trainers"],
     tabs: ["Home","Classifieds","News","Profile"], educationHint: "Choose an education category",
     noNews: "News has not launched yet. No fabricated stories are shown.", profileHint: "Set your language, region and appearance. Customer sign-in is not available yet.",
     openSettings: "Open settings", allCategories: "All services",
   },
 };
 const ICONS=['car-outline','restaurant-outline','bag-handle-outline','cube-outline','bed-outline','bus-outline','medkit-outline','grid-outline',
- 'storefront-outline','cut-outline','sparkles-outline','construct-outline','hammer-outline','school-outline','book-outline','people-outline','school-outline'];
+ 'storefront-outline','cut-outline','sparkles-outline','construct-outline','hammer-outline','school-outline','book-outline','people-outline','school-outline','water-outline','flash-outline','hammer-outline','sparkles-outline','car-sport-outline','shirt-outline','paw-outline','barbell-outline'];
 const HOME_CATEGORIES=[0,1,2,3,9,6,12,4,11,5,13,7];
-const ALL_CATEGORIES=[0,1,2,3,9,10,6,11,12,4,5,13,8];
+const ALL_CATEGORIES=[0,1,2,3,9,10,6,11,12,4,5,13,8,17,18,19,20,21,22,23,24];
 const EDUCATION_CHILDREN=[14,15,16];
 const NAV_TABS=[['home','home-outline'],['ads','megaphone-outline'],['news','newspaper-outline'],['profile','person-outline']];
 const PREF_KEYS = ['bq.mobile.language', 'bq.mobile.palette', 'bq.mobile.mode', 'bq.mobile.introDone.v4', 'bq.mobile.region'];
@@ -145,7 +149,7 @@ function CustomerApp() {
   const [introDone, setIntroDone] = useState(false);
   const [lang, setLang] = useState('uz');
   const [palette, setPalette] = useState('sage');
-  const [mode, setMode] = useState('system');
+  const [mode, setMode] = useState('light');
   const [slide, setSlide] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [regionPickerOpen, setRegionPickerOpen] = useState(false);
@@ -153,6 +157,7 @@ function CustomerApp() {
   const [screen, setScreen] = useState(null);
   const [tab,setTab]=useState('home');
   const [expandedServices,setExpandedServices]=useState(false);
+  const [serviceSearch,setServiceSearch]=useState('');
   const [broken, setBroken] = useState({});
   const [reduceMotion, setReduceMotion] = useState(false);
   const swipeX = useRef(0);
@@ -160,10 +165,10 @@ function CustomerApp() {
   const copy = WORDS[lang];
   const brand = PALETTES[palette];
   const isDark = mode === 'dark' || (mode === 'system' && scheme === 'dark');
-  const bg = isDark ? '#141A18' : '#F6F7F3';
-  const surface = isDark ? '#232D29' : '#FFFFFF';
-  const foreground = isDark ? '#F5F7F1' : '#1F2925';
-  const secondary = isDark ? '#BAC5BE' : '#69746E';
+  const bg = isDark ? '#141A18' : '#FFFFFF';
+  const surface = isDark ? '#232D29' : '#F5F4F0';
+  const foreground = isDark ? '#F5F7F1' : '#100F14';
+  const secondary = isDark ? '#BAC5BE' : '#6E6C74';
   const compact = width < 375;
   const tablet = width >= 700;
   const shortScreen = height < 650;
@@ -226,6 +231,7 @@ function CustomerApp() {
     setIntroDone(false);
   };
 
+  const filteredServices=ALL_CATEGORIES.filter(index=>index!==7&&copy.categories[index]?.toLocaleLowerCase(lang).includes(serviceSearch.trim().toLocaleLowerCase(lang)));
   const showCategory=index=>{
     if(index===7){setScreen(null);setTab('home');setExpandedServices(previous=>!previous);return;}
     setScreen(index);setTab('home');
@@ -233,15 +239,12 @@ function CustomerApp() {
   const switchTab=next=>{setScreen(null);setTab(next);};
   const categoryGrid=indices=><View style={s.categories}>{indices.map(index=>
     <Pressable key={index} accessibilityRole="button" onPress={()=>showCategory(index)}
-      style={[s.category,{backgroundColor:surface,width:tablet?'31.8%':compact?'48.3%':'48.6%'}]}>
-      <View style={[s.categoryIconWrap,{backgroundColor:isDark?'#344038':'#F0F3EB'}]}>
-        <Ionicons name={ICONS[index]||'grid-outline'} size={23} color={foreground}/>
+      accessibilityLabel={copy.categories[index]+': '+copy.descriptions[index]}
+      style={[s.category,{backgroundColor:surface,width:tablet?'23.5%':width<338?'48.5%':'31.6%'}]}>
+      <View style={[s.categoryIconWrap,{backgroundColor:isDark?'#344038':'#FFFFFF'}]}>
+        <Ionicons name={ICONS[index]||'grid-outline'} size={22} color={foreground}/>
       </View>
-      <View style={s.categoryFooter}>
-        <Label numberOfLines={2} style={[s.categoryName,{color:foreground}]}>{copy.categories[index]}</Label>
-        <Ionicons name="arrow-up-forward" size={15} color={secondary}/>
-      </View>
-      <Label numberOfLines={2} style={[s.categoryDesc,{color:secondary}]}>{copy.descriptions[index]}</Label>
+      <Label numberOfLines={2} style={[s.homeCategoryLabel,{color:foreground}]}>{copy.categories[index]}</Label>
     </Pressable>)}</View>;
   const openStaffPortal = () => {
     if (!staffPortalUrl) return;
@@ -361,18 +364,21 @@ function CustomerApp() {
       <ScrollView key={tab+'-'+(screen??'list')} contentContainerStyle={[s.homeScroll, {minHeight: height * 0.86, paddingHorizontal: tablet ? 40 : 20}]} showsVerticalScrollIndicator={false}>
         <View style={[s.homeWrap, {maxWidth: tablet ? 880 : 600}]}>
           <View style={s.homeTop}>
-            <View>
-              <Label style={[s.homeBrand, {color: foreground}]}>BIR QADAM</Label>
-              <Pressable onPress={() => setRegionPickerOpen(true)} accessibilityRole="button" accessibilityLabel={copy.selectRegion} style={s.homeLocationButton}>
-                <Ionicons name="location-outline" size={15} color={secondary}/>
-              <Label style={[s.homeLocation, {color: secondary}]} numberOfLines={2}>{selectedRegionName}</Label>
-              <Ionicons name="chevron-down" size={14} color={secondary}/>
-              </Pressable>
-            </View>
-            <Pressable onPress={() => setSettingsOpen(true)} accessibilityRole="button" accessibilityLabel={copy.settings} style={[s.homeSettings, {backgroundColor: surface}]}>
-              <Ionicons name="options-outline" size={22} color={foreground}/>
+            <BrandLogo inverse={isDark} width={150}/>
+            <Pressable onPress={() => setSettingsOpen(true)} accessibilityRole="button" accessibilityLabel={copy.settings}
+              style={[s.homeSettings, {backgroundColor: surface}]}>
+              <Ionicons name="options-outline" size={21} color={foreground}/>
             </Pressable>
           </View>
+          <Pressable onPress={() => setRegionPickerOpen(true)} accessibilityRole="button"
+            accessibilityLabel={copy.selectRegion} style={[s.regionSelect,{backgroundColor:surface}]}>
+            <Ionicons name="location-outline" size={21} color={secondary}/>
+            <View style={{flex:1}}>
+              <Label style={[s.regionCaption,{color:secondary}]}>{copy.regionLabel}</Label>
+              <Label numberOfLines={1} style={[s.regionValue,{color:foreground}]}>{selectedRegionName}</Label>
+            </View>
+            <Ionicons name="chevron-down" size={19} color={secondary}/>
+          </Pressable>
           {screen !== null ? (
             <>
               <Pressable onPress={() => setScreen(screen>=14&&screen<=16?13:null)} accessibilityRole="button" style={s.backButton}>
@@ -433,33 +439,39 @@ function CustomerApp() {
           (
             <>
               <View style={s.heroSection}>
-                <View style={[s.heroAccent, {backgroundColor: brand.accent}]} />
-                <Label style={[s.homeEyebrow, {color: secondary}]}>{copy.homeTag}</Label>
-                <Label style={[s.homeHeading, {color: foreground, fontSize: compact ? 33 : 39}]}>{copy.homeTitle}</Label>
-                <Label style={[s.homeSubtitle, {color: secondary}]}>{copy.homeSubtitle}</Label>
-                <Pressable onPress={() => showCategory(8)} accessibilityRole="button"
-                  style={[s.heroButton, {backgroundColor: brand.accent}]}>
-                  <Label style={[s.heroButtonLabel, {color: brand.ink}]}>{copy.viewPartners}</Label>
-                  <Ionicons name="arrow-forward" size={20} color={brand.ink} />
-                </Pressable>
-              </View>
-              <View style={s.sectionHead}>
-                <View>
-                  <Label style={[s.sectionTitle, {color: foreground}]}>{copy.exploreServices}</Label>
-                  <Label style={[s.sectionSubtitle, {color: secondary}]}>{copy.browseHint}</Label>
+                <Label style={[s.homeHeading, {color: foreground, fontSize: compact ? 25 : 29}]}>{copy.exploreServices}</Label>
+                <View style={[s.searchCard,{backgroundColor:surface}]}>
+                  <Ionicons name="search-outline" size={22} color={secondary}/>
+                  <TextInput value={serviceSearch} onChangeText={setServiceSearch}
+                    placeholder={copy.searchPlaceholder} placeholderTextColor={secondary}
+                    style={[s.searchInput,{color:foreground}]} maxLength={90} returnKeyType="search"
+                    autoCapitalize="none" accessibilityLabel={copy.searchPlaceholder}/>
+                  {serviceSearch.length>0&&<Pressable accessibilityRole="button" onPress={()=>setServiceSearch('')}
+                    accessibilityLabel={lang==='uz'?'Tozalash':lang==='ru'?'Очистить':'Clear'}>
+                    <Ionicons name="close-circle" size={20} color={secondary}/>
+                  </Pressable>}
                 </View>
               </View>
-              {categoryGrid(HOME_CATEGORIES)}
-              {expandedServices&&<View style={{marginTop:18}}>
+              <View style={s.sectionHead}>
+                <Label style={[s.sectionTitle, {color: foreground}]}>{copy.services}</Label>
+                {!serviceSearch.trim()&&<Pressable onPress={()=>setExpandedServices(previous=>!previous)}
+                  accessibilityRole="button" accessibilityState={{expanded:expandedServices}}
+                  style={s.allServicesButton}>
+                  <Label style={[s.allServicesLabel,{color:secondary}]}>{copy.allCategories}</Label>
+                  <Ionicons name={expandedServices?'chevron-up':'chevron-down'} size={16} color={secondary}/>
+                </Pressable>}
+              </View>
+              {serviceSearch.trim() ? (
+                filteredServices.length ? categoryGrid(filteredServices) :
+                <View style={[s.emptySearch,{backgroundColor:surface}]}>
+                  <Label style={[s.sectionSubtitle,{color:secondary}]}>{copy.noMatchingServices}</Label>
+                </View>
+              ) : categoryGrid(HOME_CATEGORIES)}
+              {!serviceSearch.trim()&&expandedServices&&<View style={{marginTop:18}}>
                 <Label style={[s.sectionTitle,{color:foreground}]}>{copy.allCategories}</Label>
                 {categoryGrid(ALL_CATEGORIES.filter(index=>!HOME_CATEGORIES.includes(index)))}
               </View>}
-              <View style={[s.homeBanner, {backgroundColor: surface}]}>
-                <View style={[s.bannerMarker, {backgroundColor: brand.accent}]} />
-                <Label style={[s.bannerBrand, {color: secondary}]}>BIR QADAM</Label>
-                <Label style={[s.bannerBody, {color: foreground}]}>{copy.introHint}</Label>
-              </View>
-              <Label style={[s.homeFootnote, {color: secondary}]}>{copy.status}</Label>
+              <Label style={[s.homeFootnote,{color:secondary}]}>{copy.versionLabel}</Label>
             </>
           )}
         </View>
@@ -525,9 +537,17 @@ const s = StyleSheet.create({
   replayText: {fontSize: 13, fontWeight: '600'},
   doneButton: {height: 50, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginTop: 22},
   doneText: {fontSize: 15, fontWeight: '800'},
-  homeScroll: {paddingHorizontal: 20, paddingTop: 19, paddingBottom: 35},
+  homeScroll: {paddingHorizontal: 20, paddingTop: 14, paddingBottom: 32},
   homeWrap: {width: '100%', alignSelf: 'center'},
-  homeTop: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
+  homeTop: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 47},
+  regionSelect:{minHeight:56,marginTop:14,borderRadius:16,paddingHorizontal:15,flexDirection:'row',alignItems:'center',gap:13},
+  regionCaption:{fontSize:11,fontWeight:'600',marginBottom:3},
+  regionValue:{fontSize:14,fontWeight:'700'},
+  searchInput:{flex:1,minWidth:0,fontSize:14,height:'100%'},
+  allServicesButton:{flexDirection:'row',alignItems:'center',gap:6,minHeight:36,paddingHorizontal:3},
+  allServicesLabel:{fontSize:12,fontWeight:'700'},
+  emptySearch:{padding:23,borderRadius:15,alignItems:'center'},
+  homeCategoryLabel:{fontSize:12,fontWeight:'700',lineHeight:16,textAlign:'center'},
   homeBrand: {fontSize: 17, fontWeight: '900', letterSpacing: 1.6},
   homeLocation: {fontSize: 12, fontWeight: '600'},
   homeLocationButton: {marginTop: 9, minHeight: 30, maxWidth: 260, paddingVertical: 3, flexDirection: 'row', alignItems: 'center', gap: 5},
@@ -540,7 +560,7 @@ const s = StyleSheet.create({
   regionRow: {borderRadius: 12, paddingHorizontal: 15, minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, gap: 10},
   regionRowText: {fontSize: 14, fontWeight: '600', flexShrink: 1},
   regionCheck: {fontWeight: '800', fontSize: 17},
-  heroSection: {marginTop: 34, marginBottom: 12},
+  heroSection: {marginTop: 27, marginBottom: 8},
   heroAccent: {height: 7, width: 43, borderRadius: 6, marginBottom: 19},
   homeSubtitle: {fontSize: 15, lineHeight: 23, maxWidth: 380, marginTop: 16},
   heroButton: {height: 54, borderRadius: 16, paddingHorizontal: 19, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 24},
@@ -550,18 +570,18 @@ const s = StyleSheet.create({
   categoryPageTitle: {fontSize: 23, fontWeight: '800', letterSpacing: -0.5},
   categoryPageSubtitle: {fontSize: 12, marginTop: 5},
   homeEyebrow: {fontSize: 10, fontWeight: '800', letterSpacing: 1.6, marginBottom: 12},
-  homeHeading: {fontSize: 39, fontWeight: '800', lineHeight: 45, letterSpacing: -1.5},
-  searchCard: {height: 56, borderRadius: 16, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18},
+  homeHeading: {fontSize: 29, fontWeight: '800', lineHeight: 37, letterSpacing: -1},
+  searchCard: {height: 53, borderRadius: 16, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap:11, marginTop:18},
   searchGlyph: {fontSize: 28, marginRight: 13},
   searchText: {fontSize: 14, fontWeight: '500'},
-  sectionHead: {marginTop: 34, marginBottom: 19, flexDirection: 'row', alignItems: 'center', gap: 9},
+  sectionHead: {marginTop: 24, marginBottom: 10, flexDirection: 'row', alignItems: 'center', justifyContent:'space-between', gap: 9},
   sectionSubtitle: {fontSize: 12, marginTop: 5},
-  sectionTitle: {fontSize: 21, fontWeight: '800'},
+  sectionTitle: {fontSize: 19, fontWeight: '800'},
   sectionMark: {height: 8, width: 8, borderRadius: 4},
-  categories: {flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12},
-  category: {borderRadius: 20, padding: 15, minHeight: 145, justifyContent: 'space-between'},
+  categories: {flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 9},
+  category: {borderRadius: 16, paddingHorizontal: 6, paddingVertical: 11, minHeight: 104, alignItems:'center', justifyContent: 'center', gap:9},
   categoryFooter: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, gap: 4},
-  categoryIconWrap: {height: 42, width: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center'},
+  categoryIconWrap: {height: 42, width: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center'},
   categoryIcon: {fontSize: 21},
   categoryName: {fontSize: 15, fontWeight: '800', flexShrink: 1, letterSpacing: -0.3},
   categoryDesc: {fontSize: 11, marginTop: 5, lineHeight: 16},
