@@ -50,3 +50,10 @@
 @keyframes bq-partner-spin{to{transform:rotate(360deg)}}.bq-partner-spin{animation:bq-partner-spin 1s linear infinite}
 @media(max-width:650px){.bq-partner-business-grid{grid-template-columns:1fr}.bq-partner-order-body{grid-template-columns:1fr}.bq-partner-order-footer{align-items:stretch;flex-direction:column}.bq-partner-order-footer>div button{flex:1}.bq-partner-content{padding-top:28px}}
 @media(prefers-reduced-motion:reduce){.bq-partner-spin{animation:none}}
+
+/* Platform provenance: visible on each partner order, across light/dark themes. */
+.bq-partner-order-guide{margin:-6px 0 16px;color:var(--ui-muted);font-size:12px;line-height:1.55;max-width:780px}
+.bq-partner-order-source{display:table;width:max-content;max-width:100%;border-radius:8px;padding:5px 9px;background:var(--accent);color:var(--accent-on);font-size:10px;font-weight:800;letter-spacing:.02em;margin-bottom:8px}
+.bq-partner-order-head>div:first-child{min-width:0}
+.bq-partner-contact a{color:var(--ink);font-weight:720;text-decoration:underline;text-underline-offset:3px}
+.bq-partner-contact a:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
