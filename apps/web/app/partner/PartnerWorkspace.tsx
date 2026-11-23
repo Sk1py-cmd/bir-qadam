@@ -30,7 +30,7 @@ const tr={
   statusAction:{accepted:'Принять заказ',preparing:'Начать подготовку',cancelled:'Отменить'},
   updating:'Сохраняем…',stale:'Статус уже изменился. Обновите список.',forbidden:'Недостаточно прав для изменения этого заказа.',
   security:'Каждый партнёр видит только собственные заказы. Доставку подтверждает назначенный курьер.',
-  details:'Состав заказа',timestamp:'Создан',order:'Заказ'
+  details:'Состав заказа',timestamp:'Создан',order:'Заказ',platformSource:'BIR QADAM',orderFlow:'Здесь появляются заказы, оформленные в BIR QADAM для вашего заведения. Проверяйте получателя, адрес и позиции, затем принимайте заказ.',recipientLabel:'Получатель'
  },
  uz:{
   title:'Hamkor kabineti',back:'Bosh sahifa',label:'BIR QADAM / HAMKORLARGA',
@@ -46,7 +46,7 @@ const tr={
   statusAction:{accepted:'Qabul qilish',preparing:'Tayyorlashni boshlash',cancelled:'Bekor qilish'},
   updating:'Saqlanmoqda…',stale:'Holat o‘zgargan. Ro‘yxatni yangilang.',forbidden:'Bu buyurtmani o‘zgartirishga ruxsat yo‘q.',
   security:'Har bir hamkor faqat o‘z buyurtmalarini ko‘radi. Yetkazishni tayinlangan kuryer tasdiqlaydi.',
-  details:'Buyurtma tarkibi',timestamp:'Yaratilgan',order:'Buyurtma'
+  details:'Buyurtma tarkibi',timestamp:'Yaratilgan',order:'Buyurtma',platformSource:'BIR QADAM',orderFlow:'BIR QADAM orqali aynan sizning tashkilotingizga yuborilgan buyurtmalar shu yerda ko‘rinadi. Qabul qiluvchi, manzil va mahsulotlarni tekshirib, buyurtmani qabul qiling.',recipientLabel:'Qabul qiluvchi'
  },
  en:{
   title:'Partner workspace',back:'Back home',label:'BIR QADAM / PARTNERS',
@@ -62,7 +62,7 @@ const tr={
   statusAction:{accepted:'Accept order',preparing:'Start preparing',cancelled:'Cancel order'},
   updating:'Saving…',stale:'Status has changed. Reload to update.',forbidden:'You cannot update this order.',
   security:'Partners see only their own orders. Delivery is confirmed by the assigned courier.',
-  details:'Order items',timestamp:'Placed',order:'Order'
+  details:'Order items',timestamp:'Placed',order:'Order',platformSource:'BIR QADAM',orderFlow:'Orders placed through BIR QADAM for your business appear here. Check the recipient, address and items before accepting.',recipientLabel:'Recipient'
  }
 } as const;
 export default function PartnerWorkspace(){
@@ -145,16 +145,19 @@ export default function PartnerWorkspace(){
       </section>
       <section aria-labelledby="bq-partner-orders">
        <div className="bq-partner-section-header"><h2 id="bq-partner-orders"><ClipboardList size={20}/>{t.myOrders}</h2><span>{data?.orders.length??0}</span></div>
+       <p className="bq-partner-order-guide">{t.orderFlow}</p>
        {actionError&&<p className="bq-partner-error" role="alert">{actionError}</p>}
        {data?.orders.length===0?<p className="bq-partner-placeholder">{t.noneOrders}</p>:
        <div className="bq-partner-orders">{data?.orders.map(order=><article key={order.id} className="bq-partner-order">
         <div className="bq-partner-order-head">
-         <div><span className="bq-partner-meta">{t.order} · {order.id.slice(0,8)}</span><h3>{order.partnerName}</h3>
+         <div><span className="bq-partner-order-source">{t.platformSource}</span>
+         <span className="bq-partner-meta">{t.order} № {order.id.slice(0,8).toUpperCase()}</span><h3>{order.partnerName}</h3>
          <span className="bq-partner-meta"><Clock3 size={13}/>{date(order.createdAt)}</span></div>
          <span className={'bq-partner-status bq-partner-status-'+order.status}>{t[order.status]}</span>
         </div>
         <div className="bq-partner-order-body">
-         <div className="bq-partner-contact"><strong>{order.recipientName||t.recipient}</strong><span>{order.recipientPhone}</span>
+         <div className="bq-partner-contact"><strong>{t.recipientLabel}: {order.recipientName||'—'}</strong>
+          {order.recipientPhone&&<a href={'tel:'+order.recipientPhone}>{order.recipientPhone}</a>}
            <span>{t.address}: {order.deliveryAddress}</span>
            {order.deliveryNote&&<span>{t.note}: {order.deliveryNote}</span>}</div>
          <div className="bq-partner-order-items"><strong><PackageCheck size={16}/>{t.details}</strong>
