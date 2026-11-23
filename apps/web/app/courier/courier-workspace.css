@@ -33,3 +33,6 @@
 .bq-courier-error{color:#9a3022;background:#fff0ed;border-radius:10px;padding:11px 14px;font-size:12px}
 .bq-courier-page a:focus-visible,.bq-courier-page button:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
 @media(max-width:650px){.bq-courier-itinerary{grid-template-columns:1fr}.bq-courier-itinerary>div{padding:13px}.bq-courier-order-foot button{width:100%;justify-content:center}}
+
+.bq-courier-alert{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 14px;margin-bottom:16px;border:1px solid var(--accent-strong);border-radius:12px;background:var(--tint);color:var(--ink);font-size:12px}
+.bq-courier-alert button{font:inherit;font-weight:760;border:0;border-radius:8px;padding:8px 11px;background:var(--accent);color:var(--accent-on);cursor:pointer}
