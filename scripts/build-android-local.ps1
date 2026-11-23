@@ -156,16 +156,3 @@ try {
         [Environment]::SetEnvironmentVariable($key, $envBackup[$key], 'Process')
     }
 }
-) { throw 'Invalid Expo version in app.json' }
-        $destination = Join-Path $output ("bir-qadam-client-v" + $version + "-preview.apk")
-        Copy-Item -Path $apk -Destination $destination -Force
-        $checksum = (Get-FileHash -Path $destination -Algorithm SHA256).Hash
-        Write-Host "PASS: Test APK: $destination"
-        Write-Host "SHA256: $checksum"
-        Write-Host 'Internal device testing only. Store signing, verified OTP, and order/payment launch are separate gates.'
-    } finally { Pop-Location }
-} finally {
-    foreach ($key in $envBackup.Keys) {
-        [Environment]::SetEnvironmentVariable($key, $envBackup[$key], 'Process')
-    }
-}
