@@ -1,0 +1,35 @@
+/* BIR QADAM courier operations — consistent with existing brand tokens. */
+.bq-courier-page{min-height:100dvh;background:var(--surface);color:var(--ink);font-family:var(--font-onest),Onest,Arial,sans-serif}
+.bq-courier-bar{max-width:1110px;margin:auto;padding:18px clamp(16px,4vw,30px);display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border)}
+.bq-courier-bar img{display:block;max-width:100%;height:auto}
+.bq-courier-back{display:inline-flex;gap:7px;align-items:center;text-decoration:none;color:var(--ui-muted);font-size:12px;font-weight:700}
+.bq-courier-container{max-width:920px;margin:auto;padding:clamp(24px,5vw,55px) clamp(16px,4vw,30px) 90px}
+.bq-courier-intro>span{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:var(--ui-muted);letter-spacing:.04em}
+.bq-courier-intro h1{margin:12px 0 5px;font-size:clamp(27px,4vw,42px);line-height:1.15;letter-spacing:-.045em}
+.bq-courier-intro p{margin:0 0 26px;font-size:13px;color:var(--ui-muted);line-height:1.6}
+.bq-courier-list{display:grid;gap:15px}
+.bq-courier-order{border:1px solid var(--border);border-radius:20px;padding:clamp(16px,3vw,23px);background:var(--card);display:grid;gap:18px}
+.bq-courier-order-head{display:flex;align-items:start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bq-courier-source{display:inline-block;border-radius:8px;padding:5px 9px;font-size:10px;font-weight:800;background:var(--accent);color:var(--accent-on)}
+.bq-courier-order-head h2{font-size:17px;margin:9px 0 5px;letter-spacing:-.025em}
+.bq-courier-order-head small{display:flex;gap:6px;align-items:center;color:var(--ui-muted);font-size:11px}
+.bq-courier-status{font-size:11px;font-weight:760;background:var(--tint);padding:7px 9px;border-radius:10px}
+.bq-courier-itinerary{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bq-courier-itinerary>div{display:flex;gap:11px;border:1px solid var(--border);border-radius:15px;padding:16px;min-width:0}
+.bq-courier-itinerary>div>svg{flex:none;color:var(--accent-strong)}
+.bq-courier-itinerary section{min-width:0;display:grid;gap:6px}
+.bq-courier-itinerary small{font-size:11px;color:var(--ui-muted)}
+.bq-courier-itinerary strong{font-size:14px;overflow-wrap:anywhere}
+.bq-courier-itinerary p{margin:0;font-size:12px;color:var(--ui-muted);overflow-wrap:anywhere}
+.bq-courier-itinerary a{display:inline-flex;align-items:center;gap:7px;width:max-content;max-width:100%;font-size:12px;color:var(--ink);font-weight:730;text-decoration:underline}
+.bq-courier-order-foot{border-top:1px solid var(--border);padding-top:13px}
+.bq-courier-order-foot button{border:0;border-radius:11px;padding:12px 17px;display:inline-flex;align-items:center;gap:9px;font:inherit;font-size:13px;font-weight:770;background:var(--accent);color:var(--accent-on);cursor:pointer;min-height:46px}
+.bq-courier-order-foot button:disabled{opacity:.5;cursor:wait}
+.bq-courier-order-foot span{font-size:12px;color:var(--ui-muted);display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+.bq-courier-message{min-height:245px;border:1px solid var(--border);background:var(--card);border-radius:20px;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.bq-courier-message>svg{color:var(--ui-muted)}.bq-courier-message h2{font-size:19px;letter-spacing:-.02em;margin:0}.bq-courier-message p{color:var(--ui-muted);font-size:12px;line-height:1.65;max-width:490px;margin:0}
+.bq-courier-message button{display:flex;gap:7px;align-items:center;border:0;background:var(--accent);color:var(--accent-on);border-radius:9px;padding:11px 15px;font:inherit}
+.bq-courier-privacy{display:flex;gap:8px;align-items:start;font-size:11px;color:var(--ui-muted);line-height:1.6;margin-top:24px}.bq-courier-privacy svg{flex:none}
+.bq-courier-error{color:#9a3022;background:#fff0ed;border-radius:10px;padding:11px 14px;font-size:12px}
+.bq-courier-page a:focus-visible,.bq-courier-page button:focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}
+@media(max-width:650px){.bq-courier-itinerary{grid-template-columns:1fr}.bq-courier-itinerary>div{padding:13px}.bq-courier-order-foot button{width:100%;justify-content:center}}
