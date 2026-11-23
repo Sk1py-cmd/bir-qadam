@@ -1,7 +1,7 @@
 'use client';
 import StoreProducts from './StoreProducts';
 
-import {useCallback,useEffect,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {ArrowLeft,ArrowRight,Building2,CheckCircle2,ClipboardList,Clock3,LockKeyhole,PackageCheck,RefreshCw,ShieldCheck,Store,Truck} from 'lucide-react';
@@ -30,7 +30,7 @@ const tr={
   statusAction:{accepted:'Принять заказ',preparing:'Начать подготовку',cancelled:'Отменить'},
   updating:'Сохраняем…',stale:'Статус уже изменился. Обновите список.',forbidden:'Недостаточно прав для изменения этого заказа.',
   security:'Каждый партнёр видит только собственные заказы. Доставку подтверждает назначенный курьер.',
-  details:'Состав заказа',timestamp:'Создан',order:'Заказ',platformSource:'BIR QADAM',orderFlow:'Здесь появляются заказы, оформленные в BIR QADAM для вашего заведения. Проверяйте получателя, адрес и позиции, затем принимайте заказ.',recipientLabel:'Получатель'
+  details:'Состав заказа',timestamp:'Создан',order:'Заказ',platformSource:'BIR QADAM',orderFlow:'Здесь появляются заказы, оформленные в BIR QADAM для вашего заведения. Проверяйте получателя, адрес и позиции, затем принимайте заказ.',recipientLabel:'Получатель',newOrders:'Новые заказы',dismiss:'Понятно'
  },
  uz:{
   title:'Hamkor kabineti',back:'Bosh sahifa',label:'BIR QADAM / HAMKORLARGA',
@@ -46,7 +46,7 @@ const tr={
   statusAction:{accepted:'Qabul qilish',preparing:'Tayyorlashni boshlash',cancelled:'Bekor qilish'},
   updating:'Saqlanmoqda…',stale:'Holat o‘zgargan. Ro‘yxatni yangilang.',forbidden:'Bu buyurtmani o‘zgartirishga ruxsat yo‘q.',
   security:'Har bir hamkor faqat o‘z buyurtmalarini ko‘radi. Yetkazishni tayinlangan kuryer tasdiqlaydi.',
-  details:'Buyurtma tarkibi',timestamp:'Yaratilgan',order:'Buyurtma',platformSource:'BIR QADAM',orderFlow:'BIR QADAM orqali aynan sizning tashkilotingizga yuborilgan buyurtmalar shu yerda ko‘rinadi. Qabul qiluvchi, manzil va mahsulotlarni tekshirib, buyurtmani qabul qiling.',recipientLabel:'Qabul qiluvchi'
+  details:'Buyurtma tarkibi',timestamp:'Yaratilgan',order:'Buyurtma',platformSource:'BIR QADAM',orderFlow:'BIR QADAM orqali aynan sizning tashkilotingizga yuborilgan buyurtmalar shu yerda ko‘rinadi. Qabul qiluvchi, manzil va mahsulotlarni tekshirib, buyurtmani qabul qiling.',recipientLabel:'Qabul qiluvchi',newOrders:'Yangi buyurtmalar',dismiss:'Tushunarli'
  },
  en:{
   title:'Partner workspace',back:'Back home',label:'BIR QADAM / PARTNERS',
@@ -62,7 +62,7 @@ const tr={
   statusAction:{accepted:'Accept order',preparing:'Start preparing',cancelled:'Cancel order'},
   updating:'Saving…',stale:'Status has changed. Reload to update.',forbidden:'You cannot update this order.',
   security:'Partners see only their own orders. Delivery is confirmed by the assigned courier.',
-  details:'Order items',timestamp:'Placed',order:'Order',platformSource:'BIR QADAM',orderFlow:'Orders placed through BIR QADAM for your business appear here. Check the recipient, address and items before accepting.',recipientLabel:'Recipient'
+  details:'Order items',timestamp:'Placed',order:'Order',platformSource:'BIR QADAM',orderFlow:'Orders placed through BIR QADAM for your business appear here. Check the recipient, address and items before accepting.',recipientLabel:'Recipient',newOrders:'New orders',dismiss:'Got it'
  }
 } as const;
 export default function PartnerWorkspace(){
@@ -72,6 +72,8 @@ export default function PartnerWorkspace(){
  const [refresh,setRefresh]=useState(0);
  const [busy,setBusy]=useState<string|null>(null);
  const [actionError,setActionError]=useState<string|null>(null);
+ const [newOrders,setNewOrders]=useState(0);
+ const knownOrderIds=useRef<Set<string>|null>(null);
  const reload=useCallback(()=>setRefresh(v=>v+1),[]);
  useEffect(()=>{
   const ac=new AbortController();
@@ -90,6 +92,12 @@ export default function PartnerWorkspace(){
    .then(value=>{
     if(ac.signal.aborted||!value)return;
     if(!value.data||!Array.isArray(value.data.partners)||!Array.isArray(value.data.orders))throw new Error('bad_data');
+    const currentIds=new Set(value.data.orders.map(order=>order.id));
+    if(knownOrderIds.current){
+     const incoming=value.data.orders.filter(order=>order.status==='pending'&&!knownOrderIds.current!.has(order.id));
+     if(incoming.length)setNewOrders(incoming.length);
+    }
+    knownOrderIds.current=currentIds;
     setData(value.data);setState('ready');
    })
    .catch(()=>{if(!ac.signal.aborted)setState('error');});
@@ -102,6 +110,7 @@ export default function PartnerWorkspace(){
  const date=(v:string)=>new Intl.DateTimeFormat(locale==='ru'?'ru-RU':locale==='uz'?'uz-UZ':'en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tashkent'}).format(new Date(v));
  const update=async(order:Order,status:'accepted'|'preparing'|'cancelled')=>{
   if(busy)return;
+  setNewOrders(0);
   setBusy(order.id);setActionError(null);
   try{
    const response=await fetch('/api/partner/orders/'+encodeURIComponent(order.id)+'/status',{
@@ -146,6 +155,10 @@ export default function PartnerWorkspace(){
       <section aria-labelledby="bq-partner-orders">
        <div className="bq-partner-section-header"><h2 id="bq-partner-orders"><ClipboardList size={20}/>{t.myOrders}</h2><span>{data?.orders.length??0}</span></div>
        <p className="bq-partner-order-guide">{t.orderFlow}</p>
+       {newOrders>0&&<div className="bq-partner-order-alert" role="status">
+        <strong>{t.newOrders}: {newOrders}</strong>
+        <button type="button" onClick={()=>setNewOrders(0)}>{t.dismiss}</button>
+       </div>}
        {actionError&&<p className="bq-partner-error" role="alert">{actionError}</p>}
        {data?.orders.length===0?<p className="bq-partner-placeholder">{t.noneOrders}</p>:
        <div className="bq-partner-orders">{data?.orders.map(order=><article key={order.id} className="bq-partner-order">
