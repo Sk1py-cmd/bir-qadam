@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import {ArrowLeft,ArrowUpRight,Bell,ChevronDown,ChevronRight,ClipboardList,CreditCard,Gift,Handshake,Heart,Headphones,Home,LockKeyhole,MapPin,MessageCircle,Megaphone,Settings2,ShieldCheck,UserRound,CarFront} from 'lucide-react';
 import MarketplaceChrome from '../components/MarketplaceChrome';
+import {cookies} from 'next/headers';
+import {pool} from '../lib/admin-server';
+import {CUSTOMER_COOKIE,customerFromToken} from '../lib/customer-auth';
+import CustomerSignOut from './CustomerSignOut';
 import RolePhoneLink from '../components/RolePhoneLink';
 import {T} from '../components/Language';
 import './profile.css';
@@ -19,7 +23,18 @@ const future=[
  {id:'notifications',label:'profile.notifications',desc:'profile.notificationsDesc',Icon:Bell}
 ] as const;
 
-export default function ProfilePage(){
+export default async function ProfilePage(){
+ let customer:null|{name:string;phone:string}=null;
+ try{
+  const token=(await cookies()).get(CUSTOMER_COOKIE)?.value;
+  if(token){
+   const db=pool(),customerId=await customerFromToken(db,token);
+   if(customerId){
+    const result=await db.query('SELECT COALESCE(NULLIF(BTRIM(display_name),\'\'),\'BIR QADAM\') AS name, phone FROM users WHERE id=$1 AND role=\'customer\' LIMIT 1',[customerId]);
+    if(result.rowCount)customer=result.rows[0];
+   }
+  }
+ }catch{/* A failed DB must never falsely display an authenticated account. */}
  return <MarketplaceChrome active="profile" figmaHome>
   <section className="bq-account-page" aria-labelledby="bq-account-title">
    <Link href="/" className="bq-account-return"><ArrowLeft size={16} aria-hidden="true"/><T k="figma.backHome"/></Link>
@@ -31,13 +46,15 @@ export default function ProfilePage(){
    <div className="bq-account-identity">
     <span className="bq-account-avatar"><UserRound size={26} strokeWidth={1.7} aria-hidden="true"/></span>
     <div className="bq-account-identity-copy">
-     <strong><T k="profile.guest"/></strong>
-     <span><T k="profile.guestSubtitle"/></span>
+     <strong>{customer?customer.name:<T k="profile.guest"/>}</strong>
+     <span>{customer?customer.phone:<T k="profile.guestSubtitle"/>}</span>
     </div>
-    <span className="bq-account-state"><span aria-hidden="true"/><T k="profile.guestBadge"/></span>
+    <span className="bq-account-state"><span aria-hidden="true"/>{customer?<ShieldCheck size={15} aria-label="Verified"/>:<T k="profile.guestBadge"/>}</span>
    </div>
-   <div className="bq-account-signin-note"><LockKeyhole size={16} aria-hidden="true"/><p><T k="profile.authUnavailable"/></p></div>
-   <div style={{margin:'0 0 22px'}}><RolePhoneLink role="customer"/></div>
+   {customer?<CustomerSignOut/>:<>
+    <div className="bq-account-signin-note"><LockKeyhole size={16} aria-hidden="true"/><p><T k="profile.authUnavailable"/></p></div>
+    <div style={{margin:'0 0 22px'}}><RolePhoneLink role="customer"/></div>
+   </>}
 
    <section className="bq-account-section" aria-labelledby="bq-account-quick-title">
     <h2 id="bq-account-quick-title"><T k="profile.quick"/></h2>
