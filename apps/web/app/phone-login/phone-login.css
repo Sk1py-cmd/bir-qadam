@@ -1,42 +1,216 @@
-/* Phone sign-in: matches BIR QADAM Onest + real brand variables. */
-.bq-phone-login{min-height:100dvh;background:var(--surface);color:var(--ink);font-family:var(--font-onest),Onest,Arial,sans-serif;padding-bottom:60px}
-.bq-phone-login-top{max-width:980px;margin:auto;padding:20px clamp(18px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid var(--border)}
-.bq-phone-login-top img{display:block;max-width:100%;height:auto}
-.bq-phone-login-back{display:inline-flex;align-items:center;gap:7px;color:var(--ui-muted);font-size:12px;font-weight:720;text-decoration:none}
-.bq-phone-login-card{max-width:454px;margin:clamp(25px,7vw,80px) auto 0;border-radius:25px;padding:clamp(24px,4vw,39px);border:1px solid var(--border);background:var(--card);box-shadow:0 12px 35px rgba(12,20,23,.04)}
-.bq-phone-login-overline{display:flex;align-items:center;gap:8px;letter-spacing:.06em;font-size:10px;font-weight:820;color:var(--ui-muted)}
-.bq-phone-login-symbol{margin-top:26px;width:57px;height:57px;background:var(--tint);border-radius:17px;display:grid;place-items:center}
-.bq-phone-login-card h1{font-size:clamp(27px,4vw,35px);letter-spacing:-.045em;line-height:1.2;margin:19px 0 9px}
-.bq-phone-login-subtitle{font-size:13px;line-height:1.65;color:var(--ui-muted);margin:0 0 20px}
-.bq-phone-login-role{display:inline-flex;align-items:center;gap:7px;background:var(--tint);font-size:12px;font-weight:760;padding:9px 11px;border-radius:10px;margin-bottom:23px}
-.bq-phone-login-card form{display:flex;flex-direction:column;gap:10px}
-.bq-phone-login-card label{font-size:12px;font-weight:750;margin-top:6px}
-.bq-phone-login-card input{border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:12px 15px;min-height:48px;outline:none;width:100%}
-.bq-phone-login-card input:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
-.bq-phone-login-hint{font-size:11px;color:var(--ui-muted);margin:0 0 6px}
-.bq-phone-login-primary{border:0;min-height:49px;display:flex;gap:8px;align-items:center;justify-content:center;border-radius:12px;padding:12px 16px;margin-top:8px;background:var(--accent);color:var(--accent-on);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
-.bq-phone-login-primary:disabled{opacity:.5;cursor:not-allowed}
-.bq-phone-login-secondary{border:0;background:transparent;text-align:left;align-self:start;color:var(--ink);font-size:12px;font-weight:700;padding:4px 0;cursor:pointer}
-.bq-phone-login-notice,.bq-phone-login-error{border-radius:11px;padding:11px;font-size:12px;line-height:1.6;margin:4px 0}
-.bq-phone-login-notice{background:var(--tint);color:var(--ink)}.bq-phone-login-error{background:#fbe5e2;color:#9a2c21}
-.bq-phone-login-security{margin:23px 0 0;display:flex;align-items:start;gap:7px;font-size:11px;line-height:1.55;color:var(--ui-muted)}
-.bq-phone-login-security svg{flex:none}
-.bq-phone-login a:focus-visible,.bq-phone-login button:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
-@keyframes bq-phone-spin-anim{to{transform:rotate(360deg)}}
-.bq-phone-spin{animation:bq-phone-spin-anim 1s linear infinite}
-@media(max-width:500px){.bq-phone-login-card{margin:23px 12px;border-radius:20px;padding:24px 20px}.bq-phone-login-top{padding:14px 18px}}
-@media(prefers-reduced-motion:reduce){.bq-phone-spin{animation:none}}
-
-/* Telegram OIDC is first choice; SMS remains a fully accessible fallback. */
-.bq-phone-login-telegram{display:grid;gap:9px;margin:0 0 16px}
-.bq-phone-login-telegram-button{min-height:51px;display:flex;align-items:center;justify-content:center;gap:10px;
- background:#2785cf;color:#fff;text-decoration:none;border:0;border-radius:13px;
- padding:12px 16px;font-weight:800;font-size:14px;transition:background .18s ease}
-.bq-phone-login-telegram-button:hover{background:#1972b5}
-.bq-phone-login-telegram>p{margin:0;color:var(--ui-muted);font-size:11px;line-height:1.6}
-.bq-phone-login-telegram>p.bq-phone-login-error{color:#9a2c21}
-.bq-phone-login-divider{position:relative;display:flex;justify-content:center;align-items:center;
- margin:14px 0 17px;color:var(--ui-muted);text-align:center;font-size:11px}
-.bq-phone-login-divider:before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--border)}
-.bq-phone-login-divider span{position:relative;padding:0 12px;background:var(--card)}
-@media(prefers-reduced-motion:reduce){.bq-phone-login-telegram-button{transition:none}}
+/*
+ * BIR QADAM / Auth — an editorial, app-first entry screen.
+ * Brand logo and palette come from the existing protected Figma baseline.
+ * No generated illustrations, novelty glassmorphism or oversized rounded cards.
+ */
+.bq-phone-login{
+ --bq-auth-quiet:var(--ui-muted,#74756f);
+ --bq-auth-line:var(--border,#e5e4dc);
+ --bq-auth-paper:var(--card,#fff);
+ min-height:100dvh;background:var(--surface,#f5f3ec);color:var(--ink,#101014);
+ font-family:var(--font-onest),Onest,Arial,sans-serif;
+ display:flex;flex-direction:column;
+}
+.bq-phone-login *{box-sizing:border-box}
+.bq-auth-header{
+ width:min(1200px,100%);margin-inline:auto;min-height:78px;padding:19px clamp(20px,4.2vw,55px);
+ display:flex;align-items:center;justify-content:space-between;gap:20px;
+ border-bottom:1px solid var(--bq-auth-line);
+}
+.bq-auth-brand{display:inline-flex;align-items:center;flex:none}
+.bq-auth-brand img{display:block;width:153px;height:auto;max-width:100%}
+.bq-auth-toolbar{display:flex;align-items:center;gap:clamp(13px,3vw,32px)}
+.bq-auth-language{
+ display:flex;align-items:center;gap:3px;background:var(--tint,#e9e9df);
+ border:1px solid var(--bq-auth-line);border-radius:11px;padding:3px;
+}
+.bq-auth-language button{
+ border:0;min-height:31px;min-width:36px;padding:4px 8px;border-radius:8px;
+ background:transparent;color:var(--bq-auth-quiet);font:inherit;font-size:10px;
+ font-weight:750;letter-spacing:.015em;cursor:pointer;
+}
+.bq-auth-language button.selected{
+ background:var(--bq-auth-paper);color:var(--ink);
+ box-shadow:0 1px 4px rgb(0 0 0 / 5%);
+}
+.bq-auth-back{display:inline-flex;align-items:center;gap:8px;
+ color:var(--ink);font-size:12px;font-weight:720;text-decoration:none;white-space:nowrap;
+}
+.bq-auth-back svg{transition:transform .18s ease}
+.bq-auth-back:hover svg{transform:translateX(-3px)}
+.bq-auth-layout{
+ width:min(1200px,100%);min-height:min(780px,calc(100dvh - 78px));
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(410px,.92fr);
+ margin:0 auto;
+}
+.bq-auth-editorial{
+ position:relative;display:flex;align-items:center;
+ padding:clamp(45px,7vw,94px) clamp(26px,5vw,68px) clamp(32px,5vw,70px);
+ border-right:1px solid var(--bq-auth-line);
+}
+.bq-auth-editorial-inner{max-width:530px;min-height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.bq-auth-eyebrow{
+ display:inline-flex;align-items:center;gap:12px;
+ color:var(--bq-auth-quiet);letter-spacing:.12em;font-size:10px;font-weight:800;
+}
+.bq-auth-dot{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--accent,#c8f31d);
+ box-shadow:0 0 0 4px var(--tint,#e9e9df)}
+.bq-auth-editorial h2{
+ margin:clamp(30px,7vw,74px) 0 24px;font-weight:760;line-height:1.055;
+ letter-spacing:-.065em;font-size:clamp(45px,5vw,78px);max-width:550px;
+}
+.bq-auth-editorial h2 span{display:block}
+.bq-auth-editorial p{margin:0;max-width:390px;color:var(--bq-auth-quiet);
+ font-size:clamp(14px,1.5vw,16px);line-height:1.75}
+.bq-auth-editorial-rule{height:3px;width:100%;max-width:340px;background:var(--bq-auth-line);
+ margin:clamp(54px,8vw,115px) 0 18px;position:relative}
+.bq-auth-editorial-rule span{display:block;height:3px;width:56px;background:var(--accent,#c8f31d)}
+.bq-auth-editorial-foot{color:var(--bq-auth-quiet);font-size:11px;font-weight:650;line-height:1.5}
+.bq-auth-content{
+ min-width:0;display:flex;align-items:center;justify-content:center;
+ padding:48px clamp(26px,5vw,72px) 66px;background:var(--bq-auth-paper);
+}
+.bq-auth-form-wrap{width:100%;max-width:420px}
+.bq-auth-overline{
+ color:var(--bq-auth-quiet);font-size:10px;font-weight:800;letter-spacing:.14em;
+}
+.bq-auth-form-wrap h1{
+ margin:15px 0 11px;max-width:390px;
+ font-size:clamp(29px,2.8vw,39px);font-weight:760;line-height:1.13;
+ letter-spacing:-.047em;
+}
+.bq-auth-intro{
+ margin:0 0 clamp(26px,3vw,36px);color:var(--bq-auth-quiet);
+ line-height:1.65;font-size:13px;max-width:370px;
+}
+.bq-auth-role-label{font-size:11px;font-weight:760;margin:0 0 11px}
+.bq-auth-role-tabs{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
+ padding:5px;background:var(--tint,#efeee6);border-radius:13px;
+ border:1px solid var(--bq-auth-line);margin-bottom:29px;
+}
+.bq-auth-role-tabs a{
+ min-width:0;min-height:42px;display:flex;justify-content:center;align-items:center;gap:5px;
+ padding:8px 3px;border-radius:9px;color:var(--bq-auth-quiet);font-weight:690;
+ font-size:11px;line-height:1.25;text-align:center;text-decoration:none;
+ transition:background .2s ease,color .2s ease;
+}
+.bq-auth-role-tabs a.active{
+ background:var(--bq-auth-paper);color:var(--ink);font-weight:780;
+ box-shadow:0 2px 7px rgb(0 0 0 / 6%);
+}
+.bq-auth-role-tabs a:not(.active):hover{color:var(--ink)}
+.bq-auth-role-tabs a svg{flex:none;color:var(--accent-strong,#789300)}
+.bq-auth-provider{display:grid;gap:12px}
+.bq-auth-telegram{
+ min-height:59px;display:flex;align-items:center;gap:12px;
+ border-radius:14px;padding:10px 15px;min-width:0;
+ background:var(--ink,#101014);color:var(--surface,#fff);
+ font-size:14px;font-weight:790;text-decoration:none;
+ transition:transform .2s ease,box-shadow .2s ease;
+}
+.bq-auth-telegram:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgb(0 0 0 / 13%)}
+.bq-auth-telegram-mark{
+ flex:none;width:35px;height:35px;border-radius:10px;
+ background:#229ed9;color:#fff;display:grid;place-items:center;
+}
+.bq-auth-telegram-mark svg{transform:translateX(-1px)}
+.bq-auth-telegram-arrow{margin-left:auto;flex:none;opacity:.78}
+.bq-auth-provider>p{
+ color:var(--bq-auth-quiet);font-size:11px;line-height:1.65;
+ margin:0 0 3px;padding-inline:3px;
+}
+.bq-auth-method-separator{height:1px;background:var(--bq-auth-line);margin:22px 0}
+.bq-auth-sms-toggle{
+ width:100%;background:transparent;border:1px solid var(--bq-auth-line);
+ border-radius:13px;min-height:66px;padding:11px 13px;
+ display:flex;gap:12px;align-items:center;text-align:left;color:var(--ink);
+ cursor:pointer;transition:border-color .18s ease,background .18s ease;
+}
+.bq-auth-sms-toggle:hover{border-color:var(--bq-auth-quiet);background:var(--tint,#f6f6ef)}
+.bq-auth-sms-toggle-icon{
+ width:35px;height:35px;display:grid;place-items:center;border-radius:10px;
+ border:1px solid var(--bq-auth-line);background:var(--surface,#f5f3ec);flex:none;
+}
+.bq-auth-sms-toggle-text{display:grid;gap:3px;flex:1;min-width:0}
+.bq-auth-sms-toggle-text strong{font-size:12px;font-weight:780;line-height:1.25}
+.bq-auth-sms-toggle-text small{font-size:10px;line-height:1.45;font-weight:500;color:var(--bq-auth-quiet)}
+.bq-auth-sms-toggle>svg{flex:none;color:var(--bq-auth-quiet)}
+.bq-auth-sms-form{
+ margin-top:13px;padding:16px;border-radius:13px;
+ background:var(--tint,#f5f5ee);border:1px solid var(--bq-auth-line);
+ animation:bq-auth-reveal .2s ease-out both;
+}
+.bq-auth-sms-form form{display:flex;flex-direction:column;gap:10px}
+.bq-auth-sms-form label{font-weight:750;font-size:11px;color:var(--ink);margin-top:3px}
+.bq-auth-sms-form input{
+ width:100%;min-height:45px;border-radius:9px;background:var(--bq-auth-paper);
+ border:1px solid var(--bq-auth-line);color:var(--ink);font:inherit;
+ font-size:14px;padding:10px 12px;outline:none;
+}
+.bq-auth-sms-form input:focus{border-color:var(--accent-strong,#789300)}
+.bq-auth-sms-submit{
+ margin-top:6px;min-height:45px;border:0;border-radius:9px;
+ background:var(--accent,#c8f31d);color:var(--ink);
+ display:flex;align-items:center;justify-content:center;gap:8px;
+ font:inherit;font-size:12px;font-weight:790;padding:11px 14px;cursor:pointer;
+}
+.bq-auth-sms-submit:disabled{opacity:.48;cursor:not-allowed}
+.bq-auth-number-change{
+ color:var(--ink);background:none;border:0;padding:2px 0;align-self:start;
+ cursor:pointer;font:inherit;font-size:11px;font-weight:760;text-decoration:underline;
+}
+.bq-auth-feedback{
+ border-radius:10px;padding:11px 12px;background:var(--tint,#e9e9df);
+ font-size:12px;line-height:1.6;color:var(--ink);
+}
+.bq-auth-feedback.error{background:#fcece9;color:#8c2921}
+.bq-auth-approval,.bq-auth-privacy{
+ display:flex;align-items:flex-start;gap:9px;color:var(--bq-auth-quiet);
+ font-size:10px;line-height:1.65;margin:19px 0 0;
+}
+.bq-auth-approval svg,.bq-auth-privacy svg{margin-top:1px;flex:none}
+.bq-auth-privacy{padding-top:17px;border-top:1px solid var(--bq-auth-line);margin-top:26px}
+.bq-phone-login a:focus-visible,.bq-phone-login button:focus-visible,
+.bq-phone-login input:focus-visible{outline:2px solid var(--accent-strong,#789300);outline-offset:3px}
+@keyframes bq-auth-reveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bq-auth-rotate{to{transform:rotate(360deg)}}
+.bq-auth-spinner{animation:bq-auth-rotate .9s linear infinite}
+@media(max-width:900px){
+ .bq-auth-layout{grid-template-columns:minmax(0,1fr) minmax(360px,1fr)}
+ .bq-auth-editorial{padding:36px 26px}
+ .bq-auth-editorial h2{font-size:clamp(37px,4.7vw,56px)}
+ .bq-auth-content{padding:45px 26px 55px}
+}
+@media(max-width:740px){
+ .bq-auth-header{min-height:69px;padding:14px 21px}
+ .bq-auth-layout{display:block;min-height:auto}
+ .bq-auth-editorial{display:none}
+ .bq-auth-content{
+  background:transparent;padding:clamp(34px,7vw,54px) 21px 44px;
+  min-height:calc(100dvh - 69px);align-items:flex-start;
+ }
+ .bq-auth-form-wrap{max-width:450px;margin:0 auto}
+ .bq-auth-form-wrap h1{font-size:33px}
+ .bq-auth-role-tabs{margin-bottom:26px}
+ .bq-auth-telegram{min-height:57px}
+ .bq-auth-privacy{margin-top:24px}
+}
+@media(max-width:420px){
+ .bq-auth-brand img{width:126px}
+ .bq-auth-toolbar{gap:10px}
+ .bq-auth-language button{font-size:9px;min-width:31px;padding:4px 6px}
+ .bq-auth-back span{display:none}
+ .bq-auth-back{min-width:30px;min-height:35px;justify-content:center}
+ .bq-auth-header{padding-inline:16px}
+ .bq-auth-content{padding:34px 16px 42px}
+ .bq-auth-role-tabs a{font-size:10px}
+ .bq-auth-role-tabs{gap:3px;padding:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ .bq-auth-back svg,.bq-auth-role-tabs a,.bq-auth-telegram,.bq-auth-sms-toggle{
+  transition:none
+ }
+ .bq-auth-telegram:hover{transform:none}
+ .bq-auth-sms-form,.bq-auth-spinner{animation:none}
+}
