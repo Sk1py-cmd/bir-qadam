@@ -3,7 +3,7 @@
 import {useState,type FormEvent} from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import {ArrowLeft,ArrowRight,ChevronLeft,LoaderCircle,LockKeyhole,Phone,Send,ShieldCheck} from 'lucide-react';
+import {ArrowRight,ChevronLeft,LoaderCircle,LockKeyhole,Phone,Send,ShieldCheck} from 'lucide-react';
 import {useLanguage} from '../components/Language';
 import type {PhoneRole} from '../lib/phone-otp';
 import './phone-login.css';
@@ -27,7 +27,7 @@ const copy={
   telegramPhone:'Telegramda tasdiqlangan +998 raqamingizni ulashing yoki SMS tanlang.',
   telegramIneligible:'Bu raqam uchun hali ruxsat berilmagan.',
   back:'Orqaga',backHome:'Bosh sahifa',
-  privacy:'Telefon raqamingiz va shaxsiy ma’lumotlaringiz himoyalangan.'
+  privacy:'Tez va xavfsiz kirish.'
  },
  ru:{
   heading:'Добро пожаловать!',subtitle:'С BIR QADAM всё нужное ближе.',
@@ -46,7 +46,7 @@ const copy={
   telegramPhone:'Разрешите Telegram передать подтверждённый номер +998 или выберите SMS.',
   telegramIneligible:'Для этого номера доступ пока не подтверждён.',
   back:'Назад',backHome:'На главную',
-  privacy:'Ваш номер и личные данные защищены.'
+  privacy:'Быстрый и безопасный вход.'
  },
  en:{
   heading:'Welcome!',subtitle:'Everything you need, one step closer.',
@@ -65,7 +65,7 @@ const copy={
   telegramPhone:'Allow Telegram to share your verified +998 number, or use SMS.',
   telegramIneligible:'Access for this phone number has not been approved.',
   back:'Back',backHome:'Home',
-  privacy:'Your phone number and personal data are protected.'
+  privacy:'Simple and secure sign-in.'
  }
 } as const;
 
@@ -133,7 +133,7 @@ export default function PhoneLogin({role,telegramError}:{role:PhoneRole;telegram
   <section className="bq-login-main" aria-labelledby="bq-login-heading">
    <div className="bq-login-body">
     {view==='methods'?<>
-     <div className="bq-login-brand-line" aria-hidden="true"><span/></div>
+     <div className="bq-login-emblem" aria-hidden="true"><Image src="/brand/bir-qadam-mark.svg" alt="" width={48} height={48}/></div>
      <h1 id="bq-login-heading">{t.heading}</h1>
      <p className="bq-login-subtitle">{t.subtitle}</p>
      <div className="bq-login-actions">
@@ -182,9 +182,5 @@ export default function PhoneLogin({role,telegramError}:{role:PhoneRole;telegram
     <p className="bq-login-privacy"><ShieldCheck size={15} strokeWidth={1.7} aria-hidden="true"/>{t.privacy}</p>
    </div>
   </section>
-  <footer className="bq-login-footer">
-   <span>BIR QADAM</span>
-   <Link href="/"><ArrowLeft size={14} aria-hidden="true"/>{t.backHome}</Link>
-  </footer>
  </main>;
 }
