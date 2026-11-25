@@ -83,6 +83,31 @@ async function main(){
  }
  if(!started)throw Error('Next dev not responding: '+recent);
  try{
+  // Public OTP routes fail closed while no trusted SMS provider is configured.
+  for(const role of ['customer','driver','courier','partner']){
+   const page=await fetch(base+'/phone-login?role='+role);
+   assert.equal(page.status,200,'Phone login page must be reachable: '+role);
+  }
+  for(const action of ['send','check']){
+   const response=await fetch(base+'/api/auth/phone/'+action,{
+    method:'POST',headers:{Origin:base,'Content-Type':'application/json','x-bq-phone-otp':'1'},
+    body:JSON.stringify(action==='send'?{phone:'+998901234567',role:'customer'}:
+     {phone:'+998901234567',role:'customer',code:'123456'})
+   });
+   assert.equal(response.status,503,'OTP must not issue a session without a provider');
+   assert.equal((await response.json()).error,'phone_login_not_configured');
+   assert.equal(response.headers.get('set-cookie'),null,'Disabled phone login must not set cookies');
+  }
+  const maliciousLogout=await fetch(base+'/api/auth/phone/logout',{
+   method:'POST',headers:{Origin:'https://untrusted.example',
+    'Content-Type':'application/json','x-bq-phone-otp':'1'},
+   body:JSON.stringify({role:'customer'})
+  });
+  assert.equal(maliciousLogout.status,403);
+  const otpRows=await db.query('SELECT count(*)::int AS total FROM phone_otp_attempts');
+  assert.equal(otpRows.rows[0].total,0,'Disabled OTP must not consume attempts or touch identities');
+  console.log('PASS: all four SMS login pages render and unconfigured OTP stays fail-closed.');
+
   const ownerCookie=await login('qa_owner',password);
   const pop=await createStaff(ownerCookie,'qa_pop_admin','UZB006D001');
   const neighbor=await createStaff(ownerCookie,'qa_neighbor_admin','UZB006D002');
