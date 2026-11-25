@@ -16,7 +16,7 @@ if(process.env.BQ_LAUNCH_QA_ASSERT_DB!=='1'){
  const source=await readFile(root+'/services/api/src/migration-list.ts','utf8');
  const canonicalSource=source.split('export const legacyDraftMigrations')[0];
  const canonical=[...canonicalSource.matchAll(/'(\d{3}_[^']+\.sql)'/g)].map(m=>m[1]);
- if(canonical.length!==30||new Set(canonical).size!==30)throw Error('Unexpected canonical migration manifest.');
+ if(canonical.length!==31||new Set(canonical).size!==31)throw Error('Unexpected canonical migration manifest.');
  const schemaSource=await readFile(root+'/services/api/src/check-schema.ts','utf8');
  const part=schemaSource.slice(schemaSource.indexOf('const required:'),schemaSource.indexOf('};',schemaSource.indexOf('const required:'))+2);
  const expected=[];
@@ -43,7 +43,7 @@ if(process.env.BQ_LAUNCH_QA_ASSERT_DB!=='1'){
   const present=new Set(columns.rows.map(row=>row.table_name+'.'+row.column_name));
   const missing=expected.filter(column=>!present.has(column));
   if(missing.length)throw Error('Required schema columns missing: '+missing.length);
-  console.log('PASS: read-only Neon QA gate; exactly 30 canonical migrations and all 98 required columns in 21 tables.');
+  console.log('PASS: read-only Neon QA gate; exactly 31 canonical migrations and all 98 required columns in 21 tables.');
  }finally{
   if(active)await client.query('ROLLBACK').catch(()=>{});
   await client.end().catch(()=>{});
