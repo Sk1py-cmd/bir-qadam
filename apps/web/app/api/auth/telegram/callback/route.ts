@@ -10,7 +10,8 @@ export const dynamic='force-dynamic';
 const headers={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
 
 export async function GET(request:NextRequest){
- const info=readTelegramHandshake(request.cookies.get(TELEGRAM_HANDSHAKE_COOKIE)?.value);
+ const info=telegramOidcReady()
+  ?readTelegramHandshake(request.cookies.get(TELEGRAM_HANDSHAKE_COOKIE)?.value):null;
  const role=info?.role||'customer';
  const errorRedirect=new URL('/phone-login',request.nextUrl.origin);
  errorRedirect.searchParams.set('role',role);
