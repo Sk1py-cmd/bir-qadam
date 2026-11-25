@@ -31,7 +31,7 @@ export async function courierFromToken(db:Queryable,token:string|undefined):Prom
   "AND EXISTS(SELECT 1 FROM auth_identities a WHERE a.user_id=u.id "+
   "AND a.verified_at=s.phone_verified_at AND ((s.auth_provider='phone_otp' "+
   "AND a.provider='phone_otp' AND a.provider_subject=u.phone) OR "+
-  "(s.auth_provider='telegram_oidc' AND a.provider='telegram_oidc'))) LIMIT 1',[hash]
+  "(s.auth_provider='telegram_oidc' AND a.provider='telegram_oidc'))) LIMIT 1",[hash]
  );
  return result.rows[0]??null;
 }
