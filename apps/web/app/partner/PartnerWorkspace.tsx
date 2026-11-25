@@ -1,5 +1,6 @@
 'use client';
 import StoreProducts from './StoreProducts';
+import RolePhoneLink from '../components/RolePhoneLink';
 import PartnerCourierAssignment from './PartnerCourierAssignment';
 
 import {useCallback,useEffect,useRef,useState} from 'react';
@@ -140,6 +141,7 @@ export default function PartnerWorkspace(){
       <p>{state==='disabled'?t.disabledDetail:state==='denied'?t.deniedDetail:t.unavailableDetail}</p>
       <div className="bq-partner-empty-actions">
        {state==='error'&&<button type="button" onClick={reload}><RefreshCw size={16}/>{t.retry}</button>}
+       <RolePhoneLink role="partner"/>
        <Link href="/apply"><Building2 size={17}/>{t.apply}<ArrowRight size={16}/></Link>
       </div>
     </section>:<div className="bq-partner-sections">

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {ArrowLeft,CheckCircle2,Clock3,MapPin,PackageCheck,Phone,RefreshCw,ShieldCheck,Truck} from 'lucide-react';
 import {useLanguage} from '../components/Language';
+import RolePhoneLink from '../components/RolePhoneLink';
 import './courier-workspace.css';
 
 type DeliveryStatus='preparing'|'on_the_way'|'delivered';
@@ -122,6 +123,7 @@ export default function CourierWorkspace(){
     <h2>{state==='loading'?t.loading:state==='disabled'?t.disabled:state==='denied'?t.denied:t.error}</h2>
     {state==='disabled'||state==='denied'?<p>{state==='disabled'?t.disabledInfo:t.deniedInfo}</p>:null}
     {state==='error'&&<button type="button" onClick={reload}><RefreshCw size={16}/>{t.retry}</button>}
+    {(state==='denied'||state==='disabled')&&<RolePhoneLink role="courier"/>}
    </section>:<>
     {actionError&&<p role="alert" className="bq-courier-error">{t.pickupError}</p>}
     {orders.length===0?<section className="bq-courier-message">

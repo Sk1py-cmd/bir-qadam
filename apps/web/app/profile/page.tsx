@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {ArrowLeft,ArrowUpRight,Bell,ChevronDown,ChevronRight,ClipboardList,CreditCard,Gift,Handshake,Heart,Headphones,Home,LockKeyhole,MapPin,MessageCircle,Megaphone,Settings2,ShieldCheck,UserRound,CarFront} from 'lucide-react';
 import MarketplaceChrome from '../components/MarketplaceChrome';
+import RolePhoneLink from '../components/RolePhoneLink';
 import {T} from '../components/Language';
 import './profile.css';
 
@@ -36,6 +37,7 @@ export default function ProfilePage(){
     <span className="bq-account-state"><span aria-hidden="true"/><T k="profile.guestBadge"/></span>
    </div>
    <div className="bq-account-signin-note"><LockKeyhole size={16} aria-hidden="true"/><p><T k="profile.authUnavailable"/></p></div>
+   <div style={{margin:'0 0 22px'}}><RolePhoneLink role="customer"/></div>
 
    <section className="bq-account-section" aria-labelledby="bq-account-quick-title">
     <h2 id="bq-account-quick-title"><T k="profile.quick"/></h2>

@@ -1,0 +1,28 @@
+/* Phone sign-in: matches BIR QADAM Onest + real brand variables. */
+.bq-phone-login{min-height:100dvh;background:var(--surface);color:var(--ink);font-family:var(--font-onest),Onest,Arial,sans-serif;padding-bottom:60px}
+.bq-phone-login-top{max-width:980px;margin:auto;padding:20px clamp(18px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid var(--border)}
+.bq-phone-login-top img{display:block;max-width:100%;height:auto}
+.bq-phone-login-back{display:inline-flex;align-items:center;gap:7px;color:var(--ui-muted);font-size:12px;font-weight:720;text-decoration:none}
+.bq-phone-login-card{max-width:454px;margin:clamp(25px,7vw,80px) auto 0;border-radius:25px;padding:clamp(24px,4vw,39px);border:1px solid var(--border);background:var(--card);box-shadow:0 12px 35px rgba(12,20,23,.04)}
+.bq-phone-login-overline{display:flex;align-items:center;gap:8px;letter-spacing:.06em;font-size:10px;font-weight:820;color:var(--ui-muted)}
+.bq-phone-login-symbol{margin-top:26px;width:57px;height:57px;background:var(--tint);border-radius:17px;display:grid;place-items:center}
+.bq-phone-login-card h1{font-size:clamp(27px,4vw,35px);letter-spacing:-.045em;line-height:1.2;margin:19px 0 9px}
+.bq-phone-login-subtitle{font-size:13px;line-height:1.65;color:var(--ui-muted);margin:0 0 20px}
+.bq-phone-login-role{display:inline-flex;align-items:center;gap:7px;background:var(--tint);font-size:12px;font-weight:760;padding:9px 11px;border-radius:10px;margin-bottom:23px}
+.bq-phone-login-card form{display:flex;flex-direction:column;gap:10px}
+.bq-phone-login-card label{font-size:12px;font-weight:750;margin-top:6px}
+.bq-phone-login-card input{border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:12px 15px;min-height:48px;outline:none;width:100%}
+.bq-phone-login-card input:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+.bq-phone-login-hint{font-size:11px;color:var(--ui-muted);margin:0 0 6px}
+.bq-phone-login-primary{border:0;min-height:49px;display:flex;gap:8px;align-items:center;justify-content:center;border-radius:12px;padding:12px 16px;margin-top:8px;background:var(--accent);color:var(--accent-on);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.bq-phone-login-primary:disabled{opacity:.5;cursor:not-allowed}
+.bq-phone-login-secondary{border:0;background:transparent;text-align:left;align-self:start;color:var(--ink);font-size:12px;font-weight:700;padding:4px 0;cursor:pointer}
+.bq-phone-login-notice,.bq-phone-login-error{border-radius:11px;padding:11px;font-size:12px;line-height:1.6;margin:4px 0}
+.bq-phone-login-notice{background:var(--tint);color:var(--ink)}.bq-phone-login-error{background:#fbe5e2;color:#9a2c21}
+.bq-phone-login-security{margin:23px 0 0;display:flex;align-items:start;gap:7px;font-size:11px;line-height:1.55;color:var(--ui-muted)}
+.bq-phone-login-security svg{flex:none}
+.bq-phone-login a:focus-visible,.bq-phone-login button:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+@keyframes bq-phone-spin-anim{to{transform:rotate(360deg)}}
+.bq-phone-spin{animation:bq-phone-spin-anim 1s linear infinite}
+@media(max-width:500px){.bq-phone-login-card{margin:23px 12px;border-radius:20px;padding:24px 20px}.bq-phone-login-top{padding:14px 18px}}
+@media(prefers-reduced-motion:reduce){.bq-phone-spin{animation:none}}
