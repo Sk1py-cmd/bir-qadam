@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {generateKeyPairSync,sign} from 'node:crypto';
 import ts from 'typescript';
+import {PGlite} from '@electric-sql/pglite';
 
 const read=async path=>readFile(new URL('../'+path,import.meta.url),'utf8');
 const srcPhone=await read('app/lib/phone-otp.ts');
@@ -33,7 +34,7 @@ try{
  assert.match(state.verifier,/^[A-Za-z0-9_-]{64}$/);
  const packed=otp.serializeTelegramHandshake(state);
  assert.deepEqual(otp.readTelegramHandshake(packed),state);
- assert.equal(otp.readTelegramHandshake(packed.replace(/.$/,'x')),null,'Tampered state must fail');
+ assert.equal(otp.readTelegramHandshake(packed.slice(0,-1)+(packed.endsWith('x')?'y':'x')),null,'Tampered state must fail');
  assert.equal(otp.readTelegramHandshake(''),null);
  const expiry=otp.serializeTelegramHandshake({...state,issuedAt:state.issuedAt-301});
  assert.equal(otp.readTelegramHandshake(expiry),null,'Expired handshake must fail');
@@ -95,6 +96,61 @@ try{
    "a.provider='phone_otp'","a.verified_at=s.phone_verified_at"])
    assert.ok(source.includes(segment),fn+' missing '+segment);
  }
+ // Real, isolated PostgreSQL-WASM integration: no production, no SMS and no Telegram network.
+ const db=await PGlite.create();
+ try{
+  const manifest=await readFile(new URL('../../../services/api/src/migration-list.ts',import.meta.url),'utf8');
+  const names=[...manifest.split('export const legacyDraftMigrations')[0]
+   .matchAll(/'(\\d{3}_[^']+\\.sql)'/g)].map(m=>m[1]);
+  assert.equal(names.length,31);
+  for(const filename of names){
+   const content=await readFile(new URL('../../../services/api/sql/'+filename,import.meta.url),'utf8');
+   await db.exec(content.replace('CREATE EXTENSION IF NOT EXISTS pgcrypto;',''));
+  }
+  const buyer=await otp.issueTelegramRoleSession(db,{subject:'101010101',phone:'+998000000041',name:'QA Buyer'},'customer');
+  assert.equal(buyer.role,'customer');
+  assert.match(buyer.token,/^[0-9a-f]{64}$/);
+  const buyerId=(await db.query("SELECT id FROM users WHERE phone='+998000000041'")).rows[0].id;
+  const buyerIdentity=await db.query(
+   "SELECT provider,provider_subject FROM auth_identities WHERE user_id=$1",[buyerId]);
+  assert.deepEqual(buyerIdentity.rows.map(x=>x.provider),['telegram_oidc']);
+  const buyerSession=await db.query('SELECT auth_provider FROM customer_sessions WHERE customer_id=$1',[buyerId]);
+  assert.equal(buyerSession.rows[0].auth_provider,'telegram_oidc');
+  await assert.rejects(otp.issueTelegramRoleSession(db,
+   {subject:'101010101',phone:'+998000000042',name:'Impostor'},'customer'),/phone_mismatch/);
+  await assert.rejects(otp.issueTelegramRoleSession(db,
+   {subject:'101010102',phone:'+998000000041',name:'Wrong role'},'partner'),/not_eligible/);
+
+  const admin=(await db.query(
+   "INSERT INTO users(role,username,phone) VALUES('admin','qa_tg_manager',NULL) RETURNING id")).rows[0].id;
+  const partner=(await db.query(
+   "INSERT INTO users(role,phone) VALUES('partner','+998000000043') RETURNING id")).rows[0].id;
+  await db.query("INSERT INTO partners(owner_id,name,kind,city,region_code,is_active) "+
+   "VALUES($1,'QA Telegram Shop','store','Namangan','UZB006',true)",[partner]);
+  const partnerSession=await otp.issueTelegramRoleSession(db,
+   {subject:'101010103',phone:'+998000000043',name:'QA Shop'},'partner');
+  assert.equal(partnerSession.role,'partner');
+  assert.equal((await db.query('SELECT auth_provider FROM partner_sessions WHERE owner_id=$1',[partner]))
+   .rows[0].auth_provider,'telegram_oidc');
+
+  const courier=(await db.query(
+   "INSERT INTO users(role,phone) VALUES('courier','+998000000044') RETURNING id")).rows[0].id;
+  await db.query("INSERT INTO courier_accounts(courier_id,region_code,approved_by) "+
+   "VALUES($1,'UZB006',$2)",[courier,admin]);
+  const courierSession=await otp.issueTelegramRoleSession(db,
+   {subject:'101010104',phone:'+998000000044',name:'QA Courier'},'courier');
+  assert.equal(courierSession.role,'courier');
+  assert.equal((await db.query('SELECT auth_provider FROM courier_sessions WHERE courier_id=$1',[courier]))
+   .rows[0].auth_provider,'telegram_oidc');
+  await db.query('UPDATE courier_accounts SET suspended_at=now() WHERE courier_id=$1',[courier]);
+  await assert.rejects(otp.issueTelegramRoleSession(db,
+   {subject:'101010104',phone:'+998000000044',name:'Suspended'},'courier'),/not_eligible/);
+
+  await db.query("INSERT INTO users(role,phone) VALUES('customer','+998000000045')");
+  await assert.rejects(otp.issueTelegramRoleSession(db,
+   {subject:'101010105',phone:'+998000000045',name:'Unapproved driver'},'driver'),/not_eligible/);
+  console.log('PASS: isolated Telegram OIDC session issuance for approved customer/partner/courier; phone mismatch, role spoofing and suspended couriers rejected.');
+ }finally{await db.close();}
  const sql=await readFile(new URL('../../../services/api/sql/032_telegram_oidc_login.sql',import.meta.url),'utf8');
  assert.match(sql,/auth_identities_provider_check/);
  assert.match(sql,/auth_provider text NOT NULL DEFAULT 'phone_otp'/);
