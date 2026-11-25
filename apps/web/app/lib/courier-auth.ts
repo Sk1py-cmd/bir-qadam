@@ -18,7 +18,7 @@ export function courierCredential(request:NextRequest):Credential|null{
 }
 
 // No public API creates courier_sessions or courier_accounts.
-// Tokens can only be issued by a separate trusted OTP verifier.
+// Tokens require trusted SMS OTP or Telegram OIDC verification.
 export async function courierFromToken(db:Queryable,token:string|undefined):Promise<CourierIdentity|null>{
  if(!token||!/^[a-f0-9]{64}$/.test(token))return null;
  const hash=createHash('sha256').update(token).digest('hex');
@@ -29,8 +29,9 @@ export async function courierFromToken(db:Queryable,token:string|undefined):Prom
   "WHERE s.token_hash=$1 AND s.revoked_at IS NULL AND s.expires_at>now() "+
   "AND c.suspended_at IS NULL AND c.approved_at IS NOT NULL AND u.role='courier' "+
   "AND EXISTS(SELECT 1 FROM auth_identities a WHERE a.user_id=u.id "+
-  "AND a.provider='phone_otp' AND a.provider_subject=u.phone "+
-  'AND a.verified_at=s.phone_verified_at) LIMIT 1',[hash]
+  "AND a.verified_at=s.phone_verified_at AND ((s.auth_provider='phone_otp' "+
+  "AND a.provider='phone_otp' AND a.provider_subject=u.phone) OR "+
+  "(s.auth_provider='telegram_oidc' AND a.provider='telegram_oidc'))) LIMIT 1',[hash]
  );
  return result.rows[0]??null;
 }
