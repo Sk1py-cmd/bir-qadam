@@ -50,7 +50,7 @@ export async function POST(request:NextRequest,ctx:C){
    'WHERE c.courier_id=$1 AND c.region_code=$2 AND c.suspended_at IS NULL '+
    "AND c.approved_at IS NOT NULL AND u.role='courier' "+
    "AND EXISTS(SELECT 1 FROM auth_identities a WHERE a.user_id=u.id "+
-   "AND a.provider='phone_otp' AND a.provider_subject=u.phone)",[courierId,order.region_code]);
+   "AND a.provider='phone_otp' AND a.provider_subject=u.phone AND a.verified_at IS NOT NULL)",[courierId,order.region_code]);
   if(!approved.rowCount){await db.query('ROLLBACK');return fail(409,'courier_not_approved_for_region');}
   const inserted=await db.query(
    'INSERT INTO delivery_assignments(order_id,courier_id) VALUES($1,$2) '+
