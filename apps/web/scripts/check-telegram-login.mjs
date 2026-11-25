@@ -101,7 +101,7 @@ try{
  try{
   const manifest=await readFile(new URL('../../../services/api/src/migration-list.ts',import.meta.url),'utf8');
   const names=[...manifest.split('export const legacyDraftMigrations')[0]
-   .matchAll(/'(\\d{3}_[^']+\\.sql)'/g)].map(m=>m[1]);
+   .matchAll(/'(\d{3}_[^']+\.sql)'/g)].map(m=>m[1]);
   assert.equal(names.length,31);
   for(const filename of names){
    const content=await readFile(new URL('../../../services/api/sql/'+filename,import.meta.url),'utf8');
