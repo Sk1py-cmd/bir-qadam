@@ -123,7 +123,7 @@ export default function CourierWorkspace(){
     <h2>{state==='loading'?t.loading:state==='disabled'?t.disabled:state==='denied'?t.denied:t.error}</h2>
     {state==='disabled'||state==='denied'?<p>{state==='disabled'?t.disabledInfo:t.deniedInfo}</p>:null}
     {state==='error'&&<button type="button" onClick={reload}><RefreshCw size={16}/>{t.retry}</button>}
-    {(state==='denied'||state==='disabled')&&<RolePhoneLink role="courier"/>
+    {(state==='denied'||state==='disabled')&&<RolePhoneLink role="courier"/>}
    </section>:<>
     {actionError&&<p role="alert" className="bq-courier-error">{t.pickupError}</p>}
     {orders.length===0?<section className="bq-courier-message">
