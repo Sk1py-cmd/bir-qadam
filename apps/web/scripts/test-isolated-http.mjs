@@ -108,6 +108,47 @@ async function main(){
   assert.equal(otpRows.rows[0].total,0,'Disabled OTP must not consume attempts or touch identities');
   console.log('PASS: all four SMS login pages render and unconfigured OTP stays fail-closed.');
 
+  // Telegram OIDC must remain impossible without a registered BotFather client.
+  for(const role of ['customer','driver','courier','partner']){
+   const redirect=await fetch(base+'/api/auth/telegram/start?role='+role,{redirect:'manual'});
+   assert.equal(redirect.status,303,'Telegram must refuse when no bot is configured');
+   const to=new URL(redirect.headers.get('location'));
+   assert.equal(to.pathname,'/phone-login');
+   assert.equal(to.searchParams.get('role'),role);
+   assert.equal(to.searchParams.get('telegram'),'unavailable');
+   assert.equal(redirect.headers.get('set-cookie'),null);
+  }
+  const rawCallback=await fetch(base+'/api/auth/telegram/callback?state=fake&code=fake',{redirect:'manual'});
+  assert.equal(rawCallback.status,303);
+  assert.equal(new URL(rawCallback.headers.get('location')).searchParams.get('telegram'),'unavailable');
+
+  // A trusted Telegram OIDC event is distinct from an SMS verification and
+  // is accepted only when auth_provider matches that exact verified identity.
+  const {rows:[telegramBuyer]}=await db.query(
+   "INSERT INTO users(role,phone,display_name) VALUES('customer','+998000000088','QA Telegram Buyer') RETURNING id");
+  const {rows:[telegramIdentity]}=await db.query(
+   "INSERT INTO auth_identities(user_id,provider,provider_subject,verified_at) "+
+   "VALUES($1,'telegram_oidc','9000099',date_trunc('second',now())) RETURNING verified_at",
+   [telegramBuyer.id]);
+  const telegramSessionToken=randomBytes(32).toString('hex');
+  await db.query(
+   "INSERT INTO customer_sessions(token_hash,customer_id,phone_verified_at,auth_provider,expires_at) "+
+   "VALUES($1,$2,$3,'telegram_oidc',now()+interval '1 hour')",
+   [createHash('sha256').update(telegramSessionToken).digest('hex'),telegramBuyer.id,telegramIdentity.verified_at]);
+  const tgHeaders={Cookie:'bq_customer_session='+telegramSessionToken};
+  const telegramOrders=await fetch(base+'/api/orders',{headers:tgHeaders});
+  assert.equal(telegramOrders.status,200,'Telegram verified customer must read own order history');
+  assert.deepEqual((await telegramOrders.json()).data,[]);
+  const telegramProfile=await fetch(base+'/profile',{headers:tgHeaders});
+  assert.equal(telegramProfile.status,200);
+  assert.ok((await telegramProfile.text()).includes('QA Telegram Buyer'),
+   'Profile must not display an authenticated Telegram customer as Guest');
+  await db.query(
+   "UPDATE customer_sessions SET auth_provider='phone_otp' WHERE customer_id=$1",[telegramBuyer.id]);
+  const spoofed=await fetch(base+'/api/orders',{headers:tgHeaders});
+  assert.equal(spoofed.status,401,'Telegram verification is not a fake SMS OTP identity');
+  console.log('PASS: Telegram OIDC disabled flow; authorized profile and provider-isolated customer sessions.');
+
   const ownerCookie=await login('qa_owner',password);
   const pop=await createStaff(ownerCookie,'qa_pop_admin','UZB006D001');
   const neighbor=await createStaff(ownerCookie,'qa_neighbor_admin','UZB006D002');

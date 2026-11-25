@@ -20,7 +20,7 @@ export function customerCredential(request:NextRequest):CustomerCredential|null{
 type Queryable=Pick<PoolClient,'query'> | Pick<Pool,'query'>;
 
 // Fail closed: no public password or OTP endpoint creates this session.
-// A future trusted OTP provider integration must insert the session AND verified identity
+// A trusted SMS or Telegram OIDC verifier must insert the session AND matching provider identity
 // together, and give the customer a 32-byte random token in an HttpOnly secure cookie.
 export async function customerFromToken(db:Queryable,token:string|undefined):Promise<string|null>{
  if(!token||!/^[a-f0-9]{64}$/.test(token))return null;
@@ -30,8 +30,9 @@ export async function customerFromToken(db:Queryable,token:string|undefined):Pro
   WHERE s.token_hash=$1 AND s.revoked_at IS NULL AND s.expires_at>now()
   AND u.role='customer'
   AND EXISTS(SELECT 1 FROM auth_identities a WHERE a.user_id=u.id
-   AND a.provider='phone_otp' AND a.provider_subject=u.phone
-   AND a.verified_at=s.phone_verified_at)
+   AND a.verified_at=s.phone_verified_at
+   AND ((s.auth_provider='phone_otp' AND a.provider='phone_otp' AND a.provider_subject=u.phone)
+    OR (s.auth_provider='telegram_oidc' AND a.provider='telegram_oidc')))
   LIMIT 1`,[hash]);
  return result.rows[0]?.id??null;
 }

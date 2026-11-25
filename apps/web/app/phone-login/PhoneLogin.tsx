@@ -3,7 +3,7 @@
 import {useState,type FormEvent} from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import {ArrowLeft,CheckCircle2,LockKeyhole,RefreshCw,ShieldCheck,Smartphone} from 'lucide-react';
+import {ArrowLeft,CheckCircle2,LockKeyhole,RefreshCw,ShieldCheck,Smartphone,Send} from 'lucide-react';
 import {useLanguage} from '../components/Language';
 import type {PhoneRole} from '../lib/phone-otp';
 import './phone-login.css';
@@ -20,6 +20,9 @@ const tr={
   forbidden:'Для этой роли требуется одобрение администратора.',
   error:'Не получилось войти. Проверьте подключение и повторите.',
   privacy:'Код подтверждения нужен только для входа. Никому его не сообщайте.',
+  telegram:'Продолжить через Telegram',telegramHint:'Бесплатно. Telegram попросит разрешение подтвердить номер телефона.',orSms:'Или используйте SMS-код',
+  telegramUnavailable:'Вход через Telegram пока не подключён. Можно использовать SMS.',telegramFailed:'Не удалось подтвердить вход через Telegram. Попробуйте ещё раз.',
+  telegramPhone:'Разрешите Telegram передать подтверждённый номер +998 или выберите SMS.',telegramIneligible:'Этот номер пока не допущен для выбранной роли.',
   back:'Вернуться',hint:'Формат: +998 90 123 45 67',service:'BIR QADAM / ДОСТУП'
  },
  uz:{
@@ -33,6 +36,9 @@ const tr={
   forbidden:'Bu rol uchun administrator tasdig‘i kerak.',
   error:'Kirish amalga oshmadi. Ulanishni tekshirib qayta urinib ko‘ring.',
   privacy:'SMS kod faqat kirish uchun. Uni hech kimga bermang.',
+  telegram:'Telegram orqali davom etish',telegramHint:'Bepul. Telegram tasdiqlangan telefon raqamingizni ulashishga ruxsat so‘raydi.',orSms:'Yoki SMS kodidan foydalaning',
+  telegramUnavailable:'Telegram orqali kirish hali ulanmagan. SMS orqali kirishingiz mumkin.',telegramFailed:'Telegram orqali kirish tasdiqlanmadi. Qayta urinib ko‘ring.',
+  telegramPhone:'Telegramda tasdiqlangan +998 raqamingizga ruxsat bering yoki SMS tanlang.',telegramIneligible:'Bu raqam tanlangan rol uchun hali tasdiqlanmagan.',
   back:'Orqaga',hint:'Format: +998 90 123 45 67',service:'BIR QADAM / KIRISH'
  },
  en:{
@@ -46,11 +52,14 @@ const tr={
   forbidden:'This role requires administrator approval.',
   error:'Could not sign in. Check your connection and retry.',
   privacy:'Verification codes are only for signing in. Never share your code.',
+  telegram:'Continue with Telegram',telegramHint:'Free. Telegram will ask permission to share your verified phone number.',orSms:'Or use an SMS code',
+  telegramUnavailable:'Telegram sign-in is not configured yet. You can use SMS.',telegramFailed:'Telegram could not verify the login. Please try again.',
+  telegramPhone:'Allow Telegram to share your verified +998 number, or choose SMS.',telegramIneligible:'This phone number is not yet approved for the selected role.',
   back:'Back',hint:'Format: +998 90 123 45 67',service:'BIR QADAM / ACCESS'
  }
 } as const;
 
-export default function PhoneLogin({role}:{role:PhoneRole}){
+export default function PhoneLogin({role,telegramError}:{role:PhoneRole;telegramError?:string}){
  const {locale}=useLanguage(),t=tr[locale];
  const [phone,setPhone]=useState('+998');
  const [code,setCode]=useState('');
@@ -96,6 +105,17 @@ export default function PhoneLogin({role}:{role:PhoneRole}){
    <h1 id="phone-auth-title">{t.heading}</h1>
    <p className="bq-phone-login-subtitle">{t.subtitle}</p>
    <div className="bq-phone-login-role"><CheckCircle2 size={16}/>{t[role]}</div>
+   <div className="bq-phone-login-telegram">
+    <Link href={'/api/auth/telegram/start?role='+encodeURIComponent(role)}
+     className="bq-phone-login-telegram-button"><Send size={19}/>{t.telegram}</Link>
+    <p>{t.telegramHint}</p>
+    {telegramError&&<p className="bq-phone-login-error" role="alert">{
+      telegramError==='unavailable'?t.telegramUnavailable:
+      telegramError==='phone'?t.telegramPhone:
+      telegramError==='ineligible'?t.telegramIneligible:t.telegramFailed
+    }</p>}
+   </div>
+   <div className="bq-phone-login-divider"><span>{t.orSms}</span></div>
    <form onSubmit={event=>void submit(event)}>
     <label htmlFor="bq-phone">{t.number}</label>
     <input id="bq-phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" value={phone}
