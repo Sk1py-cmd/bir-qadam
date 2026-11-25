@@ -8,7 +8,7 @@ const before=(first:string,last:string)=>{
  assert.ok(a>=0&&b>=0&&a<b,`${first} must precede ${last}`);
 };
 test('canonical list: all files exist, no duplicate, actual runner imports it',async()=>{
- assert.equal(migrations.length,30);
+ assert.equal(migrations.length,31);
  assert.equal(new Set(migrations).size,migrations.length);
  for(const filename of migrations){
   assert.match(filename,/^\d{3}_[a-z_]+\.sql$/);
@@ -44,7 +44,8 @@ test('canonical SQL dependencies are in correct order',()=>{
   ['027_admin_district_scopes.sql','028_admin_territory_revocation_audit.sql'],
   ['028_admin_territory_revocation_audit.sql','029_partner_profile_details.sql'],
   ['029_partner_profile_details.sql','030_driver_vehicle_media.sql'],
-  ['030_driver_vehicle_media.sql','031_phone_otp_rate_limits.sql']
+  ['030_driver_vehicle_media.sql','031_phone_otp_rate_limits.sql'],
+  ['031_phone_otp_rate_limits.sql','032_telegram_oidc_login.sql']
  ])before(a,b);
 });
 test('region and verified-session schema stays deny-by-default',async()=>{
@@ -60,6 +61,7 @@ test('region and verified-session schema stays deny-by-default',async()=>{
  assert.match(await read('029_partner_profile_details.sql'),/partners_contact_details_valid/);
  assert.match(await read('030_driver_vehicle_media.sql'),/CREATE TABLE IF NOT EXISTS driver_vehicle_media/);
  assert.match(await read('031_phone_otp_rate_limits.sql'),/CREATE TABLE IF NOT EXISTS phone_otp_attempts/);
+ assert.match(await read('032_telegram_oidc_login.sql'),/telegram_oidc/);
 });
 
 test('migrations and web admin target the same named database without leaking credentials',()=>{
