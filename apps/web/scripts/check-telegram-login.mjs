@@ -34,7 +34,8 @@ try{
  assert.match(state.verifier,/^[A-Za-z0-9_-]{64}$/);
  const packed=otp.serializeTelegramHandshake(state);
  assert.deepEqual(otp.readTelegramHandshake(packed),state);
- assert.equal(otp.readTelegramHandshake(packed.slice(0,-1)+(packed.endsWith('x')?'y':'x')),null,'Tampered state must fail');
+ const [payload,signature]=packed.split('.');
+ assert.equal(otp.readTelegramHandshake((payload.startsWith('A')?'B':'A')+payload.slice(1)+'.'+signature),null,'Tampered state must fail');
  assert.equal(otp.readTelegramHandshake(''),null);
  const expiry=otp.serializeTelegramHandshake({...state,issuedAt:state.issuedAt-301});
  assert.equal(otp.readTelegramHandshake(expiry),null,'Expired handshake must fail');
