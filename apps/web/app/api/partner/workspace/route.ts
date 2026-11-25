@@ -20,6 +20,8 @@ export async function GET(request:NextRequest){
       o.recipient_name AS "recipientName",o.recipient_phone AS "recipientPhone",
       o.delivery_address AS "deliveryAddress",o.delivery_note AS "deliveryNote",
       o.created_at AS "createdAt",o.updated_at AS "updatedAt",
+      da.courier_id::text AS "assignedCourierId",
+      NULLIF(BTRIM(cu.display_name),'') AS "assignedCourierName",
       COALESCE((SELECT json_agg(json_build_object(
          'name',COALESCE(po.title,pr.name,'Item'),
          'quantity',oi.quantity,'unitPriceUzs',oi.unit_price_uzs::text
@@ -29,6 +31,8 @@ export async function GET(request:NextRequest){
        LEFT JOIN products pr ON pr.id=oi.product_id
        WHERE oi.order_id=o.id),'[]'::json) AS items
     FROM orders o JOIN partners p ON p.id=o.partner_id
+    LEFT JOIN delivery_assignments da ON da.order_id=o.id
+    LEFT JOIN users cu ON cu.id=da.courier_id
     WHERE p.owner_id=$1 ORDER BY o.created_at DESC,o.id DESC LIMIT 50`,[owner.id]);
   return NextResponse.json({data:{partners:partners.rows,orders:orders.rows}},{headers});
  }catch{return error(503,'partner_data_unavailable');}

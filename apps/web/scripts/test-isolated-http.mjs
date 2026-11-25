@@ -2,7 +2,7 @@
 // The database never uses any preview or production credentials.
 import assert from 'node:assert/strict';
 import {readdir,readFile} from 'node:fs/promises';
-import {randomBytes,scryptSync} from 'node:crypto';
+import {createHash,randomBytes,scryptSync} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
@@ -65,6 +65,7 @@ async function main(){
  await server.start();
  const env={...process.env,DATABASE_URL:dbUrl,BQ_DATABASE_NAME:'postgres',
   BQ_ISOLATED_E2E:'1',BQ_TEST_BASE_URL:base,NODE_ENV:'development',
+  BQ_CUSTOMER_ORDERING_ENABLED:'true',BQ_PARTNER_PORTAL_ENABLED:'true',BQ_DELIVERY_ENABLED:'true',
   NEXT_TELEMETRY_DISABLED:'1'};
  delete env.PGSSLMODE;delete env.PGSSLROOTCERT;
  site=spawn(process.execPath,[createRequire(import.meta.url).resolve('next/dist/bin/next'),
@@ -342,6 +343,89 @@ async function main(){
   const fullAgain=(await request('/api/admin/classifieds/'+adId+'/media',200,
    {cookie:ownerCookie})).data.data;
   assert.equal(fullAgain.length,6);
+  // Full courier assignment chain, with verified identities ONLY in in-memory PGlite.
+  // This is intentionally a real HTTP test; no external SMS or production writes.
+  const makeVerified=async(role,phone,name)=>{
+   const {rows:[user]}=await db.query(
+    'INSERT INTO users(role,phone,display_name) VALUES($1,$2,$3) RETURNING id',[role,phone,name]);
+   const {rows:[identity]}=await db.query(
+    "INSERT INTO auth_identities(user_id,provider,provider_subject,verified_at) VALUES($1,'phone_otp',$2,date_trunc('second',now())) RETURNING verified_at",
+    [user.id,phone]);
+   return {id:user.id,verified:identity.verified_at};
+  };
+  const ownerA=await makeVerified('partner','+998000000071','QA Store owner');
+  const ownerB=await makeVerified('partner','+998000000072','QA Other owner');
+  const buyer=await makeVerified('customer','+998000000073','QA Buyer');
+  const driverA=await makeVerified('courier','+998000000074','QA Namangan courier');
+  const driverB=await makeVerified('courier','+998000000075','QA Bukhara courier');
+  const session=async(role,user)=>{
+   const token=randomBytes(32).toString('hex');
+   const digest=createHash('sha256').update(token).digest('hex');
+   const table=role==='partner'?'partner_sessions':role==='courier'?'courier_sessions':'customer_sessions';
+   const column=role==='partner'?'owner_id':role==='courier'?'courier_id':'customer_id';
+   await db.query(`INSERT INTO ${table}(token_hash,${column},phone_verified_at,expires_at)
+    VALUES($1,$2,$3,now()+interval '1 hour')`,[digest,user.id,user.verified]);
+   return {token,cookie:'bq_'+role+'_session='+token};
+  };
+  const a=await session('partner',ownerA),b=await session('partner',ownerB);
+  const courierSession=await session('courier',driverA),buyerSession=await session('customer',buyer);
+  const {rows:[shop]}=await db.query(
+   "INSERT INTO partners(owner_id,name,kind,city,region_code,is_active,address,public_phone) "+
+   "VALUES($1,'QA Dispatch Store','store','Namangan','UZB006',true,'QA pickup street','+998000000076') RETURNING id",
+   [ownerA.id]);
+  const {rows:[dispatchOrder]}=await db.query(
+   "INSERT INTO orders(customer_id,partner_id,total_uzs,delivery_address,recipient_name,recipient_phone,status) "+
+   "VALUES($1,$2,22500,'QA buyer street','QA recipient','+998000000077','preparing') RETURNING id",
+   [buyer.id,shop.id]);
+  await db.query('INSERT INTO courier_accounts(courier_id,region_code,approved_by) VALUES($1,$2,$3)',
+   [driverA.id,'UZB006',superAdmin.id]);
+  await db.query('INSERT INTO courier_accounts(courier_id,region_code,approved_by) VALUES($1,$2,$3)',
+   [driverB.id,'UZB002',superAdmin.id]);
+  const path='/api/partner/couriers?partnerId='+shop.id;
+  await request(path,401);
+  await request('/api/partner/couriers?partnerId=not-a-uuid',400,{cookie:a.cookie});
+  const available=(await request(path,200,{cookie:a.cookie})).data;
+  assert.deepEqual(available.data.map(c=>c.id),[driverA.id],
+   'Partner must see only verified couriers of its own exact region');
+  assert.equal(available.data[0].name,'QA Namangan courier');
+  assert.equal('phone' in available.data[0],false,'Courier directory must not disclose private phone');
+  const foreign=(await request(path,200,{cookie:b.cookie})).data;
+  assert.deepEqual(foreign.data,[],'Another partner owner must not enumerate this store couriers');
+  const assignment=async(cookie,courierId)=>fetch(base+'/api/partner/orders/'+dispatchOrder.id+'/courier',{
+   method:'POST',headers:{Cookie:cookie,Origin:base,'Content-Type':'application/json','X-BQ-Partner':'1'},
+   body:JSON.stringify({courierId})
+  });
+  assert.equal((await assignment(b.cookie,driverA.id)).status,404,'Foreign partner cannot assign courier');
+  assert.equal((await assignment(a.cookie,driverB.id)).status,409,'Wrong-region courier must be rejected');
+  assert.equal((await assignment(a.cookie,driverA.id)).status,200);
+  assert.equal((await assignment(a.cookie,driverA.id)).status,200,'Repeat assignment must be idempotent');
+  const workspace=(await request('/api/partner/workspace',200,{cookie:a.cookie})).data;
+  const linked=workspace.data.orders.find(x=>x.id===dispatchOrder.id);
+  assert.equal(linked.assignedCourierId,driverA.id,'Business must see assigned courier in the order card');
+  assert.equal(linked.assignedCourierName,'QA Namangan courier');
+  const noOrders=(await request('/api/partner/workspace',200,{cookie:b.cookie})).data;
+  assert.equal(noOrders.data.orders.find(x=>x.id===dispatchOrder.id),undefined,
+   'Other business cannot see dispatched customer recipient');
+  const courierResponse=await fetch(base+'/api/courier/orders',{
+   headers:{Authorization:'Bearer '+courierSession.token}});
+  assert.equal(courierResponse.status,200);
+  const courierData=await courierResponse.json();
+  const assigned=courierData.data.find(x=>x.id===dispatchOrder.id);
+  assert.equal(assigned.pickupAddress,'QA pickup street');
+  assert.equal(assigned.deliveryAddress,'QA buyer street');
+  assert.equal(assigned.recipientName,'QA recipient');
+  const pickupResponse=await fetch(base+'/api/courier/orders/'+dispatchOrder.id+'/pickup',{
+   method:'POST',headers:{Authorization:'Bearer '+courierSession.token,Origin:base}});
+  assert.equal(pickupResponse.status,200,'Assigned courier must be allowed to collect the parcel');
+  const receipt=await fetch(base+'/api/orders/'+dispatchOrder.id+'/receipt',{
+   method:'POST',headers:{Cookie:buyerSession.cookie,Origin:base}});
+  assert.equal(receipt.status,200,'Verified buyer confirms handoff, never courier alone');
+  const state=(await db.query('SELECT status FROM orders WHERE id=$1',[dispatchOrder.id])).rows[0];
+  assert.equal(state.status,'delivered');
+  const financials=await db.query('SELECT count(*)::int AS count FROM order_financials WHERE order_id=$1',[dispatchOrder.id]);
+  assert.equal(financials.rows[0].count,0,'Test delivery must not create payouts');
+  console.log('PASS: isolated HTTP business courier picker, regional scope, assignment, pickup, buyer receipt and privacy.');
+
   const access=(await request('/api/admin/access',200,{cookie:ownerCookie})).data;
   const grant=access.assignments.find(x=>x.adminId===pop.id);
   assert.ok(grant?.id,'Pop assignment missing');
