@@ -3,7 +3,7 @@
 import {useState,type FormEvent} from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import {ArrowLeft,ArrowRight,Check,ChevronLeft,LoaderCircle,LockKeyhole,Phone,Send,ShieldCheck} from 'lucide-react';
+import {ArrowLeft,ArrowRight,ChevronLeft,LoaderCircle,LockKeyhole,Phone,Send,ShieldCheck} from 'lucide-react';
 import {useLanguage} from '../components/Language';
 import type {PhoneRole} from '../lib/phone-otp';
 import './phone-login.css';
@@ -184,7 +184,7 @@ export default function PhoneLogin({role,telegramError}:{role:PhoneRole;telegram
   </section>
   <footer className="bq-login-footer">
    <span>BIR QADAM</span>
-   <Link href={next}><ArrowLeft size={14} aria-hidden="true"/>{t.backHome}</Link>
+   <Link href="/"><ArrowLeft size={14} aria-hidden="true"/>{t.backHome}</Link>
   </footer>
  </main>;
 }
