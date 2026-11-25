@@ -1,5 +1,6 @@
 'use client';
 import StoreProducts from './StoreProducts';
+import PartnerCourierAssignment from './PartnerCourierAssignment';
 
 import {useCallback,useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
@@ -10,7 +11,7 @@ import './partner-workspace.css';
 
 type Status='pending'|'accepted'|'preparing'|'on_the_way'|'delivered'|'cancelled';
 type Partner={id:string;name:string;kind:string;city:string;active:boolean;offerCount:number};
-type Order={id:string;partnerId:string;partnerName:string;status:Status;totalUzs:string;recipientName:string|null;recipientPhone:string|null;deliveryAddress:string;deliveryNote:string;createdAt:string;updatedAt:string;items:Array<{name:string;quantity:number;unitPriceUzs:string}>};
+type Order={id:string;partnerId:string;partnerName:string;status:Status;totalUzs:string;recipientName:string|null;recipientPhone:string|null;deliveryAddress:string;deliveryNote:string;createdAt:string;updatedAt:string;assignedCourierId?:string|null;assignedCourierName?:string|null;items:Array<{name:string;quantity:number;unitPriceUzs:string}>};
 type Result={partners:Partner[];orders:Order[]};
 const nextStatuses:Record<Status,readonly Status[]>={
  pending:['accepted','cancelled'],accepted:['preparing','cancelled'],preparing:['cancelled'],on_the_way:[],delivered:[],cancelled:[]
@@ -177,6 +178,8 @@ export default function PartnerWorkspace(){
           {order.items.map((item,index)=><div key={index}><span>{item.name} × {item.quantity}</span><span>{money(item.unitPriceUzs)} UZS</span></div>)}
          </div>
         </div>
+        {(order.status==='preparing'||order.assignedCourierId)&&
+         <PartnerCourierAssignment order={order} locale={locale} onAssigned={reload}/>}
         <div className="bq-partner-order-footer"><strong>{t.total}: {money(order.totalUzs)} UZS</strong>
           <div>{nextStatuses[order.status].map(status=><button key={status} type="button" disabled={busy!==null}
             className={status==='cancelled'?'bq-partner-cancel':'bq-partner-action'}
