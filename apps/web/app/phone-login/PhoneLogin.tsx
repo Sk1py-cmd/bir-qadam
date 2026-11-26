@@ -147,6 +147,7 @@ export default function PhoneLogin({role,telegramError}:{role:PhoneRole;telegram
       }}>
        <Phone size={18} strokeWidth={1.9} aria-hidden="true"/>
        <span>{t.sms}</span>
+       <ArrowRight size={19} className="bq-login-end-icon" aria-hidden="true"/>
       </button>
      </div>
      {telegramMessage&&<p className="bq-login-error" role="alert">{telegramMessage}</p>}
