@@ -1,202 +1,219 @@
 /*
- * BIR QADAM — one-step sign-in.
- * Reuse the protected BIR QADAM SVG logo, Onest and existing theme palette.
- * Designed as one minimal mobile app screen, not a dashboard form.
+ * BIR QADAM — approved desktop + mobile sign-in (2026-11-26).
+ * Keep original logo assets. Design is CSS-only: no generated photos, no extra screens.
  */
 .bq-phone-login{
- --bq-login-muted:var(--ui-muted,#74756f);
- --bq-login-line:var(--border,#e4e4dc);
- min-height:100dvh;display:flex;flex-direction:column;
- background:var(--surface,#f5f3ec);color:var(--ink,#101014);
- font-family:var(--font-onest),Onest,Arial,sans-serif;
+ --login-ink:#101014;
+ --login-paper:#fbfaf6;
+ --login-lime:#d5fa36;
+ --login-muted:#666972;
+ --login-outline:rgba(26,27,28,.13);
+ position:relative;
+ isolation:isolate;
+ min-height:100dvh;
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+ background:
+  radial-gradient(ellipse 48% 42% at 100% 82%,rgba(194,241,90,.13),transparent 94%),
+  radial-gradient(ellipse 38% 36% at 0% 7%,rgba(239,243,215,.65),transparent 95%),
+  var(--login-paper);
+ color:var(--login-ink);
+ font-family:var(--font-onest),Onest,Arial,Helvetica,sans-serif;
 }
 .bq-phone-login *{box-sizing:border-box}
-.bq-login-header{width:min(100%,1120px);margin:0 auto}
+.bq-phone-login::before{
+ content:"";pointer-events:none;z-index:-1;position:absolute;
+ left:-22vw;bottom:-330px;width:90vw;height:500px;
+ border-radius:50%;
+ background:linear-gradient(165deg,rgba(215,249,137,.51),rgba(204,237,113,.19) 49%,transparent 74%);
+ transform:rotate(14deg);
+}
+.bq-phone-login::after{
+ content:"";pointer-events:none;z-index:-1;position:absolute;
+ left:-22vw;bottom:-345px;width:91vw;height:486px;
+ border-radius:50%;border-top:1px solid rgba(169,203,96,.17);
+ transform:rotate(14deg);
+}
 .bq-login-header{
- min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:18px;
- padding:20px clamp(19px,5vw,44px);
+ width:min(1420px,100%);min-height:110px;margin:0 auto;
+ padding:30px clamp(28px,5.5vw,76px);
+ display:flex;align-items:center;justify-content:space-between;gap:20px;
+ position:relative;z-index:2;
 }
 .bq-login-brand{display:inline-flex;align-items:center;flex:none}
-.bq-login-brand img{display:block;width:149px;height:auto;max-width:100%}
-.bq-login-languages{display:flex;gap:3px;align-items:center}
+.bq-login-brand img{display:block;width:190px;height:auto;max-width:100%}
+.bq-login-languages{
+ display:flex;gap:2px;align-items:center;
+ padding:5px;border-radius:16px;
+ background:rgba(255,255,255,.47);
+ border:1px solid rgba(24,24,24,.035);
+}
 .bq-login-languages button{
- cursor:pointer;min-width:35px;min-height:34px;padding:5px 7px;border:0;border-radius:8px;
- background:transparent;color:var(--bq-login-muted);
- font:inherit;font-size:10px;font-weight:720;letter-spacing:.02em;
+ border:0;border-radius:12px;background:transparent;
+ color:#24252a;cursor:pointer;min-width:48px;min-height:39px;
+ font:inherit;font-size:13px;font-weight:770;letter-spacing:.005em;
+ transition:background .2s ease;
 }
 .bq-login-languages button.current{
- color:var(--ink);background:var(--tint,#e9e9df);
+ background:#eaf3cb;color:#101014;
 }
 .bq-login-main{
- flex:1;min-height:460px;display:flex;align-items:center;justify-content:center;
- padding:44px 22px 52px;
+ flex:1;display:flex;align-items:center;justify-content:center;
+ width:100%;min-height:620px;
+ padding:30px 28px clamp(68px,9vw,102px);
+ position:relative;z-index:1;
 }
-.bq-login-body{width:100%;max-width:418px}
+.bq-login-body{
+ width:min(100%,780px);margin:0 auto;
+ display:flex;flex-direction:column;align-items:center;
+ text-align:center;
+}
 .bq-login-emblem{
- display:grid;place-items:center;width:70px;height:70px;margin-bottom:25px;
- border-radius:22px;background:var(--accent,#c8f31d);
- box-shadow:0 12px 32px color-mix(in srgb,var(--accent,#c8f31d) 18%,transparent);
- transform:rotate(-5deg);
+ display:grid;place-items:center;
+ width:95px;height:95px;flex:none;
+ margin:0 0 27px;
+ background:var(--login-lime);
+ border-radius:26px;
+ box-shadow:0 14px 34px rgba(174,205,48,.13),inset 0 1px rgba(255,255,255,.45);
+ transform:rotate(-4deg);
 }
-.bq-login-emblem img{
- width:44px;height:44px;object-fit:contain;transform:rotate(5deg);
-}
+.bq-login-emblem img{width:56px;height:49px;object-fit:contain;transform:rotate(4deg)}
 .bq-login-body h1{
- margin:0 0 12px;font-weight:750;line-height:1.12;
- font-size:clamp(33px,4vw,45px);letter-spacing:-.055em;
+ width:100%;margin:0 0 16px;
+ font-size:clamp(42px,4.4vw,66px);
+ letter-spacing:-.055em;line-height:1.08;font-weight:790;
+ color:var(--login-ink);
+ text-wrap:balance;
 }
 .bq-login-subtitle{
- margin:0 0 37px;color:var(--bq-login-muted);
- font-size:15px;line-height:1.55;font-weight:440;
+ max-width:690px;margin:0 0 47px;
+ color:var(--login-muted);font-size:clamp(16px,1.6vw,22px);
+ line-height:1.42;font-weight:470;
 }
-.bq-login-actions{display:flex;flex-direction:column;gap:12px}
+.bq-login-actions{
+ display:flex;flex-direction:column;
+ gap:17px;width:min(100%,740px);
+}
 .bq-login-telegram,.bq-login-phone-button,.bq-login-submit{
- width:100%;min-height:60px;border-radius:15px;
- display:flex;align-items:center;justify-content:center;gap:12px;
- padding:12px 18px;text-decoration:none;font-family:inherit;
- font-weight:735;font-size:14px;line-height:1.4;
- transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+ min-height:78px;width:100%;
+ display:flex;align-items:center;justify-content:flex-start;gap:20px;
+ border-radius:25px;padding:14px 29px;
+ font:inherit;font-size:clamp(15px,1.6vw,20px);font-weight:735;
+ line-height:1.35;text-decoration:none;text-align:left;
+ cursor:pointer;
+ transition:background .18s ease,box-shadow .18s ease,transform .18s ease,border-color .18s ease;
 }
 .bq-login-telegram{
- background:var(--ink,#101014);color:var(--surface,#fff);
- border:1px solid var(--ink,#101014);justify-content:flex-start;
+ background:#111216;border:1px solid #111216;color:#fff;
+ box-shadow:0 9px 21px rgba(31,34,27,.10);
 }
-.bq-login-telegram:hover,.bq-login-submit:hover:not(:disabled){
- transform:translateY(-1px);box-shadow:0 8px 22px rgb(0 0 0 / 12%);
+.bq-login-telegram:hover{
+ background:#202127;box-shadow:0 12px 24px rgba(22,24,27,.16);
+ transform:translateY(-1px);
 }
 .bq-login-telegram-icon{
- display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;
- color:#fff;background:#229ed9;
+ width:45px;height:45px;display:grid;place-items:center;
+ flex:none;border-radius:13px;background:#209bd8;color:#fff;
 }
-.bq-login-end-icon{flex:none;margin-left:auto}
+.bq-login-telegram-icon svg{width:23px;height:23px}
+.bq-login-end-icon{margin-left:auto;flex:none;width:25px;height:25px}
 .bq-login-phone-button{
- border:1px solid var(--bq-login-line);background:transparent;color:var(--ink);
- cursor:pointer;font-weight:680;gap:13px;
+ background:rgba(255,255,255,.74);color:#111216;
+ border:1px solid var(--login-outline);
+ box-shadow:0 8px 20px rgba(22,24,27,.045);
 }
-.bq-login-phone-button:hover{background:var(--tint,#e9e9df)}
+.bq-login-phone-button:hover{background:#fff;border-color:rgba(27,28,29,.24);transform:translateY(-1px)}
+.bq-login-phone-button>svg:first-child{width:29px;height:29px;flex:none;margin-inline:7px 13px}
 .bq-login-privacy{
- display:flex;align-items:flex-start;justify-content:center;gap:9px;
- margin:28px 0 0;padding:0 8px;text-align:left;
- color:var(--bq-login-muted);font-size:11px;line-height:1.6;
+ width:100%;display:flex;align-items:center;justify-content:center;
+ gap:11px;margin:33px 0 0;
+ color:#686d73;font-size:14px;line-height:1.5;font-weight:500;
 }
-.bq-login-privacy svg{flex:none;margin-top:1px}
+.bq-login-privacy svg{width:18px;height:18px;flex:none}
 .bq-login-back{
- padding:3px 0;margin:0 0 28px;background:transparent;border:0;
- display:inline-flex;gap:7px;align-items:center;color:var(--bq-login-muted);
- cursor:pointer;font:inherit;font-size:12px;font-weight:730;
+ display:inline-flex;align-items:center;gap:6px;align-self:flex-start;
+ border:0;background:transparent;
+ padding:4px 0;margin:0 0 27px;
+ color:var(--login-muted);font:inherit;font-size:13px;font-weight:720;cursor:pointer;
 }
-.bq-login-form{display:flex;flex-direction:column;gap:12px}
-.bq-login-form label{font-size:12px;font-weight:730}
+.bq-login-form{width:min(100%,740px);display:flex;flex-direction:column;gap:14px;text-align:left}
+.bq-login-form label{color:#27282d;font-size:13px;font-weight:725}
 .bq-login-form input{
- display:block;width:100%;min-height:56px;border-radius:13px;
- color:var(--ink);background:var(--card,#fff);
- border:1px solid var(--bq-login-line);outline:0;
- padding:12px 16px;font:inherit;font-size:18px;letter-spacing:.012em;
+ width:100%;min-height:62px;padding:14px 18px;
+ border-radius:17px;border:1px solid var(--login-outline);
+ background:#fff;color:var(--login-ink);
+ font:inherit;font-size:19px;outline:none;
 }
-.bq-login-form input:focus{border-color:var(--accent-strong,#789300)}
+.bq-login-form input:focus{border-color:#789300;box-shadow:0 0 0 3px rgba(200,243,29,.20)}
 .bq-login-submit{
- min-height:56px;margin-top:10px;background:var(--accent,#c8f31d);
- border:0;color:var(--ink);cursor:pointer;
- justify-content:flex-start;
+ min-height:64px;justify-content:flex-start;margin-top:5px;
+ border:0;background:var(--login-lime);color:var(--login-ink);
+ font-size:16px;font-weight:760;
 }
-.bq-login-submit:disabled{opacity:.52;cursor:not-allowed}
+.bq-login-submit:disabled{opacity:.48;cursor:not-allowed;transform:none}
 .bq-login-change-number{
- align-self:center;color:var(--bq-login-muted);background:transparent;border:0;
- padding:8px 10px;cursor:pointer;font:inherit;font-size:12px;font-weight:700;
+ align-self:center;padding:9px;border:0;background:transparent;
+ color:var(--login-muted);font:inherit;font-size:13px;font-weight:720;cursor:pointer;
 }
 .bq-login-message,.bq-login-error{
- padding:12px 13px;border-radius:12px;margin:0;
- font-size:12px;line-height:1.5;
- background:var(--tint,#e9e9df);color:var(--ink);
+ width:100%;margin:14px 0 0;padding:12px 15px;
+ border-radius:12px;background:#e8f2d8;color:#234523;
+ font-size:13px;line-height:1.55;text-align:left;
 }
-.bq-login-error{background:#fce9e5;color:#89251d;margin-top:15px}
-.bq-login-form .bq-login-error{margin-top:0}
+.bq-login-error{background:#fcebe8;color:#8b291f}
+.bq-login-form .bq-login-error,.bq-login-form .bq-login-message{margin-top:0}
 .bq-phone-login :is(a,button,input):focus-visible{
- outline:2px solid var(--accent-strong,#789300);outline-offset:3px;
+ outline:3px solid #7da419;outline-offset:4px;
 }
-@keyframes bq-login-rotate{to{transform:rotate(360deg)}}
-.bq-login-spin{animation:bq-login-rotate 1s linear infinite}
-@media(max-width:650px){
- .bq-login-header{min-height:68px;padding:16px 22px}
- .bq-login-main{min-height:380px;padding:35px 25px 40px}
- .bq-login-body{max-width:400px}
- .bq-login-body h1{font-size:35px}
- .bq-login-subtitle{font-size:14px;margin-bottom:31px}
- 
+@keyframes bq-login-spin-motion{to{transform:rotate(360deg)}}
+.bq-login-spin{animation:bq-login-spin-motion .85s linear infinite}
+@media(max-width:850px){
+ .bq-login-header{min-height:86px;padding:20px 32px}
+ .bq-login-main{min-height:560px;padding:30px 25px 88px}
+ .bq-login-body{width:min(100%,650px)}
+ .bq-login-emblem{width:86px;height:86px;border-radius:23px}
+ .bq-login-body h1{font-size:clamp(40px,6vw,58px)}
+ .bq-login-subtitle{margin-bottom:38px}
+ .bq-login-telegram,.bq-login-phone-button{min-height:71px}
 }
-@media(max-width:370px){
- .bq-login-brand img{width:130px}
- .bq-login-languages button{min-width:30px;padding:5px}
- .bq-login-main{padding-inline:17px}
- .bq-login-body h1{font-size:31px}
- .bq-login-telegram,.bq-login-phone-button{font-size:13px;padding-inline:12px}
-}
-@media(prefers-reduced-motion:reduce){
- .bq-login-telegram,.bq-login-phone-button,.bq-login-submit{transition:none}
- .bq-login-telegram:hover,.bq-login-submit:hover:not(:disabled){transform:none}
- .bq-login-spin{animation:none}
-}
-
-/* Refined composition: more presence without extra controls or a floating form card. */
-.bq-phone-login{
- background:linear-gradient(135deg,var(--surface,#f5f3ec) 0%,var(--surface,#f5f3ec) 56%,
-  color-mix(in srgb,var(--accent,#c8f31d) 4%,var(--surface,#f5f3ec)) 100%);
-}
-.bq-login-header{min-height:88px;padding-top:24px;padding-bottom:24px}
-.bq-login-brand img{width:163px}
-.bq-login-main{
- position:relative;isolation:isolate;overflow:hidden;
- min-height:620px;padding:30px 25px 74px;
-}
-.bq-login-main::before{
- content:"";position:absolute;z-index:-1;inset:0;
- background:radial-gradient(ellipse 600px 470px at 50% 46%,
-  color-mix(in srgb,var(--accent,#c8f31d) 10%,transparent) 0%,transparent 74%);
- pointer-events:none;
-}
-.bq-login-body{max-width:472px}
-.bq-login-body h1{
- font-size:clamp(38px,3.8vw,49px);
- font-weight:770;letter-spacing:-.055em;
-}
-.bq-login-subtitle{font-size:15px;margin-bottom:32px}
-.bq-login-actions{gap:13px}
-.bq-login-telegram,.bq-login-phone-button{
- min-height:66px;border-radius:17px;
- font-size:15px;
-}
-.bq-login-telegram{padding-inline:17px 20px}
-.bq-login-telegram-icon{width:39px;height:39px;border-radius:12px}
-.bq-login-phone-button{
- background:color-mix(in srgb,var(--card,#fff) 67%,transparent);
- border-color:color-mix(in srgb,var(--ink,#101014) 16%,transparent);
-}
-.bq-login-phone-button:hover{
- background:var(--card,#fff);
- border-color:color-mix(in srgb,var(--ink,#101014) 30%,transparent);
-}
-.bq-login-privacy{justify-content:flex-start;margin-top:22px;padding:0 5px}
-@media(max-width:650px){
- .bq-login-header{min-height:74px;padding:16px 22px}
- .bq-login-main{min-height:calc(100dvh - 74px);padding:30px 23px 56px}
- .bq-login-main::before{
-  background:radial-gradient(ellipse 390px 440px at 50% 38%,
-   color-mix(in srgb,var(--accent,#c8f31d) 8%,transparent) 0%,transparent 76%);
+@media(max-width:600px){
+ .bq-login-header{min-height:73px;padding:17px 21px}
+ .bq-login-brand img{width:144px}
+ .bq-login-languages{padding:3px;border:0;border-radius:12px}
+ .bq-login-languages button{min-width:37px;min-height:34px;font-size:10px;border-radius:9px}
+ .bq-login-main{min-height:calc(100dvh - 73px);padding:32px 22px 67px}
+ .bq-login-body{width:100%}
+ .bq-login-emblem{width:79px;height:79px;border-radius:22px;margin-bottom:25px}
+ .bq-login-emblem img{width:47px;height:43px}
+ .bq-login-body h1{font-size:clamp(30px,8vw,43px);margin-bottom:11px}
+ .bq-login-subtitle{font-size:14px;line-height:1.5;margin-bottom:33px}
+ .bq-login-actions{gap:13px}
+ .bq-login-telegram,.bq-login-phone-button{
+  min-height:61px;border-radius:17px;padding:11px 14px;gap:12px;font-size:13px;
  }
- .bq-login-body{max-width:420px}
- .bq-login-emblem{width:63px;height:63px;border-radius:20px;margin-bottom:25px}
- .bq-login-emblem img{width:39px;height:39px}
- .bq-login-body h1{font-size:clamp(34px,8vw,41px)}
- .bq-login-subtitle{font-size:14px;margin-bottom:29px}
- .bq-login-telegram,.bq-login-phone-button{min-height:61px;font-size:14px}
- .bq-login-privacy{font-size:11px}
+ .bq-login-telegram-icon{width:35px;height:35px;border-radius:10px}
+ .bq-login-telegram-icon svg{width:19px;height:19px}
+ .bq-login-phone-button>svg:first-child{width:23px;height:23px;margin-inline:4px 8px}
+ .bq-login-end-icon{width:19px;height:19px}
+ .bq-login-privacy{margin-top:26px;font-size:11px;gap:7px}
+ .bq-login-privacy svg{width:15px;height:15px}
+ .bq-phone-login::before{left:-55vw;bottom:-170px;width:150vw;height:260px}
+ .bq-phone-login::after{left:-55vw;bottom:-185px;width:150vw;height:259px}
+ .bq-login-form input{min-height:57px;font-size:17px}
+ .bq-login-submit{min-height:59px;font-size:14px;border-radius:15px}
 }
 @media(max-width:370px){
- .bq-login-header{padding-inline:16px}
- .bq-login-main{padding-inline:18px}
- .bq-login-body h1{font-size:33px}
- .bq-login-telegram,.bq-login-phone-button{font-size:13px}
+ .bq-login-header{padding:14px 15px}
+ .bq-login-brand img{width:126px}
+ .bq-login-languages button{min-width:32px}
+ .bq-login-main{padding-inline:16px}
+ .bq-login-body h1{font-size:30px}
+ .bq-login-telegram,.bq-login-phone-button{gap:8px;font-size:12px;padding-inline:11px}
+ .bq-login-phone-button>svg:first-child{margin-inline:2px 3px}
 }
 @media(prefers-reduced-motion:reduce){
- .bq-login-emblem,.bq-login-emblem img{transform:none}
+ .bq-login-telegram,.bq-login-phone-button,.bq-login-submit,.bq-login-languages button{transition:none}
+ .bq-login-telegram:hover,.bq-login-phone-button:hover{transform:none}
+ .bq-login-spin{animation:none}
 }
