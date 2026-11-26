@@ -233,6 +233,14 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
  const [drawerOpen,setDrawerOpen]=useState(false);
  const [mobileServicesOpen,setMobileServicesOpen]=useState(false);
  const [replayWelcome,setReplayWelcome]=useState(0);
+ useEffect(()=>{
+  if(preview||!adminId)return;
+  const url=new URL(window.location.href);
+  if(url.searchParams.get('guide')!=='1')return;
+  url.searchParams.delete('guide');
+  window.history.replaceState(window.history.state,'',url.pathname+url.search+url.hash);
+  setReplayWelcome(value=>value+1);
+ },[preview,adminId]);
  const [signingOut,setSigningOut]=useState(false);
  const [error,setError]=useState('');
  const [refreshing,startRefresh]=useTransition();
@@ -354,10 +362,8 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
     <button className="bq-console-close-menu" ref={closeMenuButtonRef} type="button" onClick={()=>{setDrawerOpen(false);menuButtonRef.current?.focus()}} aria-label={t('closeMenu')}><X size={19}/></button>
    </div>
    <div className="bq-console-sidebar-subbrand"><span className="bq-console-tiny-dot"/>{t('controlCenter')}</div>
-   {!preview&&<Link href="/admin/settings" className="bq-console-nav-link bq-console-quick-settings" onClick={()=>setDrawerOpen(false)}>
-    <Settings2 size={18} strokeWidth={1.75}/><span>{t('settings')}</span><ChevronRight size={15} aria-hidden="true"/>
-   </Link>}
-   <nav className="bq-console-nav" aria-label={t('manage')}>
+
+<nav className="bq-console-nav" aria-label={t('manage')}>
     <p className="bq-console-nav-caption">{t('workspace')}</p>
     {accessibleNav.map(({id,icon:Icon,key,href})=><Link key={id} href={preview?(id==='drivers'?'/admin/demo/drivers':id==='partners'?'/admin/demo/partners':id==='applications'?'/admin/demo/applications':id==='classifieds'?'/admin/demo/classifieds':id==='access'?'/admin/login':id==='categories'?'#bq-console-services':'/admin/demo'):href}
       className={'bq-console-nav-link'+(id==='overview'?' is-active':'')}
@@ -369,15 +375,7 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
 
    </nav>
    <div className="bq-console-sidebar-bottom">
-    <div className="bq-console-sidebar-security">
-     <ShieldCheck size={19} strokeWidth={1.65} aria-hidden="true"/>
-     <span>{preview?t('previewLabel'):t('liveLabel')}</span>
-    </div>
-    {!preview&&adminId&&<button type="button" className="bq-console-nav-link bq-console-security-link" onClick={()=>{setDrawerOpen(false);setReplayWelcome(x=>x+1)}}><Compass size={18} strokeWidth={1.75}/><span>{t('guide')}</span></button>}
 
-    {!preview&&<Link href="/admin/security" className="bq-console-nav-link bq-console-security-link" onClick={()=>setDrawerOpen(false)}>
-     <LockKeyhole size={18} strokeWidth={1.75}/><span>{t('accountSecurity')}</span>
-    </Link>}
     <div className="bq-console-profile">
      <span className="bq-console-avatar" aria-hidden="true"><Image src="/brand/bir-qadam-mark.svg" alt="" width={25} height={19} unoptimized/></span>
      <span className="bq-console-profile-detail"><strong>{roleLabel}</strong><small>{preview?t('previewLabel'):(adminName||'BIR QADAM / HQ')}</small></span>
