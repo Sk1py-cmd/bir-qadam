@@ -26,7 +26,11 @@ for(const role of ['customer','driver','courier','partner']){
  assert.ok(entry.includes(role),'Role entry point missing '+role);
 }
 assert.ok(link.includes('/phone-login?role='),'Staff links must preserve destination context');
-assert.ok(css.includes('@media(max-width:650px)')&&css.includes('@media(max-width:370px)'));
+assert.ok(css.includes('@media(max-width:850px)')&&css.includes('@media(max-width:600px)')&&css.includes('@media(max-width:370px)'),
+ 'Login must support tablet, phone and narrow phone widths');
+assert.ok(code.includes('/brand/bir-qadam-mark.svg'),'Center icon must reuse original protected project mark');
+assert.ok(!css.includes('url('),'Login must not depend on generated photo or third-party design assets');
+assert.ok(code.includes('bq-login-end-icon'),'Both login actions should have the approved direction indicator');
 assert.ok(css.includes('prefers-reduced-motion'));
 assert.ok(code.includes('/brand/bir-qadam-horizontal.svg'),'Use official project logo');
 console.log('PASS: no role picker or accordion, two clear login actions, preserved role-scoped security, UZ/RU/EN and mobile layouts.');
