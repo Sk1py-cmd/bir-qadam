@@ -245,6 +245,7 @@ export default function AdminDrivers({preview=false}:{preview?:boolean}){
    <nav className="bq-console-nav">
     <p className="bq-console-nav-caption">{t('workingSpace')}</p>
     <Link className="bq-console-nav-link" href={preview?'/admin/demo':'/admin'}><LayoutDashboard size={19}/>{t('overview')}</Link>
+    <Link className="bq-console-nav-link" href="/admin/orders"><PackageCheck size={19}/>{locale==='ru'?'Заказы':locale==='uz'?'Buyurtmalar':'Orders'}</Link>
     <Link className="bq-console-nav-link is-active" href={preview?'/admin/demo/drivers':'/admin/drivers'} aria-current="page"><CarFront size={19}/>{t('title')}</Link>
     <Link className="bq-console-nav-link" href={preview?'/admin/demo/partners':'/admin/partners'}><Handshake size={19}/>{t('partners')}</Link>
     <Link className="bq-console-nav-link" href={preview?'/admin/demo/applications':'/admin/applications'}><ClipboardList size={19}/>{t('applications')}</Link>
