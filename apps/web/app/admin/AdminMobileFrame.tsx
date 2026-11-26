@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {usePathname} from 'next/navigation';
 import {
- ClipboardList,Home,Handshake,CarFront,ShieldCheck,LockKeyhole,MoreHorizontal,ChevronRight,
+ ClipboardList,Home,Handshake,CarFront,PackageCheck,ShoppingBag,ShieldCheck,LockKeyhole,MoreHorizontal,ChevronRight,
  LogOut,X,Smartphone,Check,Monitor,Sun,Moon,Palette as PaletteIcon, Megaphone,Settings2,MapPinned,ArrowLeft
 } from 'lucide-react';
 import {useLanguage} from '../components/Language';
@@ -27,7 +27,7 @@ type InstallPrompt=Event & {
 const words={
  uz:{
   orders:'Buyurtmalar',home:'Bosh sahifa',partners:'Hamkorlar',applications:'Arizalar',drivers:'Haydovchilar',
-  access:'Ruxsatlar',more:'Boshqa',classifieds:'E’lonlar',super:'Bosh administrator',
+  categories:'Barcha yo‘nalishlar',access:'Ruxsatlar',more:'Boshqa',classifieds:'E’lonlar',super:'Bosh administrator',
   admin:'Administrator',menu:'BIR QADAM boshqaruvi',close:'Yopish',
   languages:'Til',appearance:'Ko‘rinish',colors:'Rang',light:'Yorug‘',dark:'Tungi',system:'Avto',
   logout:'Chiqish',logoutError:'Chiqish imkonsiz. Qayta urinib ko‘ring.',
@@ -37,7 +37,7 @@ const words={
  },
  ru:{
   orders:'Заказы',home:'Главная',partners:'Партнёры',applications:'Заявки',drivers:'Водители',
-  access:'Доступ',more:'Ещё',classifieds:'Объявления',super:'Главный администратор',
+  categories:'Все направления',access:'Доступ',more:'Ещё',classifieds:'Объявления',super:'Главный администратор',
   admin:'Администратор',menu:'Управление BIR QADAM',close:'Закрыть',
   languages:'Язык',appearance:'Оформление',colors:'Цвет',light:'Светлая',dark:'Тёмная',system:'Авто',
   logout:'Выйти',logoutError:'Не удалось выйти. Повторите попытку.',
@@ -47,7 +47,7 @@ const words={
  },
  en:{
   orders:'Orders',home:'Home',partners:'Partners',applications:'Requests',drivers:'Drivers',
-  access:'Access',more:'More',classifieds:'Classifieds',super:'Platform administrator',
+  categories:'All services',access:'Access',more:'More',classifieds:'Classifieds',super:'Platform administrator',
   admin:'Administrator',menu:'BIR QADAM control',close:'Close',
   languages:'Language',appearance:'Appearance',colors:'Color',light:'Light',dark:'Dark',system:'Auto',
   logout:'Sign out',logoutError:'Could not sign out. Please try again.',
@@ -163,12 +163,15 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
  // Driver workspace already renders its own desktop/mobile sidebar.
  // Do not nest a second frame navigation around it.
  const sectionPage=!isPublic&&pathname!=='/admin'&&!pathname.startsWith('/admin/drivers');
+ // Keep the same order and destinations as the overview and driver workspaces.
  const sideLinks=capabilities?[
   {href:'/admin',label:t.home,Icon:Home,show:true},
+  {href:'/admin/orders',label:t.orders,Icon:PackageCheck,show:capabilities.canManagePartners},
+  {href:'/admin/drivers',label:t.drivers,Icon:CarFront,show:capabilities.canManageDrivers},
   {href:'/admin/partners',label:t.partners,Icon:Handshake,show:capabilities.canManagePartners},
   {href:'/admin/applications',label:t.applications,Icon:ClipboardList,show:capabilities.canReviewApplications},
-  {href:'/admin/drivers',label:t.drivers,Icon:CarFront,show:capabilities.canManageDrivers},
   {href:'/admin/classifieds',label:t.classifieds,Icon:Megaphone,show:capabilities.canManageClassifieds},
+  {href:'/admin#bq-console-services',label:t.categories,Icon:ShoppingBag,show:true},
   {href:'/admin/access',label:t.access,Icon:ShieldCheck,show:capabilities.canManageAccess},
   {href:'/admin/settings',label:t.settings,Icon:Settings2,show:true}
  ].filter(item=>item.show):[];
@@ -176,7 +179,7 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
   <div className={'bq-admin-mobile-content'+(sectionPage&&capabilities?' has-section-sidebar':'')}>
    {sectionPage&&capabilities&&<aside className="bq-admin-desktop-sidebar" aria-label={t.menu}>
     <Link href="/admin" className="bq-admin-desktop-brand">
-     <Image src="/brand/bir-qadam-horizontal-inverse.svg" alt="BIR QADAM" width={164} height={28} unoptimized/>
+     <Image src="/brand/bir-qadam-horizontal-inverse.svg" alt="BIR QADAM" width={172} height={28} unoptimized/>
     </Link>
     <span className="bq-admin-desktop-caption"><ShieldCheck size={14}/>{capabilities.role==='super_admin'?t.super:t.admin}</span>
     <p className="bq-admin-desktop-heading">{t.workspace}</p>
