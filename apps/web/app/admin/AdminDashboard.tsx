@@ -371,7 +371,6 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
       <Icon size={19} strokeWidth={1.75} aria-hidden="true"/><span>{t(key)}</span>
       {id==='drivers'&&<ChevronRight size={15} className="bq-console-nav-chevron" aria-hidden="true"/>}
     </Link>)}
-    <p className="bq-console-nav-caption bq-console-nav-caption-second">{t('manage')}</p>
 
    </nav>
    <div className="bq-console-sidebar-bottom">
