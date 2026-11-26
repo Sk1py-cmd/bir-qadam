@@ -78,12 +78,24 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
   // flicker. Each protected page and API still validates the session itself.
   fetch('/api/admin/capabilities',{credentials:'same-origin',cache:'no-store',signal:controller.signal})
    .then(async response=>{
-    if(!response.ok)throw Error('Unauthorized');
+    // A definite 401/403 revokes menu access. Temporary connection errors
+    // should not make the sidebar disappear while changing pages.
+    if(response.status===401||response.status===403){
+     if(!controller.signal.aborted)setCapabilities(null);
+     return;
+    }
+    if(!response.ok)throw Error('Capability service temporarily unavailable');
     const result=await response.json();
-    if(result?.role!=='super_admin'&&result?.role!=='admin')throw Error('Invalid session');
+    if(result?.role!=='super_admin'&&result?.role!=='admin'){
+     if(!controller.signal.aborted)setCapabilities(null);
+     return;
+    }
     if(!controller.signal.aborted)setCapabilities(result as Capabilities);
    })
-   .catch(()=>{if(!controller.signal.aborted)setCapabilities(null);});
+   .catch(()=>{
+    // Keep last confirmed navigation on transport/5xx/JSON errors; every
+    // protected page and mutation independently checks authorization.
+   });
   return()=>controller.abort();
  },[pathname,isPublic]);
 
