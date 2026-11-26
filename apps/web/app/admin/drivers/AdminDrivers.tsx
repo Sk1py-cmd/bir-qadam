@@ -258,7 +258,6 @@ export default function AdminDrivers({preview=false}:{preview?:boolean}){
     </>}
    </nav>
    <div className="bq-console-sidebar-bottom">
-    <div className="bq-console-sidebar-security"><ShieldCheck size={19}/><span>{preview?t('demoLabel'):t('demo')}</span></div>
     <div className="bq-console-profile"><span className="bq-console-avatar">BQ</span><span className="bq-console-profile-detail"><strong>BIR QADAM</strong><small>{t('back')}</small></span></div>
    </div>
   </aside>
