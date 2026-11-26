@@ -191,7 +191,6 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
      </Link>)}
     </nav>
     <div className="bq-admin-desktop-footer">
-     <Link href="/admin/security" className="bq-admin-desktop-link"><LockKeyhole size={18}/><span>{t.security}</span></Link>
      <Link href="/admin" className="bq-admin-desktop-back"><ArrowLeft size={16}/>{t.home}</Link>
     </div>
    </aside>}
@@ -238,7 +237,6 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
      </nav>
      <div className="bq-admin-mobile-management bq-admin-mobile-account-links">
       <Link className="bq-admin-mobile-extra" href="/admin/settings" onClick={closeMenu}><Settings2 size={18}/>{t.settings}<ChevronRight size={16}/></Link>
-      <Link className="bq-admin-mobile-extra" href="/admin/security" onClick={closeMenu}><LockKeyhole size={18}/>{t.security}<ChevronRight size={16}/></Link>
       <Link className="bq-admin-mobile-extra" href="/" onClick={closeMenu}><Home size={18}/>{t.goToSite}<ChevronRight size={16}/></Link>
      </div>
      <details className="bq-admin-mobile-preferences">
