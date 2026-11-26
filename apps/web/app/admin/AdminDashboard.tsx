@@ -7,7 +7,7 @@ import Image from 'next/image';
 import {
  ArrowRight,ArrowUpRight,CarFront,ChevronLeft,ChevronRight,Compass,Handshake,
  LayoutDashboard,LockKeyhole,LogOut,MapPinned,Menu,PackageCheck,Settings2,
- RefreshCw,ShieldCheck,UsersRound,Wallet,X,ClipboardList,Megaphone,ShoppingBag,UtensilsCrossed,Scissors,Wrench,Truck,Hotel,Stethoscope,BusFront,CarFront as TaxiIcon
+ RefreshCw,ShieldCheck,UsersRound,Wallet,X,ClipboardList,Megaphone,ShoppingBag,UtensilsCrossed,Scissors,Wrench,Truck,Hotel,Stethoscope,BusFront,GraduationCap,BookOpen,House,Smartphone,BriefcaseMedical,CarFront as TaxiIcon
 } from 'lucide-react';
 import {useLanguage} from '../components/Language';
 import FirstVisitSlides from './FirstVisitSlides';
@@ -69,6 +69,11 @@ const textByLocale={
  catMedical:{ru:'Медицина',uz:'Tibbiyot',en:'Healthcare'},
  catAuto:{ru:'Автосервисы',uz:'Avtoservislar',en:'Auto services'},
  catTransport:{ru:'Транспорт',uz:'Transport',en:'Transport'},
+ catEducation:{ru:'Курсы и обучение',uz:'Kurslar va ta’lim',en:'Courses & education'},
+ catTutors:{ru:'Репетиторы и частные школы',uz:'Repetitorlar va xususiy maktablar',en:'Tutors & private schools'},
+ catRealEstate:{ru:'Недвижимость',uz:'Ko‘chmas mulk',en:'Real estate'},
+ catElectronics:{ru:'Электроника',uz:'Elektronika',en:'Electronics'},
+ catPharmacy:{ru:'Аптеки',uz:'Dorixonalar',en:'Pharmacies'},
  catClassifiedsDesc:{ru:'Товары, услуги и частные предложения',uz:'Tovarlar, xizmatlar va shaxsiy e’lonlar',en:'Goods, services and local listings'},
  catTaxiDesc:{ru:'Городские и междугородние поездки',uz:'Shahar va shaharlararo safarlar',en:'City and intercity rides'},
  catShopsDesc:{ru:'Продавцы и местные магазины',uz:'Sotuvchilar va mahalliy do‘konlar',en:'Local retailers and stores'},
@@ -80,6 +85,11 @@ const textByLocale={
  catMedicalDesc:{ru:'Врачи, клиники и аптеки',uz:'Shifokor, klinika va dorixonalar',en:'Doctors, clinics and pharmacies'},
  catAutoDesc:{ru:'Сервис, ремонт и уход за авто',uz:'Avto ta’mir va xizmatlar',en:'Car repair and maintenance'},
  catTransportDesc:{ru:'Маршруты, автобусы и междугородние услуги',uz:'Yo‘nalishlar, avtobuslar va shaharlararo xizmatlar',en:'Routes, buses and intercity services'},
+ catEducationDesc:{ru:'Курсы, обучение и учебные центры',uz:'Kurslar, ta’lim va o‘quv markazlari',en:'Courses and learning centers'},
+ catTutorsDesc:{ru:'Частные школы и индивидуальные занятия',uz:'Xususiy maktablar va individual darslar',en:'Private schools and individual lessons'},
+ catRealEstateDesc:{ru:'Квартиры, дома, аренда и продажа',uz:'Uy-joy, ijara va sotuv',en:'Homes, rentals and sales'},
+ catElectronicsDesc:{ru:'Техника, устройства и электроника',uz:'Texnika, qurilmalar va elektronika',en:'Devices and electronics'},
+ catPharmacyDesc:{ru:'Аптеки и товары для здоровья',uz:'Dorixonalar va salomatlik mahsulotlari',en:'Pharmacies and health products'},
  servicePlanned:{ru:'В разработке',uz:'Ishlab chiqilmoqda',en:'In development'},
  serviceAdmin:{ru:'Управление в панели',uz:'Panelda boshqarish',en:'Admin tools available'},
  noDriverAccount:{ru:'Водителей добавляет только администратор',uz:'Haydovchilarni faqat administrator qo‘shadi',en:'Only admins add drivers'},
@@ -191,7 +201,8 @@ const primary=[
  {id:'applications',icon:ClipboardList,key:'applications',href:'/admin/applications'},
  {id:'classifieds',icon:Megaphone,key:'classifieds',href:'/admin/classifieds'},
  {id:'access',icon:UsersRound,key:'team',href:'/admin/access'},
- {id:'categories',icon:ShoppingBag,key:'categories',href:'#bq-console-services'}
+ {id:'categories',icon:ShoppingBag,key:'categories',href:'#bq-console-services'},
+ {id:'settings',icon:Settings2,key:'settings',href:'/admin/settings'}
 ] as const;
 const heroShowcase=[
  {id:'taxi',icon:CarFront,title:'showcaseTaxi',desc:'showcaseTaxiDesc',status:'showcaseDriverStatus',icons:[CarFront,MapPinned,UsersRound]},
@@ -209,7 +220,12 @@ const ecosystem=[
  {id:'hotels',icon:Hotel,key:'catHotels',desc:'catHotelsDesc'},
  {id:'medical',icon:Stethoscope,key:'catMedical',desc:'catMedicalDesc'},
  {id:'auto',icon:CarFront,key:'catAuto',desc:'catAutoDesc'},
- {id:'transport',icon:BusFront,key:'catTransport',desc:'catTransportDesc'}
+ {id:'transport',icon:BusFront,key:'catTransport',desc:'catTransportDesc'},
+ {id:'education',icon:GraduationCap,key:'catEducation',desc:'catEducationDesc'},
+ {id:'tutors',icon:BookOpen,key:'catTutors',desc:'catTutorsDesc'},
+ {id:'realestate',icon:House,key:'catRealEstate',desc:'catRealEstateDesc'},
+ {id:'electronics',icon:Smartphone,key:'catElectronics',desc:'catElectronicsDesc'},
+ {id:'pharmacy',icon:BriefcaseMedical,key:'catPharmacy',desc:'catPharmacyDesc'}
 ] as const;
 export default function AdminDashboard({preview=false,adminName,adminId,adminRole='super_admin',stats,recentDrivers=[],updatedAt,managedRegions=[],reviewRegions=[],managedTerritories=[],reviewTerritories=[]}:Props){
  const {locale}=useLanguage();
