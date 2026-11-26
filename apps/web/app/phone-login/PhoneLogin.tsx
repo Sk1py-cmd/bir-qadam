@@ -3,79 +3,103 @@
 import {useState,type FormEvent} from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import {ArrowLeft,CheckCircle2,LockKeyhole,RefreshCw,ShieldCheck,Smartphone,Send} from 'lucide-react';
+import {ArrowRight,ChevronLeft,LoaderCircle,LockKeyhole,Phone,Send,ShieldCheck} from 'lucide-react';
 import {useLanguage} from '../components/Language';
 import type {PhoneRole} from '../lib/phone-otp';
 import './phone-login.css';
 
-const tr={
- ru:{
-  heading:'Вход по телефону',subtitle:'Один подтверждённый номер для безопасного доступа к BIR QADAM.',
-  customer:'Клиент',driver:'Водитель',courier:'Курьер',partner:'Партнёр',
-  number:'Номер телефона',code:'Код из SMS',send:'Получить код',check:'Подтвердить и войти',
-  again:'Изменить номер',sending:'Отправляем…',checking:'Проверяем…',
-  sent:'Если номер имеет доступ к этой роли, на него придёт код подтверждения.',
-  notReady:'SMS-вход готовится к запуску. Пока провайдер не подключён, вход по коду отключён.',
-  incorrect:'Неправильный или просроченный код.',limited:'Слишком много попыток. Повторите позднее.',
-  forbidden:'Для этой роли требуется одобрение администратора.',
-  error:'Не получилось войти. Проверьте подключение и повторите.',
-  privacy:'Код подтверждения нужен только для входа. Никому его не сообщайте.',
-  telegram:'Продолжить через Telegram',telegramHint:'Бесплатно. Telegram попросит разрешение подтвердить номер телефона.',orSms:'Или используйте SMS-код',
-  telegramUnavailable:'Вход через Telegram пока не подключён. Можно использовать SMS.',telegramFailed:'Не удалось подтвердить вход через Telegram. Попробуйте ещё раз.',
-  telegramPhone:'Разрешите Telegram передать подтверждённый номер +998 или выберите SMS.',telegramIneligible:'Этот номер пока не допущен для выбранной роли.',
-  back:'Вернуться',hint:'Формат: +998 90 123 45 67',service:'BIR QADAM / ДОСТУП'
- },
+const languages=['uz','ru','en'] as const;
+const copy={
  uz:{
-  heading:'Telefon orqali kirish',subtitle:'BIR QADAM tizimiga xavfsiz kirish uchun tasdiqlangan telefon raqamingizdan foydalaning.',
-  customer:'Mijoz',driver:'Haydovchi',courier:'Kuryer',partner:'Hamkor',
-  number:'Telefon raqami',code:'SMS kodi',send:'Kod olish',check:'Tasdiqlash va kirish',
+  heading:'Xush kelibsiz!',subtitle:'BIR QADAM bilan hammasi yaqinroq.',
+  telegram:'Telegram orqali kirish',sms:'Telefon raqami orqali kirish',
+  phoneHeading:'Telefon raqamingiz',phoneSubtitle:'Tasdiqlash uchun SMS kod yuboramiz.',
+  codeHeading:'SMS kodni kiriting',codeSubtitle:'Telefoningizga yuborilgan bir martalik kodni kiriting.',
+  phone:'Telefon raqami',code:'Tasdiqlash kodi',send:'Kod olish',check:'Kirish',
   again:'Raqamni o‘zgartirish',sending:'Yuborilmoqda…',checking:'Tekshirilmoqda…',
-  sent:'Ushbu rol uchun ruxsat bo‘lsa, raqamingizga tasdiqlash kodi yuboriladi.',
-  notReady:'SMS orqali kirish ishga tayyorlanmoqda. Provayder ulanmaguncha kod bilan kirish yopiq.',
-  incorrect:'Kod noto‘g‘ri yoki muddati tugagan.',limited:'Juda ko‘p urinish. Keyinroq qayta urinib ko‘ring.',
-  forbidden:'Bu rol uchun administrator tasdig‘i kerak.',
-  error:'Kirish amalga oshmadi. Ulanishni tekshirib qayta urinib ko‘ring.',
-  privacy:'SMS kod faqat kirish uchun. Uni hech kimga bermang.',
-  telegram:'Telegram orqali davom etish',telegramHint:'Bepul. Telegram tasdiqlangan telefon raqamingizni ulashishga ruxsat so‘raydi.',orSms:'Yoki SMS kodidan foydalaning',
-  telegramUnavailable:'Telegram orqali kirish hali ulanmagan. SMS orqali kirishingiz mumkin.',telegramFailed:'Telegram orqali kirish tasdiqlanmadi. Qayta urinib ko‘ring.',
-  telegramPhone:'Telegramda tasdiqlangan +998 raqamingizga ruxsat bering yoki SMS tanlang.',telegramIneligible:'Bu raqam tanlangan rol uchun hali tasdiqlanmagan.',
-  back:'Orqaga',hint:'Format: +998 90 123 45 67',service:'BIR QADAM / KIRISH'
+  sent:'Agar bu raqamga kirishga ruxsat bo‘lsa, kod yuboriladi.',
+  notReady:'SMS xizmati hali ulanmagan. Keyinroq urinib ko‘ring.',
+  incorrect:'Kod noto‘g‘ri yoki muddati tugagan.',limited:'Juda ko‘p urinish. Keyinroq urinib ko‘ring.',
+  forbidden:'Bu hisobga kirish uchun tasdiq talab etiladi.',
+  error:'Kirish amalga oshmadi. Qayta urinib ko‘ring.',
+  telegramUnavailable:'Telegram orqali kirish hozircha ulanmagan.',
+  telegramFailed:'Telegram orqali kirib bo‘lmadi. Qayta urinib ko‘ring.',
+  telegramPhone:'Telegramda tasdiqlangan +998 raqamingizni ulashing yoki SMS tanlang.',
+  telegramIneligible:'Bu raqam uchun hali ruxsat berilmagan.',
+  back:'Orqaga',backHome:'Bosh sahifa',
+  privacy:'Tez va xavfsiz kirish.'
+ },
+ ru:{
+  heading:'Добро пожаловать!',subtitle:'С BIR QADAM всё нужное ближе.',
+  telegram:'Продолжить через Telegram',sms:'Войти по номеру телефона',
+  phoneHeading:'Ваш номер телефона',phoneSubtitle:'Отправим SMS-код для подтверждения.',
+  codeHeading:'Введите код',codeSubtitle:'Укажите одноразовый код из SMS.',
+  phone:'Номер телефона',code:'Код подтверждения',send:'Получить код',check:'Войти',
+  again:'Изменить номер',sending:'Отправляем…',checking:'Проверяем…',
+  sent:'Если для номера разрешён вход, на него придёт код.',
+  notReady:'SMS пока не подключено. Попробуйте позже.',
+  incorrect:'Неправильный или просроченный код.',limited:'Слишком много попыток. Попробуйте позже.',
+  forbidden:'Этот аккаунт ещё требует подтверждения.',
+  error:'Не получилось войти. Попробуйте ещё раз.',
+  telegramUnavailable:'Вход через Telegram пока не подключён.',
+  telegramFailed:'Не удалось войти через Telegram. Попробуйте ещё раз.',
+  telegramPhone:'Разрешите Telegram передать подтверждённый номер +998 или выберите SMS.',
+  telegramIneligible:'Для этого номера доступ пока не подтверждён.',
+  back:'Назад',backHome:'На главную',
+  privacy:'Быстрый и безопасный вход.'
  },
  en:{
-  heading:'Sign in by phone',subtitle:'Use a verified phone number to access your BIR QADAM workspace.',
-  customer:'Customer',driver:'Driver',courier:'Courier',partner:'Partner',
-  number:'Phone number',code:'SMS code',send:'Get code',check:'Verify and sign in',
+  heading:'Welcome!',subtitle:'Everything you need, one step closer.',
+  telegram:'Continue with Telegram',sms:'Sign in with your phone',
+  phoneHeading:'Your phone number',phoneSubtitle:'We’ll text you a code to verify your number.',
+  codeHeading:'Enter your code',codeSubtitle:'Enter the one-time SMS code.',
+  phone:'Phone number',code:'Verification code',send:'Get code',check:'Sign in',
   again:'Change number',sending:'Sending…',checking:'Checking…',
-  sent:'If this number is approved for the role, you will receive a verification code.',
-  notReady:'SMS login is being prepared. Verification stays disabled until a provider is connected.',
-  incorrect:'Incorrect or expired code.',limited:'Too many attempts. Try again later.',
-  forbidden:'This role requires administrator approval.',
-  error:'Could not sign in. Check your connection and retry.',
-  privacy:'Verification codes are only for signing in. Never share your code.',
-  telegram:'Continue with Telegram',telegramHint:'Free. Telegram will ask permission to share your verified phone number.',orSms:'Or use an SMS code',
-  telegramUnavailable:'Telegram sign-in is not configured yet. You can use SMS.',telegramFailed:'Telegram could not verify the login. Please try again.',
-  telegramPhone:'Allow Telegram to share your verified +998 number, or choose SMS.',telegramIneligible:'This phone number is not yet approved for the selected role.',
-  back:'Back',hint:'Format: +998 90 123 45 67',service:'BIR QADAM / ACCESS'
+  sent:'If this number has access, a code will be sent.',
+  notReady:'SMS sign-in is not connected yet. Please try later.',
+  incorrect:'Incorrect or expired code.',limited:'Too many attempts. Please try later.',
+  forbidden:'This account still requires approval.',
+  error:'Could not sign in. Please try again.',
+  telegramUnavailable:'Telegram sign-in is not connected yet.',
+  telegramFailed:'Could not sign in with Telegram. Please try again.',
+  telegramPhone:'Allow Telegram to share your verified +998 number, or use SMS.',
+  telegramIneligible:'Access for this phone number has not been approved.',
+  back:'Back',backHome:'Home',
+  privacy:'Simple and secure sign-in.'
  }
 } as const;
 
 export default function PhoneLogin({role,telegramError}:{role:PhoneRole;telegramError?:string}){
- const {locale}=useLanguage(),t=tr[locale];
+ const {locale,setLocale}=useLanguage(),t=copy[locale];
+ const [view,setView]=useState<'methods'|'phone'|'code'>('methods');
  const [phone,setPhone]=useState('+998');
  const [code,setCode]=useState('');
- const [stage,setStage]=useState<'phone'|'code'>('phone');
  const [busy,setBusy]=useState(false);
- const [notice,setNotice]=useState('');
+ const [message,setMessage]=useState('');
  const [error,setError]=useState('');
  const [disabled,setDisabled]=useState(false);
- const landing=role==='partner'?'/partner':role==='courier'?'/courier':role==='driver'?'/taxi/driver':'/profile';
- const normalized=phone.replace(/\s|\(|\)|-/g,'');
+ // Role comes from the page that opened sign-in, never from an extra user choice.
+ // The server independently verifies approved role and account ownership.
+ const next=role==='partner'?'/partner':role==='courier'?'/courier':role==='driver'?'/taxi/driver':'/profile';
+ const normalized=phone.replace(/[\s()-]/g,'');
  const validPhone=/^\+998[0-9]{9}$/.test(normalized);
+ const telegramMessage=telegramError?(
+  telegramError==='unavailable'?t.telegramUnavailable:
+  telegramError==='phone'?t.telegramPhone:
+  telegramError==='ineligible'?t.telegramIneligible:t.telegramFailed
+ ):null;
+
+ const back=()=>{
+  setError('');setMessage('');
+  if(view==='code'){setView('phone');setCode('');}
+  else setView('methods');
+ };
+
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
-  if(busy||disabled||!validPhone||(stage==='code'&&!/^[0-9]{4,10}$/.test(code)))return;
+  if(busy||disabled||!validPhone||(view==='code'&&!/^[0-9]{4,10}$/.test(code)))return;
   setBusy(true);setError('');
-  const checking=stage==='code';
+  const checking=view==='code';
   try{
    const response=await fetch('/api/auth/phone/'+(checking?'check':'send'),{
     method:'POST',credentials:'same-origin',
@@ -87,59 +111,77 @@ export default function PhoneLogin({role,telegramError}:{role:PhoneRole;telegram
     if(response.status===503&&data.error==='phone_login_not_configured'){
      setDisabled(true);setError(t.notReady);
     }else setError(response.status===429?t.limited:response.status===403?t.forbidden:
-      response.status===401?t.incorrect:t.error);
+     response.status===401?t.incorrect:t.error);
     return;
    }
-   if(checking){window.location.assign(data.next||landing);return;}
-   setNotice(t.sent);setStage('code');
+   if(checking){window.location.assign(data.next||next);return;}
+   setMessage(t.sent);setView('code');
   }catch{setError(t.error);}finally{setBusy(false);}
  }
+
  return <main className="bq-phone-login">
-  <div className="bq-phone-login-top">
-   <Link href="/" aria-label="BIR QADAM"><Image src="/brand/bir-qadam-horizontal.svg" alt="BIR QADAM" width={156} height={30}/></Link>
-   <Link href={landing} className="bq-phone-login-back"><ArrowLeft size={16}/>{t.back}</Link>
-  </div>
-  <section className="bq-phone-login-card" aria-labelledby="phone-auth-title">
-   <span className="bq-phone-login-overline"><ShieldCheck size={16}/>{t.service}</span>
-   <div className="bq-phone-login-symbol"><Smartphone size={29}/></div>
-   <h1 id="phone-auth-title">{t.heading}</h1>
-   <p className="bq-phone-login-subtitle">{t.subtitle}</p>
-   <div className="bq-phone-login-role"><CheckCircle2 size={16}/>{t[role]}</div>
-   <div className="bq-phone-login-telegram">
-    <Link href={'/api/auth/telegram/start?role='+encodeURIComponent(role)}
-     className="bq-phone-login-telegram-button"><Send size={19}/>{t.telegram}</Link>
-    <p>{t.telegramHint}</p>
-    {telegramError&&<p className="bq-phone-login-error" role="alert">{
-      telegramError==='unavailable'?t.telegramUnavailable:
-      telegramError==='phone'?t.telegramPhone:
-      telegramError==='ineligible'?t.telegramIneligible:t.telegramFailed
-    }</p>}
+  <header className="bq-login-header">
+   <Link href="/" className="bq-login-brand" aria-label="BIR QADAM">
+    <Image src="/brand/bir-qadam-horizontal.svg" alt="BIR QADAM" width={149} height={31} priority/>
+   </Link>
+   <div className="bq-login-languages" role="group" aria-label="Til / Язык / Language">
+    {languages.map(lang=><button key={lang} type="button" className={locale===lang?'current':''}
+     aria-pressed={locale===lang} onClick={()=>setLocale(lang)}>{lang.toUpperCase()}</button>)}
    </div>
-   <div className="bq-phone-login-divider"><span>{t.orSms}</span></div>
-   <form onSubmit={event=>void submit(event)}>
-    <label htmlFor="bq-phone">{t.number}</label>
-    <input id="bq-phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" value={phone}
-      onChange={event=>{if(stage==='phone')setPhone(event.target.value)}} disabled={busy||stage==='code'}
-      placeholder="+998 90 123 45 67" maxLength={22} required/>
-    {stage==='phone'&&<p className="bq-phone-login-hint">{t.hint}</p>}
-    {stage==='code'&&<>
-     <label htmlFor="bq-phone-code">{t.code}</label>
-     <input id="bq-phone-code" name="code" type="text" inputMode="numeric" autoComplete="one-time-code"
-      pattern="[0-9]{4,10}" minLength={4} maxLength={10} value={code} onChange={event=>setCode(event.target.value)}
-      disabled={busy} required/>
-     <button type="button" className="bq-phone-login-secondary" onClick={()=>{
-      setStage('phone');setCode('');setNotice('');setError('');
-     }}>{t.again}</button>
+  </header>
+
+  <section className="bq-login-main" aria-labelledby="bq-login-heading">
+   <div className="bq-login-body">
+    {view==='methods'?<>
+     <div className="bq-login-emblem" aria-hidden="true"><Image src="/brand/bir-qadam-mark.svg" alt="" width={48} height={48}/></div>
+     <h1 id="bq-login-heading">{t.heading}</h1>
+     <p className="bq-login-subtitle">{t.subtitle}</p>
+     <div className="bq-login-actions">
+      <Link className="bq-login-telegram" href={'/api/auth/telegram/start?role='+encodeURIComponent(role)}>
+       <span className="bq-login-telegram-icon"><Send size={18} strokeWidth={2.3} aria-hidden="true"/></span>
+       <span>{t.telegram}</span>
+       <ArrowRight size={19} className="bq-login-end-icon" aria-hidden="true"/>
+      </Link>
+      <button className="bq-login-phone-button" type="button" onClick={()=>{
+       setView('phone');setError('');setMessage('');
+      }}>
+       <Phone size={18} strokeWidth={1.9} aria-hidden="true"/>
+       <span>{t.sms}</span>
+       <ArrowRight size={19} className="bq-login-end-icon" aria-hidden="true"/>
+      </button>
+     </div>
+     {telegramMessage&&<p className="bq-login-error" role="alert">{telegramMessage}</p>}
+    </>:<>
+     <button className="bq-login-back" type="button" onClick={back}>
+      <ChevronLeft size={19} aria-hidden="true"/>{t.back}
+     </button>
+     <h1 id="bq-login-heading">{view==='phone'?t.phoneHeading:t.codeHeading}</h1>
+     <p className="bq-login-subtitle">{view==='phone'?t.phoneSubtitle:t.codeSubtitle}</p>
+     <form className="bq-login-form" onSubmit={event=>void submit(event)}>
+      <label htmlFor="bq-login-input">{view==='phone'?t.phone:t.code}</label>
+      {view==='phone'?
+       <input id="bq-login-input" type="tel" inputMode="tel" name="phone"
+        autoComplete="tel" placeholder="+998 90 123 45 67" required maxLength={22}
+        value={phone} onChange={event=>setPhone(event.target.value)} disabled={busy}/>:
+       <input id="bq-login-input" type="text" inputMode="numeric" name="code"
+        autoComplete="one-time-code" placeholder="••••••" required
+        pattern="[0-9]{4,10}" minLength={4} maxLength={10}
+        value={code} onChange={event=>setCode(event.target.value)} disabled={busy}/>}
+      {message&&<p className="bq-login-message" role="status">{message}</p>}
+      {error&&<p className="bq-login-error" role="alert">{error}</p>}
+      <button className="bq-login-submit" type="submit" disabled={busy||disabled||!validPhone||
+        (view==='code'&&!/^[0-9]{4,10}$/.test(code))}>
+       {busy?<LoaderCircle className="bq-login-spin" size={18} aria-hidden="true"/>:
+        <LockKeyhole size={18} aria-hidden="true"/>}
+       {busy?(view==='code'?t.checking:t.sending):view==='code'?t.check:t.send}
+       {!busy&&<ArrowRight size={18} className="bq-login-end-icon" aria-hidden="true"/>}
+      </button>
+      {view==='code'&&<button className="bq-login-change-number" type="button"
+       onClick={()=>{setView('phone');setCode('');setError('');setMessage('');}}>{t.again}</button>}
+     </form>
     </>}
-    {notice&&<p className="bq-phone-login-notice" role="status">{notice}</p>}
-    {error&&<p className="bq-phone-login-error" role="alert">{error}</p>}
-    <button className="bq-phone-login-primary" type="submit"
-      disabled={busy||disabled||!validPhone||(stage==='code'&&!/^[0-9]{4,10}$/.test(code))}>
-     {busy?<RefreshCw size={18} className="bq-phone-spin"/>:<LockKeyhole size={18}/>}
-     {busy?(stage==='code'?t.checking:t.sending):stage==='code'?t.check:t.send}
-    </button>
-   </form>
-   <p className="bq-phone-login-security"><ShieldCheck size={16}/>{t.privacy}</p>
+    <p className="bq-login-privacy"><ShieldCheck size={15} strokeWidth={1.7} aria-hidden="true"/>{t.privacy}</p>
+   </div>
   </section>
  </main>;
 }
