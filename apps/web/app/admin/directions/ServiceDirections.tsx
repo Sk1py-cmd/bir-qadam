@@ -3,7 +3,7 @@ import Link from 'next/link';
 import {useMemo,useState} from 'react';
 import {CarFront,Megaphone,ShoppingBag,UtensilsCrossed,Scissors,Wrench,Truck,Hotel,Stethoscope,BusFront,GraduationCap,BookOpen,House,Smartphone,BriefcaseMedical,ArrowUpRight,Search,Layers3} from 'lucide-react';
 import {useLanguage} from '../../components/Language';
-import type {CategoryCount} from './page';
+export type CategoryCount={count:number|null;unit:'partners'|'drivers'|'classifieds'};
 import './directions.css';
 
 const categories:{id:string;icon:typeof CarFront;n:readonly string[];href?:string;live:boolean}[]=[
@@ -23,7 +23,7 @@ const categories:{id:string;icon:typeof CarFront;n:readonly string[];href?:strin
  {id:'realestate',icon:House,n:['Недвижимость','Ko‘chmas mulk','Real estate'] ,live:false},
  {id:'electronics',icon:Smartphone,n:['Электроника','Elektronika','Electronics'] ,live:false},
  {id:'pharmacy',icon:BriefcaseMedical,n:['Аптеки','Dorixonalar','Pharmacies'] ,live:false},
-] as const;
+];
 
 const word={
  ru:{title:'Все направления',subtitle:'Единый каталог услуг BIR QADAM. Управление доступно только там, где уже реализованы инструменты.',search:'Найти направление',all:'Все',managed:'С управлением',catalog:'Каталог',enabled:'Есть инструменты управления',planned:'Управление ещё не подключено',manage:'Перейти к управлению',unavailable:'Счётчик не подключён',partners:'партнёров',drivers:'водителей',classifieds:'объявлений',total:'направлений',count:'Записей'},
