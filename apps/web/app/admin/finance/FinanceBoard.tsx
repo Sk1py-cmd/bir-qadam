@@ -16,7 +16,7 @@ export default function FinanceBoard({rows}:{rows:FinanceRow[]|null}){
  const nf=new Intl.NumberFormat(locale);const money=(s:string|null)=>{try{return nf.format(BigInt(s??'0'))}catch{return '—'}};
  const totals=useMemo(()=>{
   if(!rows)return null;
-  const sum=(field:'commission_uzs'|'platform_share_uzs'|'regional_share_uzs')=>rows.reduce((n,r)=>n+BigInt(r[field]??'0'),0n);
+  const sum=(field:'commission_uzs'|'platform_share_uzs'|'regional_share_uzs')=>rows.reduce((n,r)=>n+BigInt(r[field]??'0'),BigInt(0));
   return {commission:sum('commission_uzs'),platform:sum('platform_share_uzs'),regional:sum('regional_share_uzs'),settled:rows.filter(r=>r.settled_at).length};
  },[rows]);
  const filtered=useMemo(()=>rows?.filter(r=>[r.id,r.partner].some(s=>s.toLowerCase().includes(q.trim().toLowerCase())))??[],[rows,q]);
