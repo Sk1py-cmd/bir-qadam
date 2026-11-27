@@ -6,7 +6,7 @@ import {useLanguage} from '../../components/Language';
 import type {CategoryCount} from './page';
 import './directions.css';
 
-const categories=[
+const categories:{id:string;icon:typeof CarFront;n:readonly string[];href?:string;live:boolean}[]=[
  {id:'taxi',icon:CarFront,n:['Такси и водители','Taksi va haydovchilar','Taxi & drivers'],href:'/admin/drivers',live:true},
  {id:'classifieds',icon:Megaphone,n:['Объявления','E’lonlar','Classifieds'],href:'/admin/classifieds',live:true},
  {id:'shops',icon:ShoppingBag,n:['Магазины','Do‘konlar','Shops'],href:'/admin/partners',live:true},
@@ -63,7 +63,7 @@ export default function ServiceDirections({counts}:{counts:Record<string,Categor
      <p>{item.live?t.enabled:t.planned}</p>
      <div className="bq-directions-card-footer">
       <div className="bq-directions-figure"><strong>{datum?.count??'—'}</strong><small>{datum?.count!=null?t[datum.unit]:t.unavailable}</small></div>
-      {item.live&&<Link href={item.href} className="bq-directions-open" aria-label={t.manage+' '+item.n[index]}><ArrowUpRight size={19}/></Link>}
+      {item.live&&item.href&&<Link href={item.href} className="bq-directions-open" aria-label={t.manage+' '+item.n[index]}><ArrowUpRight size={19}/></Link>}
      </div>
     </article>;
    })}
