@@ -172,7 +172,7 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
   {href:'/admin/partners',label:t.partners,Icon:Handshake,show:capabilities.canManagePartners},
   {href:'/admin/applications',label:t.applications,Icon:ClipboardList,show:capabilities.canReviewApplications},
   {href:'/admin/classifieds',label:t.classifieds,Icon:Megaphone,show:capabilities.canManageClassifieds},
-  {href:'/admin#bq-console-services',label:t.categories,Icon:ShoppingBag,show:true},
+  {href:'/admin/directions',label:t.categories,Icon:ShoppingBag,show:true},
   {href:'/admin/access',label:t.access,Icon:ShieldCheck,show:capabilities.canManageAccess},
   {href:'/admin/settings',label:t.settings,Icon:Settings2,show:true}
  ].filter(item=>item.show):[];
