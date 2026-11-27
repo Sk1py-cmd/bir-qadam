@@ -1,15 +1,103 @@
 'use client';
+import {useCallback,useEffect,useState,type FormEvent} from 'react';
 import Link from 'next/link';
-import {ArrowLeft,RotateCcw,ShieldAlert} from 'lucide-react';
+import {ArrowLeft,RotateCcw,Search,Plus,ClipboardList,CheckCircle2,XCircle,Clock3,AlertTriangle,ChevronRight} from 'lucide-react';
 import {useLanguage} from '../../components/Language';
 import '../finance/finance.css';
-const text={
- ru:{title:'Заявки на возврат',desc:'Отдельный раздел возвратов. Функция приёма и обработки запросов пока не подключена к серверу.',status:'Модуль ещё не подключён',note:'В этой версии нельзя просматривать заявки, одобрять возвраты или отправлять деньги. Это не означает, что запросов нет.',back:'К финансам'},
- uz:{title:'Pul qaytarish so‘rovlari',desc:'Pul qaytarish so‘rovlari uchun alohida bo‘lim. Qabul qilish va ko‘rib chiqish xizmati hali serverga ulanmagan.',status:'Modul hali ulanmagan',note:'Hozircha arizalarni ko‘rish, tasdiqlash yoki pul o‘tkazish imkoni yo‘q. Bu arizalar mavjud emas degani emas.',back:'Moliyaga qaytish'},
- en:{title:'Refund requests',desc:'A dedicated area for refund requests. Backend intake and processing are not connected yet.',status:'Module not connected',note:'Requests cannot be viewed, approved or paid out in this version. This does not mean there are no requests.',back:'Back to finances'}
+import './refunds.css';
+
+type Refund={id:string;orderId:string;partner:string;amountUzs:string;reason:string;status:'pending'|'in_review'|'approved'|'rejected';reviewNote:string|null;createdAt:string;reviewedAt:string|null};
+type Status='all'|'pending'|'in_review'|'approved'|'rejected';
+const words={
+ ru:{title:'Заявки на возврат',intro:'Рассмотрение обращений по заказам. Одобрение не переводит деньги.',back:'К финансам',create:'Создать заявку',order:'ID заказа',amount:'Сумма возврата (UZS)',reason:'Причина возврата',save:'Создать',cancel:'Отмена',search:'Поиск по заказу, заявке или партнёру',all:'Все',pending:'Новые',in_review:'На рассмотрении',approved:'Одобрены',rejected:'Отклонены',empty:'Заявок пока нет',noMatch:'Ничего не найдено',unavailable:'Не удалось загрузить заявки. Проверьте подключение тестовой базы.',refresh:'Обновить',details:'Рассмотрение заявки',note:'Комментарий администратора',review:'Начать рассмотрение',approve:'Одобрить',reject:'Отклонить',close:'Закрыть',orderLabel:'Заказ',sum:'Сумма',created:'Дата',partner:'Партнёр',notice:'Одобрение — только административное решение. Денежный возврат не выполняется.',error:'Не удалось выполнить действие.',saved:'Изменение сохранено',needNote:'Для решения нужен комментарий не короче 3 символов.',loading:'Загрузка...',limit:'Показаны последние 100 заявок.'},
+ uz:{title:'Pul qaytarish so‘rovlari',intro:'Buyurtmalar bo‘yicha murojaatlarni ko‘rib chiqish. Tasdiqlash pul o‘tkazmaydi.',back:'Moliyaga qaytish',create:'So‘rov yaratish',order:'Buyurtma ID',amount:'Qaytarish summasi (UZS)',reason:'Qaytarish sababi',save:'Yaratish',cancel:'Bekor qilish',search:'Buyurtma, ariza yoki hamkor bo‘yicha qidirish',all:'Barchasi',pending:'Yangi',in_review:'Ko‘rib chiqilmoqda',approved:'Tasdiqlangan',rejected:'Rad etilgan',empty:'Hozircha so‘rovlar yo‘q',noMatch:'Hech narsa topilmadi',unavailable:'So‘rovlarni yuklab bo‘lmadi. Test bazasini tekshiring.',refresh:'Yangilash',details:'So‘rovni ko‘rib chiqish',note:'Administrator izohi',review:'Ko‘rib chiqishni boshlash',approve:'Tasdiqlash',reject:'Rad etish',close:'Yopish',orderLabel:'Buyurtma',sum:'Summa',created:'Sana',partner:'Hamkor',notice:'Tasdiqlash faqat administrator qarori. Pul o‘tkazilmaydi.',error:'Amal bajarilmadi.',saved:'O‘zgarish saqlandi',needNote:'Qaror uchun kamida 3 belgili izoh kerak.',loading:'Yuklanmoqda...',limit:'Oxirgi 100 ta so‘rov ko‘rsatiladi.'},
+ en:{title:'Refund requests',intro:'Review order refund cases. Approval does not transfer funds.',back:'Back to finances',create:'New request',order:'Order ID',amount:'Refund amount (UZS)',reason:'Reason',save:'Create request',cancel:'Cancel',search:'Search order, case or partner',all:'All',pending:'New',in_review:'In review',approved:'Approved',rejected:'Rejected',empty:'No refund requests yet',noMatch:'No matches',unavailable:'Unable to load refund cases. Check the QA database.',refresh:'Refresh',details:'Review request',note:'Administrator note',review:'Start review',approve:'Approve',reject:'Reject',close:'Close',orderLabel:'Order',sum:'Amount',created:'Created',partner:'Partner',notice:'Approval is an administrative decision only. No money is transferred.',error:'Action failed.',saved:'Saved',needNote:'Decision requires a note of at least 3 characters.',loading:'Loading...',limit:'Showing up to 100 most recent cases.'}
 } as const;
+const filters=['all','pending','in_review','approved','rejected'] as const;
 export default function RefundsInfo(){
- const {locale}=useLanguage();const t=text[locale];
- return <main className="bq-finance"><div className="bq-finance-heading"><div><span className="bq-finance-kicker">BIR QADAM / ADMIN</span><h1>{t.title}</h1><p>{t.desc}</p></div><Link className="bq-finance-refund-link" href="/admin/finance"><ArrowLeft size={17}/>{t.back}</Link></div>
- <section className="bq-finance-panel"><div className="bq-finance-empty"><RotateCcw size={29}/><strong>{t.status}</strong><p style={{maxWidth:480,lineHeight:1.7,margin:0,fontWeight:400}}>{t.note}</p></div></section></main>;
+ const {locale}=useLanguage();const t=words[locale];
+ const [rows,setRows]=useState<Refund[]|null>(null);
+ const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
+ const [error,setError]=useState(''),[notice,setNotice]=useState('');
+ const [filter,setFilter]=useState<Status>('all'),[search,setSearch]=useState('');
+ const [selected,setSelected]=useState<Refund|null>(null),[note,setNote]=useState('');
+ const [creating,setCreating]=useState(false);
+ const [orderId,setOrderId]=useState(''),[amount,setAmount]=useState(''),[reason,setReason]=useState('');
+ const number=new Intl.NumberFormat(locale);
+ const date=new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tashkent'});
+ const load=useCallback(async()=>{
+  setLoading(true);setError('');
+  try{
+   const qs=new URLSearchParams({status:filter,q:search.trim()});
+   const res=await fetch('/api/admin/refunds?'+qs,{cache:'no-store',credentials:'same-origin'});
+   if(!res.ok)throw Error('Unable to load');
+   const json=await res.json() as {data:Refund[]};
+   setRows(json.data);
+  }catch{setRows(null);setError(t.unavailable)}
+  finally{setLoading(false)}
+ },[filter,search,t.unavailable]);
+ useEffect(()=>{void load()},[load]);
+ async function create(event:FormEvent){
+  event.preventDefault();if(busy)return;setBusy(true);setError('');setNotice('');
+  try{
+   const res=await fetch('/api/admin/refunds',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-BQ-Admin':'1'},body:JSON.stringify({orderId:orderId.trim(),amountUzs:amount.trim(),reason:reason.trim()})});
+   if(!res.ok){const d=await res.json().catch(()=>null);throw Error(d?.error||t.error)}
+   setCreating(false);setOrderId('');setAmount('');setReason('');setNotice(t.saved);await load();
+  }catch(e){setError(e instanceof Error?e.message:t.error)}finally{setBusy(false)}
+ }
+ async function decide(status:'in_review'|'approved'|'rejected'){
+  if(!selected||busy)return;
+  if(status!=='in_review'&&note.trim().length<3){setError(t.needNote);return}
+  setBusy(true);setError('');setNotice('');
+  try{
+   const res=await fetch('/api/admin/refunds/'+encodeURIComponent(selected.id),{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json','X-BQ-Admin':'1'},body:JSON.stringify({status,note:note.trim()})});
+   if(!res.ok){const d=await res.json().catch(()=>null);throw Error(d?.error||t.error)}
+   setSelected(null);setNote('');setNotice(t.saved);await load();
+  }catch(e){setError(e instanceof Error?e.message:t.error)}finally{setBusy(false)}
+ }
+ const money=(value:string)=>{try{return number.format(BigInt(value))}catch{return '—'}};
+ return <main className="bq-finance bq-refunds">
+  <div className="bq-finance-heading"><div><span className="bq-finance-kicker">BIR QADAM / ADMIN</span><h1>{t.title}</h1><p>{t.intro}</p></div>
+   <div className="bq-refunds-head-actions"><Link className="bq-finance-refund-link" href="/admin/finance"><ArrowLeft size={17}/>{t.back}</Link>
+    <button className="bq-refunds-primary" onClick={()=>{setCreating(v=>!v);setError('')}} type="button"><Plus size={17}/>{t.create}</button></div>
+  </div>
+  <div className="bq-refunds-stats">
+   {(['pending','in_review','approved','rejected'] as const).map((status,i)=>{
+    const Icon=[Clock3,ClipboardList,CheckCircle2,XCircle][i];
+    return <div className="bq-finance-stat" key={status}><span><Icon size={19}/></span><strong>{rows?number.format(rows.filter(r=>r.status===status).length):'—'}</strong><small>{t[status]}</small></div>
+   })}
+  </div>
+  {creating&&<form className="bq-refunds-create" onSubmit={create}>
+   <h2>{t.create}</h2><div className="bq-refunds-fields">
+    <label>{t.order}<input required type="text" minLength={36} maxLength={36} value={orderId} onChange={e=>setOrderId(e.target.value)} placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"/></label>
+    <label>{t.amount}<input required inputMode="numeric" pattern="[1-9][0-9]*" value={amount} onChange={e=>setAmount(e.target.value)}/></label>
+    <label className="bq-refunds-wide">{t.reason}<textarea required minLength={10} maxLength={1000} rows={3} value={reason} onChange={e=>setReason(e.target.value)}/></label>
+   </div><div className="bq-refunds-head-actions"><button type="button" onClick={()=>setCreating(false)}>{t.cancel}</button><button type="submit" className="bq-refunds-primary" disabled={busy}>{t.save}</button></div>
+  </form>}
+  <section className="bq-finance-panel">
+   <div className="bq-refunds-toolbar"><label className="bq-finance-search"><Search size={18}/><input aria-label={t.search} placeholder={t.search} value={search} onChange={e=>setSearch(e.target.value)}/></label>
+    <div className="bq-refunds-filters" role="group" aria-label={t.title}>{filters.map(status=><button className={filter===status?'is-active':''} aria-pressed={filter===status} key={status} onClick={()=>setFilter(status)} type="button">{t[status]}</button>)}</div>
+    <button type="button" className="bq-refunds-reload" onClick={()=>void load()} aria-label={t.refresh}><RotateCcw size={17}/></button>
+   </div>
+   {(loading||rows===null||rows.length===0)?<div className="bq-finance-empty" role={error?'alert':undefined}>{error?<AlertTriangle size={28}/>:<ClipboardList size={29}/>}<strong>{error|| (loading?t.loading:filter!=='all'||search?t.noMatch:t.empty)}</strong></div>:
+   <div className="bq-finance-scroll"><table><thead><tr><th>{t.partner}</th><th>{t.sum}</th><th>{t.created}</th><th>{t.details}</th></tr></thead><tbody>
+    {rows.map(r=><tr key={r.id}><td><strong>{r.partner}</strong><small>{t.orderLabel}: {r.orderId.slice(0,8)}</small></td><td>{money(r.amountUzs)} UZS</td><td>{date.format(new Date(r.createdAt))}</td><td><button className="bq-refunds-select" type="button" onClick={()=>{setSelected(r);setNote(r.reviewNote??'');setError('')}}><span className={'bq-refunds-pill is-'+r.status}>{t[r.status]}</span><ChevronRight size={16}/></button></td></tr>)}
+   </tbody></table></div>}
+   <footer>{t.limit}</footer>
+  </section>
+  {notice&&<p className="bq-refunds-notice" role="status">{notice}</p>}
+  {error&&rows!==null&&<p className="bq-refunds-error" role="alert">{error}</p>}
+  {selected&&<div className="bq-refunds-overlay" role="presentation" onClick={()=>setSelected(null)}>
+   <section className="bq-refunds-modal" role="dialog" aria-modal="true" aria-label={t.details} onClick={e=>e.stopPropagation()}>
+    <div className="bq-refunds-modal-top"><h2>{t.details}</h2><button type="button" onClick={()=>setSelected(null)}>{t.close}</button></div>
+    <p><strong>{t.partner}:</strong> {selected.partner}</p><p><strong>{t.orderLabel}:</strong> {selected.orderId}</p><p><strong>{t.sum}:</strong> {money(selected.amountUzs)} UZS</p>
+    <p>{selected.reason}</p><p className="bq-refunds-warning">{t.notice}</p>
+    {['pending','in_review'].includes(selected.status)&&<><label className="bq-refunds-modal-note">{t.note}<textarea rows={4} maxLength={2000} value={note} onChange={e=>setNote(e.target.value)}/></label>
+    <div className="bq-refunds-head-actions">{selected.status==='pending'?<button className="bq-refunds-primary" disabled={busy} type="button" onClick={()=>void decide('in_review')}>{t.review}</button>:<>
+     <button type="button" disabled={busy||note.trim().length<3} onClick={()=>void decide('rejected')}>{t.reject}</button>
+     <button className="bq-refunds-primary" type="button" disabled={busy||note.trim().length<3} onClick={()=>void decide('approved')}>{t.approve}</button>
+    </>}</div></>}
+   </section>
+  </div>}
+ </main>;
 }
