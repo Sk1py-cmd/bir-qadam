@@ -2,11 +2,10 @@ import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {CarFront, Megaphone, ShoppingBag, UtensilsCrossed, Scissors, Wrench, Truck, Hotel, Stethoscope, BusFront, GraduationCap, BookOpen, House, Smartphone, BriefcaseMedical, ArrowUpRight, Layers3} from 'lucide-react';
 import {adminFromCookies,pool} from '../../lib/admin-server';
-import ServiceDirections from './ServiceDirections';
+import ServiceDirections,{type CategoryCount} from './ServiceDirections';
 
 export const dynamic='force-dynamic';
 
-export type CategoryCount={count:number|null;unit:'partners'|'drivers'|'classifieds'};
 export default async function DirectionsPage(){
  const admin=await adminFromCookies().catch(()=>null);
  if(!admin)redirect('/admin/login');
