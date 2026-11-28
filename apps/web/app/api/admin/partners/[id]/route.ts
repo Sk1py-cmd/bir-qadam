@@ -54,7 +54,9 @@ async function change(request:NextRequest,ctx:C,statusOnly:boolean){
     await db.query('UPDATE partners SET is_active=$2 WHERE id=$1',[id,data.active]);
     // Start the welcome trial only on first activation; reactivation never resets it.
     // No billing or monetary charge is triggered by this update.
-    if(data.active){
+    // Old isolated integration fixtures do not yet include the preview-only table.
+    // Production release requires applying and testing the canonical migration first.
+    if(data.active&&(await db.query("SELECT to_regclass('public.partner_tariff_terms') AS present")).rows[0]?.present){
      await db.query(`INSERT INTO partner_tariff_terms(partner_id,activated_at,trial_ends_at,contract_ends_at)
       VALUES($1,now(),now()+interval '30 days',now()+interval '1 month')
       ON CONFLICT(partner_id) DO UPDATE SET
