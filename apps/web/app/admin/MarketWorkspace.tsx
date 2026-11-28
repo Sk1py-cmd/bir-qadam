@@ -8,6 +8,7 @@ import {UZ_REGIONS,UZ_PLACES,placeLabel,regionLabel} from '../lib/uzbekistan-loc
 import './admin-market.css';
 import PartnerOffers from './PartnerOffers';
 import PartnerMedia from './PartnerMedia';
+import PartnerOnboardingTerms,{initialTerms,type OnboardingTerms} from './PartnerOnboardingTerms';
 import AdminAdMedia from './AdminAdMedia';
 import MediaPicker from '../components/MediaPicker';
 
@@ -174,6 +175,8 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
  const [formOpen,setFormOpen]=useState(false);
  const [editing,setEditing]=useState<string|null>(null);
  const [partner,setPartner]=useState<PForm>(initialPartner);
+ const [isSuperAdmin,setIsSuperAdmin]=useState(false);
+ const [onboardingTerms,setOnboardingTerms]=useState<OnboardingTerms>(initialTerms);
  const [customLocality,setCustomLocality]=useState(false);
  const [placeQuery,setPlaceQuery]=useState('');
  const [ad,setAd]=useState<AForm>(initialAd);
@@ -199,6 +202,13 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
   partner.city.trim().length>=2&&partner.city.trim().length<=100:
   Boolean(selectedKnownPlace);
  const base='/api/admin/'+kind;
+ useEffect(()=>{
+  if(preview||!isPartner)return;
+  const ac=new AbortController();
+  fetch('/api/admin/capabilities',{credentials:'same-origin',cache:'no-store',signal:ac.signal})
+   .then(r=>r.ok?r.json():null).then(data=>setIsSuperAdmin(data?.role==='super_admin')).catch(()=>{});
+  return()=>ac.abort();
+ },[preview,isPartner]);
  const load=useCallback(async()=>{
   if(preview)return;
   const response=await fetch(base,{cache:'no-store',credentials:'same-origin'});
@@ -241,10 +251,11 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
  const close=()=>{if(!busy){setFormOpen(false);setEditing(null);setError('')}};
  useEffect(()=>{
   if(!preview&&new URLSearchParams(window.location.search).get('create')==='1'){
-   setPartner({...initialPartner});setAd({...initialAd});setEditing(null);setError('');setFormOpen(true);
+   setPartner({...initialPartner});setOnboardingTerms({...initialTerms});setAd({...initialAd});setEditing(null);setError('');setFormOpen(true);
   }
  },[preview]);
  const startNew=()=>{
+  setOnboardingTerms({...initialTerms});
   setPartner({...initialPartner});setAd({...initialAd});setAdPhotos([]);setPartnerLogo([]);setPartnerCover([]);setPartnerGallery([]);setCustomLocality(false);setPlaceQuery('');
   setEditing(null);setError('');setFormOpen(true);
  };
@@ -285,7 +296,15 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
     (partner.publicPhone!==''&&!validPhone(partner.publicPhone))||
     !validPhoto(partner.photoUrl)||!validPhoto(partner.websiteUrl)||
     (partner.telegramUrl!==''&&!/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\/?$/.test(partner.telegramUrl))){setError('invalid');return}
-   payload=partner;
+   if(!editing&&isSuperAdmin){
+    const x=onboardingTerms;
+    if(!Number.isInteger(x.trialDays)||x.trialDays<0||x.trialDays>90||
+       !Number.isInteger(x.commissionBps)||x.commissionBps<0||x.commissionBps>10000||
+       !Number.isInteger(x.contractMonths)||x.contractMonths<1||x.contractMonths>60||
+       !/^(0|[1-9][0-9]{0,13})$/.test(x.monthlyFeeUzs)||
+       !/^(0|[1-9][0-9]{0,13})$/.test(x.connectionFeeUzs)){setError('invalid');return}
+    payload={...partner,onboardingTariff:x};
+   }else payload=partner;
   }else{
    const price=safeNumber(ad.price);
    if(ad.title.trim().length<5||ad.description.trim().length<10||ad.city.trim().length<2||!validPhone(ad.phone)||(price!==null&&(!Number.isSafeInteger(price)||price<0))){setError('invalid');return}
@@ -425,9 +444,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
     <div className="bq-market-sheet-head"><h2 id="bq-market-form-title">{t(isPartner?(editing?'edit':'addPartner'):(editing?'editAd':'addAd'))}</h2><button type="button" onClick={close} aria-label={t('cancel')} disabled={busy}><X size={19}/></button></div>
     <form onSubmit={submit} className="bq-market-form">
      {isPartner?<>
-      <p className="bq-market-form-hint" style={{padding:'12px 16px',borderRadius:12,background:'var(--surface,#f4f5ef)',margin:'0 0 14px'}}>
-       {locale==='ru'?'После добавления партнёра настройте процент, срок и бесплатные 30 дней в его карточке через «Тариф и срок». Отсчёт начинается после активации.':locale==='uz'?'Hamkor qo‘shilgach, kartasidagi «Tarif va muddat» orqali foiz, muddat va 30 bepul kunni belgilang. Muddat faollashtirishdan boshlanadi.':'After adding a partner, set commission, term and 30 free days via Rate & term in their card. The trial starts on activation.'}
-      </p>
+      {!editing&&!isSuperAdmin&&<p className="bq-market-form-hint">{locale==='ru'?'Коммерческие условия задаёт главный администратор.':locale==='uz'?'Tijorat shartlarini bosh administrator belgilaydi.':'Super Admin sets the commercial terms.'}</p>}
       <fieldset className="bq-market-form-section">
        <legend><span>01</span>{t('businessInfo')}</legend>
        <div className="bq-market-form-grid">
@@ -533,6 +550,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
         </div>
        </div>
       </fieldset>
+      {!editing&&isSuperAdmin&&<PartnerOnboardingTerms locale={locale} terms={onboardingTerms} onChange={setOnboardingTerms}/>}
      </>:
 
       <>
