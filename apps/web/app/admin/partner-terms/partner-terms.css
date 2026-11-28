@@ -35,3 +35,10 @@
 .bq-terms-stat span{font-size:12px;color:var(--ui-muted,#68746a);font-weight:650}
 @media(max-width:950px){.bq-terms-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.bq-terms-stats{gap:8px}.bq-terms-stat{padding:12px}.bq-terms-stat strong{font-size:23px}}
+
+
+.bq-terms-quiet{display:flex;align-items:center;gap:9px;font-size:12px;margin:20px 0;color:var(--ui-muted,#68746a)}
+.bq-terms-current-status{font-size:12px;padding:11px 13px;background:color-mix(in srgb,var(--accent,#c8f219) 12%,var(--card,#fff));border-radius:10px;line-height:1.5}
+.bq-terms-renewal{margin-top:26px;padding-top:22px;border-top:1px solid var(--border,#dce2d7)}
+.bq-terms-renewal h3{font-size:17px;margin:0}
+.bq-terms-renewal .bq-terms-fields{margin:18px 0}
