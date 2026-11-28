@@ -425,6 +425,9 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
     <div className="bq-market-sheet-head"><h2 id="bq-market-form-title">{t(isPartner?(editing?'edit':'addPartner'):(editing?'editAd':'addAd'))}</h2><button type="button" onClick={close} aria-label={t('cancel')} disabled={busy}><X size={19}/></button></div>
     <form onSubmit={submit} className="bq-market-form">
      {isPartner?<>
+      <p className="bq-market-form-hint" style={{padding:'12px 16px',borderRadius:12,background:'var(--surface,#f4f5ef)',margin:'0 0 14px'}}>
+       {locale==='ru'?'После добавления партнёра настройте процент, срок и бесплатные 30 дней в его карточке через «Тариф и срок». Отсчёт начинается после активации.':locale==='uz'?'Hamkor qo‘shilgach, kartasidagi «Tarif va muddat» orqali foiz, muddat va 30 bepul kunni belgilang. Muddat faollashtirishdan boshlanadi.':'After adding a partner, set commission, term and 30 free days via Rate & term in their card. The trial starts on activation.'}
+      </p>
       <fieldset className="bq-market-form-section">
        <legend><span>01</span>{t('businessInfo')}</legend>
        <div className="bq-market-form-grid">
