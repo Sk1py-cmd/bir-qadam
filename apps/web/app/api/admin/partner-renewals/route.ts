@@ -36,3 +36,20 @@ export async function POST(request:NextRequest){
   finally{db.release();}
  }catch{return fail(503,'Renewal service unavailable');}
 }
+
+export async function GET(request:NextRequest){
+ try{
+  const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
+  if(!admin)return fail(401,'Unauthorized');
+  const result=await pool().query(`SELECT n.id::text,n.partner_id::text AS "partnerId",
+      n.commission_bps AS "commissionBps",n.monthly_fee_uzs::text AS "monthlyFeeUzs",
+      n.connection_fee_uzs::text AS "connectionFeeUzs",n.contract_months AS "contractMonths",
+      n.status,n.created_at AS "createdAt",n.responded_at AS "respondedAt"
+    FROM partner_tariff_renewal_proposals n JOIN partners p ON p.id=n.partner_id
+    WHERE ($1::boolean OR EXISTS(SELECT 1 FROM admin_territory_assignments g
+      WHERE g.admin_id=$2 AND g.revoked_at IS NULL AND g.can_manage_partners=true
+      AND g.region_code=p.region_code AND (g.district_code IS NULL OR g.district_code=p.district_code)))
+    ORDER BY n.created_at DESC LIMIT 300`,[admin.role==='super_admin',admin.id]);
+  return NextResponse.json({data:result.rows},{headers});
+ }catch{return fail(503,'Renewal service unavailable');}
+}
