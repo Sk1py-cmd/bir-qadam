@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {usePathname,useRouter} from 'next/navigation';
 import {
- ClipboardList,Home,Handshake,CarFront,PackageCheck,ShoppingBag,Wallet,CalendarDays,RotateCcw,ShieldCheck,LockKeyhole,MoreHorizontal,ChevronRight,
+ ClipboardList,Home,Handshake,CarFront,PackageCheck,ShoppingBag,Wallet,CalendarDays,Bell,RotateCcw,ShieldCheck,LockKeyhole,MoreHorizontal,ChevronRight,
  LogOut,X,Smartphone,Check,Monitor,Sun,Moon,Palette as PaletteIcon, Megaphone,Settings2,MapPinned,ArrowLeft,RefreshCw
 } from 'lucide-react';
 import {useLanguage} from '../components/Language';
@@ -65,6 +65,7 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
  const t=words[locale];
  const isPublic=pathname==='/admin/login'||pathname.startsWith('/admin/demo');
  const [capabilities,setCapabilities]=useState<Capabilities|null>(null);
+ const [expiringCount,setExpiringCount]=useState(0);
  const [menu,setMenu]=useState(false);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState(false);
@@ -164,6 +165,15 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
  // Driver workspace already renders its own desktop/mobile sidebar.
  // Do not nest a second frame navigation around it.
  const sectionPage=!isPublic;
+ useEffect(()=>{
+  if(isPublic||!capabilities?.canManagePartners){setExpiringCount(0);return}
+  const controller=new AbortController();
+  fetch('/api/admin/partner-terms',{cache:'no-store',credentials:'same-origin',signal:controller.signal})
+   .then(r=>{if(!r.ok)throw Error('unavailable');return r.json() as Promise<{data:{trialEndsAt:string|null}[]}>})
+   .then(data=>setExpiringCount(data.data.filter(x=>x.trialEndsAt&&new Date(x.trialEndsAt).getTime()-Date.now()<=7*86400000).length))
+   .catch(()=>{});
+  return ()=>controller.abort();
+ },[pathname,isPublic,capabilities?.canManagePartners]);
  // Keep the same order and destinations as the overview and driver workspaces.
  const sideLinks=capabilities?[
   {href:'/admin',label:t.home,Icon:Home,show:true},
@@ -200,6 +210,7 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
     {sectionPage&&capabilities&&<header className="bq-admin-unified-topbar">
      <div className="bq-admin-unified-location"><span>BIR QADAM</span><ChevronRight size={15}/><strong>{sideLinks.find(link=>link.href===pathname)?.label??t.home}</strong></div>
      <div className="bq-admin-unified-actions">
+      {capabilities.canManagePartners&&<Link className="bq-admin-unified-icon" href="/admin/partner-terms" aria-label={t.terms} title={t.terms}><Bell size={18}/>{expiringCount>0&&<span style={{fontSize:11,fontWeight:800}}>{expiringCount}</span>}</Link>}
       <Link className="bq-admin-unified-icon" href="/admin/settings" aria-label={t.settings}><Settings2 size={18}/></Link>
       <button className="bq-admin-unified-icon" type="button" onClick={()=>router.refresh()} aria-label={t.refresh}><RefreshCw size={18}/></button>
       <button className="bq-admin-unified-exit" type="button" disabled={busy} onClick={logout}><LogOut size={17}/>{t.logout}</button>
