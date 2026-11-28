@@ -52,6 +52,20 @@ async function change(request:NextRequest,ctx:C,statusOnly:boolean){
    if(statusOnly){
     const data=partnerStatus.parse(parsed.data);
     await db.query('UPDATE partners SET is_active=$2 WHERE id=$1',[id,data.active]);
+    // Start the welcome trial only on first activation; reactivation never resets it.
+    // No billing or monetary charge is triggered by this update.
+    if(data.active){
+     await db.query(`INSERT INTO partner_tariff_terms(partner_id,activated_at,trial_ends_at,contract_ends_at)
+      VALUES($1,now(),now()+interval '30 days',now()+interval '1 month')
+      ON CONFLICT(partner_id) DO UPDATE SET
+       activated_at=COALESCE(partner_tariff_terms.activated_at,now()),
+       trial_ends_at=CASE WHEN partner_tariff_terms.activated_at IS NULL
+          THEN now()+partner_tariff_terms.trial_days*interval '1 day'
+          ELSE partner_tariff_terms.trial_ends_at END,
+       contract_ends_at=CASE WHEN partner_tariff_terms.activated_at IS NULL
+          THEN now()+partner_tariff_terms.contract_months*interval '1 month'
+          ELSE partner_tariff_terms.contract_ends_at END`,[id]);
+    }
     action=data.active?'approved':'suspended';
    }else{
     const x=partnerData.parse(parsed.data);
