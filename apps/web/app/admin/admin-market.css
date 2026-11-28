@@ -318,3 +318,18 @@
  .bq-market-form-grid{gap:17px 20px}
  .bq-market-ad-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+
+/* Compact tariff choice: accessible native radios visually hidden, cards are the hit area. */
+.bq-market-form .bq-market-onboarding-plan{min-width:0;margin:0;padding:0;border:0}
+.bq-market-onboarding-plan legend{font-size:12px;font-weight:780;margin:0 0 10px;color:var(--mk-text)}
+.bq-market-onboarding-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bq-market-form .bq-market-onboarding-option{position:relative;min-width:0;min-height:78px;display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--mk-border);border-radius:14px;background:var(--mk-card);cursor:pointer;transition:background .15s,border-color .15s;line-height:1.3}
+.bq-market-form .bq-market-onboarding-option[data-selected="true"]{border-color:var(--accent-strong);background:color-mix(in srgb,var(--accent) 13%,var(--mk-card))}
+.bq-market-form .bq-market-onboarding-option>input[type="radio"]{position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:0;opacity:0;pointer-events:none}
+.bq-market-form .bq-market-onboarding-option:focus-within{outline:2px solid var(--accent-strong);outline-offset:2px}
+.bq-market-onboarding-symbol{display:grid;place-items:center;flex:none;width:38px;height:38px;background:var(--mk-bg);border:1px solid var(--mk-border);border-radius:11px}
+.bq-market-onboarding-name{font-size:13px;font-weight:750;min-width:0;overflow-wrap:anywhere}
+.bq-market-onboarding-check{margin-left:auto;flex:none;color:var(--accent-strong)}
+@media(max-width:510px){.bq-market-onboarding-options{grid-template-columns:1fr}.bq-market-form .bq-market-onboarding-option{min-height:62px;padding:11px}}
+@media(prefers-reduced-motion:reduce){.bq-market-form .bq-market-onboarding-option{transition:none}}
