@@ -1,5 +1,6 @@
 'use client';
 import type {Dispatch,SetStateAction} from 'react';
+import {CalendarDays,Wallet,Check} from 'lucide-react';
 export type OnboardingTerms={trialDays:number;commissionBps:number;monthlyFeeUzs:string;connectionFeeUzs:string;contractMonths:number};
 export const initialTerms:OnboardingTerms={trialDays:30,commissionBps:0,monthlyFeeUzs:'0',connectionFeeUzs:'0',contractMonths:12};
 type Locale='uz'|'ru'|'en';
@@ -15,10 +16,22 @@ export default function PartnerOnboardingTerms({locale,terms,onChange}:{locale:L
   <legend><span>05</span>{t.title}</legend>
   <p className="bq-market-form-hint">{t.intro}</p>
   <div className="bq-market-form-grid">
-   <fieldset className="bq-market-full" style={{display:'flex',gap:18,flexWrap:'wrap',padding:14,border:'1px solid var(--border,#ddd)',borderRadius:12}}>
+   <fieldset className="bq-market-full bq-market-onboarding-plan">
     <legend>{t.mode}</legend>
-    <label style={{display:'flex',alignItems:'center',gap:6}}><input name="bq-onboarding-mode" type="radio" checked={!paid} onChange={()=>set('trialDays',30)}/>{t.free}</label>
-    <label style={{display:'flex',alignItems:'center',gap:6}}><input name="bq-onboarding-mode" type="radio" checked={paid} onChange={()=>set('trialDays',0)}/>{t.paid}</label>
+    <div className="bq-market-onboarding-options">
+     <label className="bq-market-onboarding-option" data-selected={!paid}>
+      <input name="bq-onboarding-mode" type="radio" checked={!paid} onChange={()=>set('trialDays',30)}/>
+      <span className="bq-market-onboarding-symbol"><CalendarDays size={19}/></span>
+      <span className="bq-market-onboarding-name">{t.free}</span>
+      {!paid&&<Check className="bq-market-onboarding-check" size={17}/>}
+     </label>
+     <label className="bq-market-onboarding-option" data-selected={paid}>
+      <input name="bq-onboarding-mode" type="radio" checked={paid} onChange={()=>set('trialDays',0)}/>
+      <span className="bq-market-onboarding-symbol"><Wallet size={19}/></span>
+      <span className="bq-market-onboarding-name">{t.paid}</span>
+      {paid&&<Check className="bq-market-onboarding-check" size={17}/>}
+     </label>
+    </div>
    </fieldset>
    {!paid&&<label>{t.days}<input type="number" min={1} max={90} required value={terms.trialDays} onChange={e=>set('trialDays',Number(e.target.value))}/></label>}
    <label>{t.commission}<input type="number" min={0} max={100} step={0.01} required value={terms.commissionBps/100} onChange={e=>set('commissionBps',Math.round(Number(e.target.value)*100))}/></label>
