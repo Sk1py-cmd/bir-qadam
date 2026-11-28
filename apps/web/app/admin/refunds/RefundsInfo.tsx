@@ -46,7 +46,7 @@ export default function RefundsInfo(){
   let active=true;
   setEligible(null);setEligibleError('');setFormError('');
   fetch('/api/admin/refunds/eligible-orders',{credentials:'same-origin',cache:'no-store'})
-   .then(async response=>{if(!response.ok)throw Error('Unavailable');return response.json() as Promise<{data:EligibleOrder[]>})
+   .then(async response=>{if(!response.ok)throw new Error('Unavailable');return (await response.json()) as {data:EligibleOrder[]};})
    .then(data=>{if(active)setEligible(data.data)})
    .catch(()=>{if(active)setEligibleError(t.ordersUnavailable)});
   return ()=>{active=false};
