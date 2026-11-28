@@ -403,7 +403,7 @@ export default function MarketWorkspace({kind,preview=false}:{kind:Kind;preview?
        </div>
        <div className="bq-market-row-actions">
         <span className={'bq-market-status is-'+status}>{label(status)}</span>
-        {isPartner?<><button type="button" disabled={busy} onClick={()=>setSelectedMedia(row as Partner)}>{t('media')}</button>
+        {isPartner?<><Link href={'/admin/partner-terms?partner='+encodeURIComponent(row.id)}>{locale==='ru'?'Тариф и срок':locale==='uz'?'Tarif va muddat':'Rate & term'}</Link><button type="button" disabled={busy} onClick={()=>setSelectedMedia(row as Partner)}>{t('media')}</button>
          <button type="button" disabled={busy} onClick={()=>setSelectedOffers(row as Partner)}>{t('offers')}</button>
          <button type="button" disabled={busy} onClick={()=>startEdit(row as Partner)}>{t('edit')}</button>
          <button type="button" disabled={busy} onClick={()=>change(row.id,!(row as Partner).active)}>{(row as Partner).active?t('suspend'):t('approve')}</button></>:
