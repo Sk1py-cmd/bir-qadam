@@ -9,7 +9,11 @@ type Renewal={id:string;partnerId:string;commissionBps:number;monthlyFeeUzs:stri
 const monthUz=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
 const dateLabel=(value:string,locale:'ru'|'uz'|'en')=>{
  const d=new Date(value);
- if(locale==='uz')return d.getUTCDate()+'-'+monthUz[d.getUTCMonth()]+' '+d.getUTCFullYear();
+ if(locale==='uz'){
+  const parts=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'numeric',year:'numeric',timeZone:'Asia/Tashkent'}).formatToParts(d);
+  const v=(type:string)=>Number(parts.find(x=>x.type===type)?.value||0);
+  return v('day')+'-'+monthUz[v('month')-1]+' '+v('year');
+ }
  return new Intl.DateTimeFormat(locale==='ru'?'ru-RU':'en-US',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Tashkent'}).format(d);
 };
 const dict={
