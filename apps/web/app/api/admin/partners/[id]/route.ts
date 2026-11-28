@@ -58,7 +58,9 @@ async function change(request:NextRequest,ctx:C,statusOnly:boolean){
     // Production release requires applying and testing the canonical migration first.
     if(data.active&&(await db.query("SELECT to_regclass('public.partner_tariff_terms') AS present")).rows[0]?.present){
      await db.query(`INSERT INTO partner_tariff_terms(partner_id,activated_at,trial_ends_at,contract_ends_at)
-      VALUES($1,now(),now()+interval '30 days',now()+interval '1 month')
+      SELECT $1,now(),now()+COALESCE(t.trial_days,30)*interval '1 day',
+       now()+COALESCE(t.contract_months,1)*interval '1 month'
+      FROM (SELECT 1) seed LEFT JOIN partner_tariff_terms t ON t.partner_id=$1
       ON CONFLICT(partner_id) DO UPDATE SET
        activated_at=COALESCE(partner_tariff_terms.activated_at,now()),
        trial_ends_at=CASE WHEN partner_tariff_terms.activated_at IS NULL
