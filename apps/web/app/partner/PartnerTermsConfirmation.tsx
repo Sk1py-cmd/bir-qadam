@@ -24,7 +24,7 @@ export default function PartnerTermsConfirmation({partnerId,locale}:{partnerId:s
    const r=await fetch('/api/partner/terms',{method:'POST',credentials:'same-origin',
     headers:{'Content-Type':'application/json','x-bq-partner':'1'},body:JSON.stringify({partnerId,accept:true})});
    if(!r.ok)throw Error('confirm');
-   setItem({...item,consentConfirmedAt:new Date().toISOString()});
+   setItem(current=>current?{...current,consentConfirmedAt:new Date().toISOString()}:current);
   }catch{setError(t.error)}finally{setBusy(false)}
  }
  return <section className="bq-terms-partner-consent" style={{border:'1px solid var(--border,#dedede)',borderRadius:14,padding:14,marginTop:14,display:'grid',gap:9}}>
