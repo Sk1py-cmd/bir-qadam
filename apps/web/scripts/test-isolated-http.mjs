@@ -56,6 +56,10 @@ async function main(){
   await db.exec(sql);
  }
  console.log('PASS: '+names.length+' canonical schema migrations in disposable HTTP database.');
+ // Apply preview-only terms tables to this disposable database, never production.
+ for(const extra of ['034_partner_tariff_terms_preview.sql','035_partner_tariff_consent_preview.sql','036_partner_renewals_preview.sql'])
+  await db.exec(await readFile(join(sqlDir,extra),'utf8'));
+
  const salt=randomBytes(16),password=randomBytes(24).toString('hex');
  const digest='scrypt-v1:'+salt.toString('hex')+':'+scryptSync(password,salt,64).toString('hex');
  const {rows:[superAdmin]}=await db.query(
@@ -153,6 +157,40 @@ async function main(){
   const pop=await createStaff(ownerCookie,'qa_pop_admin','UZB006D001');
   const neighbor=await createStaff(ownerCookie,'qa_neighbor_admin','UZB006D002');
   const reviewer=await createStaff(ownerCookie,'qa_review_only','UZB006D001',{canManagePartners:false});
+  // Full HTTP onboarding checks against disposable PGlite.
+  const termsBase={kind:'hotel',category:'other',storeCategories:[],regionCode:'UZB006',
+   districtCode:'UZB006D001',city:'Namangan',address:'',description:'Disposable tariff test',
+   photoUrl:'',publicPhone:'',contactName:'',workingHours:'',landmark:'',websiteUrl:'',telegramUrl:''};
+  const free={trialDays:30,commissionBps:300,monthlyFeeUzs:'80000',connectionFeeUzs:'0',contractMonths:12};
+  const paid={trialDays:0,commissionBps:500,monthlyFeeUzs:'120000',connectionFeeUzs:'20000',contractMonths:6};
+  const freeBody={...termsBase,name:'QA FREE HOTEL',ownerPhone:'+998000000231',onboardingTariff:free};
+  const paidBody={...termsBase,name:'QA PAID HOTEL',ownerPhone:'+998000000232',onboardingTariff:paid};
+  await request('/api/admin/partners',403,{method:'POST',cookie:pop.cookie,body:freeBody});
+  const {data:{id:freeId}}=await request('/api/admin/partners',201,{method:'POST',cookie:ownerCookie,body:freeBody});
+  const {data:{id:paidId}}=await request('/api/admin/partners',201,{method:'POST',cookie:ownerCookie,body:paidBody});
+  for(const [id,terms] of [[freeId,free],[paidId,paid]]){
+   const initial=(await db.query('SELECT * FROM partner_tariff_terms WHERE partner_id=$1',[id])).rows[0];
+   assert.equal(initial.trial_days,terms.trialDays);
+   assert.equal(initial.commission_bps,terms.commissionBps);
+   assert.equal(String(initial.monthly_fee_uzs),terms.monthlyFeeUzs);
+   assert.equal(initial.contract_months,terms.contractMonths);
+   assert.equal(initial.activated_at,null);
+   await request('/api/admin/partners/'+id,200,{method:'PATCH',cookie:ownerCookie,body:{active:true}});
+   const active=(await db.query('SELECT * FROM partner_tariff_terms WHERE partner_id=$1',[id])).rows[0];
+   const time=v=>new Date(v).getTime();
+   assert.ok(Math.abs((time(active.trial_ends_at)-time(active.activated_at))-terms.trialDays*86400000)<1000);
+   assert.ok(time(active.contract_ends_at)-time(active.activated_at)>terms.contractMonths*27*86400000);
+   assert.equal(active.consent_confirmed_at,null);
+   await request('/api/admin/partners/'+id,200,{method:'PATCH',cookie:ownerCookie,body:{active:false}});
+   await request('/api/admin/partners/'+id,200,{method:'PATCH',cookie:ownerCookie,body:{active:true}});
+   const after=(await db.query('SELECT activated_at,trial_ends_at FROM partner_tariff_terms WHERE partner_id=$1',[id])).rows[0];
+   assert.equal(time(after.activated_at),time(active.activated_at));
+   assert.equal(time(after.trial_ends_at),time(active.trial_ends_at));
+  }
+  const tariffRows=(await request('/api/admin/partner-terms',200,{cookie:ownerCookie})).data.data;
+  assert.equal(tariffRows.find(r=>r.id===freeId)?.trialDays,30);
+  assert.equal(tariffRows.find(r=>r.id===paidId)?.trialDays,0);
+  console.log('PASS: free/paid onboarding, saved commission, trial and contract periods, non-reset on reactivation.');
   const form=(name,phone,districtCode)=>({
    name,contactName:'QA Owner',phone,kind:'service',category:'electrician',
    regionCode:'UZB006',districtCode,city:'Namangan',address:'',description:'Disposable test',
