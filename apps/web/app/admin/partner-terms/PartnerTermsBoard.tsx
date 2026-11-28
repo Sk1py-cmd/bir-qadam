@@ -21,7 +21,8 @@ export default function PartnerTermsBoard(){
    if(!response.ok)throw Error('load');
    const data=await response.json() as {data:Row[];canEdit:boolean};
    setRows(data.data);setCanEdit(data.canEdit);
-   setId(current=>data.data.find(row=>row.id===current)?.id??data.data[0]?.id??'');
+   const requested=new URLSearchParams(window.location.search).get('partner');
+   setId(current=>data.data.find(row=>row.id===requested)?.id??data.data.find(row=>row.id===current)?.id??data.data[0]?.id??'');
    setError('');
   }catch{setError(t.error)}finally{setLoading(false)}},[t.error]);
  useEffect(()=>{void load()},[load]);
