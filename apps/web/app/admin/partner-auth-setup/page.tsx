@@ -1,5 +1,6 @@
 import {redirect} from 'next/navigation';
 import Link from 'next/link';
+import type {CSSProperties} from 'react';
 import {adminFromCookies,pool} from '../../lib/admin-server';
 import {phoneOtpReady} from '../../lib/phone-otp';
 import {telegramOidcReady} from '../../lib/telegram-oidc';
@@ -31,7 +32,8 @@ export default async function PartnerAuthSetupPage(){
   {name:'Схема базы данных',ready:schema,detail:'Сессии, проверенные личности, тарифы, согласия и продления'}
  ];
  const ready=portal&&schema&&(telegram||sms);
- const box:React.CSSProperties={border:'1px solid var(--border,#d9dfd6)',borderRadius:16,padding:'16px 18px',background:'var(--card,#fff)'};
+ const callbackUrl=process.env.VERCEL_URL?'https://'+process.env.VERCEL_URL+'/api/auth/telegram/callback':'https://YOUR_PREVIEW_DOMAIN/api/auth/telegram/callback';
+ const box:CSSProperties={border:'1px solid var(--border,#d9dfd6)',borderRadius:16,padding:'16px 18px',background:'var(--card,#fff)'};
  return <main style={{maxWidth:850,margin:'0 auto',padding:'26px 16px 70px',display:'grid',gap:18,color:'var(--foreground,inherit)'}}>
   <div style={{display:'grid',gap:5}}>
    <small style={{letterSpacing:2,fontWeight:800}}>BIR QADAM / SUPER ADMIN</small>
@@ -52,7 +54,7 @@ export default async function PartnerAuthSetupPage(){
    <ol style={{display:'grid',gap:11,paddingLeft:20,lineHeight:1.6,fontSize:14}}>
     <li>Откройте @BotFather → нужный бот → Login Widget. Зарегистрируйте разрешённый домен и точный адрес возврата.</li>
     <li>Для этой тестовой версии зарегистрируйте:
-     <code style={{display:'block',overflowWrap:'anywhere',fontSize:12,marginTop:5}}>https://bir-qadam-3rpkzspfw-sk1py-cmds-projects.vercel.app/api/auth/telegram/callback</code>
+     <code style={{display:'block',overflowWrap:'anywhere',fontSize:12,marginTop:5}}>{callbackUrl}</code>
      Для постоянной работы используйте устойчивый домен, а не временный адрес сборки.</li>
     <li>Добавьте в Vercel Preview-переменные <code>TELEGRAM_OIDC_CLIENT_ID</code>, <code>TELEGRAM_OIDC_CLIENT_SECRET</code>, <code>BQ_TELEGRAM_STATE_SECRET</code> и <code>BQ_TELEGRAM_LOGIN_ENABLED=true</code>. Все секреты должны храниться только в Vercel.</li>
     <li>Убедитесь, что владелец уже зарегистрирован как партнёр с подтверждённым номером телефона. После тестов откройте кабинет через <code>BQ_PARTNER_PORTAL_ENABLED=true</code>.</li>
