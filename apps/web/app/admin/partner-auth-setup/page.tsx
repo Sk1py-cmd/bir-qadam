@@ -7,7 +7,8 @@ import {telegramOidcReady} from '../../lib/telegram-oidc';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 type Row={name:string;ready:boolean;detail:string};
-export default async function PartnerAuthSetupPage(){
+export default async function PartnerAuthSetupPage({searchParams}:{searchParams:Promise<{telegramProbe?:string}>}){
+ const {telegramProbe}=await searchParams;
  const admin=await adminFromCookies().catch(()=>null);
  if(!admin)redirect('/admin/login');
  if(admin.role!=='super_admin')redirect('/admin');
@@ -32,6 +33,7 @@ export default async function PartnerAuthSetupPage(){
   {name:'Схема базы данных',ready:schema,detail:'Сессии, проверенные личности, тарифы, согласия и продления'}
  ];
  const ready=portal&&schema&&(telegram||sms);
+ const probeReady=process.env.VERCEL_ENV==='preview'&&process.env.BQ_TELEGRAM_PROBE_ENABLED==='true'&&telegram;
  const callbackUrl=process.env.VERCEL_URL?'https://'+process.env.VERCEL_URL+'/api/auth/telegram/callback':'https://YOUR_PREVIEW_DOMAIN/api/auth/telegram/callback';
  const box:CSSProperties={border:'1px solid var(--border,#d9dfd6)',borderRadius:16,padding:'16px 18px',background:'var(--card,#fff)'};
  return <main style={{maxWidth:850,margin:'0 auto',padding:'26px 16px 70px',display:'grid',gap:18,color:'var(--foreground,inherit)'}}>
@@ -49,6 +51,12 @@ export default async function PartnerAuthSetupPage(){
     <small style={{marginLeft:'auto',whiteSpace:'nowrap',fontWeight:750}}>{r.ready?'Настроено':'Не готово'}</small>
    </div>)}</div>
   </section>
+  {probeReady&&<section style={box}>
+   <h2 style={{fontSize:18,margin:'0 0 10px'}}>Проверка Telegram без открытия кабинета</h2>
+   <p style={{fontSize:13,opacity:.8}}>Только для Super Admin в тестовой версии. Telegram подтвердит личность и номер телефона, а сайт проверит его привязку к действующему партнёру. Сессия партнёра, заказ или платёж не создаётся.</p>
+   {telegramProbe&&<p role="status" style={{fontWeight:700,fontSize:14}}>{telegramProbe==='linked'?'Telegram подтверждён. Этот номер привязан к активному партнёру.':telegramProbe==='unlinked'?'Telegram подтверждён, но номер ещё не привязан к действующему партнёру в тестовой базе.':'Не удалось завершить проверку Telegram. Проверьте разрешённый Redirect URI и разрешение на передачу номера.'}</p>}
+   <a href="/api/auth/telegram/start?role=partner&probe=1" style={{display:'inline-flex',padding:'12px 16px',background:'var(--accent,#c8f219)',color:'#172308',fontWeight:800,borderRadius:10,textDecoration:'none'}}>Проверить через Telegram</a>
+  </section>}
   <section style={box}>
    <h2 style={{fontSize:18,margin:'0 0 12px'}}>Как подключить Telegram</h2>
    <ol style={{display:'grid',gap:11,paddingLeft:20,lineHeight:1.6,fontSize:14}}>
