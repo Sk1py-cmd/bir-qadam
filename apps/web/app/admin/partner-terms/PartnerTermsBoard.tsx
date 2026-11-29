@@ -5,6 +5,7 @@ import {CalendarDays,Search,Save,AlertTriangle,CheckCircle2,RefreshCw} from 'luc
 import {useLanguage} from '../../components/Language';
 import './partner-terms.css';
 type Row={id:string;name:string;kind:string;city:string;active:boolean;trialDays:number;commissionBps:number;monthlyFeeUzs:string;connectionFeeUzs:string;contractMonths:number;activatedAt:string|null;trialEndsAt:string|null;contractEndsAt:string|null;consentConfirmedAt:string|null};
+type TermNotice={id:string;partnerId:string;partnerName:string;eventType:string;deadlineAt:string;createdAt:string};
 type Renewal={id:string;partnerId:string;commissionBps:number;monthlyFeeUzs:string;connectionFeeUzs:string;contractMonths:number;status:string;createdAt:string;respondedAt:string|null};
 const monthUz=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
 const dateLabel=(value:string,locale:'ru'|'uz'|'en')=>{
@@ -26,6 +27,8 @@ export default function PartnerTermsBoard(){
  const {locale}=useLanguage();const t=dict[locale];const [rows,setRows]=useState<Row[]>([]);
  const [canEdit,setCanEdit]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [renewals,setRenewals]=useState<Renewal[]>([]);
+ const [reminders,setReminders]=useState<TermNotice[]>([]);
+ const [checkingReminders,setCheckingReminders]=useState(false);
  const [renewRate,setRenewRate]=useState('0'),[renewMonthly,setRenewMonthly]=useState('0'),[renewConnection,setRenewConnection]=useState('0'),[renewMonths,setRenewMonths]=useState(12);
  const [query,setQuery]=useState(''),[filter,setFilter]=useState<'all'|'upcoming'|'expired'|'unconfirmed'>('all'),[id,setId]=useState('');
  const [trial,setTrial]=useState(30),[percent,setPercent]=useState('0'),[monthly,setMonthly]=useState('0'),[connection,setConnection]=useState('0'),[months,setMonths]=useState(1),[saving,setSaving]=useState(false);
@@ -36,6 +39,8 @@ export default function PartnerTermsBoard(){
    setRows(data.data);setCanEdit(data.canEdit);
    const renewResponse=await fetch('/api/admin/partner-renewals',{cache:'no-store',credentials:'same-origin'});
    if(renewResponse.ok){const renewData=await renewResponse.json() as {data:Renewal[]};setRenewals(renewData.data)}
+   const noticesResponse=await fetch('/api/admin/partner-notifications',{cache:'no-store',credentials:'same-origin'});
+   if(noticesResponse.ok){const notices=await noticesResponse.json() as {data:TermNotice[]};setReminders(notices.data)}
 
    const requested=new URLSearchParams(window.location.search).get('partner');
    setId(current=>data.data.find(row=>row.id===requested)?.id??data.data.find(row=>row.id===current)?.id??data.data[0]?.id??'');
@@ -82,6 +87,17 @@ export default function PartnerTermsBoard(){
   }catch{setError(t.error)}finally{setSaving(false)}
  }
 
+ async function checkReminders(){
+  if(!canEdit||checkingReminders)return;
+  setCheckingReminders(true);setError('');setNotice('');
+  try{
+   const response=await fetch('/api/admin/partner-notifications',{method:'POST',credentials:'same-origin',headers:{'X-BQ-Admin':'1'}});
+   if(!response.ok)throw Error(t.error);
+   const data=await response.json() as {inserted:number};
+   setNotice(locale==='ru'?'Проверено. Новых уведомлений: '+data.inserted:locale==='uz'?'Tekshirildi. Yangi eslatmalar: '+data.inserted:'Checked. New reminders: '+data.inserted);
+   await load();
+  }catch{setError(t.error)}finally{setCheckingReminders(false)}
+ }
  async function save(){
   if(!selected||!canEdit||saving||selected.active||selected.activatedAt)return;
   setSaving(true);setError('');setNotice('');
@@ -103,6 +119,18 @@ export default function PartnerTermsBoard(){
   </div>
   {(upcoming.length+expired.length)>0?<div className="bq-terms-alert" role="status"><AlertTriangle size={20}/><div><strong>{upcoming.length} · {t.upcoming} / {expired.length} · {t.expired}</strong><p>{t.notice}</p></div></div>:
    <p className="bq-terms-quiet"><CheckCircle2 size={17}/>{t.quiet}</p>}
+  <section className="bq-terms-card bq-terms-reminders">
+   <div className="bq-terms-reminders-head">
+    <h2>{locale==='ru'?'Журнал уведомлений':locale==='uz'?'Eslatmalar tarixi':'Reminder history'}</h2>
+    {canEdit&&<button type="button" className="bq-terms-reminders-refresh" onClick={()=>void checkReminders()} disabled={checkingReminders}>
+     <RefreshCw size={15}/>{locale==='ru'?'Проверить сроки':locale==='uz'?'Muddatlarni tekshirish':'Check deadlines'}</button>}
+   </div>
+   <p className="bq-terms-footnote">{locale==='ru'?'Уведомления внутри панели сохраняются без повторов. SMS/Telegram пока не отправляются.':locale==='uz'?'Panel ichidagi eslatmalar takrorlanmaydi. SMS/Telegram hali yuborilmaydi.':'In-app events are deduplicated; external messaging is not enabled.'}</p>
+   {reminders.length===0?<p className="bq-terms-empty">{locale==='ru'?'Уведомлений пока нет':locale==='uz'?'Hozircha eslatma yo‘q':'No reminders yet'}</p>:
+    <div className="bq-terms-reminder-list">{reminders.slice(0,12).map(n=><div key={n.id}>
+     <strong>{n.partnerName}</strong><span>{n.eventType.replaceAll('_',' ')} · {dateLabel(n.deadlineAt,locale)}</span>
+    </div>)}</div>}
+  </section>
   <div className="bq-terms-grid">
    <section className="bq-terms-card">
     <div className="bq-terms-search"><Search size={17}/><input placeholder={t.search} aria-label={t.search} value={query} onChange={e=>setQuery(e.target.value)}/></div>
