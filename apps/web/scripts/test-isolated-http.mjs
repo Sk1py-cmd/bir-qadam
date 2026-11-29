@@ -83,6 +83,19 @@ async function main(){
  }
  if(!started)throw Error('Next dev not responding: '+recent);
  try{
+  // The launch checklist contains no provider credentials and is Super Admin only.
+  const setupNoSession=await fetch(base+'/admin/partner-auth-setup',{redirect:'manual'});
+  const setupAnonymousBody=await setupNoSession.text();
+  assert.ok(!setupAnonymousBody.includes('Подключение входа партнёров'),
+   'Unauthenticated visitor must not read partner auth readiness');
+  const ownerSetup=await fetch(base+'/admin/partner-auth-setup',{headers:{Cookie:await login('qa_owner',password)}});
+  assert.equal(ownerSetup.status,200);
+  const setupText=await ownerSetup.text();
+  assert.ok(setupText.includes('Подключение входа партнёров'));
+  assert.ok(!setupText.includes('test_only_hmac_secret')&&!setupText.includes('TWILIO_AUTH_TOKEN='),
+   'Readiness page must never display credential values');
+  console.log('PASS: partner login checklist is Super Admin protected and contains no secrets.');
+
   // Public OTP routes fail closed while no trusted SMS provider is configured.
   for(const role of ['customer','driver','courier','partner']){
    const page=await fetch(base+'/phone-login?role='+role);
