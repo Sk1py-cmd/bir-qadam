@@ -21,9 +21,10 @@ export async function checkPartnerTermDeadlines(){
      FROM partners p JOIN partner_tariff_terms t ON t.partner_id=p.id
      CROSS JOIN (VALUES('admin'),('partner')) AS a(recipient)
      WHERE p.is_active=true AND t.activated_at IS NOT NULL
+       AND ($3::boolean OR t.trial_days>0)
        AND (t.${dueColumn} AT TIME ZONE 'Asia/Tashkent')::date
          =(now() AT TIME ZONE 'Asia/Tashkent')::date+$2::integer
-     ON CONFLICT(partner_id,recipient_type,event_type,deadline_at) DO NOTHING`,[ev,days]);
+     ON CONFLICT(partner_id,recipient_type,event_type,deadline_at) DO NOTHING`,[ev,days,type==='contract']);
     inserted+=q.rowCount??0;
    }
    const expired=await client.query(`INSERT INTO partner_term_notifications
@@ -33,7 +34,7 @@ export async function checkPartnerTermDeadlines(){
     CROSS JOIN (VALUES('admin'),('partner')) AS a(recipient)
     WHERE p.is_active=true AND t.activated_at IS NOT NULL
       AND t.${dueColumn}<=now()
-    ON CONFLICT(partner_id,recipient_type,event_type,deadline_at) DO NOTHING`,[type+'_expired']);
+    ON CONFLICT(partner_id,recipient_type,event_type,deadline_at) DO NOTHING`,[type+'_expired',type==='contract']);
    inserted+=expired.rowCount??0;
   }
   await client.query('COMMIT');
