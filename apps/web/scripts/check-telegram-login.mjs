@@ -32,6 +32,13 @@ try{
  const state=otp.createTelegramHandshake('customer');
  assert.match(state.state,/^[A-Za-z0-9_-]{32}$/);
  assert.match(state.verifier,/^[A-Za-z0-9_-]{64}$/);
+ const probe=otp.createTelegramHandshake('partner',true);
+ assert.equal(probe.probe,true);
+ assert.equal(probe.role,'partner');
+ const signedProbe=otp.serializeTelegramHandshake(probe);
+ assert.deepEqual(otp.readTelegramHandshake(signedProbe),probe);
+ const [probePayload,probeMac]=signedProbe.split('.');
+ assert.equal(otp.readTelegramHandshake(probePayload+'.'+probeMac.slice(0,-1)+(probeMac.endsWith('A')?'B':'A')),null);
  const packed=otp.serializeTelegramHandshake(state);
  assert.deepEqual(otp.readTelegramHandshake(packed),state);
  const [payload,signature]=packed.split('.');
