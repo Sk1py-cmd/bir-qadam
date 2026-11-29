@@ -57,7 +57,7 @@ async function main(){
  }
  console.log('PASS: '+names.length+' canonical schema migrations in disposable HTTP database.');
  // Apply preview-only terms tables to this disposable database, never production.
- for(const extra of ['034_partner_tariff_terms_preview.sql','035_partner_tariff_consent_preview.sql','036_partner_renewals_preview.sql'])
+ for(const extra of ['034_partner_tariff_terms_preview.sql','035_partner_tariff_consent_preview.sql','036_partner_renewals_preview.sql','037_partner_term_notifications_preview.sql'])
   await db.exec(await readFile(join(sqlDir,extra),'utf8'));
 
  const salt=randomBytes(16),password=randomBytes(24).toString('hex');
@@ -477,6 +477,39 @@ async function main(){
    "INSERT INTO partners(owner_id,name,kind,city,region_code,is_active,address,public_phone) "+
    "VALUES($1,'QA Dispatch Store','store','Namangan','UZB006',true,'QA pickup street','+998000000076') RETURNING id",
    [ownerA.id]);
+  // Check in-app reminders, owner-only tariff consent, and renewal authorization.
+  await db.query(`INSERT INTO partner_tariff_terms(partner_id,trial_days,commission_bps,monthly_fee_uzs,
+     connection_fee_uzs,contract_months,activated_at,trial_ends_at,contract_ends_at)
+     VALUES($1,30,300,80000,0,12,now(),
+     ((now() AT TIME ZONE 'Asia/Tashkent')::date + interval '1 day 12 hours') AT TIME ZONE 'Asia/Tashkent',
+     now()+interval '12 months')`,[shop.id]);
+  await request('/api/admin/partner-notifications',403,{method:'POST',cookie:pop.cookie});
+  const first=(await request('/api/admin/partner-notifications',200,{method:'POST',cookie:ownerCookie})).data;
+  assert.equal(first.inserted,2,'One admin event plus one owner event');
+  assert.equal((await request('/api/admin/partner-notifications',200,{method:'POST',cookie:ownerCookie})).data.inserted,0);
+  const ownNotices=(await request('/api/admin/partner-notifications',200,{cookie:ownerCookie})).data.data;
+  assert.ok(ownNotices.some(n=>n.partnerId===shop.id&&n.eventType==='trial_1d'));
+  const ownerConsent=async(cookie,partnerId)=>fetch(base+'/api/partner/terms',{method:'POST',
+   headers:{Cookie:cookie,Origin:base,'Content-Type':'application/json','X-BQ-Partner':'1'},
+   body:JSON.stringify({partnerId,accept:true})});
+  assert.equal((await ownerConsent(b.cookie,shop.id)).status,403);
+  assert.equal((await ownerConsent(a.cookie,shop.id)).status,200);
+  assert.equal((await ownerConsent(a.cookie,shop.id)).status,200);
+  assert.equal(Number((await db.query('SELECT COUNT(*) AS c FROM partner_tariff_consents WHERE partner_id=$1',[shop.id])).rows[0].c),1);
+  const rate={partnerId:shop.id,commissionBps:450,monthlyFeeUzs:'95000',connectionFeeUzs:'0',contractMonths:6};
+  await request('/api/admin/partner-renewals',403,{method:'POST',cookie:pop.cookie,body:rate});
+  const proposal=(await request('/api/admin/partner-renewals',200,{method:'POST',cookie:ownerCookie,body:rate})).data;
+  assert.equal((await db.query('SELECT commission_bps FROM partner_tariff_terms WHERE partner_id=$1',[shop.id])).rows[0].commission_bps,300);
+  const respond=async(cookie,accept)=>fetch(base+'/api/partner/renewals',{method:'POST',
+   headers:{Cookie:cookie,Origin:base,'Content-Type':'application/json','X-BQ-Partner':'1'},
+   body:JSON.stringify({proposalId:proposal.id,accept})});
+  assert.equal((await respond(b.cookie,true)).status,404);
+  assert.equal((await respond(a.cookie,true)).status,200);
+  assert.equal((await respond(a.cookie,true)).status,409);
+  const updated=(await db.query('SELECT commission_bps,monthly_fee_uzs FROM partner_tariff_terms WHERE partner_id=$1',[shop.id])).rows[0];
+  assert.equal(updated.commission_bps,450);assert.equal(String(updated.monthly_fee_uzs),'95000');
+  assert.equal(Number((await db.query('SELECT COUNT(*) AS c FROM partner_tariff_consents WHERE partner_id=$1',[shop.id])).rows[0].c),2);
+  console.log('PASS: reminder deduplication, restricted scheduling, verified consent and renewal audit.');
   const {rows:[dispatchOrder]}=await db.query(
    "INSERT INTO orders(customer_id,partner_id,total_uzs,delivery_address,recipient_name,recipient_phone,status) "+
    "VALUES($1,$2,22500,'QA buyer street','QA recipient','+998000000077','preparing') RETURNING id",
