@@ -27,7 +27,7 @@ type InstallPrompt=Event & {
 const words={
  uz:{
   orders:'Buyurtmalar',home:'Bosh sahifa',partners:'Hamkorlar',applications:'Arizalar',drivers:'Haydovchilar',
-  finance:'Moliya',terms:'Tariflar va muddatlar',refunds:'Pul qaytarish',categories:'Barcha yo‘nalishlar',access:'Ruxsatlar',more:'Boshqa',classifieds:'E’lonlar',super:'Bosh administrator',
+  finance:'Moliya',income:'Hudud daromadi',terms:'Tariflar va muddatlar',refunds:'Pul qaytarish',categories:'Barcha yo‘nalishlar',access:'Ruxsatlar',more:'Boshqa',classifieds:'E’lonlar',super:'Bosh administrator',
   admin:'Administrator',menu:'BIR QADAM boshqaruvi',close:'Yopish',
   languages:'Til',appearance:'Ko‘rinish',colors:'Rang',light:'Yorug‘',dark:'Tungi',system:'Avto',
   logout:'Chiqish',logoutError:'Chiqish imkonsiz. Qayta urinib ko‘ring.',
@@ -37,7 +37,7 @@ const words={
  },
  ru:{
   orders:'Заказы',home:'Главная',partners:'Партнёры',applications:'Заявки',drivers:'Водители',
-  finance:'Финансы',terms:'Тарифы и сроки',refunds:'Возвраты',categories:'Все направления',access:'Доступ',more:'Ещё',classifieds:'Объявления',super:'Главный администратор',
+  finance:'Финансы',income:'Доход региона',terms:'Тарифы и сроки',refunds:'Возвраты',categories:'Все направления',access:'Доступ',more:'Ещё',classifieds:'Объявления',super:'Главный администратор',
   admin:'Администратор',menu:'Управление BIR QADAM',close:'Закрыть',
   languages:'Язык',appearance:'Оформление',colors:'Цвет',light:'Светлая',dark:'Тёмная',system:'Авто',
   logout:'Выйти',logoutError:'Не удалось выйти. Повторите попытку.',
@@ -47,7 +47,7 @@ const words={
  },
  en:{
   orders:'Orders',home:'Home',partners:'Partners',applications:'Requests',drivers:'Drivers',
-  finance:'Finances',terms:'Rates and terms',refunds:'Refunds',categories:'All services',access:'Access',more:'More',classifieds:'Classifieds',super:'Platform administrator',
+  finance:'Finances',income:'Regional income',terms:'Rates and terms',refunds:'Refunds',categories:'All services',access:'Access',more:'More',classifieds:'Classifieds',super:'Platform administrator',
   admin:'Administrator',menu:'BIR QADAM control',close:'Close',
   languages:'Language',appearance:'Appearance',colors:'Color',light:'Light',dark:'Dark',system:'Auto',
   logout:'Sign out',logoutError:'Could not sign out. Please try again.',
@@ -184,6 +184,7 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
   {href:'/admin/classifieds',label:t.classifieds,Icon:Megaphone,show:capabilities.canManageClassifieds},
   {href:'/admin/directions',label:t.categories,Icon:ShoppingBag,show:true},
   {href:'/admin/partner-terms',label:t.terms,Icon:CalendarDays,show:capabilities.canManagePartners},
+  {href:'/admin/my-income',label:t.income,Icon:Wallet,show:capabilities.canManagePartners&&capabilities.role!=='super_admin'},
   {href:'/admin/finance',label:t.finance,Icon:Wallet,show:capabilities.role==='super_admin'},
   {href:'/admin/refunds',label:t.refunds,Icon:RotateCcw,show:capabilities.role==='super_admin'},
   {href:'/admin/access',label:t.access,Icon:ShieldCheck,show:capabilities.canManageAccess},
