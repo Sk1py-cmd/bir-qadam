@@ -514,7 +514,7 @@ async function main(){
   await db.query("UPDATE partners SET district_code='UZB006D001' WHERE id=$1",[shop.id]);
   const {rows:[otherShop]}=await db.query(
    "INSERT INTO partners(owner_id,name,kind,city,region_code,district_code,is_active) VALUES($1,'QA FINANCE OTHER DISTRICT','store','Namangan','UZB006','UZB006D002',true) RETURNING id",[ownerB.id]);
-  const {rows:[otherOrder]}=await db.query("INSERT INTO orders(customer_id,partner_id,total_uzs,status) VALUES($1,$2,200000,'delivered') RETURNING id",[buyer.id,otherShop.id]);
+  const {rows:[otherOrder]}=await db.query("INSERT INTO orders(customer_id,partner_id,total_uzs,status,delivery_address) VALUES($1,$2,200000,'delivered','QA adjacent district') RETURNING id",[buyer.id,otherShop.id]);
   const financeInsert=`INSERT INTO order_financials(order_id,payment_route,commission_rate_bps,regional_share_bps,commission_uzs,regional_share_uzs,platform_share_uzs,accrued_at)
    VALUES($1,'platform',500,3000,10000,3000,7000,now())`;
   await db.query(financeInsert,[dispatchOrder.id]);await db.query(financeInsert,[otherOrder.id]);
