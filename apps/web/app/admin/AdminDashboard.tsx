@@ -46,6 +46,7 @@ type Props={
 const textByLocale={
  guide:{ru:'Как пользоваться панелью',uz:'Boshqaruv paneli qo‘llanmasi',en:'Dashboard guide'},
  settings:{ru:'Настройки панели',uz:'Panel sozlamalari',en:'Dashboard settings'},
+ telegramCheck:{ru:'Проверка Telegram',uz:'Telegram tekshiruvi',en:'Telegram check'},
  overview:{ru:'Обзор',uz:'Umumiy ko‘rinish',en:'Overview'},
  drivers:{ru:'Водители',uz:'Haydovchilar',en:'Drivers'},
  regions:{ru:'Регионы',uz:'Hududlar',en:'Regions'},
@@ -372,6 +373,9 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
       {id==='drivers'&&<ChevronRight size={15} className="bq-console-nav-chevron" aria-hidden="true"/>}
     </Link>)}
 
+   {isSuper&&!preview&&<Link href="/admin/partner-auth-setup" className="bq-console-nav-link" onClick={()=>setDrawerOpen(false)}>
+     <LockKeyhole size={19} strokeWidth={1.75} aria-hidden="true"/><span>{t('telegramCheck')}</span>
+    </Link>}
    </nav>
    <div className="bq-console-sidebar-bottom">
 
