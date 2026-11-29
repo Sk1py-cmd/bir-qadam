@@ -27,7 +27,7 @@ const copy={
   telegramPhone:'Telegramda tasdiqlangan +998 raqamingizni ulashing yoki SMS tanlang.',
   telegramIneligible:'Bu raqam uchun hali ruxsat berilmagan.',
   back:'Orqaga',backHome:'Bosh sahifa',
-  privacy:'Tez va xavfsiz kirish.'
+  privacy:'Tez va xavfsiz kirish.',methodsUnavailable:'Hamkor kabineti hali ishga tushmagan. Kirish uchun tasdiqlangan SMS yoki Telegram ulanishi kerak.',smsUnavailable:'SMS orqali kirish hali yoqilmagan.',tgUnavailable:'Telegram orqali kirish hali yoqilmagan.',apply:'Hamkor bo‘lish'
  },
  ru:{
   heading:'Добро пожаловать!',subtitle:'С BIR QADAM всё нужное ближе.',
@@ -46,7 +46,7 @@ const copy={
   telegramPhone:'Разрешите Telegram передать подтверждённый номер +998 или выберите SMS.',
   telegramIneligible:'Для этого номера доступ пока не подтверждён.',
   back:'Назад',backHome:'На главную',
-  privacy:'Быстрый и безопасный вход.'
+  privacy:'Быстрый и безопасный вход.',methodsUnavailable:'Кабинет партнёра ещё не открыт. Для входа необходимо подключить проверенную SMS- или Telegram-авторизацию.',smsUnavailable:'Вход по SMS пока недоступен.',tgUnavailable:'Вход через Telegram пока недоступен.',apply:'Стать партнёром'
  },
  en:{
   heading:'Welcome!',subtitle:'Everything you need, one step closer.',
@@ -65,11 +65,11 @@ const copy={
   telegramPhone:'Allow Telegram to share your verified +998 number, or use SMS.',
   telegramIneligible:'Access for this phone number has not been approved.',
   back:'Back',backHome:'Home',
-  privacy:'Simple and secure sign-in.'
+  privacy:'Simple and secure sign-in.',methodsUnavailable:'Partner access has not launched. Verified SMS or Telegram sign-in must be configured first.',smsUnavailable:'SMS sign-in is not available yet.',tgUnavailable:'Telegram sign-in is not available yet.',apply:'Become a partner'
  }
 } as const;
 
-export default function PhoneLogin({role,telegramError}:{role:PhoneRole;telegramError?:string}){
+export default function PhoneLogin({role,telegramError,availability}:{role:PhoneRole;telegramError?:string;availability?:{sms:boolean;telegram:boolean}}){
  const {locale,setLocale}=useLanguage(),t=copy[locale];
  const [view,setView]=useState<'methods'|'phone'|'code'>('methods');
  const [phone,setPhone]=useState('+998');
@@ -83,6 +83,9 @@ export default function PhoneLogin({role,telegramError}:{role:PhoneRole;telegram
  const next=role==='partner'?'/partner':role==='courier'?'/courier':role==='driver'?'/taxi/driver':'/profile';
  const normalized=phone.replace(/[\s()-]/g,'');
  const validPhone=/^\+998[0-9]{9}$/.test(normalized);
+ const partnerGate=role==='partner';
+ const canTelegram=!partnerGate||availability?.telegram===true;
+ const canSms=!partnerGate||availability?.sms===true;
  const telegramMessage=telegramError?(
   telegramError==='unavailable'?t.telegramUnavailable:
   telegramError==='phone'?t.telegramPhone:
@@ -137,18 +140,26 @@ export default function PhoneLogin({role,telegramError}:{role:PhoneRole;telegram
      <h1 id="bq-login-heading">{t.heading}</h1>
      <p className="bq-login-subtitle">{t.subtitle}</p>
      <div className="bq-login-actions">
-      <Link className="bq-login-telegram" href={'/api/auth/telegram/start?role='+encodeURIComponent(role)}>
-       <span className="bq-login-telegram-icon"><Send size={18} strokeWidth={2.3} aria-hidden="true"/></span>
-       <span>{t.telegram}</span>
-       <ArrowRight size={19} className="bq-login-end-icon" aria-hidden="true"/>
-      </Link>
-      <button className="bq-login-phone-button" type="button" onClick={()=>{
-       setView('phone');setError('');setMessage('');
-      }}>
-       <Phone size={18} strokeWidth={1.9} aria-hidden="true"/>
-       <span>{t.sms}</span>
-       <ArrowRight size={19} className="bq-login-end-icon" aria-hidden="true"/>
-      </button>
+      {canTelegram?
+       <Link className="bq-login-telegram" href={'/api/auth/telegram/start?role='+encodeURIComponent(role)}>
+        <span className="bq-login-telegram-icon"><Send size={18} strokeWidth={2.3} aria-hidden="true"/></span>
+        <span>{t.telegram}</span><ArrowRight size={19} className="bq-login-end-icon" aria-hidden="true"/>
+       </Link>:
+       <p className="bq-login-subtitle" role="status">{t.tgUnavailable}</p>}
+      {canSms?
+       <button className="bq-login-phone-button" type="button" onClick={()=>{
+        setView('phone');setError('');setMessage('');
+       }}>
+        <Phone size={18} strokeWidth={1.9} aria-hidden="true"/>
+        <span>{t.sms}</span><ArrowRight size={19} className="bq-login-end-icon" aria-hidden="true"/>
+       </button>:
+       <p className="bq-login-subtitle" role="status">{t.smsUnavailable}</p>}
+      {partnerGate&&!canSms&&!canTelegram&&<>
+       <p className="bq-login-subtitle" role="status">{t.methodsUnavailable}</p>
+       <Link className="bq-login-phone-button" href="/apply" style={{textDecoration:'none'}}>
+        <span>{t.apply}</span><ArrowRight size={19}/>
+       </Link>
+      </>}
      </div>
      {telegramMessage&&<p className="bq-login-error" role="alert">{telegramMessage}</p>}
     </>:<>
