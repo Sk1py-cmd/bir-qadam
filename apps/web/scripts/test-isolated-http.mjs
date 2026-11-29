@@ -66,6 +66,7 @@ async function main(){
  const env={...process.env,DATABASE_URL:dbUrl,BQ_DATABASE_NAME:'postgres',
   BQ_ISOLATED_E2E:'1',BQ_TEST_BASE_URL:base,NODE_ENV:'development',
   BQ_CUSTOMER_ORDERING_ENABLED:'true',BQ_PARTNER_PORTAL_ENABLED:'true',BQ_DELIVERY_ENABLED:'true',
+  BQ_TELEGRAM_LOGIN_ENABLED:'false',BQ_PHONE_OTP_ENABLED:'false',
   NEXT_TELEMETRY_DISABLED:'1'};
  delete env.PGSSLMODE;delete env.PGSSLROOTCERT;
  site=spawn(process.execPath,[createRequire(import.meta.url).resolve('next/dist/bin/next'),
