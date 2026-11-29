@@ -143,7 +143,7 @@ export default function PartnerWorkspace(){
       <p>{state==='disabled'?t.disabledDetail:state==='denied'?t.deniedDetail:t.unavailableDetail}</p>
       <div className="bq-partner-empty-actions">
        {state==='error'&&<button type="button" onClick={reload}><RefreshCw size={16}/>{t.retry}</button>}
-       {state==='denied'&&<RolePhoneLink role="partner"/>
+       {state==='denied'&&<RolePhoneLink role="partner"/>}
        <Link href="/apply"><Building2 size={17}/>{t.apply}<ArrowRight size={16}/></Link>
       </div>
     </section>:<div className="bq-partner-sections">
