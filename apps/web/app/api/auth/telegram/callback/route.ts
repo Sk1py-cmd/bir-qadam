@@ -21,7 +21,8 @@ export async function GET(request:NextRequest){
   response.cookies.set({...telegramHandshakeCookie(''),maxAge:0});
   return response;
  };
- if(!telegramOidcReady())return fail('unavailable');
+ if(!telegramOidcReady()||(info?.role==='partner'&&process.env.BQ_PARTNER_PORTAL_ENABLED!=='true'))
+  return fail('unavailable');
  const code=request.nextUrl.searchParams.get('code')||'';
  const state=request.nextUrl.searchParams.get('state')||'';
  if(!info||!state||state!==info.state||request.nextUrl.searchParams.has('error')||!code)
