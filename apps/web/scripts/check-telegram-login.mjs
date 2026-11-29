@@ -38,7 +38,7 @@ try{
  const signedProbe=otp.serializeTelegramHandshake(probe);
  assert.deepEqual(otp.readTelegramHandshake(signedProbe),probe);
  const [probePayload,probeMac]=signedProbe.split('.');
- assert.equal(otp.readTelegramHandshake(probePayload+'.'+probeMac.slice(0,-1)+(probeMac.endsWith('A')?'B':'A')),null);
+ assert.equal(otp.readTelegramHandshake((probePayload.startsWith('A')?'B':'A')+probePayload.slice(1)+'.'+probeMac),null);
  const packed=otp.serializeTelegramHandshake(state);
  assert.deepEqual(otp.readTelegramHandshake(packed),state);
  const [payload,signature]=packed.split('.');
