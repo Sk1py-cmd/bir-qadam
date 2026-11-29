@@ -510,6 +510,27 @@ async function main(){
    "INSERT INTO orders(customer_id,partner_id,total_uzs,delivery_address,recipient_name,recipient_phone,status) "+
    "VALUES($1,$2,22500,'QA buyer street','QA recipient','+998000000077','preparing') RETURNING id",
    [buyer.id,shop.id]);
+  // Report must not leak another district's accrued financial rows.
+  await db.query("UPDATE partners SET district_code='UZB006D001' WHERE id=$1",[shop.id]);
+  const {rows:[otherShop]}=await db.query(
+   "INSERT INTO partners(owner_id,name,kind,city,region_code,district_code,is_active) VALUES($1,'QA FINANCE OTHER DISTRICT','store','Namangan','UZB006','UZB006D002',true) RETURNING id",[ownerB.id]);
+  const {rows:[otherOrder]}=await db.query("INSERT INTO orders(customer_id,partner_id,total_uzs,status) VALUES($1,$2,200000,'delivered') RETURNING id",[buyer.id,otherShop.id]);
+  const financeInsert=`INSERT INTO order_financials(order_id,payment_route,commission_rate_bps,regional_share_bps,commission_uzs,regional_share_uzs,platform_share_uzs,accrued_at)
+   VALUES($1,'platform',500,3000,10000,3000,7000,now())`;
+  await db.query(financeInsert,[dispatchOrder.id]);await db.query(financeInsert,[otherOrder.id]);
+  const regionalIncome=await fetch(base+'/admin/my-income',{headers:{Cookie:pop.cookie}});
+  assert.equal(regionalIncome.status,200);
+  const regionalHtml=await regionalIncome.text();
+  assert.ok(regionalHtml.includes('QA Dispatch Store'),'Assigned district partner must appear');
+  assert.equal(regionalHtml.includes('QA FINANCE OTHER DISTRICT'),false,'Foreign district income must remain hidden');
+  const otherIncome=await fetch(base+'/admin/my-income',{headers:{Cookie:neighbor.cookie}});
+  assert.equal(otherIncome.status,200);
+  const otherHtml=await otherIncome.text();
+  assert.equal(otherHtml.includes('QA Dispatch Store'),false,'Neighbor must not see Pop district income');
+  assert.ok(otherHtml.includes('QA FINANCE OTHER DISTRICT'));
+  const noSession=await fetch(base+'/admin/my-income',{redirect:'manual'});
+  assert.equal(noSession.status,307,'Anonymous finance page must redirect');
+  console.log('PASS: regional commission report scopes partner orders by district and rejects anonymous access.');
   await db.query('INSERT INTO courier_accounts(courier_id,region_code,approved_by) VALUES($1,$2,$3)',
    [driverA.id,'UZB006',superAdmin.id]);
   await db.query('INSERT INTO courier_accounts(courier_id,region_code,approved_by) VALUES($1,$2,$3)',
