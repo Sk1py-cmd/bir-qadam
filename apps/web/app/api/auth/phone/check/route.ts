@@ -18,6 +18,7 @@ export async function POST(request:NextRequest){
  const phone=normalizeOtpPhone(body.phone);
  if(!phone||!validPhoneRole(body.role)||typeof body.code!=='string'||!/^[0-9]{4,10}$/.test(body.code))
   return fail(400,'invalid_request');
+ if(body.role==='partner'&&process.env.BQ_PARTNER_PORTAL_ENABLED!=='true')return fail(503,'partner_portal_not_launched');
  let accepted=false;
  try{accepted=await reserveOtpAttempt(pool(),phone,sourceFingerprint(request),'check');}
  catch{return fail(503,'phone_login_unavailable');}
