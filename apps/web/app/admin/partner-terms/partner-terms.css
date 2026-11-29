@@ -42,3 +42,12 @@
 .bq-terms-renewal{margin-top:26px;padding-top:22px;border-top:1px solid var(--border,#dce2d7)}
 .bq-terms-renewal h3{font-size:17px;margin:0}
 .bq-terms-renewal .bq-terms-fields{margin:18px 0}
+
+
+.bq-terms-reminders{margin:16px 0}
+.bq-terms-reminders-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.bq-terms-reminders h2{font-size:16px;margin:0}
+.bq-terms-reminders-refresh{border:1px solid var(--border,#dce2d7);background:var(--card,#fff);border-radius:10px;display:flex;align-items:center;gap:7px;padding:10px 12px;cursor:pointer;color:inherit;font-weight:700;font-size:12px}
+.bq-terms-reminder-list{display:grid;gap:8px;max-height:230px;overflow:auto;margin-top:12px}
+.bq-terms-reminder-list>div{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--border,#dce2d7);padding:8px 0;font-size:12px}
+.bq-terms-reminder-list span{color:var(--ui-muted,#68746a);text-align:right}
