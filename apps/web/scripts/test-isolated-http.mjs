@@ -56,10 +56,6 @@ async function main(){
   await db.exec(sql);
  }
  console.log('PASS: '+names.length+' canonical schema migrations in disposable HTTP database.');
- // Apply preview-only terms tables to this disposable database, never production.
- for(const extra of ['034_partner_tariff_terms_preview.sql','035_partner_tariff_consent_preview.sql','036_partner_renewals_preview.sql','037_partner_term_notifications_preview.sql'])
-  await db.exec(await readFile(join(sqlDir,extra),'utf8'));
-
  const salt=randomBytes(16),password=randomBytes(24).toString('hex');
  const digest='scrypt-v1:'+salt.toString('hex')+':'+scryptSync(password,salt,64).toString('hex');
  const {rows:[superAdmin]}=await db.query(
