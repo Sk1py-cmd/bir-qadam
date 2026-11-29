@@ -87,6 +87,13 @@ async function main(){
   for(const role of ['customer','driver','courier','partner']){
    const page=await fetch(base+'/phone-login?role='+role);
    assert.equal(page.status,200,'Phone login page must be reachable: '+role);
+   if(role==='partner'){
+    const html=await page.text();
+    // Even if partner portal is in QA mode, no verifier means no fake login affordance.
+    assert.equal(html.includes('href="/api/auth/telegram/start?role=partner"'),false,
+      'Partner sign-in must not offer unavailable Telegram OAuth');
+    assert.ok(html.includes('href="/apply"'),'Unavailable verifier must offer legitimate application route');
+   }
   }
   for(const action of ['send','check']){
    const response=await fetch(base+'/api/auth/phone/'+action,{
