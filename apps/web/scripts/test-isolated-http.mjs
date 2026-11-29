@@ -517,7 +517,10 @@ async function main(){
   const {rows:[otherOrder]}=await db.query("INSERT INTO orders(customer_id,partner_id,total_uzs,status,delivery_address) VALUES($1,$2,200000,'delivered','QA adjacent district') RETURNING id",[buyer.id,otherShop.id]);
   const financeInsert=`INSERT INTO order_financials(order_id,payment_route,commission_rate_bps,regional_share_bps,commission_uzs,regional_share_uzs,platform_share_uzs,accrued_at)
    VALUES($1,'platform',500,3000,10000,3000,7000,now())`;
-  await db.query(financeInsert,[dispatchOrder.id]);await db.query(financeInsert,[otherOrder.id]);
+  const {rows:[scopedOrder]}=await db.query(
+    "INSERT INTO orders(customer_id,partner_id,total_uzs,status,delivery_address) VALUES($1,$2,180000,'delivered','QA scoped finance order') RETURNING id",
+    [buyer.id,shop.id]);
+  await db.query(financeInsert,[scopedOrder.id]);await db.query(financeInsert,[otherOrder.id]);
   const regionalIncome=await fetch(base+'/admin/my-income',{headers:{Cookie:pop.cookie}});
   assert.equal(regionalIncome.status,200);
   const regionalHtml=await regionalIncome.text();
