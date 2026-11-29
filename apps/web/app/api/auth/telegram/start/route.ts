@@ -13,7 +13,8 @@ export async function GET(request:NextRequest){
  const unavailable=new URL('/phone-login',request.nextUrl.origin);
  unavailable.searchParams.set('role',role);
  unavailable.searchParams.set('telegram','unavailable');
- if(!telegramOidcReady())return NextResponse.redirect(unavailable,{status:303,headers});
+ if(!telegramOidcReady()||(role==='partner'&&process.env.BQ_PARTNER_PORTAL_ENABLED!=='true'))
+  return NextResponse.redirect(unavailable,{status:303,headers});
  if(process.env.NODE_ENV==='production'&&request.nextUrl.protocol!=='https:')
   return NextResponse.redirect(unavailable,{status:303,headers});
  try{
