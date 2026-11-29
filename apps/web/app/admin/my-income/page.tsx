@@ -16,7 +16,8 @@ export default async function MyIncomePage(){
    FROM order_financials f
    JOIN orders o ON o.id=f.order_id
    JOIN partners p ON p.id=o.partner_id
-   WHERE ($1::boolean OR EXISTS(
+   WHERE f.accrued_at IS NOT NULL
+    AND ($1::boolean OR EXISTS(
      SELECT 1 FROM admin_territory_assignments g
      WHERE g.admin_id=$2 AND g.revoked_at IS NULL
        AND g.can_manage_partners=true
