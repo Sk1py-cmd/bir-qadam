@@ -2,6 +2,7 @@
 import {useEffect,useState} from 'react';
 import {BellRing,CheckCircle2,ShieldCheck} from 'lucide-react';
 type Locale='ru'|'uz'|'en';
+type PartnerReminder={id:string;partnerId:string;eventType:string;deadlineAt:string};
 type Agreement={id:string;name:string;active:boolean;trialDays:number|null;commissionBps:number|null;monthlyFeeUzs:string|null;connectionFeeUzs:string|null;contractMonths:number|null;trialEndsAt:string|null;contractEndsAt:string|null;consentConfirmedAt:string|null};
 const tr={
  ru:{title:'Мой тариф',trial:'Бесплатно до',comm:'Комиссия после акции',monthly:'Абонплата',connection:'Подключение',term:'Срок договора',months:'мес.',confirm:'Подтверждаю указанные условия',save:'Подтвердить тариф',confirmed:'Условия подтверждены',expired:'Бесплатный период закончился',soon:'Бесплатный период скоро закончится',before:'Осталось дней',notConfigured:'Условия ещё не настроены администратором',decl:'Подтверждение сохраняется в истории. Оно не разрешает автоматические списания.',error:'Не удалось подтвердить. Попробуйте снова.',none:'После активации будет доступен тариф'},
@@ -10,9 +11,12 @@ const tr={
 } as const;
 export default function PartnerTermsConfirmation({partnerId,locale}:{partnerId:string;locale:Locale}){
  const t=tr[locale];const [item,setItem]=useState<Agreement|null>(null);
+ const [reminders,setReminders]=useState<PartnerReminder[]>([]);
  const [checked,setChecked]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  useEffect(()=>{const ac=new AbortController();void fetch('/api/partner/terms',{cache:'no-store',credentials:'same-origin',signal:ac.signal})
   .then(r=>r.ok?r.json():null).then(x=>{if(x?.data)setItem((x.data as Agreement[]).find(p=>p.id===partnerId)??null)}).catch(()=>{});
+  void fetch('/api/partner/notifications',{cache:'no-store',credentials:'same-origin',signal:ac.signal})
+   .then(r=>r.ok?r.json():null).then(v=>{if(v?.data)setReminders((v.data as PartnerReminder[]).filter(n=>n.partnerId===partnerId))}).catch(()=>{});
   return()=>ac.abort()},[partnerId]);
  if(!item)return null;
  if(item.trialDays===null||item.commissionBps===null)return <div className="bq-terms-partner-consent">{t.notConfigured}</div>;
@@ -29,8 +33,9 @@ export default function PartnerTermsConfirmation({partnerId,locale}:{partnerId:s
  }
  return <section className="bq-terms-partner-consent" style={{border:'1px solid var(--border,#dedede)',borderRadius:14,padding:14,marginTop:14,display:'grid',gap:9}}>
   <strong style={{display:'flex',gap:7,alignItems:'center'}}><ShieldCheck size={16}/>{t.title}</strong>
-  <span style={{fontSize:13}}>{t.trial}: <b>{formatted}</b></span>
-  {days!==null&&days<=7&&<span role="status" style={{fontSize:12,color:'#9b5d18',display:'flex',gap:6}}><BellRing size={15}/>{days<0?t.expired:t.soon+' · '+t.before+': '+days}</span>}
+  {item.trialDays>0&&<span style={{fontSize:13}}>{t.trial}: <b>{formatted}</b></span>}
+  {item.trialDays>0&&days!==null&&days<=7&&<span role="status" style={{fontSize:12,color:'#9b5d18',display:'flex',gap:6}}><BellRing size={15}/>{days<0?t.expired:t.soon+' · '+t.before+': '+days}</span>}
+  {reminders.length>0&&<div role="status" style={{display:'grid',gap:5}}>{reminders.slice(0,3).map(n=><span key={n.id} style={{fontSize:12,color:'#9b5d18',display:'flex',gap:7}}><BellRing size={14}/>{n.eventType.replaceAll('_',' ')} · {new Intl.DateTimeFormat(locale==='uz'?'en-GB':locale,{dateStyle:'medium',timeZone:'Asia/Tashkent'}).format(new Date(n.deadlineAt))}</span>)}</div>}
   <span>{t.comm}: <b>{item.commissionBps/100}%</b></span>
   <span>{t.monthly}: <b>{Number(item.monthlyFeeUzs).toLocaleString(locale)} UZS</b></span>
   <span>{t.connection}: <b>{Number(item.connectionFeeUzs).toLocaleString(locale)} UZS</b></span>
