@@ -58,6 +58,8 @@ try {
  let client=await browser.newPage({viewport:{width:390,height:844}});client.setDefaultTimeout(20000);client.setDefaultNavigationTimeout(30000);
  console.log('Checking customer navigation');
  await client.goto(base);
+ const onboardingSkip=client.getByRole('button',{name:/^(O‘tkazib yuborish|Пропустить|Skip)$/});
+ try{await onboardingSkip.waitFor({state:'visible',timeout:5000});await onboardingSkip.click()}catch{}
  for(const path of ['/shops','/restaurants','/services/education/tutors','/market/partners','/market/classifieds','/apply']){
    const link=client.locator('a[href="'+path+'"]').first();
    await link.click();
