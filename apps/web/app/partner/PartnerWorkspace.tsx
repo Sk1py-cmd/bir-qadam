@@ -10,6 +10,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {ArrowLeft,ArrowRight,Building2,CheckCircle2,ClipboardList,Clock3,LockKeyhole,PackageCheck,RefreshCw,ShieldCheck,Store,Truck} from 'lucide-react';
 import {useLanguage} from '../components/Language';
+import PartnerPreferences from '../components/PartnerPreferences';
 import './partner-workspace.css';
 
 type Status='pending'|'accepted'|'preparing'|'on_the_way'|'delivered'|'cancelled';
@@ -132,7 +133,7 @@ export default function PartnerWorkspace(){
  return <main className="bq-partner-page">
   <header className="bq-partner-top">
    <Link href="/" aria-label="BIR QADAM"><Image src="/brand/bir-qadam-horizontal.svg" width={156} height={28} alt="BIR QADAM" unoptimized/></Link>
-   <Link href="/" className="bq-partner-back"><ArrowLeft size={16}/>{t.back}</Link>
+   <div className="bq-partner-top-actions"><PartnerPreferences/><Link href="/" className="bq-partner-back"><ArrowLeft size={16}/>{t.back}</Link></div>
   </header>
   <div className="bq-partner-content">
    <span className="bq-partner-eyebrow"><span/>{t.label}</span>
