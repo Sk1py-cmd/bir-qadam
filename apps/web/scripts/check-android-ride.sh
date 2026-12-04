@@ -20,7 +20,7 @@ adb shell am set-debug-app --persistent com.android.chrome
 echo 'chrome --no-first-run --disable-fre --disable-default-browser-promo --disable-gpu --remote-debugging-port=9222' > "$RUNNER_TEMP/chrome-command-line"
 adb push "$RUNNER_TEMP/chrome-command-line" /data/local/tmp/chrome-command-line
 adb shell am start -W -a android.intent.action.VIEW -d http://localhost:3100 -p com.android.chrome
-adb forward tcp:9222 localabstract:chrome_devtools_remote
+adb forward tcp:9222 tcp:9222
 for attempt in {1..30}; do
   if curl -fsS --max-time 2 http://localhost:9222/json/version; then break; fi
   sleep 1
