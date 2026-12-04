@@ -58,8 +58,6 @@ try {
  let client=await browser.newPage({viewport:{width:390,height:844}});client.setDefaultTimeout(20000);client.setDefaultNavigationTimeout(30000);
  console.log('Checking customer navigation');
  await client.goto(base);
- const onboardingSkip=client.getByRole('button',{name:/^(O‘tkazib yuborish|Пропустить|Skip)$/});
- try{await onboardingSkip.waitFor({state:'visible',timeout:5000});await onboardingSkip.click()}catch{}
  for(const path of ['/shops','/restaurants','/services/education/tutors','/market/partners','/market/classifieds','/apply']){
    const link=client.locator('a[href="'+path+'"]').first();
    await link.click();
@@ -267,7 +265,7 @@ try {
  await head.getByText('QA Namangan shop',{exact:true}).first().waitFor();
  await head.getByText('QA Bukhara shop',{exact:true}).waitFor();
  for(const page of [regional,head]){
-   const row=page.getByRole('row').filter({hasText:'#'+order.id.slice(0,8)});
+   const row=page.getByRole('listitem').filter({hasText:'#'+order.id.slice(0,8)});
    await row.getByText(/Принят|Qabul qilindi|Accepted/i).waitFor();
    assert.match(await row.innerText(),/42\D?000 UZS/);
  }
