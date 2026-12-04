@@ -267,7 +267,7 @@ try {
  await head.getByText('QA Namangan shop',{exact:true}).first().waitFor();
  await head.getByText('QA Bukhara shop',{exact:true}).waitFor();
  for(const page of [regional,head]){
-   const row=page.getByRole('listitem').filter({hasText:'#'+order.id.slice(0,8)});
+   const row=page.getByRole('row').filter({hasText:'#'+order.id.slice(0,8)});
    await row.getByText(/Принят|Qabul qilindi|Accepted/i).waitFor();
    assert.match(await row.innerText(),/42\D?000 UZS/);
  }
