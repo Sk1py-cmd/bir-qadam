@@ -17,8 +17,9 @@ for attempt in {1..45}; do
 done
 adb shell am force-stop com.android.chrome
 adb shell am set-debug-app --persistent com.android.chrome
-echo 'chrome --no-first-run --disable-fre --disable-default-browser-promo --disable-gpu --enable-remote-debugging --remote-debugging-socket-name=chrome_devtools_remote' > "$RUNNER_TEMP/chrome-command-line"
+echo '_ --no-first-run --disable-fre --disable-default-browser-promo --disable-gpu --enable-remote-debugging --remote-debugging-socket-name=chrome_devtools_remote' > "$RUNNER_TEMP/chrome-command-line"
 adb push "$RUNNER_TEMP/chrome-command-line" /data/local/tmp/chrome-command-line
+adb shell chmod 666 /data/local/tmp/chrome-command-line
 adb shell am start -W -a android.intent.action.VIEW -d http://localhost:3100 -p com.android.chrome
 adb forward tcp:9222 localabstract:chrome_devtools_remote
 for attempt in {1..30}; do
