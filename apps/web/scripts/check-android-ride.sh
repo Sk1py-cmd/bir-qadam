@@ -22,6 +22,10 @@ adb push "$RUNNER_TEMP/chrome-command-line" /data/local/tmp/chrome-command-line
 adb shell chmod 666 /data/local/tmp/chrome-command-line
 adb shell am start -W -a android.intent.action.VIEW -d http://localhost:3100 -p com.android.chrome
 adb forward tcp:9222 localabstract:chrome_devtools_remote
+adb forward --list
+adb shell cat /data/local/tmp/chrome-command-line
+adb shell ps -A | grep -i chrome || true
+adb shell cat /proc/net/unix | grep -iE 'chrome|devtools' || true
 for attempt in {1..30}; do
   if curl -fsS --max-time 2 http://localhost:9222/json/version; then break; fi
   sleep 1
