@@ -6,7 +6,7 @@ import {getPool} from './db.js';
 /** Full Next.js HTTP smoke test against disposable CI PostgreSQL.
  * No payment gateways, production DB, credentials or real users are involved.
  */
-test('application -> regional review -> invitation -> owner offer -> publication -> re-review',async()=>{
+test('application review and separate publication; legacy partner portal stays disabled',async()=>{
  const url=process.env.DATABASE_URL||'';
  if(process.env.BQ_TEST_ISOLATED_DB!=='yes'||!url.endsWith('/birqadam_test'))
   throw Error('Refusing HTTP fixture test outside disposable CI database birqadam_test');
@@ -75,54 +75,14 @@ test('application -> regional review -> invitation -> owner offer -> publication
   const companyId=created.rows[0].id as string;
   expectStatus(await json('/api/admin/partners/'+companyId,{method:'PATCH',cookie:cookieA,admin:true,data:{active:true}}),200,'publish merchant');
   const invitePath='/api/admin/partners/'+companyId+'/invite';
-  expectStatus(await json(invitePath,{method:'POST',cookie:cookieB,admin:true}),403,'wrong-region invitation');
-  const invitation=await json(invitePath,{method:'POST',cookie:cookieA,admin:true});
-  expectStatus(invitation,201,'authorized invitation');
-  assert.match(invitation.body.code,/^[a-f0-9]{48}$/);
-  const activate=await json('/api/partner/activate',{method:'POST',partner:true,
-   data:{phone:ownerA,code:invitation.body.code,password:'CITest-Only-Password-2026!'}});
-  expectStatus(activate,200,'partner activation');
-  assert.ok(activate.cookie?.includes('bq_partner_session='),'Activation issues owner session');
-  const partnerCookie=activate.cookie!.split(';')[0];
-  const replay=await json('/api/partner/activate',{method:'POST',partner:true,
-   data:{phone:ownerA,code:invitation.body.code,password:'CITest-Only-Password-2026!'}});
-  expectStatus(replay,400,'single-use invitation');
-  const partnerList=await json('/api/partner/companies',{cookie:partnerCookie});
-  expectStatus(partnerList,200,'owner company list');
-  assert.ok(partnerList.body.data.some((x:{id:string})=>x.id===companyId));
-
-  // Another company's listings must be inaccessible to A.
-  const anotherOwner=await pool.query("INSERT INTO users(phone,role) VALUES($1,'partner') RETURNING id",[ownerB]);
-  const anotherCompany=await pool.query(`INSERT INTO partners
-   (owner_id,name,kind,city,service_category,region_code,is_active)
-   VALUES($1,'Other merchant','store','Samarkand','other','UZB007',true) RETURNING id`,
-   [anotherOwner.rows[0].id]);
-  const companyB=anotherCompany.rows[0].id as string;
-  expectStatus(await json('/api/partner/companies/'+companyB+'/offers',{cookie:partnerCookie}),404,'cross-owner offers');
-  expectStatus(await json('/api/partner/companies/'+companyB+'/offers',{method:'POST',partner:true,cookie:partnerCookie,
-   data:{title:'Cross-owner',description:'Denied',price:100,photoUrl:''}}),404,'cross-owner write');
-
-  const offerPath='/api/partner/companies/'+companyId+'/offers';
-  const offer=await json(offerPath,{method:'POST',partner:true,cookie:partnerCookie,
-   data:{title:'CI Example item',description:'Integration fixture',price:15000,photoUrl:''}});
-  expectStatus(offer,201,'owner created offer');
-  const offerId=offer.body.id as string;
-  const publicOffersPath='/api/market/offers?city=Namangan';
-  const before=await json(publicOffersPath);
-  expectStatus(before,200,'public offers draft');
-  assert.ok(!before.body.data.some((x:{id:string})=>x.id===offerId),'Draft is never public');
-  expectStatus(await json('/api/admin/partners/'+companyId+'/offers/'+offerId,{
-   method:'PATCH',cookie:cookieB,admin:true,data:{active:true}}),403,'wrong-region publication');
-  expectStatus(await json('/api/admin/partners/'+companyId+'/offers/'+offerId,{
-   method:'PATCH',cookie:cookieA,admin:true,data:{active:true}}),200,'approved offer');
-  const published=await json(publicOffersPath);
-  expectStatus(published,200,'public approved offers');
-  assert.ok(published.body.data.some((x:{id:string})=>x.id===offerId),'Published item visible');
-  expectStatus(await json(offerPath+'/'+offerId,{method:'PUT',partner:true,cookie:partnerCookie,
-   data:{title:'Updated fixture',description:'Changed price',price:17000,photoUrl:''}}),200,'owner edited offer');
-  const edited=await json(publicOffersPath);
-  expectStatus(edited,200,'public after edit');
-  assert.ok(!edited.body.data.some((x:{id:string})=>x.id===offerId),'Edited item waits for new approval');
+  const legacyPartnerCookie='bq_partner_session='+'0'.repeat(64);
+  expectStatus(await json(invitePath,{method:'POST',cookie:cookieB,admin:true}),503,'legacy invitation stays disabled before role checks');
+  expectStatus(await json(invitePath,{method:'POST',cookie:cookieA,admin:true}),503,'authorized staff cannot bypass legacy invitation barrier');
+  expectStatus(await json('/api/partner/activate',{method:'POST',partner:true,
+   data:{phone:ownerA,code:'0'.repeat(48),password:'CITest-Only-Password-2026!'}}),503,'legacy activation stays disabled');
+  expectStatus(await json('/api/partner/companies',{cookie:legacyPartnerCookie}),503,'legacy company reads stay disabled');
+  expectStatus(await json('/api/partner/companies/'+companyId+'/offers',{method:'POST',partner:true,cookie:legacyPartnerCookie,
+   data:{title:'Legacy write',description:'Must remain unavailable',price:15000,photoUrl:''}}),503,'legacy owner writes stay disabled');
  }finally{
   await pool.end();
  }
