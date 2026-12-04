@@ -41,16 +41,19 @@ try{
   const form=new FormData();
   form.set('title','TEST product');form.set('price','18000');form.set('photo',new Blob([png],{type:'image/png'}),'product.png');
   const {result:{id}}=await call(path,201,{cookie:a.cookie,method:'POST',body:form});
-  const item=(await call(pub,200)).result.offers[0];
-  assert.equal(item.price,'18000');assert.equal(item.id,id);
-  const photo=await fetch(origin+item.photoUrl);
-  assert.equal(photo.status,200);assert.deepEqual(Buffer.from(await photo.arrayBuffer()),png);
+  const item=(await call(path,200,{cookie:a.cookie})).result.offers.find(x=>x.id===id);
+  assert.ok(item,'Owner can see the new product in their private list');
+  assert.equal(item.price,'18000');assert.equal(item.active,false,'New products wait for admin review');
+  assert.equal((await call(pub,200)).result.offers.length,0,'Draft products are not public');
   const update={method:'PATCH',body:{id,action:'price',price:21000}};
   await call(path,404,{...update,cookie:b.cookie});
   await call(path,200,{...update,cookie:a.cookie});
-  assert.equal((await call(pub,200)).result.offers[0].price,'21000');
+  const changed=(await call(path,200,{cookie:a.cookie})).result.offers.find(x=>x.id===id);
+  assert.equal(changed.price,'21000');assert.equal(changed.active,false,'Price changes require re-review');
+  assert.equal((await call(pub,200)).result.offers.length,0,'Edited products remain private until approval');
   await call(path,200,{cookie:a.cookie,method:'PATCH',body:{id,action:'withdraw'}});
+  const withdrawn=(await call(path,200,{cookie:a.cookie})).result.offers.find(x=>x.id===id);
+  assert.equal(withdrawn.active,false);
   assert.equal((await call(pub,200)).result.offers.length,0);
-  assert.equal((await call(path,200,{cookie:a.cookie})).result.offers[0].active,false);
-  console.log('PASS: owner scope, photo, automatic publication, published price update and withdrawal.');
+  console.log('PASS: owner scope, draft privacy, price re-review and withdrawal.');
 }finally{await db.end();}
