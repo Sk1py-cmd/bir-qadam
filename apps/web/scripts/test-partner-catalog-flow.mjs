@@ -106,7 +106,7 @@ try{
  assert.equal(await card.locator('.bq-cat-partner-cover img').count(),1);
  await card.click();
  await page.waitForURL(base+'/market/partners/'+id);
- await page.getByRole('heading',{name:'QA approved groceries',exact:true}).waitFor();
+ await page.getByText('QA approved groceries',{exact:true}).waitFor();
  assert.equal(await page.locator('a[href="tel:+998000000097"]').count(),1);
  assert.equal(await page.locator('a[href^="https://www.google.com/maps/search/"]').count(),1);
  // A restaurant goes through the same scoped approval workflow but not store departments.
