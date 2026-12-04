@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import {ArrowLeft,Check,KeyRound,Languages,Monitor,Moon,Palette,ShieldCheck,Sun} from 'lucide-react';
+import {ArrowLeft,Check,Compass,KeyRound,Languages,Monitor,Moon,Palette,ShieldCheck,Sun} from 'lucide-react';
 import {useLanguage} from '../../components/Language';
 import {PALETTES,useAppearance,type Palette as PaletteName,type AppearanceMode} from '../../components/AppearanceProvider';
 import './admin-settings.css';
@@ -10,19 +10,19 @@ const copy={
   language:'Язык панели',languageInfo:'Применяется к платформе и сохраняется на этом устройстве.',
   appearance:'Внешний вид',appearanceInfo:'Выберите комфортную тему.',light:'Светлая',dark:'Тёмная',system:'Как на устройстве',
   colors:'Цвет интерфейса',colorsInfo:'Акцент меняется сразу, настройки сохраняются автоматически.',
-  security:'Безопасность',securityInfo:'Изменение пароля и защита входа администратора.',password:'Изменить пароль',
+  security:'Безопасность',securityInfo:'Изменение пароля и защита входа администратора.',password:'Изменить пароль',guide:'Руководство по панели',guideInfo:'Повторно открыть вводное руководство.',openGuide:'Открыть руководство',
   role:'Текущая роль',owner:'Главный администратор',regional:'Региональный администратор',saved:'Изменения сохраняются автоматически.'},
  uz:{title:'Panel sozlamalari',intro:'Til, ko‘rinish va hisob xavfsizligi bir joyda.',back:'Panelga qaytish',
   language:'Panel tili',languageInfo:'Platformaga qo‘llanadi va qurilmada saqlanadi.',
   appearance:'Ko‘rinish',appearanceInfo:'O‘zingizga qulay mavzuni tanlang.',light:'Yorug‘',dark:'Tungi',system:'Qurilma kabi',
   colors:'Interfeys rangi',colorsInfo:'Asosiy rang darhol o‘zgaradi, sozlamalar avtomatik saqlanadi.',
-  security:'Xavfsizlik',securityInfo:'Administrator parolini o‘zgartirish va hisobni himoyalash.',password:'Parolni o‘zgartirish',
+  security:'Xavfsizlik',securityInfo:'Administrator parolini o‘zgartirish va hisobni himoyalash.',password:'Parolni o‘zgartirish',guide:'Boshqaruv paneli qo‘llanmasi',guideInfo:'Kirish qo‘llanmasini qayta ochish.',openGuide:'Qo‘llanmani ochish',
   role:'Joriy rol',owner:'Bosh administrator',regional:'Hududiy administrator',saved:'O‘zgarishlar avtomatik saqlanadi.'},
  en:{title:'Dashboard settings',intro:'Language, appearance and account security in one place.',back:'Back to dashboard',
   language:'Dashboard language',languageInfo:'Applies throughout the app and is saved on this device.',
   appearance:'Appearance',appearanceInfo:'Choose a comfortable theme.',light:'Light',dark:'Dark',system:'Use device setting',
   colors:'Interface color',colorsInfo:'The accent updates instantly and preferences save automatically.',
-  security:'Security',securityInfo:'Update your password and protect your administrator account.',password:'Change password',
+  security:'Security',securityInfo:'Update your password and protect your administrator account.',password:'Change password',guide:'Dashboard guide',guideInfo:'Replay the dashboard introduction.',openGuide:'Open guide',
   role:'Current role',owner:'Platform administrator',regional:'Regional administrator',saved:'Changes are saved automatically.'}
 } as const;
 const modes=[{id:'light',icon:Sun},{id:'dark',icon:Moon},{id:'system',icon:Monitor}] as const;
@@ -72,6 +72,10 @@ export default function AdminSettings({role}:{role:'admin'|'super_admin'}){
     <div className="bq-admin-settings-heading"><KeyRound size={20}/><div><h2>{t.security}</h2><p>{t.securityInfo}</p></div></div>
     <div className="bq-admin-settings-role"><span>{t.role}</span><strong>{role==='super_admin'?t.owner:t.regional}</strong></div>
     <Link className="bq-admin-settings-action" href="/admin/security">{t.password}</Link>
+   </section>
+   <section className="bq-admin-settings-card bq-admin-settings-security">
+    <div className="bq-admin-settings-heading"><Compass size={20}/><div><h2>{t.guide}</h2><p>{t.guideInfo}</p></div></div>
+    <Link className="bq-admin-settings-action" href="/admin?guide=1">{t.openGuide}</Link>
    </section>
    <p className="bq-admin-settings-note"><Check size={15}/>{t.saved}</p>
   </div>

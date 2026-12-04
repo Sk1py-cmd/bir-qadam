@@ -1,4 +1,5 @@
 import {NextRequest,NextResponse} from 'next/server';
+import {z} from 'zod';
 import {ADMIN_COOKIE,adminFromToken,csrfSafe,pool} from '../../../lib/admin-server';
 import {partnerData} from '../../../lib/marketplace-validation';
 import {UZ_PLACES} from '../../../lib/uzbekistan-locations';
@@ -6,6 +7,7 @@ import {allowedAdminTerritories,territoryAllows,holdAdminTerritoryPermission} fr
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
+const onboarding=partnerData.extend({onboardingTariff:z.object({trialDays:z.number().int().min(0).max(90),commissionBps:z.number().int().min(0).max(10000),monthlyFeeUzs:z.string().regex(/^(0|[1-9][0-9]{0,13})$/),connectionFeeUzs:z.string().regex(/^(0|[1-9][0-9]{0,13})$/),contractMonths:z.number().int().min(1).max(60)}).strict().optional()});
 const fail=(status:number,error:string)=>NextResponse.json({error},{status,headers:{'Cache-Control':'no-store'}});
 
 export async function GET(request:NextRequest){
@@ -39,12 +41,13 @@ export async function GET(request:NextRequest){
 
 export async function POST(request:NextRequest){
  if(!csrfSafe(request))return fail(403,'Invalid origin');
- const parsed=partnerData.safeParse(await request.json().catch(()=>null));
+ const parsed=onboarding.safeParse(await request.json().catch(()=>null));
  if(!parsed.success)return fail(400,'Invalid partner data');
  try{
   const admin=await adminFromToken(request.cookies.get(ADMIN_COOKIE)?.value);
   if(!admin)return fail(401,'Unauthorized');
   const x=parsed.data;
+  if(x.onboardingTariff&&admin.role!=='super_admin')return fail(403,'Only Super Admin can set commercial terms');
   if(!x.regionCode)return fail(400,'A verified region is required');
   if(x.districtCode&&!UZ_PLACES.some(place=>place.id===x.districtCode&&place.region===x.regionCode))
    return fail(400,'Invalid district for selected region');
@@ -73,6 +76,11 @@ export async function POST(request:NextRequest){
    const result=await db.query(`INSERT INTO partners(owner_id,name,kind,service_category,city,address,description,photo_url,public_phone,region_code,district_code,store_categories,is_active,contact_name,working_hours,landmark,website_url,telegram_url)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::text[],false,$13,$14,$15,$16,$17) RETURNING id`,
     [owner.rows[0].id,x.name,x.kind,x.category,x.city,x.address||null,x.description,x.photoUrl||null,x.publicPhone||null,x.regionCode,x.districtCode||null,x.storeCategories,x.contactName||null,x.workingHours||null,x.landmark||null,x.websiteUrl||null,x.telegramUrl||null]);
+   if(x.onboardingTariff){
+    const terms=x.onboardingTariff;
+    await db.query(`INSERT INTO partner_tariff_terms(partner_id,trial_days,commission_bps,monthly_fee_uzs,connection_fee_uzs,contract_months,updated_by)
+      VALUES($1,$2,$3,$4,$5,$6,$7)`,[result.rows[0].id,terms.trialDays,terms.commissionBps,terms.monthlyFeeUzs,terms.connectionFeeUzs,terms.contractMonths,admin.id]);
+   }
    await db.query("INSERT INTO partner_admin_events(partner_id,actor_id,action) VALUES($1,$2,'created')",[result.rows[0].id,admin.id]);
    await db.query('COMMIT');
    return NextResponse.json({id:result.rows[0].id},{status:201,headers:{'Cache-Control':'no-store'}});

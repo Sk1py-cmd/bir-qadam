@@ -1,0 +1,29 @@
+.bq-refunds-head-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.bq-refunds-head-actions button{cursor:pointer;border:1px solid var(--border,#dee4dd);border-radius:12px;padding:12px 16px;background:var(--card,#fff);color:inherit;font:inherit;font-size:12px;font-weight:750}
+.bq-refunds-head-actions .bq-refunds-primary,.bq-refunds-primary{background:var(--accent,#c8f219);color:#17200b;border:0;border-radius:12px;padding:13px 17px;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;cursor:pointer}
+.bq-refunds-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.bq-refunds-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--border,#e0e4db)}
+.bq-refunds-toolbar .bq-finance-search{flex:1 1 240px;margin:6px 0}
+.bq-refunds-filters{display:flex;gap:5px;flex-wrap:wrap}.bq-refunds-filters button{border:1px solid transparent;background:transparent;color:inherit;border-radius:10px;padding:10px 11px;font-weight:750;font-size:11px;cursor:pointer}
+.bq-refunds-filters button.is-active{background:color-mix(in srgb,var(--accent,#c8f219) 22%,var(--card,#fff));border-color:var(--border,#dee4dd)}
+.bq-refunds-reload{border:1px solid var(--border,#dee4dd);border-radius:10px;padding:11px;background:var(--card,#fff);color:inherit;cursor:pointer}
+.bq-refunds-create{background:var(--card,#fff);border:1px solid var(--border,#e0e4db);border-radius:18px;padding:23px;margin-bottom:20px}
+.bq-refunds-create h2{font-size:19px;margin:0 0 18px}.bq-refunds-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:15px}
+.bq-refunds-fields label,.bq-refunds-modal-note{display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:750}
+.bq-refunds-fields input,.bq-refunds-fields textarea,.bq-refunds-modal-note textarea{font:inherit;font-weight:500;font-size:13px;color:inherit;background:var(--surface,#f6f7f2);border:1px solid var(--border,#dee4dd);border-radius:11px;padding:13px;min-width:0}
+.bq-refunds-wide{grid-column:1/-1}.bq-refunds-select{display:flex;align-items:center;gap:8px;background:transparent;border:0;color:inherit;cursor:pointer}
+.bq-refunds-pill{display:inline-block;padding:8px 10px;border-radius:99px;background:var(--surface,#eff1eb);font-size:11px;font-weight:750;white-space:nowrap}
+.bq-refunds-pill.is-pending{background:#f9edd1;color:#72570a}.bq-refunds-pill.is-approved{background:#e4f0df;color:#30643b}.bq-refunds-pill.is-rejected{background:#f9e6e4;color:#8f403d}
+.bq-refunds-overlay{position:fixed;inset:0;z-index:900;background:#0e1713a6;display:flex;align-items:center;justify-content:center;padding:15px}
+.bq-refunds-modal{background:var(--card,#fff);color:var(--ink,#1e2722);width:min(100%,550px);max-height:90vh;overflow-y:auto;border-radius:19px;padding:26px}
+.bq-refunds-modal-top{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.bq-refunds-modal-top h2{font-size:21px}.bq-refunds-modal-top button{border:0;background:transparent;cursor:pointer;color:inherit}
+.bq-refunds-modal p{font-size:13px;line-height:1.6}.bq-refunds-warning{border-radius:12px;background:color-mix(in srgb,var(--accent,#c8f219) 17%,var(--card,#fff));padding:14px}
+.bq-refunds-modal-note{margin:17px 0}.bq-refunds-error{color:#ab3930}.bq-refunds-notice{color:#347a42}
+@media(max-width:1100px){.bq-refunds-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.bq-refunds-fields{grid-template-columns:1fr}.bq-refunds-toolbar{padding:10px}.bq-refunds-stats{gap:8px}}
+
+.bq-refunds-fields select{font:inherit;font-weight:600;font-size:13px;color:inherit;background:var(--surface,#f6f7f2);border:1px solid var(--border,#dee4dd);border-radius:11px;padding:13px;min-width:0;width:100%;cursor:pointer}
+.bq-refunds-fields select:disabled{cursor:not-allowed;opacity:.65}
+.bq-refunds-form-error,.bq-refunds-form-warning{margin:0 0 15px;padding:12px 14px;border-radius:11px;font-size:13px;line-height:1.5}
+.bq-refunds-form-error{background:#fff0ee;color:#9b2f29;border:1px solid #f2cbc6}
+.bq-refunds-form-warning{background:color-mix(in srgb,var(--accent,#c8f219) 18%,var(--card,#fff));color:var(--ink,#1e2921);border:1px solid var(--border,#dfe5dd)}

@@ -3,10 +3,10 @@
 import {useCallback,useEffect,useRef,useState,type ReactNode} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import {usePathname} from 'next/navigation';
+import {usePathname,useRouter} from 'next/navigation';
 import {
- ClipboardList,Home,Handshake,CarFront,ShieldCheck,LockKeyhole,MoreHorizontal,ChevronRight,
- LogOut,X,Smartphone,Check,Monitor,Sun,Moon,Palette as PaletteIcon, Megaphone,Settings2,MapPinned,ArrowLeft
+ ClipboardList,Home,Handshake,CarFront,PackageCheck,ShoppingBag,Wallet,CalendarDays,Bell,RotateCcw,ShieldCheck,LockKeyhole,MoreHorizontal,ChevronRight,
+ LogOut,X,Smartphone,Check,Monitor,Sun,Moon,Palette as PaletteIcon, Megaphone,Settings2,MapPinned,ArrowLeft,RefreshCw
 } from 'lucide-react';
 import {useLanguage} from '../components/Language';
 import {useAppearance,PALETTES,type Palette,type AppearanceMode} from '../components/AppearanceProvider';
@@ -27,43 +27,45 @@ type InstallPrompt=Event & {
 const words={
  uz:{
   orders:'Buyurtmalar',home:'Bosh sahifa',partners:'Hamkorlar',applications:'Arizalar',drivers:'Haydovchilar',
-  access:'Ruxsatlar',more:'Boshqa',classifieds:'E’lonlar',super:'Bosh administrator',
+  finance:'Moliya',income:'Hudud daromadi',terms:'Tariflar va muddatlar',telegramCheck:'Telegram tekshiruvi',refunds:'Pul qaytarish',categories:'Barcha yo‘nalishlar',access:'Ruxsatlar',more:'Boshqa',classifieds:'E’lonlar',super:'Bosh administrator',
   admin:'Administrator',menu:'BIR QADAM boshqaruvi',close:'Yopish',
   languages:'Til',appearance:'Ko‘rinish',colors:'Rang',light:'Yorug‘',dark:'Tungi',system:'Avto',
   logout:'Chiqish',logoutError:'Chiqish imkonsiz. Qayta urinib ko‘ring.',
   install:'Telefonga o‘rnatish',installHelp:'Brauzerning ulashish yoki menyu tugmasini bosing va «Bosh ekranga qo‘shish»ni tanlang.',
   installUnavailable:'Brauzerdan «Bosh ekranga qo‘shish»ni tanlang.',installed:'Ilova o‘rnatilgan.',
-  protected:'Xavfsiz sessiya, server tekshiruvi',goToSite:'Mijozlar saytiga',security:'Hisob xavfsizligi',settings:'Sozlamalar',territories:'Hududlar',workspace:'Ish bo‘limlari',profile:'Profil',preferences:'Til va ko‘rinish',
+  protected:'Xavfsiz sessiya, server tekshiruvi',goToSite:'Mijozlar saytiga',refresh:'Yangilash',security:'Hisob xavfsizligi',settings:'Sozlamalar',territories:'Hududlar',workspace:'Ish bo‘limlari',profile:'Profil',preferences:'Til va ko‘rinish',
  },
  ru:{
   orders:'Заказы',home:'Главная',partners:'Партнёры',applications:'Заявки',drivers:'Водители',
-  access:'Доступ',more:'Ещё',classifieds:'Объявления',super:'Главный администратор',
+  finance:'Финансы',income:'Доход региона',terms:'Тарифы и сроки',telegramCheck:'Проверка Telegram',refunds:'Возвраты',categories:'Все направления',access:'Доступ',more:'Ещё',classifieds:'Объявления',super:'Главный администратор',
   admin:'Администратор',menu:'Управление BIR QADAM',close:'Закрыть',
   languages:'Язык',appearance:'Оформление',colors:'Цвет',light:'Светлая',dark:'Тёмная',system:'Авто',
   logout:'Выйти',logoutError:'Не удалось выйти. Повторите попытку.',
   install:'Установить на телефон',installHelp:'Откройте меню браузера (или «Поделиться» на iPhone) и выберите «Добавить на экран Домой».',
   installUnavailable:'В меню браузера выберите «Добавить на главный экран».',installed:'Приложение уже установлено.',
-  protected:'Защищённая сессия, проверка прав на сервере',goToSite:'Сайт для клиентов',security:'Безопасность аккаунта',settings:'Настройки',territories:'Регионы и доступ',workspace:'Рабочие разделы',profile:'Профиль',preferences:'Язык и оформление',
+  protected:'Защищённая сессия, проверка прав на сервере',goToSite:'Сайт для клиентов',refresh:'Обновить',security:'Безопасность аккаунта',settings:'Настройки',territories:'Регионы и доступ',workspace:'Рабочие разделы',profile:'Профиль',preferences:'Язык и оформление',
  },
  en:{
   orders:'Orders',home:'Home',partners:'Partners',applications:'Requests',drivers:'Drivers',
-  access:'Access',more:'More',classifieds:'Classifieds',super:'Platform administrator',
+  finance:'Finances',income:'Regional income',terms:'Rates and terms',telegramCheck:'Telegram check',refunds:'Refunds',categories:'All services',access:'Access',more:'More',classifieds:'Classifieds',super:'Platform administrator',
   admin:'Administrator',menu:'BIR QADAM control',close:'Close',
   languages:'Language',appearance:'Appearance',colors:'Color',light:'Light',dark:'Dark',system:'Auto',
   logout:'Sign out',logoutError:'Could not sign out. Please try again.',
   install:'Install on your phone',installHelp:'Open the browser menu (or Share on iPhone) and choose Add to Home Screen.',
   installUnavailable:'Choose Add to Home Screen from the browser menu.',installed:'This app is already installed.',
-  protected:'Secure session, server-enforced access',goToSite:'Customer website',security:'Account security',settings:'Settings',territories:'Regions & access',workspace:'Workspaces',profile:'Profile',preferences:'Language and appearance',
+  protected:'Secure session, server-enforced access',goToSite:'Customer website',refresh:'Refresh',security:'Account security',settings:'Settings',territories:'Regions & access',workspace:'Workspaces',profile:'Profile',preferences:'Language and appearance',
  }
 } as const;
 
 export default function AdminMobileFrame({children}:{children:ReactNode}){
  const pathname=usePathname()||'';
+ const router=useRouter();
  const {locale,setLocale}=useLanguage();
  const {palette,setPalette,setCustomEnabled,mode,setMode}=useAppearance();
  const t=words[locale];
  const isPublic=pathname==='/admin/login'||pathname.startsWith('/admin/demo');
  const [capabilities,setCapabilities]=useState<Capabilities|null>(null);
+ const [expiringCount,setExpiringCount]=useState(0);
  const [menu,setMenu]=useState(false);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState(false);
@@ -162,21 +164,38 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
  // this same persistent navigation so switching sections never "loses" the menu.
  // Driver workspace already renders its own desktop/mobile sidebar.
  // Do not nest a second frame navigation around it.
- const sectionPage=!isPublic&&pathname!=='/admin'&&!pathname.startsWith('/admin/drivers');
+ const sectionPage=!isPublic;
+ useEffect(()=>{
+  if(isPublic||!capabilities?.canManagePartners){setExpiringCount(0);return}
+  const controller=new AbortController();
+  fetch('/api/admin/partner-terms',{cache:'no-store',credentials:'same-origin',signal:controller.signal})
+   .then(r=>{if(!r.ok)throw Error('unavailable');return r.json() as Promise<{data:{trialEndsAt:string|null}[]}>})
+   .then(data=>setExpiringCount(data.data.filter(x=>x.trialEndsAt&&new Date(x.trialEndsAt).getTime()-Date.now()<=7*86400000).length))
+   .catch(()=>{});
+  return ()=>controller.abort();
+ },[pathname,isPublic,capabilities?.canManagePartners]);
+ // Keep the same order and destinations as the overview and driver workspaces.
  const sideLinks=capabilities?[
   {href:'/admin',label:t.home,Icon:Home,show:true},
+  {href:'/admin/orders',label:t.orders,Icon:PackageCheck,show:capabilities.canManagePartners},
+  {href:'/admin/drivers',label:t.drivers,Icon:CarFront,show:capabilities.canManageDrivers},
   {href:'/admin/partners',label:t.partners,Icon:Handshake,show:capabilities.canManagePartners},
   {href:'/admin/applications',label:t.applications,Icon:ClipboardList,show:capabilities.canReviewApplications},
-  {href:'/admin/drivers',label:t.drivers,Icon:CarFront,show:capabilities.canManageDrivers},
   {href:'/admin/classifieds',label:t.classifieds,Icon:Megaphone,show:capabilities.canManageClassifieds},
+  {href:'/admin/directions',label:t.categories,Icon:ShoppingBag,show:true},
+  {href:'/admin/partner-terms',label:t.terms,Icon:CalendarDays,show:capabilities.canManagePartners},
+  {href:'/admin/my-income',label:t.income,Icon:Wallet,show:capabilities.canManagePartners&&capabilities.role!=='super_admin'},
+  {href:'/admin/finance',label:t.finance,Icon:Wallet,show:capabilities.role==='super_admin'},
+  {href:'/admin/refunds',label:t.refunds,Icon:RotateCcw,show:capabilities.role==='super_admin'},
   {href:'/admin/access',label:t.access,Icon:ShieldCheck,show:capabilities.canManageAccess},
+  {href:'/admin/partner-auth-setup',label:t.telegramCheck,Icon:LockKeyhole,show:capabilities.role==='super_admin'},
   {href:'/admin/settings',label:t.settings,Icon:Settings2,show:true}
  ].filter(item=>item.show):[];
  return <div className={'bq-admin-mobile-frame'+(capabilities&&!isPublic?' has-mobile-dock':'')}>
-  <div className={'bq-admin-mobile-content'+(sectionPage&&capabilities?' has-section-sidebar':'')}>
+  <div className={'bq-admin-mobile-content'+(sectionPage&&capabilities?' has-section-sidebar bq-admin-unified':'')}>
    {sectionPage&&capabilities&&<aside className="bq-admin-desktop-sidebar" aria-label={t.menu}>
     <Link href="/admin" className="bq-admin-desktop-brand">
-     <Image src="/brand/bir-qadam-horizontal-inverse.svg" alt="BIR QADAM" width={164} height={28} unoptimized/>
+     <Image src="/brand/bir-qadam-horizontal-inverse.svg" alt="BIR QADAM" width={172} height={28} unoptimized/>
     </Link>
     <span className="bq-admin-desktop-caption"><ShieldCheck size={14}/>{capabilities.role==='super_admin'?t.super:t.admin}</span>
     <p className="bq-admin-desktop-heading">{t.workspace}</p>
@@ -187,12 +206,20 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
       <Icon size={18} strokeWidth={1.75}/><span>{label}</span>
      </Link>)}
     </nav>
-    <div className="bq-admin-desktop-footer">
-     <Link href="/admin/security" className="bq-admin-desktop-link"><LockKeyhole size={18}/><span>{t.security}</span></Link>
-     <Link href="/admin" className="bq-admin-desktop-back"><ArrowLeft size={16}/>{t.home}</Link>
-    </div>
+    <div className="bq-admin-desktop-footer"><span className="bq-admin-desktop-caption">{capabilities.role==='super_admin'?t.super:t.admin}</span></div>
    </aside>}
-   <div className={sectionPage&&capabilities?'bq-admin-section-page':'bq-admin-page-plain'}>{children}</div>
+   <div className={sectionPage&&capabilities?'bq-admin-section-page':'bq-admin-page-plain'}>
+    {sectionPage&&capabilities&&<header className="bq-admin-unified-topbar">
+     <div className="bq-admin-unified-location"><span>BIR QADAM</span><ChevronRight size={15}/><strong>{sideLinks.find(link=>link.href===pathname)?.label??t.home}</strong></div>
+     <div className="bq-admin-unified-actions">
+      {capabilities.canManagePartners&&<Link className="bq-admin-unified-icon" href="/admin/partner-terms" aria-label={t.terms} title={t.terms}><Bell size={18}/>{expiringCount>0&&<span style={{fontSize:11,fontWeight:800}}>{expiringCount}</span>}</Link>}
+      <Link className="bq-admin-unified-icon" href="/admin/settings" aria-label={t.settings}><Settings2 size={18}/></Link>
+      <button className="bq-admin-unified-icon" type="button" onClick={()=>router.refresh()} aria-label={t.refresh}><RefreshCw size={18}/></button>
+      <button className="bq-admin-unified-exit" type="button" disabled={busy} onClick={logout}><LogOut size={17}/>{t.logout}</button>
+     </div>
+    </header>}
+    {children}
+   </div>
   </div>
   {capabilities&&!isPublic&&<>
    <nav className="bq-admin-mobile-dock" aria-label={t.menu}>
@@ -235,7 +262,6 @@ export default function AdminMobileFrame({children}:{children:ReactNode}){
      </nav>
      <div className="bq-admin-mobile-management bq-admin-mobile-account-links">
       <Link className="bq-admin-mobile-extra" href="/admin/settings" onClick={closeMenu}><Settings2 size={18}/>{t.settings}<ChevronRight size={16}/></Link>
-      <Link className="bq-admin-mobile-extra" href="/admin/security" onClick={closeMenu}><LockKeyhole size={18}/>{t.security}<ChevronRight size={16}/></Link>
       <Link className="bq-admin-mobile-extra" href="/" onClick={closeMenu}><Home size={18}/>{t.goToSite}<ChevronRight size={16}/></Link>
      </div>
      <details className="bq-admin-mobile-preferences">

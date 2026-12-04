@@ -1,5 +1,7 @@
 'use client';
 import StoreProducts from './StoreProducts';
+import PartnerTermsConfirmation from './PartnerTermsConfirmation';
+import PartnerRenewalProposal from './PartnerRenewalProposal';
 import RolePhoneLink from '../components/RolePhoneLink';
 import PartnerCourierAssignment from './PartnerCourierAssignment';
 
@@ -22,7 +24,7 @@ const tr={
   title:'Кабинет партнёра',back:'На главную',label:'BIR QADAM / ПАРТНЁРАМ',
   subtitle:'Управляйте своими заведениями и заказами в одном месте.',
   loading:'Проверяем доступ…',disabled:'Кабинет партнёра готовится к запуску',
-  disabledDetail:'Для безопасного входа нужно подключить SMS-подтверждение владельца. До этого данные партнёров и реальные заказы закрыты.',
+  disabledDetail:'Для безопасного входа необходимо подтвердить владельца через SMS или Telegram и открыть партнёрский кабинет. До этого реальные заказы закрыты.',
   denied:'Требуется подтверждение владельца',deniedDetail:'Вход в кабинет будет доступен после подтверждения телефона, привязанного к организации.',
   unavailable:'Не удалось получить данные',unavailableDetail:'Проверьте соединение и попробуйте снова.',
   retry:'Повторить',apply:'Подключить организацию',
@@ -38,7 +40,7 @@ const tr={
   title:'Hamkor kabineti',back:'Bosh sahifa',label:'BIR QADAM / HAMKORLARGA',
   subtitle:'Tashkilotlaringiz va buyurtmalaringizni bir joyda boshqaring.',
   loading:'Ruxsat tekshirilmoqda…',disabled:'Hamkor kabineti ishga tayyorlanmoqda',
-  disabledDetail:'Xavfsiz kirish uchun egasining telefon raqamini SMS orqali tasdiqlash kerak. Hozircha buyurtmalar yopiq.',
+  disabledDetail:'Xavfsiz kirish uchun SMS yoki Telegram orqali egani tasdiqlash va hamkor kabinetini ishga tushirish kerak. Hozircha buyurtmalar yopiq.',
   denied:'Eganing tasdig‘i talab qilinadi',deniedDetail:'Tashkilotga biriktirilgan telefon tasdiqlangach, kabinet ochiladi.',
   unavailable:'Ma’lumotlarni olib bo‘lmadi',unavailableDetail:'Internetni tekshirib qayta urinib ko‘ring.',
   retry:'Qayta urinish',apply:'Tashkilotni qo‘shish',
@@ -54,7 +56,7 @@ const tr={
   title:'Partner workspace',back:'Back home',label:'BIR QADAM / PARTNERS',
   subtitle:'Manage your businesses and orders in one place.',
   loading:'Checking access…',disabled:'Partner workspace is being prepared',
-  disabledDetail:'Secure access requires SMS verification of the business owner. Live orders and partner data remain protected until then.',
+  disabledDetail:'Owner verification through SMS or Telegram and partner portal launch are required. Real orders remain protected until then.',
   denied:'Owner verification required',deniedDetail:'Sign-in will work after verifying the phone attached to the partner account.',
   unavailable:'Could not load workspace',unavailableDetail:'Check your connection and retry.',
   retry:'Retry',apply:'Apply as a partner',
@@ -141,7 +143,7 @@ export default function PartnerWorkspace(){
       <p>{state==='disabled'?t.disabledDetail:state==='denied'?t.deniedDetail:t.unavailableDetail}</p>
       <div className="bq-partner-empty-actions">
        {state==='error'&&<button type="button" onClick={reload}><RefreshCw size={16}/>{t.retry}</button>}
-       <RolePhoneLink role="partner"/>
+       {state==='denied'&&<RolePhoneLink role="partner"/>}
        <Link href="/apply"><Building2 size={17}/>{t.apply}<ArrowRight size={16}/></Link>
       </div>
     </section>:<div className="bq-partner-sections">
@@ -152,6 +154,8 @@ export default function PartnerWorkspace(){
         <div className="bq-partner-business-icon"><Building2 size={24}/></div><strong>{partner.name}</strong>
         <span className="bq-partner-meta">{partner.city} · {partner.kind}</span>
         <div className="bq-partner-business-footer"><span className={partner.active?'bq-partner-active':'bq-partner-suspended'}>{partner.active?t.active:t.inactive}</span><span>{t.offers}: {partner.offerCount}</span></div>
+        <PartnerTermsConfirmation partnerId={partner.id} locale={locale}/>
+        <PartnerRenewalProposal partnerId={partner.id} locale={locale}/>
         {partner.active&&['store','restaurant'].includes(partner.kind)&&<StoreProducts store={partner.id} locale={locale}/>}
        </article>)}</div>}
       </section>

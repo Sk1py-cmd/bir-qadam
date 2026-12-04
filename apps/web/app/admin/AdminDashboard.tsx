@@ -7,7 +7,7 @@ import Image from 'next/image';
 import {
  ArrowRight,ArrowUpRight,CarFront,ChevronLeft,ChevronRight,Compass,Handshake,
  LayoutDashboard,LockKeyhole,LogOut,MapPinned,Menu,PackageCheck,Settings2,
- RefreshCw,ShieldCheck,UsersRound,Wallet,X,ClipboardList,Megaphone,ShoppingBag,UtensilsCrossed,Scissors,Wrench,Truck,Hotel,Stethoscope,BusFront,CarFront as TaxiIcon
+ RefreshCw,ShieldCheck,UsersRound,Wallet,X,ClipboardList,Megaphone,ShoppingBag,UtensilsCrossed,Scissors,Wrench,Truck,Hotel,Stethoscope,BusFront,GraduationCap,BookOpen,House,Smartphone,BriefcaseMedical,CarFront as TaxiIcon
 } from 'lucide-react';
 import {useLanguage} from '../components/Language';
 import FirstVisitSlides from './FirstVisitSlides';
@@ -46,6 +46,7 @@ type Props={
 const textByLocale={
  guide:{ru:'Как пользоваться панелью',uz:'Boshqaruv paneli qo‘llanmasi',en:'Dashboard guide'},
  settings:{ru:'Настройки панели',uz:'Panel sozlamalari',en:'Dashboard settings'},
+ telegramCheck:{ru:'Проверка Telegram',uz:'Telegram tekshiruvi',en:'Telegram check'},
  overview:{ru:'Обзор',uz:'Umumiy ko‘rinish',en:'Overview'},
  drivers:{ru:'Водители',uz:'Haydovchilar',en:'Drivers'},
  regions:{ru:'Регионы',uz:'Hududlar',en:'Regions'},
@@ -69,6 +70,11 @@ const textByLocale={
  catMedical:{ru:'Медицина',uz:'Tibbiyot',en:'Healthcare'},
  catAuto:{ru:'Автосервисы',uz:'Avtoservislar',en:'Auto services'},
  catTransport:{ru:'Транспорт',uz:'Transport',en:'Transport'},
+ catEducation:{ru:'Курсы и обучение',uz:'Kurslar va ta’lim',en:'Courses & education'},
+ catTutors:{ru:'Репетиторы и частные школы',uz:'Repetitorlar va xususiy maktablar',en:'Tutors & private schools'},
+ catRealEstate:{ru:'Недвижимость',uz:'Ko‘chmas mulk',en:'Real estate'},
+ catElectronics:{ru:'Электроника',uz:'Elektronika',en:'Electronics'},
+ catPharmacy:{ru:'Аптеки',uz:'Dorixonalar',en:'Pharmacies'},
  catClassifiedsDesc:{ru:'Товары, услуги и частные предложения',uz:'Tovarlar, xizmatlar va shaxsiy e’lonlar',en:'Goods, services and local listings'},
  catTaxiDesc:{ru:'Городские и междугородние поездки',uz:'Shahar va shaharlararo safarlar',en:'City and intercity rides'},
  catShopsDesc:{ru:'Продавцы и местные магазины',uz:'Sotuvchilar va mahalliy do‘konlar',en:'Local retailers and stores'},
@@ -80,6 +86,11 @@ const textByLocale={
  catMedicalDesc:{ru:'Врачи, клиники и аптеки',uz:'Shifokor, klinika va dorixonalar',en:'Doctors, clinics and pharmacies'},
  catAutoDesc:{ru:'Сервис, ремонт и уход за авто',uz:'Avto ta’mir va xizmatlar',en:'Car repair and maintenance'},
  catTransportDesc:{ru:'Маршруты, автобусы и междугородние услуги',uz:'Yo‘nalishlar, avtobuslar va shaharlararo xizmatlar',en:'Routes, buses and intercity services'},
+ catEducationDesc:{ru:'Курсы, обучение и учебные центры',uz:'Kurslar, ta’lim va o‘quv markazlari',en:'Courses and learning centers'},
+ catTutorsDesc:{ru:'Частные школы и индивидуальные занятия',uz:'Xususiy maktablar va individual darslar',en:'Private schools and individual lessons'},
+ catRealEstateDesc:{ru:'Квартиры, дома, аренда и продажа',uz:'Uy-joy, ijara va sotuv',en:'Homes, rentals and sales'},
+ catElectronicsDesc:{ru:'Техника, устройства и электроника',uz:'Texnika, qurilmalar va elektronika',en:'Devices and electronics'},
+ catPharmacyDesc:{ru:'Аптеки и товары для здоровья',uz:'Dorixonalar va salomatlik mahsulotlari',en:'Pharmacies and health products'},
  servicePlanned:{ru:'В разработке',uz:'Ishlab chiqilmoqda',en:'In development'},
  serviceAdmin:{ru:'Управление в панели',uz:'Panelda boshqarish',en:'Admin tools available'},
  noDriverAccount:{ru:'Водителей добавляет только администратор',uz:'Haydovchilarni faqat administrator qo‘shadi',en:'Only admins add drivers'},
@@ -191,7 +202,8 @@ const primary=[
  {id:'applications',icon:ClipboardList,key:'applications',href:'/admin/applications'},
  {id:'classifieds',icon:Megaphone,key:'classifieds',href:'/admin/classifieds'},
  {id:'access',icon:UsersRound,key:'team',href:'/admin/access'},
- {id:'categories',icon:ShoppingBag,key:'categories',href:'#bq-console-services'}
+ {id:'categories',icon:ShoppingBag,key:'categories',href:'/admin/directions'},
+ {id:'settings',icon:Settings2,key:'settings',href:'/admin/settings'}
 ] as const;
 const heroShowcase=[
  {id:'taxi',icon:CarFront,title:'showcaseTaxi',desc:'showcaseTaxiDesc',status:'showcaseDriverStatus',icons:[CarFront,MapPinned,UsersRound]},
@@ -209,7 +221,12 @@ const ecosystem=[
  {id:'hotels',icon:Hotel,key:'catHotels',desc:'catHotelsDesc'},
  {id:'medical',icon:Stethoscope,key:'catMedical',desc:'catMedicalDesc'},
  {id:'auto',icon:CarFront,key:'catAuto',desc:'catAutoDesc'},
- {id:'transport',icon:BusFront,key:'catTransport',desc:'catTransportDesc'}
+ {id:'transport',icon:BusFront,key:'catTransport',desc:'catTransportDesc'},
+ {id:'education',icon:GraduationCap,key:'catEducation',desc:'catEducationDesc'},
+ {id:'tutors',icon:BookOpen,key:'catTutors',desc:'catTutorsDesc'},
+ {id:'realestate',icon:House,key:'catRealEstate',desc:'catRealEstateDesc'},
+ {id:'electronics',icon:Smartphone,key:'catElectronics',desc:'catElectronicsDesc'},
+ {id:'pharmacy',icon:BriefcaseMedical,key:'catPharmacy',desc:'catPharmacyDesc'}
 ] as const;
 export default function AdminDashboard({preview=false,adminName,adminId,adminRole='super_admin',stats,recentDrivers=[],updatedAt,managedRegions=[],reviewRegions=[],managedTerritories=[],reviewTerritories=[]}:Props){
  const {locale}=useLanguage();
@@ -217,6 +234,14 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
  const [drawerOpen,setDrawerOpen]=useState(false);
  const [mobileServicesOpen,setMobileServicesOpen]=useState(false);
  const [replayWelcome,setReplayWelcome]=useState(0);
+ useEffect(()=>{
+  if(preview||!adminId)return;
+  const url=new URL(window.location.href);
+  if(url.searchParams.get('guide')!=='1')return;
+  url.searchParams.delete('guide');
+  window.history.replaceState(window.history.state,'',url.pathname+url.search+url.hash);
+  setReplayWelcome(value=>value+1);
+ },[preview,adminId]);
  const [signingOut,setSigningOut]=useState(false);
  const [error,setError]=useState('');
  const [refreshing,startRefresh]=useTransition();
@@ -338,30 +363,22 @@ export default function AdminDashboard({preview=false,adminName,adminId,adminRol
     <button className="bq-console-close-menu" ref={closeMenuButtonRef} type="button" onClick={()=>{setDrawerOpen(false);menuButtonRef.current?.focus()}} aria-label={t('closeMenu')}><X size={19}/></button>
    </div>
    <div className="bq-console-sidebar-subbrand"><span className="bq-console-tiny-dot"/>{t('controlCenter')}</div>
-   {!preview&&<Link href="/admin/settings" className="bq-console-nav-link bq-console-quick-settings" onClick={()=>setDrawerOpen(false)}>
-    <Settings2 size={18} strokeWidth={1.75}/><span>{t('settings')}</span><ChevronRight size={15} aria-hidden="true"/>
-   </Link>}
-   <nav className="bq-console-nav" aria-label={t('manage')}>
+
+<nav className="bq-console-nav" aria-label={t('manage')}>
     <p className="bq-console-nav-caption">{t('workspace')}</p>
-    {accessibleNav.map(({id,icon:Icon,key,href})=><Link key={id} href={preview?(id==='drivers'?'/admin/demo/drivers':id==='partners'?'/admin/demo/partners':id==='applications'?'/admin/demo/applications':id==='classifieds'?'/admin/demo/classifieds':id==='access'?'/admin/login':id==='categories'?'#bq-console-services':'/admin/demo'):href}
+    {accessibleNav.map(({id,icon:Icon,key,href})=><Link key={id} href={preview?(id==='drivers'?'/admin/demo/drivers':id==='partners'?'/admin/demo/partners':id==='applications'?'/admin/demo/applications':id==='classifieds'?'/admin/demo/classifieds':id==='access'?'/admin/login':id==='categories'?'/admin/login':'/admin/demo'):href}
       className={'bq-console-nav-link'+(id==='overview'?' is-active':'')}
       onClick={()=>setDrawerOpen(false)} aria-current={id==='overview'?'page':undefined}>
       <Icon size={19} strokeWidth={1.75} aria-hidden="true"/><span>{t(key)}</span>
       {id==='drivers'&&<ChevronRight size={15} className="bq-console-nav-chevron" aria-hidden="true"/>}
     </Link>)}
-    <p className="bq-console-nav-caption bq-console-nav-caption-second">{t('manage')}</p>
 
+   {isSuper&&!preview&&<Link href="/admin/partner-auth-setup" className="bq-console-nav-link" onClick={()=>setDrawerOpen(false)}>
+     <LockKeyhole size={19} strokeWidth={1.75} aria-hidden="true"/><span>{t('telegramCheck')}</span>
+    </Link>}
    </nav>
    <div className="bq-console-sidebar-bottom">
-    <div className="bq-console-sidebar-security">
-     <ShieldCheck size={19} strokeWidth={1.65} aria-hidden="true"/>
-     <span>{preview?t('previewLabel'):t('liveLabel')}</span>
-    </div>
-    {!preview&&adminId&&<button type="button" className="bq-console-nav-link bq-console-security-link" onClick={()=>{setDrawerOpen(false);setReplayWelcome(x=>x+1)}}><Compass size={18} strokeWidth={1.75}/><span>{t('guide')}</span></button>}
 
-    {!preview&&<Link href="/admin/security" className="bq-console-nav-link bq-console-security-link" onClick={()=>setDrawerOpen(false)}>
-     <LockKeyhole size={18} strokeWidth={1.75}/><span>{t('accountSecurity')}</span>
-    </Link>}
     <div className="bq-console-profile">
      <span className="bq-console-avatar" aria-hidden="true"><Image src="/brand/bir-qadam-mark.svg" alt="" width={25} height={19} unoptimized/></span>
      <span className="bq-console-profile-detail"><strong>{roleLabel}</strong><small>{preview?t('previewLabel'):(adminName||'BIR QADAM / HQ')}</small></span>

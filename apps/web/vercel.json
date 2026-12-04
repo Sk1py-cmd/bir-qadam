@@ -1,4 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "if [ \"$VERCEL_ENV\" = \"production\" ]; then echo 'BIR QADAM production on hold pending Neon migrations and authenticated browser QA'; exit 0; else exit 1; fi"
+  "ignoreCommand": "if [ \"$VERCEL_ENV\" = \"production\" ]; then echo 'BIR QADAM production on hold pending Neon migrations and authenticated browser QA'; exit 0; else exit 1; fi",
+  "crons": [
+    {
+      "path": "/api/internal/partner-term-check",
+      "schedule": "0 3 * * *"
+    }
+  ]
 }

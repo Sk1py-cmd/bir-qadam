@@ -32,6 +32,13 @@ try{
  const state=otp.createTelegramHandshake('customer');
  assert.match(state.state,/^[A-Za-z0-9_-]{32}$/);
  assert.match(state.verifier,/^[A-Za-z0-9_-]{64}$/);
+ const probe=otp.createTelegramHandshake('partner',true);
+ assert.equal(probe.probe,true);
+ assert.equal(probe.role,'partner');
+ const signedProbe=otp.serializeTelegramHandshake(probe);
+ assert.deepEqual(otp.readTelegramHandshake(signedProbe),probe);
+ const [probePayload,probeMac]=signedProbe.split('.');
+ assert.equal(otp.readTelegramHandshake((probePayload.startsWith('A')?'B':'A')+probePayload.slice(1)+'.'+probeMac),null);
  const packed=otp.serializeTelegramHandshake(state);
  assert.deepEqual(otp.readTelegramHandshake(packed),state);
  const [payload,signature]=packed.split('.');
@@ -103,7 +110,7 @@ try{
   const manifest=await readFile(new URL('../../../services/api/src/migration-list.ts',import.meta.url),'utf8');
   const names=[...manifest.split('export const legacyDraftMigrations')[0]
    .matchAll(/'(\d{3}_[^']+\.sql)'/g)].map(m=>m[1]);
-  assert.equal(names.length,31);
+  assert.equal(names.length,35);
   for(const filename of names){
    const content=await readFile(new URL('../../../services/api/sql/'+filename,import.meta.url),'utf8');
    await db.exec(content.replace('CREATE EXTENSION IF NOT EXISTS pgcrypto;',''));

@@ -66,6 +66,7 @@ async function main(){
  const env={...process.env,DATABASE_URL:dbUrl,BQ_DATABASE_NAME:'postgres',
   BQ_ISOLATED_E2E:'1',BQ_TEST_BASE_URL:base,NODE_ENV:'development',
   BQ_CUSTOMER_ORDERING_ENABLED:'true',BQ_PARTNER_PORTAL_ENABLED:'true',BQ_DELIVERY_ENABLED:'true',
+  BQ_TELEGRAM_LOGIN_ENABLED:'false',BQ_PHONE_OTP_ENABLED:'false',
   NEXT_TELEMETRY_DISABLED:'1'};
  delete env.PGSSLMODE;delete env.PGSSLROOTCERT;
  site=spawn(process.execPath,[createRequire(import.meta.url).resolve('next/dist/bin/next'),
@@ -83,10 +84,30 @@ async function main(){
  }
  if(!started)throw Error('Next dev not responding: '+recent);
  try{
+  // The launch checklist contains no provider credentials and is Super Admin only.
+  const setupNoSession=await fetch(base+'/admin/partner-auth-setup',{redirect:'manual'});
+  const setupAnonymousBody=await setupNoSession.text();
+  assert.ok(!setupAnonymousBody.includes('Подключение входа партнёров'),
+   'Unauthenticated visitor must not read partner auth readiness');
+  const ownerSetup=await fetch(base+'/admin/partner-auth-setup',{headers:{Cookie:await login('qa_owner',password)}});
+  assert.equal(ownerSetup.status,200);
+  const setupText=await ownerSetup.text();
+  assert.ok(setupText.includes('Подключение входа партнёров'));
+  assert.ok(!setupText.includes('test_only_hmac_secret')&&!setupText.includes('TWILIO_AUTH_TOKEN='),
+   'Readiness page must never display credential values');
+  console.log('PASS: partner login checklist is Super Admin protected and contains no secrets.');
+
   // Public OTP routes fail closed while no trusted SMS provider is configured.
   for(const role of ['customer','driver','courier','partner']){
    const page=await fetch(base+'/phone-login?role='+role);
    assert.equal(page.status,200,'Phone login page must be reachable: '+role);
+   if(role==='partner'){
+    const html=await page.text();
+    // Even if partner portal is in QA mode, no verifier means no fake login affordance.
+    assert.equal(html.includes('href="/api/auth/telegram/start?role=partner"'),false,
+      'Partner sign-in must not offer unavailable Telegram OAuth');
+    assert.ok(html.includes('href="/apply"'),'Unavailable verifier must offer legitimate application route');
+   }
   }
   for(const action of ['send','check']){
    const response=await fetch(base+'/api/auth/phone/'+action,{
@@ -153,6 +174,40 @@ async function main(){
   const pop=await createStaff(ownerCookie,'qa_pop_admin','UZB006D001');
   const neighbor=await createStaff(ownerCookie,'qa_neighbor_admin','UZB006D002');
   const reviewer=await createStaff(ownerCookie,'qa_review_only','UZB006D001',{canManagePartners:false});
+  // Full HTTP onboarding checks against disposable PGlite.
+  const termsBase={kind:'hotel',category:'other',storeCategories:[],regionCode:'UZB006',
+   districtCode:'UZB006D001',city:'Namangan',address:'',description:'Disposable tariff test',
+   photoUrl:'',publicPhone:'',contactName:'',workingHours:'',landmark:'',websiteUrl:'',telegramUrl:''};
+  const free={trialDays:30,commissionBps:300,monthlyFeeUzs:'80000',connectionFeeUzs:'0',contractMonths:12};
+  const paid={trialDays:0,commissionBps:500,monthlyFeeUzs:'120000',connectionFeeUzs:'20000',contractMonths:6};
+  const freeBody={...termsBase,name:'QA FREE HOTEL',ownerPhone:'+998000000231',onboardingTariff:free};
+  const paidBody={...termsBase,name:'QA PAID HOTEL',ownerPhone:'+998000000232',onboardingTariff:paid};
+  await request('/api/admin/partners',403,{method:'POST',cookie:pop.cookie,body:freeBody});
+  const {data:{id:freeId}}=await request('/api/admin/partners',201,{method:'POST',cookie:ownerCookie,body:freeBody});
+  const {data:{id:paidId}}=await request('/api/admin/partners',201,{method:'POST',cookie:ownerCookie,body:paidBody});
+  for(const [id,terms] of [[freeId,free],[paidId,paid]]){
+   const initial=(await db.query('SELECT * FROM partner_tariff_terms WHERE partner_id=$1',[id])).rows[0];
+   assert.equal(initial.trial_days,terms.trialDays);
+   assert.equal(initial.commission_bps,terms.commissionBps);
+   assert.equal(String(initial.monthly_fee_uzs),terms.monthlyFeeUzs);
+   assert.equal(initial.contract_months,terms.contractMonths);
+   assert.equal(initial.activated_at,null);
+   await request('/api/admin/partners/'+id,200,{method:'PATCH',cookie:ownerCookie,body:{active:true}});
+   const active=(await db.query('SELECT * FROM partner_tariff_terms WHERE partner_id=$1',[id])).rows[0];
+   const time=v=>new Date(v).getTime();
+   assert.ok(Math.abs((time(active.trial_ends_at)-time(active.activated_at))-terms.trialDays*86400000)<1000);
+   assert.ok(time(active.contract_ends_at)-time(active.activated_at)>terms.contractMonths*27*86400000);
+   assert.equal(active.consent_confirmed_at,null);
+   await request('/api/admin/partners/'+id,200,{method:'PATCH',cookie:ownerCookie,body:{active:false}});
+   await request('/api/admin/partners/'+id,200,{method:'PATCH',cookie:ownerCookie,body:{active:true}});
+   const after=(await db.query('SELECT activated_at,trial_ends_at FROM partner_tariff_terms WHERE partner_id=$1',[id])).rows[0];
+   assert.equal(time(after.activated_at),time(active.activated_at));
+   assert.equal(time(after.trial_ends_at),time(active.trial_ends_at));
+  }
+  const tariffRows=(await request('/api/admin/partner-terms',200,{cookie:ownerCookie})).data.data;
+  assert.equal(tariffRows.find(r=>r.id===freeId)?.trialDays,30);
+  assert.equal(tariffRows.find(r=>r.id===paidId)?.trialDays,0);
+  console.log('PASS: free/paid onboarding, saved commission, trial and contract periods, non-reset on reactivation.');
   const form=(name,phone,districtCode)=>({
    name,contactName:'QA Owner',phone,kind:'service',category:'electrician',
    regionCode:'UZB006',districtCode,city:'Namangan',address:'',description:'Disposable test',
@@ -439,10 +494,71 @@ async function main(){
    "INSERT INTO partners(owner_id,name,kind,city,region_code,is_active,address,public_phone) "+
    "VALUES($1,'QA Dispatch Store','store','Namangan','UZB006',true,'QA pickup street','+998000000076') RETURNING id",
    [ownerA.id]);
+  // Check in-app reminders, owner-only tariff consent, and renewal authorization.
+  await db.query(`INSERT INTO partner_tariff_terms(partner_id,trial_days,commission_bps,monthly_fee_uzs,
+     connection_fee_uzs,contract_months,activated_at,trial_ends_at,contract_ends_at)
+     VALUES($1,30,300,80000,0,12,now(),
+     ((now() AT TIME ZONE 'Asia/Tashkent')::date + interval '1 day 12 hours') AT TIME ZONE 'Asia/Tashkent',
+     now()+interval '12 months')`,[shop.id]);
+  await request('/api/admin/partner-notifications',403,{method:'POST',cookie:pop.cookie});
+  const first=(await request('/api/admin/partner-notifications',200,{method:'POST',cookie:ownerCookie})).data;
+  assert.equal(first.inserted,2,'One admin event plus one owner event');
+  assert.equal((await request('/api/admin/partner-notifications',200,{method:'POST',cookie:ownerCookie})).data.inserted,0);
+  const ownNotices=(await request('/api/admin/partner-notifications',200,{cookie:ownerCookie})).data.data;
+  assert.ok(ownNotices.some(n=>n.partnerId===shop.id&&n.eventType==='trial_1d'));
+  const ownerConsent=async(cookie,partnerId)=>fetch(base+'/api/partner/terms',{method:'POST',
+   headers:{Cookie:cookie,Origin:base,'Content-Type':'application/json','X-BQ-Partner':'1'},
+   body:JSON.stringify({partnerId,accept:true})});
+  assert.equal((await ownerConsent(b.cookie,shop.id)).status,403);
+  assert.equal((await ownerConsent(a.cookie,shop.id)).status,200);
+  assert.equal((await ownerConsent(a.cookie,shop.id)).status,200);
+  assert.equal(Number((await db.query('SELECT COUNT(*) AS c FROM partner_tariff_consents WHERE partner_id=$1',[shop.id])).rows[0].c),1);
+  const rate={partnerId:shop.id,commissionBps:450,monthlyFeeUzs:'95000',connectionFeeUzs:'0',contractMonths:6};
+  await request('/api/admin/partner-renewals',403,{method:'POST',cookie:pop.cookie,body:rate});
+  const proposal=(await request('/api/admin/partner-renewals',200,{method:'POST',cookie:ownerCookie,body:rate})).data;
+  assert.equal((await db.query('SELECT commission_bps FROM partner_tariff_terms WHERE partner_id=$1',[shop.id])).rows[0].commission_bps,300);
+  const respond=async(cookie,accept)=>fetch(base+'/api/partner/renewals',{method:'POST',
+   headers:{Cookie:cookie,Origin:base,'Content-Type':'application/json','X-BQ-Partner':'1'},
+   body:JSON.stringify({proposalId:proposal.id,accept})});
+  assert.equal((await respond(b.cookie,true)).status,404);
+  assert.equal((await respond(a.cookie,true)).status,200);
+  assert.equal((await respond(a.cookie,true)).status,409);
+  const updated=(await db.query('SELECT commission_bps,monthly_fee_uzs FROM partner_tariff_terms WHERE partner_id=$1',[shop.id])).rows[0];
+  assert.equal(updated.commission_bps,450);assert.equal(String(updated.monthly_fee_uzs),'95000');
+  assert.equal(Number((await db.query('SELECT COUNT(*) AS c FROM partner_tariff_consents WHERE partner_id=$1',[shop.id])).rows[0].c),2);
+  console.log('PASS: reminder deduplication, restricted scheduling, verified consent and renewal audit.');
   const {rows:[dispatchOrder]}=await db.query(
    "INSERT INTO orders(customer_id,partner_id,total_uzs,delivery_address,recipient_name,recipient_phone,status) "+
    "VALUES($1,$2,22500,'QA buyer street','QA recipient','+998000000077','preparing') RETURNING id",
    [buyer.id,shop.id]);
+  // Report must not leak another district's accrued financial rows.
+  await db.query("UPDATE partners SET district_code='UZB006D001' WHERE id=$1",[shop.id]);
+  const {rows:[otherShop]}=await db.query(
+   "INSERT INTO partners(owner_id,name,kind,city,region_code,district_code,is_active) VALUES($1,'QA FINANCE OTHER DISTRICT','store','Namangan','UZB006','UZB006D002',true) RETURNING id",[ownerB.id]);
+  const {rows:[otherOrder]}=await db.query("INSERT INTO orders(customer_id,partner_id,total_uzs,status,delivery_address) VALUES($1,$2,200000,'delivered','QA adjacent district') RETURNING id",[buyer.id,otherShop.id]);
+  const financeInsert=`INSERT INTO order_financials(order_id,payment_route,commission_rate_bps,regional_share_bps,commission_uzs,regional_share_uzs,platform_share_uzs,accrued_at)
+   VALUES($1,'platform',500,3000,10000,3000,7000,now())`;
+  const {rows:[scopedOrder]}=await db.query(
+    "INSERT INTO orders(customer_id,partner_id,total_uzs,status,delivery_address) VALUES($1,$2,180000,'delivered','QA scoped finance order') RETURNING id",
+    [buyer.id,shop.id]);
+  await db.query(financeInsert,[scopedOrder.id]);await db.query(financeInsert,[otherOrder.id]);
+  const regionalIncome=await fetch(base+'/admin/my-income',{headers:{Cookie:pop.cookie}});
+  assert.equal(regionalIncome.status,200);
+  const regionalHtml=await regionalIncome.text();
+  assert.ok(regionalHtml.includes('QA Dispatch Store'),'Assigned district partner must appear');
+  assert.equal(regionalHtml.includes('QA FINANCE OTHER DISTRICT'),false,'Foreign district income must remain hidden');
+  const otherIncome=await fetch(base+'/admin/my-income',{headers:{Cookie:neighbor.cookie}});
+  assert.equal(otherIncome.status,200);
+  const otherHtml=await otherIncome.text();
+  assert.equal(otherHtml.includes('QA Dispatch Store'),false,'Neighbor must not see Pop district income');
+  assert.ok(otherHtml.includes('QA FINANCE OTHER DISTRICT'));
+  const noSession=await fetch(base+'/admin/my-income',{redirect:'manual'});
+  const noSessionHtml=await noSession.text();
+  assert.ok((noSession.status>=300&&noSession.status<400)||
+    (noSession.status===200&&!noSessionHtml.includes('QA Dispatch Store')&&
+      !noSessionHtml.includes('QA FINANCE OTHER DISTRICT')),
+    'Anonymous request must not expose regional commission data');
+  console.log('PASS: regional commission report scopes partner orders by district and rejects anonymous access.');
   await db.query('INSERT INTO courier_accounts(courier_id,region_code,approved_by) VALUES($1,$2,$3)',
    [driverA.id,'UZB006',superAdmin.id]);
   await db.query('INSERT INTO courier_accounts(courier_id,region_code,approved_by) VALUES($1,$2,$3)',

@@ -191,3 +191,113 @@
 @media(min-width:1200px){
  .bq-admin-section-page{min-width:0}
 }
+
+
+/* Shared desktop design rhythm across Overview, Drivers, and framed workspaces.
+   The overview and driver pages own their shell; other pages use this frame. */
+@media (min-width:961px){
+ .bq-admin-desktop-sidebar{
+  flex:0 0 253px;
+  width:253px;
+  padding:22px 11px 14px;
+  background:#24292d;
+  border-color:#394248;
+  color:#f5f5f0;
+ }
+ .bq-admin-desktop-brand{padding:6px 8px 17px}
+ .bq-admin-desktop-brand img{width:172px}
+ .bq-admin-desktop-nav{gap:4px;padding-right:3px}
+ .bq-admin-desktop-link{
+  min-height:45px;
+  padding:0 13px;
+  gap:13px;
+  font-size:12px;
+  border-radius:12px;
+ }
+ .bq-admin-desktop-link.is-active{
+  background:#455532;
+  color:#f8faf5;
+  position:relative;
+ }
+ .bq-admin-desktop-link.is-active::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:calc(50% - 9px);
+  width:3px;
+  height:18px;
+  border-radius:3px;
+  background:var(--accent,#c8ff19);
+ }
+ .bq-admin-desktop-caption{padding:9px 10px 18px}
+ .bq-admin-desktop-heading{padding-inline:10px}
+}
+@media (min-width:961px) and (max-width:1199px){
+ .bq-admin-desktop-sidebar{flex-basis:226px;width:226px}
+}
+@media (min-width:961px) and (max-width:1000px){
+ .bq-admin-desktop-sidebar{flex-basis:202px;width:202px;padding-inline:10px}
+ .bq-admin-desktop-brand img{width:145px}
+ .bq-admin-desktop-link{gap:10px;padding-inline:10px}
+}
+/* Consistent page-title scale for management workspaces. */
+.bq-admin-section-page :is(.bq-market-heading h1,.bq-applications-heading h1),
+.bq-console-drivers .bq-admin-drivers-head h1{
+ font-size:clamp(32px,3.3vw,44px);
+ letter-spacing:-.045em;
+ line-height:1.08;
+}
+
+
+/* One admin shell across Dashboard, Orders, Drivers, Partners, Requests and Settings. */
+.bq-admin-unified{--bq-shell-bg:#f7f6f1;--bq-shell-surface:#fffefa;--bq-shell-ink:#17201e;--bq-shell-muted:#68736d;--bq-shell-line:#e3e6de}
+.bq-admin-unified .bq-admin-section-page{background:var(--bq-shell-bg);min-width:0}
+.bq-admin-unified-topbar{
+ position:sticky;top:0;z-index:48;display:flex;align-items:center;justify-content:space-between;gap:16px;
+ min-height:84px;padding:16px clamp(18px,3vw,48px);background:var(--bq-shell-bg);
+ border-bottom:1px solid var(--bq-shell-line);color:var(--bq-shell-ink)
+}
+.bq-admin-unified-location{display:flex;gap:12px;align-items:center;font-size:12px;min-width:0;color:var(--bq-shell-muted)}
+.bq-admin-unified-location strong{color:var(--bq-shell-ink);font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bq-admin-unified-actions{display:flex;align-items:center;gap:9px}
+.bq-admin-unified-icon,.bq-admin-unified-exit{
+ display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:42px;
+ border-radius:12px;border:1px solid var(--bq-shell-line);padding:0 13px;text-decoration:none;
+ background:var(--bq-shell-surface);color:var(--bq-shell-ink);cursor:pointer
+}
+.bq-admin-unified-exit{background:#1b2022;border-color:#1b2022;color:#fff;font-size:12px;font-weight:750}
+.bq-admin-unified-icon:hover,.bq-admin-unified-exit:hover{filter:brightness(.95)}
+.bq-admin-unified :is(.bq-console-sidebar,.bq-console-mobile-shade,.bq-console-topbar){display:none!important}
+.bq-admin-unified .bq-console{display:block;min-height:auto;width:100%}
+.bq-admin-unified .bq-console-main{display:block;min-width:0;width:100%}
+.bq-admin-unified .bq-console-content{max-width:none;margin:0 auto}
+.bq-admin-unified .bq-console-drivers .bq-admin-drivers{width:100%}
+.bq-admin-unified .bq-market-top,.bq-admin-unified .bq-appreview-top{display:none}
+.bq-admin-unified .bq-admin-settings-back{display:none}
+.bq-admin-unified .bq-admin-settings-intro{margin-top:12px}
+.bq-admin-unified .bq-admin-desktop-sidebar{background:var(--bq-shell-surface);border-color:var(--bq-shell-line);color:var(--bq-shell-ink)}
+.bq-admin-unified .bq-admin-desktop-link{color:#4f5d57}
+.bq-admin-unified .bq-admin-desktop-link svg{color:#53635b}
+.bq-admin-unified .bq-admin-desktop-caption,.bq-admin-unified .bq-admin-desktop-heading{color:#76817a}
+.bq-admin-unified .bq-admin-desktop-link:hover,.bq-admin-unified .bq-admin-desktop-link.is-active{
+ color:#202821;background:color-mix(in srgb,var(--accent,#c8f218) 24%,#fffefa)
+}
+.bq-admin-unified .bq-admin-desktop-link.is-active svg{color:#202821}
+.bq-admin-unified .bq-admin-desktop-footer{border-color:var(--bq-shell-line)}
+.bq-admin-unified .bq-admin-desktop-brand{min-height:58px}
+.bq-admin-unified .bq-admin-desktop-brand img{filter:brightness(0) saturate(100%)}
+@media(max-width:960px){
+ .bq-admin-unified-topbar{min-height:62px;padding:9px 15px}
+ .bq-admin-unified-location>span{display:none}
+ .bq-admin-unified-actions{gap:6px}
+ .bq-admin-unified-icon{min-height:38px;padding:0 10px}
+ .bq-admin-unified-exit{min-height:38px;padding:0 10px}
+ .bq-admin-unified .bq-console-content{padding-top:20px}
+}
+:root[data-mode="dark"] .bq-admin-unified{
+ --bq-shell-bg:#191e20;--bq-shell-surface:#24292d;--bq-shell-ink:#f5f6f1;--bq-shell-muted:#b7c2ba;--bq-shell-line:#3c4446
+}
+:root[data-mode="dark"] .bq-admin-unified .bq-admin-desktop-sidebar{background:var(--bq-shell-surface);color:var(--bq-shell-ink)}
+:root[data-mode="dark"] .bq-admin-unified .bq-admin-desktop-link{color:#d1d8d3}
+:root[data-mode="dark"] .bq-admin-unified .bq-admin-desktop-brand img{filter:none}
+:root[data-mode="dark"] .bq-admin-unified .bq-admin-desktop-link.is-active{color:#fff;background:#455532}

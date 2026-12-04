@@ -8,7 +8,7 @@ const before=(first:string,last:string)=>{
  assert.ok(a>=0&&b>=0&&a<b,`${first} must precede ${last}`);
 };
 test('canonical list: all files exist, no duplicate, actual runner imports it',async()=>{
- assert.equal(migrations.length,31);
+ assert.equal(migrations.length,35);
  assert.equal(new Set(migrations).size,migrations.length);
  for(const filename of migrations){
   assert.match(filename,/^\d{3}_[a-z_]+\.sql$/);
@@ -45,7 +45,11 @@ test('canonical SQL dependencies are in correct order',()=>{
   ['028_admin_territory_revocation_audit.sql','029_partner_profile_details.sql'],
   ['029_partner_profile_details.sql','030_driver_vehicle_media.sql'],
   ['030_driver_vehicle_media.sql','031_phone_otp_rate_limits.sql'],
-  ['031_phone_otp_rate_limits.sql','032_telegram_oidc_login.sql']
+  ['031_phone_otp_rate_limits.sql','032_telegram_oidc_login.sql'],
+  ['032_telegram_oidc_login.sql','034_partner_tariff_terms_preview.sql'],
+  ['034_partner_tariff_terms_preview.sql','035_partner_tariff_consent_preview.sql'],
+  ['035_partner_tariff_consent_preview.sql','036_partner_renewals_preview.sql'],
+  ['036_partner_renewals_preview.sql','037_partner_term_notifications_preview.sql']
  ])before(a,b);
 });
 test('region and verified-session schema stays deny-by-default',async()=>{

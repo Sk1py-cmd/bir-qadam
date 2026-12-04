@@ -2,7 +2,7 @@ import {createHash,createHmac,createPublicKey,randomBytes,timingSafeEqual,verify
 import type {PoolClient} from 'pg';
 import {eligiblePhone,phoneSessionCookie,phoneTokenHash,randomPhoneToken,type PhoneRole} from './phone-otp';
 
-export type TelegramHandshake={state:string;nonce:string;verifier:string;role:PhoneRole;issuedAt:number};
+export type TelegramHandshake={state:string;nonce:string;verifier:string;role:PhoneRole;issuedAt:number;probe?:true};
 export type TelegramIdentity={subject:string;phone:string;name:string};
 
 const AUTH='https://oauth.telegram.org/auth';
@@ -22,11 +22,11 @@ export function telegramOidcReady(){
 function stateSecret(){const secret=process.env.BQ_TELEGRAM_STATE_SECRET||'';
  if(secret.length<32)throw Error('telegram_state_secret_missing');return secret;
 }
-export function createTelegramHandshake(role:PhoneRole):TelegramHandshake{
+export function createTelegramHandshake(role:PhoneRole,probe=false):TelegramHandshake{
  if(!allowedRoles.includes(role))throw Error('telegram_invalid_role');
  return {state:randomBytes(24).toString('base64url'),
   nonce:randomBytes(24).toString('base64url'),
-  verifier:randomBytes(48).toString('base64url'),role,issuedAt:Math.floor(Date.now()/1000)};
+  verifier:randomBytes(48).toString('base64url'),role,issuedAt:Math.floor(Date.now()/1000),...(probe?{probe:true as const}:{})};
 }
 export function serializeTelegramHandshake(info:TelegramHandshake){
  const payload=Buffer.from(JSON.stringify(info),'utf8').toString('base64url');
@@ -43,7 +43,7 @@ export function readTelegramHandshake(raw:string|undefined):TelegramHandshake|nu
  try{
   const obj=JSON.parse(Buffer.from(items[0],'base64url').toString('utf8')) as Partial<TelegramHandshake>;
   const now=Math.floor(Date.now()/1000);
-  if(!obj||!allowedRoles.includes(obj.role as PhoneRole)
+  if(!obj||(obj.probe!==undefined&&obj.probe!==true)||!allowedRoles.includes(obj.role as PhoneRole)
    ||typeof obj.state!=='string'||!/^[A-Za-z0-9_-]{32}$/.test(obj.state)
    ||typeof obj.nonce!=='string'||!/^[A-Za-z0-9_-]{32}$/.test(obj.nonce)
    ||typeof obj.verifier!=='string'||!/^[A-Za-z0-9_-]{64}$/.test(obj.verifier)

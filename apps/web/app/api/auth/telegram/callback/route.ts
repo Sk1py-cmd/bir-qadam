@@ -1,5 +1,6 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {pool} from '../../../../lib/admin-server';
+import {eligiblePhone} from '../../../../lib/phone-otp';
 import {destinationFor} from '../../../../lib/phone-otp';
 import {TELEGRAM_HANDSHAKE_COOKIE,exchangeTelegramCode,issueTelegramRoleSession,
  phoneSessionCookie,readTelegramHandshake,telegramHandshakeCookie,
@@ -21,7 +22,9 @@ export async function GET(request:NextRequest){
   response.cookies.set({...telegramHandshakeCookie(''),maxAge:0});
   return response;
  };
- if(!telegramOidcReady())return fail('unavailable');
+ if(info?.probe&&(process.env.VERCEL_ENV!=='preview'||process.env.BQ_TELEGRAM_PROBE_ENABLED!=='true'))return fail('unavailable');
+ if(!telegramOidcReady()||(info?.role==='partner'&&process.env.BQ_PARTNER_PORTAL_ENABLED!=='true'&&!info.probe))
+  return fail('unavailable');
  const code=request.nextUrl.searchParams.get('code')||'';
  const state=request.nextUrl.searchParams.get('state')||'';
  if(!info||!state||state!==info.state||request.nextUrl.searchParams.has('error')||!code)
@@ -30,6 +33,15 @@ export async function GET(request:NextRequest){
   const callbackUrl=new URL('/api/auth/telegram/callback',request.nextUrl.origin).toString();
   const idToken=await exchangeTelegramCode(code,info.verifier,callbackUrl);
   const identity=await verifyTelegramIdToken(idToken,info.nonce);
+  if(info.probe){
+   // Diagnostic only: no identity linking, session issuance or personal data in URL.
+   const eligible=await eligiblePhone(pool(),identity.phone,'partner');
+   const result=new URL('/admin/partner-auth-setup',request.nextUrl.origin);
+   result.searchParams.set('telegramProbe',eligible?'linked':'unlinked');
+   const response=NextResponse.redirect(result,{status:303,headers});
+   response.cookies.set({...telegramHandshakeCookie(''),maxAge:0});
+   return response;
+  }
   const db=await pool().connect();
   try{
    const {token}=await issueTelegramRoleSession(db,identity,info.role);
@@ -40,6 +52,13 @@ export async function GET(request:NextRequest){
    return response;
   }finally{db.release();}
  }catch(error){
+  if(info?.probe){
+   const result=new URL('/admin/partner-auth-setup',request.nextUrl.origin);
+   result.searchParams.set('telegramProbe','failed');
+   const response=NextResponse.redirect(result,{status:303,headers});
+   response.cookies.set({...telegramHandshakeCookie(''),maxAge:0});
+   return response;
+  }
   const code=error instanceof Error?error.message:'telegram_login_failed';
   if(code==='telegram_verified_phone_required'||code==='telegram_uz_phone_required')
    return fail('phone');

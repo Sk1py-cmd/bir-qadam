@@ -71,9 +71,13 @@ for(const token of ["role:'super_admin'|'admin'","Kamida 12 belgi", "role==='sup
  if(!securityComponent.includes(token))throw Error('Account security role/locale mismatch: '+token);
 }
 const dashboard=readFileSync(fileURLToPath(new URL('../app/admin/AdminDashboard.tsx',import.meta.url)),'utf8');
-if(!dashboard.includes('!preview&&<Link href="/admin/security"'))throw Error('Account security missing from desktop staff menu');
-if(!adminMobile.includes('href="/admin/security"')||!adminMobile.includes('t.security'))throw Error('Account security missing from mobile staff menu');
-console.log('PASS: regional and central administrators have own-password security entry points.');
+const settings=readFileSync(fileURLToPath(new URL('../app/admin/settings/AdminSettings.tsx',import.meta.url)),'utf8');
+// Security lives inside Settings. Keep it accessible to both roles without
+// duplicating status, help and password actions in every sidebar.
+if(!dashboard.includes("href:'/admin/settings'")||!adminMobile.includes("href:'/admin/settings'"))throw Error('Settings must be accessible in both desktop and mobile staff navigation');
+if(!settings.includes('href="/admin/security"')||!settings.includes('href="/admin?guide=1"'))throw Error('Security and dashboard guide must be reachable from Settings');
+if(dashboard.includes('bq-console-quick-settings')||dashboard.includes('bq-console-sidebar-security'))throw Error('Redundant security/status links remain in dashboard sidebar');
+console.log('PASS: regional and central administrators access own-password security through Settings.');
 
 const adminStats=readFileSync(fileURLToPath(new URL('../app/admin/page.tsx',import.meta.url)),'utf8');
 for(const source of [adminStats,readFileSync(fileURLToPath(new URL('../app/api/admin/partners/route.ts',import.meta.url)),'utf8')]){

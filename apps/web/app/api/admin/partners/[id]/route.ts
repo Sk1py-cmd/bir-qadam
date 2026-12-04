@@ -52,6 +52,24 @@ async function change(request:NextRequest,ctx:C,statusOnly:boolean){
    if(statusOnly){
     const data=partnerStatus.parse(parsed.data);
     await db.query('UPDATE partners SET is_active=$2 WHERE id=$1',[id,data.active]);
+    // Start the welcome trial only on first activation; reactivation never resets it.
+    // No billing or monetary charge is triggered by this update.
+    // Old isolated integration fixtures do not yet include the preview-only table.
+    // Production release requires applying and testing the canonical migration first.
+    if(data.active&&(await db.query("SELECT to_regclass('public.partner_tariff_terms') AS present")).rows[0]?.present){
+     await db.query(`INSERT INTO partner_tariff_terms(partner_id,activated_at,trial_ends_at,contract_ends_at)
+      SELECT $1,now(),now()+COALESCE(t.trial_days,30)*interval '1 day',
+       now()+COALESCE(t.contract_months,1)*interval '1 month'
+      FROM (SELECT 1) seed LEFT JOIN partner_tariff_terms t ON t.partner_id=$1
+      ON CONFLICT(partner_id) DO UPDATE SET
+       activated_at=COALESCE(partner_tariff_terms.activated_at,now()),
+       trial_ends_at=CASE WHEN partner_tariff_terms.activated_at IS NULL
+          THEN now()+partner_tariff_terms.trial_days*interval '1 day'
+          ELSE partner_tariff_terms.trial_ends_at END,
+       contract_ends_at=CASE WHEN partner_tariff_terms.activated_at IS NULL
+          THEN now()+partner_tariff_terms.contract_months*interval '1 month'
+          ELSE partner_tariff_terms.contract_ends_at END`,[id]);
+    }
     action=data.active?'approved':'suspended';
    }else{
     const x=partnerData.parse(parsed.data);
