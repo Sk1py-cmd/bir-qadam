@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { Onest } from 'next/font/google';
 import './globals.css';
-import './components/bq-design-system.css';
 import './components/marketplace.css';
 import './components/home.css';
 import './components/services-expanded.css';
